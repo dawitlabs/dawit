@@ -1,0 +1,25 @@
+Mutation test of the contrast gate in src/routes/design-system.e2e.ts
+2026-12-04. --color-ink-faint lightened from oklch(54.5% 0 0) to oklch(58% 0 0) in the light theme only.
+
+  ✘  1 src/routes/design-system.e2e.ts:161:4 › light theme › every text role on / meets WCAG AA (1.7s)
+  ✘  2 src/routes/design-system.e2e.ts:161:4 › light theme › every text role on /about meets WCAG AA (1.8s)
+  ✘  3 src/routes/design-system.e2e.ts:161:4 › light theme › every text role on /p/never-move-a-virtualenv meets WCAG AA (2.0s)
+  ✓  4 src/routes/design-system.e2e.ts:161:4 › dark theme › every text role on / meets WCAG AA (2.0s)
+  ✓  5 src/routes/design-system.e2e.ts:161:4 › dark theme › every text role on /about meets WCAG AA (1.5s)
+  ✓  6 src/routes/design-system.e2e.ts:161:4 › dark theme › every text role on /p/never-move-a-virtualenv meets WCAG AA (1.8s)
+  3 failed
+  3 passed (14.6s)
+
+The failing role, as the gate reported it:
+        "sample": "New writing when something is wo",
+        "px": 18,
+        "foreground": "#7a7a7a",
+        "background": "#fafafa",
+        "ratio": 4.11,
+        "required": 4.5
+      },
+      {
+        "selector": "h2.font-ui.text-label",
+        "sample": "Writing",
+        "px": 11,
+        "foreground": "#7a7a7a",

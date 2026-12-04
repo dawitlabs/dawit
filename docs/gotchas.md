@@ -138,3 +138,40 @@ document is static but the client bundle it references is not.
 
 The fix is a server-load boundary, so post metadata crosses as serialised data rather than as a
 component import. Evidence in `docs/verification/evidence/round-01/f19-lazy-glob-insufficient.txt`.
+
+## An unlayered rule beats a layered one, whatever the specificity
+
+`@mdsvex/plugin-code-blocks` ships `code-blocks.css` with every selector wrapped in `:where()`, so
+its specificity is zero and a site is meant to override it freely. Overrides written inside
+`@layer components` in `src/routes/layout.css` did not apply at all: the copy button kept
+Newsreader, `Canvas` white and its 4px radius, and `getComputedStyle` confirmed it.
+
+The cascade compares layers before specificity, and an unlayered declaration wins against every
+layered one. Tailwind v4 puts `@layer theme, base, components, utilities` around everything in that
+file, and the plugin's stylesheet is unlayered, so the plugin was always going to win.
+
+The fix is to put the overrides outside `@layer` too, where specificity decides again and a plain
+class selector beats `:where()`. Not `!important`, which would have worked for the wrong reason and
+hidden the mechanism.
+
+The same trap applies to any third-party stylesheet imported by a component.
+
+## Rebuilding while `vite preview` is serving gives nonsense measurements
+
+A contrast pass run against port 4173 during a rebuild reported body text at a ratio of 1:1 and the
+light theme passing a mutation it should have failed. Nothing was wrong with the page or the test:
+the server was reading a directory being rewritten underneath it, so some requests got the new
+hashed stylesheet and some the old index.
+
+A ratio of exactly 1 on body text is the signature. It means the measured foreground and background
+came out identical, which on this site is impossible if the stylesheet loaded.
+
+Stop the preview server, rebuild, start it again. Four seconds, and it removes a class of result
+that looks like a real finding.
+
+## Playwright will not reuse a preview server unless told to
+
+`playwright test` against an already-running 4173 fails with "http://localhost:4173 is already
+used" rather than reusing it. `reuseExistingServer: !process.env.CI` is now set in
+`playwright.config.ts`, which keeps a local verification pass from rebuilding the site each run
+while still making CI start its own.

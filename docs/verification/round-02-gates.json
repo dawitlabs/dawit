@@ -1,0 +1,319 @@
+{
+	"schemaVersion": "1.0.0",
+	"generated": "2026-12-04",
+	"round": "02",
+	"gateScheme": "Round 02 uses the directive's A to R scheme for design and visual architecture. Round 00 and Round 01 letters mean different areas and stay in their own files.",
+	"verdictMeaning": "A gate verdict describes whether this round's work in that area is complete and proven, not whether the product is finished.",
+	"gates": [
+		{
+			"id": "A",
+			"area": "Design baseline",
+			"verdict": "PASS",
+			"conditions": []
+		},
+		{
+			"id": "B",
+			"area": "Visual identity",
+			"verdict": "PASS",
+			"conditions": []
+		},
+		{
+			"id": "C",
+			"area": "Token integrity",
+			"verdict": "PASS",
+			"conditions": []
+		},
+		{
+			"id": "D",
+			"area": "Colour",
+			"verdict": "PASS",
+			"conditions": [
+				"--color-rule at 1.31 light / 1.58 dark is exempted as a decorative divider, which is a judgement and is recorded as one"
+			]
+		},
+		{
+			"id": "E",
+			"area": "Typography",
+			"verdict": "PASS",
+			"conditions": []
+		},
+		{
+			"id": "F",
+			"area": "Geometry",
+			"verdict": "PASS",
+			"conditions": []
+		},
+		{
+			"id": "G",
+			"area": "Layout",
+			"verdict": "PASS",
+			"conditions": []
+		},
+		{
+			"id": "H",
+			"area": "Components",
+			"verdict": "CONDITIONAL_PASS",
+			"conditions": [
+				"no Storybook story was written or updated, against the workflow in AGENTS.md",
+				"Storybook was not opened; its Vitest runner cannot start in this project"
+			]
+		},
+		{
+			"id": "I",
+			"area": "CSS architecture",
+			"verdict": "PASS",
+			"conditions": []
+		},
+		{
+			"id": "J",
+			"area": "Motion",
+			"verdict": "PASS",
+			"conditions": []
+		},
+		{
+			"id": "K",
+			"area": "Editorial quality",
+			"verdict": "PASS",
+			"conditions": []
+		},
+		{
+			"id": "L",
+			"area": "Technical content",
+			"verdict": "CONDITIONAL_PASS",
+			"conditions": [
+				"syntax highlighting is unexercised: the one fenced block on the site declares no language"
+			]
+		},
+		{
+			"id": "M",
+			"area": "Accessibility",
+			"verdict": "CONDITIONAL_PASS",
+			"conditions": [
+				"no screen reader was run",
+				"Chromium only; WebKit cannot launch on this machine",
+				"browser zoom to 400% was not driven directly, only the 320px reflow proxy"
+			]
+		},
+		{
+			"id": "N",
+			"area": "Performance",
+			"verdict": "PASS",
+			"conditions": [
+				"LCP, CLS and Lighthouse were not re-run and remain stale from before the Round 01 deploy"
+			]
+		},
+		{
+			"id": "O",
+			"area": "Visual verification",
+			"verdict": "PASS",
+			"conditions": []
+		},
+		{
+			"id": "P",
+			"area": "Round 01 guarantees",
+			"verdict": "PASS",
+			"conditions": []
+		},
+		{
+			"id": "Q",
+			"area": "Documentation",
+			"verdict": "PASS",
+			"conditions": []
+		},
+		{
+			"id": "R",
+			"area": "Build and regression",
+			"verdict": "PASS",
+			"conditions": []
+		}
+	],
+	"gateCounts": {
+		"PASS": 15,
+		"CONDITIONAL_PASS": 3,
+		"FAIL": 0,
+		"BLOCKED": 0,
+		"NOT_APPLICABLE": 0
+	},
+	"commands": [
+		{
+			"command": "bun run build",
+			"exit": 0,
+			"result": "9 prerendered files, same route set as Round 01"
+		},
+		{
+			"command": "bun run check",
+			"exit": 0,
+			"result": "1037 files, 0 errors, 0 warnings"
+		},
+		{
+			"command": "bun run lint",
+			"exit": 0,
+			"result": "prettier and eslint clean"
+		},
+		{
+			"command": "bun run test:unit --run",
+			"exit": 0,
+			"result": "3 files, 25 tests passed"
+		},
+		{
+			"command": "npx playwright test --workers=1",
+			"exit": 0,
+			"result": "19 passed, 18 of them new"
+		}
+	],
+	"measurements": {
+		"stylesheetGzipBytes": {
+			"before": 4446,
+			"after": 4926,
+			"delta": 480
+		},
+		"stylesheetRawBytes": {
+			"before": 16686,
+			"after": 18605,
+			"delta": 1919
+		},
+		"clientJavaScriptBytes": {
+			"before": 135880,
+			"after": 135995,
+			"delta": 115
+		},
+		"prerenderedIndexBytes": {
+			"before": 9127,
+			"after": 9478,
+			"delta": 351
+		},
+		"comparisonMethod": "c2a6f9a built in a git worktree with node_modules symlinked, same machine and command as HEAD",
+		"notMeasured": ["LCP", "CLS", "TTFB", "Lighthouse", "INP"]
+	},
+	"contrast": {
+		"method": "composited on a 1x1 canvas in the rendered page; getComputedStyle returns oklch() and cannot be parsed as RGB",
+		"light": {
+			"body": 17.65,
+			"muted": 6.71,
+			"faint": 4.74,
+			"codeOnSurface": 15.17,
+			"focusOnPaper": 17.65,
+			"inkOnSelection": 12.43,
+			"ruleOnPaper": 1.31
+		},
+		"dark": {
+			"body": 14.61,
+			"muted": 7.02,
+			"faint": 4.83,
+			"codeOnSurface": 12.81,
+			"focusOnPaper": 14.61,
+			"inkOnSelection": 8.54,
+			"ruleOnPaper": 1.58
+		},
+		"headroomNote": "the faint roles clear 4.5 by about 5 percent in both themes; src/routes/design-system.e2e.ts fails the build below it",
+		"gateProvedByMutation": "docs/verification/evidence/round-02/contrast-gate-fails-before.txt"
+	},
+	"findings": [
+		{
+			"id": "D-01",
+			"area": "alignment",
+			"severity": "P2",
+			"status": "fixed",
+			"finding": "footer container 760px against 640px everywhere else, putting footer text 60px left of the column",
+			"verification": "measured footer left 400 and column left 400 after, delta 0"
+		},
+		{
+			"id": "D-02",
+			"area": "components",
+			"severity": "P2",
+			"status": "fixed",
+			"finding": "copy button was Newsreader 12.8px on pure Canvas white with the site's only 4px radius",
+			"verification": "computed style reads Inter 12.5px, paper background, rule border, 2px; page carries one radius"
+		},
+		{
+			"id": "D-03",
+			"area": "geometry",
+			"severity": "P3",
+			"status": "fixed",
+			"finding": "post list drew a border under its last item 28px above the footer's own rule",
+			"verification": "last:border-b-0; inspected in after-home-1440-light.png"
+		},
+		{
+			"id": "D-04",
+			"area": "responsive",
+			"severity": "P2",
+			"status": "fixed",
+			"finding": "at 390px the copy button floated over the first line of code, covering the command it offered to copy",
+			"verification": "button box no longer intersects the pre; inspected in after-article-390-dark.png"
+		},
+		{
+			"id": "F-07",
+			"area": "theme",
+			"severity": "P2",
+			"status": "fixed",
+			"finding": "no dark theme: colorScheme normal, zero prefers-color-scheme rules, no meta",
+			"verification": "every text role AA in dark on 3 routes, asserted per run"
+		},
+		{
+			"id": "F-10",
+			"area": "accessibility",
+			"severity": "P3",
+			"status": "fixed",
+			"finding": "zero nav landmarks",
+			"verification": "one nav, asserted"
+		},
+		{
+			"id": "F-11",
+			"area": "accessibility",
+			"severity": "P3",
+			"status": "fixed",
+			"finding": "no skip link",
+			"verification": "first in tab order, 137 by 39 focused, asserted"
+		},
+		{
+			"id": "F-02",
+			"area": "editorial",
+			"severity": "P2",
+			"status": "open",
+			"finding": "no og:image",
+			"verification": "deferred to Round 03"
+		}
+	],
+	"confidence": [
+		{
+			"claim": "the light theme renders the same pixels it did before",
+			"confidence": 0.95,
+			"basis": "every light role measured in the browser matches the Round 00 figure exactly; not confirmed by pixel diff, because no screenshot baseline exists"
+		},
+		{
+			"claim": "every text role meets WCAG AA in both themes",
+			"confidence": 0.9,
+			"basis": "measured in Chromium on 3 of 4 public routes and asserted per run; the error route is not covered and other engines are unverified"
+		},
+		{
+			"claim": "no route scrolls sideways at any supported width",
+			"confidence": 0.85,
+			"basis": "9 widths with a fresh load each, both themes, Chromium only"
+		},
+		{
+			"claim": "the design system is enforced rather than documented",
+			"confidence": 0.8,
+			"basis": "proved by mutation, but it runs in test:e2e and there is no CI to run it"
+		},
+		{
+			"claim": "no material performance regression",
+			"confidence": 0.75,
+			"basis": "bundle sizes measured against a worktree build of the previous commit; no field or lab vitals were re-run"
+		},
+		{
+			"claim": "the site is accessible to screen reader users",
+			"confidence": 0.4,
+			"basis": "structure and axe only. No screen reader was run and a correct DOM does not guarantee a good announcement"
+		}
+	],
+	"verdict": "CONDITIONAL_PASS",
+	"releaseReadiness": "READY_FOR_DEPLOYMENT_REVIEW",
+	"deployed": false,
+	"pushed": false,
+	"blockers": [
+		"deployment and push are outside this round's authorisation, so nothing here is live",
+		"no screen reader is available in this environment",
+		"WebKit cannot launch on this machine, so Safari stays unverified",
+		"self-hosting the fonts is Round 03 by an existing ADR, and it blocks a deterministic screenshot baseline"
+	]
+}

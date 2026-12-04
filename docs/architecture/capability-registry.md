@@ -6,6 +6,10 @@ capability this publication actually has, needs, or should decline.
 Round 01 is deployed, so a row marked **existing** was verified against `dawit.dev` unless it says
 otherwise. `docs/verification/round-01-ledger.json` carries the evidence per finding.
 
+**Round 02 rewrote the Design system section and nothing else.** Those rows were verified against a
+local production build, not against `dawit.dev`, because Round 02 did not deploy. Their evidence is
+`docs/design/design-system.md` and `src/routes/design-system.e2e.ts`.
+
 `docs/architecture.md` holds the longer prose catalogue and the reasoning behind each verdict. This
 file is the structured register. Where the two disagree, this one is newer.
 
@@ -42,20 +46,35 @@ fill a table is the exact anti-goal the directive names.
 
 ## Design system
 
-| Capability               | Status       | Evidence / note                                                                                      |
-| ------------------------ | ------------ | ---------------------------------------------------------------------------------------------------- |
-| Type scale               | existing     | `clamp()` verified: 38.4px at 320, 64px at 1440, hits the ceiling exactly                            |
-| Spacing scale            | existing     | `@theme` tokens                                                                                      |
-| Colour tokens            | existing     | oklch, paper `#fafafa`, ink `#141414`                                                                |
-| Fluid interpolation      | existing     | one 375 to 1440 range                                                                                |
-| Reading measure          | existing     | 640px column, ~60 characters per line, inside the ideal band                                         |
-| Serif / UI font roles    | existing     | Newsreader and Inter, all 4 faces confirmed loaded                                                   |
-| **Mono font role**       | **required** | no `--font-mono`. Root cause of the code defect                                                      |
-| **Dark theme**           | **required** | zero `prefers-color-scheme` rules; `theme` is a registered URL param that does nothing. P2. Round 02 |
-| Self-hosted fonts        | required     | 4 requests to Google, render blocking, leaks visitor IP. P2                                          |
-| Motion system            | optional     | `--ease-out-expo` defined and unused                                                                 |
-| `prefers-reduced-motion` | required     | zero rules; blocks any motion work                                                                   |
-| Print stylesheet         | optional     |                                                                                                      |
+Round 02 rewrote this section. Evidence for every "existing" row below is a measurement in
+`docs/design/design-system.md` or an assertion in `src/routes/design-system.e2e.ts`.
+
+| Capability                  | Status       | Evidence / note                                                                                            |
+| --------------------------- | ------------ | ---------------------------------------------------------------------------------------------------------- |
+| Type scale                  | existing     | `clamp()` verified: 38.4px at 320, 64px at 1440, hits the ceiling exactly                                  |
+| Spacing scale               | existing     | Tailwind's default step; no bespoke scale, and none was needed                                             |
+| Colour roles                | existing     | eight, opaque, one set per theme. Round 02 replaced the alpha tints                                        |
+| Fluid interpolation         | existing     | one 375 to 1440 range, every `clamp()` dividing by 66.5625                                                 |
+| Reading measure             | existing     | 640px column, 72 characters per line measured from this site's own glyphs                                  |
+| Serif / UI font roles       | existing     | Newsreader and Inter, all 4 faces confirmed loaded                                                         |
+| Mono font role              | existing     | `--font-mono`, proven monospaced by glyph advance in the design-system spec                                |
+| Code type role              | existing     | `--text-code` at 15px. Was 12.48px against 20px prose                                                      |
+| **Dark theme**              | **existing** | `prefers-color-scheme` only, no toggle, no script. Every role AA-verified in both themes                   |
+| `color-scheme` declaration  | existing     | in `src/app.html` and the base layer                                                                       |
+| Focus role                  | existing     | `--color-focus`, measured at 17.65 light and 14.61 dark against 3 required                                 |
+| Selection role              | existing     | `::selection` was the browser's blue, the one colour from outside the palette                              |
+| Radius scale                | existing     | one value, `--radius-control: 2px`, on controls only. Asserted by test                                     |
+| Elevation / shadow scale    | unnecessary  | one inset surface, no overlays. Zero shadows on the site                                                   |
+| Icon system                 | unnecessary  | there are no icons                                                                                         |
+| Motion system               | existing     | two tokens, one transition, on the only control                                                            |
+| `prefers-reduced-motion`    | existing     | site-wide block, asserted by test                                                                          |
+| `forced-colors` handling    | existing     | probed, not assumed. Code panel gets a `CanvasText` border; controls keep system colours                   |
+| Contrast enforcement        | existing     | 18 tests per run, proved by mutation. Replaces a paragraph in an audit                                     |
+| Self-hosted fonts           | required     | 4 requests to Google, render blocking, leaks visitor IP. Blocks a strict CSP and pixel baselines. Round 03 |
+| `og:image`                  | required     | F-02's remaining half, still unmade                                                                        |
+| Syntax highlighting         | optional     | the one fenced block on the site declares no language                                                      |
+| Screenshot regression suite | optional     | network-dependent fonts make a pixel baseline flaky until they are self-hosted                             |
+| Print stylesheet            | optional     |                                                                                                            |
 
 ## Delivery and performance
 

@@ -76,6 +76,11 @@ relatives than before.
 `--color-rule` at `0.13` (1.31:1) is left alone: it draws hairline dividers, not text or controls,
 and a decorative divider is outside 1.4.11. That is a judgement, not a measurement.
 
+**Superseded by "Colour roles are opaque" below, Round 02.** The alpha model is gone; `ink-faint`
+is now `oklch(54.5% 0 0)`, which renders the same `#707070` and measures the same 4.74:1. The
+reasoning above still holds, and the headroom is still about 5%. What changed is that a test now
+enforces it instead of a paragraph.
+
 ## The domain was taken back from a dead Vercel project
 
 `dawit.dev` sits in Cloudflare DNS (`arvind`/`ligia.ns.cloudflare.com`) and its apex was attached
@@ -150,3 +155,99 @@ portability: moving off Vercel means rewriting this file. The blog is pinned to
 CSP is deliberately not among them. The site loads Inter and Newsreader from `fonts.googleapis.com`
 and `fonts.gstatic.com`, so a useful policy would have to allow a third-party origin for both styles
 and font files. Self-hosting the fonts first makes the policy shorter and stricter. That is Round 03.
+
+## Colour roles are opaque, declared once per theme
+
+Round 02, 2026-12-04.
+
+Every colour role was an alpha tint of the ink: `ink-faint` was `oklch(19% 0 0 / 0.6)`. That is a
+tidy way to build a monochrome palette and it has one serious cost. A translucent colour's contrast
+depends on whatever sits behind it, so it cannot be checked from the token at all. The Round 00
+audit had to composite each role through a canvas to find out whether the site passed, and an
+earlier attempt at the same measurement got it wrong in a way that read as thirteen failures.
+
+Each role is now a single opaque value per theme. The light values were picked to render the same
+pixels the tints did, so this changed nothing a reader can see: paper `#fafafa`, ink `#141414`,
+muted `#595959`, faint `#707070`, rule `#dcdcdc`, surface `#e9e9e9`, all verified in the browser
+against the Round 00 figures.
+
+What it buys is that a test can now assert contrast from the declared tokens, which
+`src/routes/design-system.e2e.ts` does on every route in both themes.
+
+The alternative was to keep alpha and give dark its own white tints. It would have worked and it
+would have left the same problem: two sets of ratios that nobody can predict without rendering
+them. Rendering them is the thing worth automating, not the thing worth preserving.
+
+`rule-soft` was renamed `surface` in the same pass. It had never drawn a rule; it was the code
+block's background, and the name said otherwise.
+
+## Dark mode is `prefers-color-scheme` and nothing else
+
+Round 02, 2026-12-04.
+
+The visual audit recorded the site serving full-brightness white under a dark OS preference, with
+zero `prefers-color-scheme` rules and no `color-scheme` declaration. The theme is now a media query
+that redeclares the eight colour roles. That is the whole implementation.
+
+There is no toggle, no `localStorage`, no inline script and no state module. The reasons, in order:
+
+- **Nothing can flash.** The usual dark-mode bug is a frame of the wrong theme before a script
+  reads storage. A media query is resolved before first paint, so the failure mode does not exist.
+- **The header stays a wordmark.** A toggle is a control, and the design's position is that chrome
+  earns its place. One control for a preference the operating system already carries is a poor
+  trade on a page whose only other control is a copy button.
+- **Nothing to hydrate.** Every route is prerendered. A theme toggle would be the only piece of
+  client state on the site.
+
+The cost is real and worth naming: a reader whose OS is light but who wants to read this site dark
+cannot. If that turns out to matter, the toggle is additive, because the roles are already tokens.
+
+`theme` stays a registered URL parameter in `src/lib/url-params.ts` and still selects nothing. It
+is left registered because the registry's job is to decide what is safe to parse, and dropping it
+would mean a `?theme=` in a shared link is passed through to the page rather than stripped. It is
+documented as inert rather than quietly implied to work.
+
+## The design system is enforced by a test, not by this document
+
+Round 02, 2026-12-04.
+
+The Round 00 audit found the faint roles clearing AA by about 5% and wrote down that any future
+lightening would break them. That is a true sentence in a file nobody reads before changing a
+colour, and the same audit was a script that ran once.
+
+`src/routes/design-system.e2e.ts` replaces the sentence. Per theme, per route, it reads every
+rendered text role off the page, composites it, and asserts its ratio against its own threshold;
+then token resolution, the focus ring at 3:1, no sideways scroll at nine widths, and axe under the
+WCAG 2.2 AA tags. Eighteen tests.
+
+It was proved by mutation rather than trusted: lightening `--color-ink-faint` to `oklch(58%)` fails
+all three light routes at 4.11 against 4.5 while dark stays green. Evidence is in
+`docs/verification/evidence/round-02/contrast-gate-fails-before.txt`.
+
+It reads colour off a canvas rather than out of `getComputedStyle`, because Chrome returns a
+computed colour in the space it was authored in, and parsing an `oklch()` string as RGB reports
+near-black for every role and a ratio of 1:1 for the whole page.
+
+The cost is that it needs a browser, so it runs in `test:e2e` rather than in `check`. Until there
+is CI, it is still a command someone has to remember.
+
+## The code block's chrome is adopted, not replaced
+
+Round 02, 2026-12-04.
+
+`@mdsvex/plugin-code-blocks` renders the copy button, names what it copies and announces the
+result in a `status` region. That is accessible behaviour worth more than the hour it would take to
+rewrite, so the component stays and only its appearance changes.
+
+It arrived as a Newsreader button on `Canvas` white with a 4px radius, which made the only control
+on the site the only pure white and the only rounded thing on it. It now uses Inter, the paper, the
+rule and the one `--radius-control`.
+
+Its actions row also came out of the overlay. The plugin floats the button over the first line of
+code, which is fine on a wide screen and wrong on a phone, where a shell command is always wider
+than the panel and the button covered the command it offered to copy.
+
+The override rules sit outside `@layer`, which looks wrong and is not. The plugin's stylesheet is
+unlayered, and an unlayered rule beats every layered one whatever its specificity, so the same
+rules inside `@layer components` lost. Outside, they win on specificity, because the plugin wraps
+its own selectors in `:where()` precisely so that a site can override them.

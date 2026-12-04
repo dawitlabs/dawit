@@ -1,0 +1,116 @@
+[
+  {
+    "forcedColors": "none",
+    "probe": {
+      "forced": false,
+      "body": {
+        "color": "oklch(0.19 0 0)",
+        "background": "oklch(0.986 0 0)",
+        "border": "oklch(0.19 0 0) 0px",
+        "outline": "none 3px oklch(0.19 0 0)",
+        "box": [
+          1280,
+          2006
+        ]
+      },
+      "skipLinkFocused": "skip-link",
+      "skipLink": {
+        "color": "oklch(0.19 0 0)",
+        "background": "oklch(0.986 0 0)",
+        "border": "oklch(0.894 0 0) 1px",
+        "outline": "solid 2px oklch(0.19 0 0)",
+        "box": [
+          139,
+          39
+        ]
+      },
+      "copyButton": {
+        "color": "oklch(0.545 0 0)",
+        "background": "oklch(0.986 0 0)",
+        "border": "oklch(0.894 0 0) 1px",
+        "outline": "none 3px oklch(0.545 0 0)",
+        "box": [
+          50,
+          31
+        ]
+      },
+      "codePanel": {
+        "color": "oklch(0.19 0 0)",
+        "background": "oklch(0.934 0 0)",
+        "border": "oklch(0.19 0 0) 0px",
+        "outline": "none 3px oklch(0.19 0 0)",
+        "box": [
+          584,
+          79
+        ]
+      },
+      "footerRule": {
+        "color": "oklch(0.19 0 0)",
+        "background": "rgba(0, 0, 0, 0)",
+        "border": "oklch(0.894 0 0) 1px",
+        "outline": "none 3px oklch(0.19 0 0)",
+        "box": [
+          1280,
+          116
+        ]
+      }
+    }
+  },
+  {
+    "forcedColors": "active",
+    "probe": {
+      "forced": true,
+      "body": {
+        "color": "rgb(0, 0, 0)",
+        "background": "rgb(255, 255, 255)",
+        "border": "rgb(0, 0, 0) 0px",
+        "outline": "none 3px rgb(0, 0, 0)",
+        "box": [
+          1280,
+          2008
+        ]
+      },
+      "skipLinkFocused": "skip-link",
+      "skipLink": {
+        "color": "rgb(0, 0, 159)",
+        "background": "rgb(255, 255, 255)",
+        "border": "rgb(0, 0, 159) 1px",
+        "outline": "solid 2px rgba(5, 0, 73, 0.8)",
+        "box": [
+          139,
+          39
+        ]
+      },
+      "copyButton": {
+        "color": "rgb(0, 0, 0)",
+        "background": "rgb(255, 255, 255)",
+        "border": "rgb(0, 0, 0) 1px",
+        "outline": "none 3px rgb(0, 0, 0)",
+        "box": [
+          50,
+          31
+        ]
+      },
+      "codePanel": {
+        "color": "rgb(0, 0, 0)",
+        "background": "rgb(255, 255, 255)",
+        "border": "rgb(0, 0, 0) 0px",
+        "outline": "none 3px rgb(0, 0, 0)",
+        "box": [
+          582,
+          79
+        ]
+      },
+      "footerRule": {
+        "color": "rgb(0, 0, 0)",
+        "background": "rgba(255, 255, 255, 0)",
+        "border": "rgb(0, 0, 0) 1px",
+        "outline": "none 3px rgb(0, 0, 0)",
+        "box": [
+          1280,
+          116
+        ]
+      }
+    }
+  }
+]

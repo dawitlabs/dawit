@@ -1,0 +1,14 @@
+{
+  "light": {
+    "inkOnSelection": 12.43,
+    "surfaceOnPaper": 1.16,
+    "ruleOnPaper": 1.31,
+    "focusOnPaper": 17.65
+  },
+  "dark": {
+    "inkOnSelection": 8.54,
+    "surfaceOnPaper": 1.14,
+    "ruleOnPaper": 1.58,
+    "focusOnPaper": 14.61
+  }
+}
