@@ -2,7 +2,7 @@
 
 - **Language**: TypeScript
 - **Package Manager**: bun
-- **Add-ons**: prettier, eslint, vitest, playwright, tailwindcss, enhanced-img, devtools, sveltekit-adapter, mdsvex, storybook, paraglide, ai-tools, experimental
+- **Add-ons**: prettier, eslint, vitest, playwright, tailwindcss, enhanced-img, devtools, sveltekit-adapter, mdsvex, storybook, ai-tools, experimental
 - **Removed 2026-12-04**: drizzle and better-auth. The blog renders markdown from disk and declares no environment variables. See `docs/gotchas.md`.
 
 ---

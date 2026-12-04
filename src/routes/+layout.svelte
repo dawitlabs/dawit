@@ -1,10 +1,8 @@
 <script lang="ts">
-	import type { Path } from '$app/types';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { replaceState } from '$app/navigation';
 	import { captureAttribution } from '#lib/attribution.js';
-	import { locales, localizeHref } from '#lib/paraglide/runtime.js';
 	import './layout.css';
 	import favicon from '#lib/assets/favicon.svg';
 	import { site } from '#lib/site.js';
@@ -50,10 +48,4 @@
 			<a href={resolve('/rss.xml')} class="no-underline hover:underline">RSS</a>
 		</div>
 	</footer>
-</div>
-
-<div style="display:none">
-	{#each locales as locale (locale)}
-		<a href={resolve(localizeHref(page.url.pathname, { locale }) as Path)}>{locale}</a>
-	{/each}
 </div>
