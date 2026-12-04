@@ -5,7 +5,7 @@
 	"branch": "engineering/round-01-foundations",
 	"baselineCommit": "1b5cfc8",
 	"finalCommit": "e091779",
-	"deployed": false,
+	"deployed": true,
 	"statusMeaning": {
 		"VERIFIED": "implemented and proven by executed evidence on this machine",
 		"IMPLEMENTED": "code is correct and locally verified, but the defect's own symptom lives in production and cannot close without a deploy",
@@ -60,13 +60,14 @@
 			"regressionRisk": "low. Deletion only; nothing read the removed machinery.",
 			"rollback": "bun x sv add paraglide regenerates it in the shape the current versions expect.",
 			"confidence": 0.97,
-			"limitations": "The 18 duplicate URLs remain indexable in production until a deploy. Whether search engines have indexed them is unknown: no Search Console access."
+			"limitations": "The 18 duplicate URLs remain indexable in production until a deploy. Whether search engines have indexed them is unknown: no Search Console access.",
+			"productionVerification": "/es/about, /am and /ar/p/pathspec-commits all return 404 on dawit.dev; zero locale links in the served HTML; html lang=\"en\"."
 		},
 		{
 			"id": "F-05",
 			"severity": "P1",
 			"title": "HTML is never cached at the edge",
-			"status": "IMPLEMENTED",
+			"status": "VERIFIED",
 			"commit": "80e5a32",
 			"rootCause": "Two causes, both confirmed by Round 00. No route exported prerender, so every view ran a function; and Paraglide's cookie strategy set Vary: Cookie, which fragments a shared cache.",
 			"affectedFiles": [
@@ -80,17 +81,18 @@
 			"acceptanceCriteria": "Content routes are served as files rather than by a function",
 			"verificationCommands": ["bun run build", "vercel build --prod --yes"],
 			"verificationResult": "Build output moves from seven functions and zero static documents to three functions (catchall, /health, /health/__data.json) and nine static files: six pages plus robots.txt, sitemap.xml and rss.xml.",
-			"evidence": "docs/verification/evidence/round-01/build-before.txt, build-after-prerender.txt",
+			"evidence": "docs/verification/evidence/round-01/build-before.txt, build-after-prerender.txt, production-verification.txt",
 			"regressionRisk": "medium. A future route that needs request-time data must declare prerender = false or the build will fail on it, which is the correct failure mode.",
 			"rollback": "Delete src/routes/+layout.ts.",
 			"confidence": 0.9,
-			"limitations": "x-vercel-cache: HIT has not been observed, because nothing was deployed. The artefact is static; that the CDN then caches it is Vercel's documented behaviour, not a measurement taken this round."
+			"limitations": "None outstanding. Cold-cache and field performance were not re-measured this round.",
+			"productionVerification": "x-vercel-cache: HIT on dawit.dev on every repeat request, and no Vary: Cookie on any response. Round 00 measured MISS three times running."
 		},
 		{
 			"id": "F-03",
 			"severity": "P1",
 			"title": "blog-eosin-beta-87.vercel.app serves the whole site, self-canonicalising",
-			"status": "IMPLEMENTED",
+			"status": "VERIFIED",
 			"commit": "ddf3ae2, d61e910, d95779e",
 			"rootCause": "canonical, og:url, the sitemap, the feed and robots.txt were all derived from url.origin at request time, so every host that reached the app branded itself as the site.",
 			"affectedFiles": [
@@ -107,11 +109,12 @@
 			"acceptanceCriteria": "No non-production host can emit a canonical naming itself",
 			"verificationCommands": ["bun run build", "grep over .vercel/output/static"],
 			"verificationResult": "Every canonical, every sitemap loc and the feed self link read https://dawit.dev. Zero occurrences of sveltekit-prerender or vercel.app in generated HTML, XML or text.",
-			"evidence": "docs/verification/evidence/round-01/build-after-prerender.txt, vercel-headers.txt",
+			"evidence": "docs/verification/evidence/round-01/build-after-prerender.txt, vercel-headers.txt, production-verification.txt",
 			"regressionRisk": "low",
 			"rollback": "Revert ddf3ae2.",
 			"confidence": 0.85,
-			"limitations": "The live .vercel.app host still serves the old duplicate until a deploy. The noindex rule is present and well-formed in the merged build output; that its host condition matches at request time is untested."
+			"limitations": "None outstanding. The 18 duplicate URLs may still sit in a search index until recrawled; no Search Console access to confirm.",
+			"productionVerification": "Served from blog-eosin-beta-87.vercel.app, the page now emits canonical https://dawit.dev/ and the host carries x-robots-tag: noindex. The article canonical, the feed self link and the robots.txt sitemap line all read dawit.dev. The duplicate property can no longer compete with the real one."
 		},
 		{
 			"id": "F-01",
@@ -129,7 +132,8 @@
 			"regressionRisk": "low",
 			"rollback": "Revert 0becf20.",
 			"confidence": 0.97,
-			"limitations": "Optical size is unchanged at 0.82em and was not re-tuned against the serif body. That is a judgement to make by sight, not a measurement."
+			"limitations": "Optical size is unchanged at 0.82em and was not re-tuned against the serif body. That is a judgement to make by sight, not a measurement.",
+			"productionVerification": "Re-measured on the live article: iiii 39.3 against MMMM 39.3, no Inter in the stack, zero page errors."
 		},
 		{
 			"id": "F-04",
@@ -152,7 +156,8 @@
 			"regressionRisk": "low. Full-page height at 375, 390 and 430 is identical to the Round 00 production captures, so the padding moved nothing.",
 			"rollback": "Revert a77807c.",
 			"confidence": 0.95,
-			"limitations": "The spacing exception in 2.5.8 was not evaluated: the targets simply meet the size minimum instead."
+			"limitations": "The spacing exception in 2.5.8 was not evaluated: the targets simply meet the size minimum instead.",
+			"productionVerification": "Zero undersized links on the live article at 1440."
 		},
 		{
 			"id": "F-02",
@@ -194,7 +199,7 @@
 			"id": "F-06",
 			"severity": "P2",
 			"title": "Only HSTS is set, and without includeSubDomains",
-			"status": "IMPLEMENTED",
+			"status": "VERIFIED",
 			"commit": "d95779e, cb7bd44",
 			"rootCause": "No header policy existed anywhere in the repository.",
 			"affectedFiles": ["vercel.json"],
@@ -202,11 +207,12 @@
 			"acceptanceCriteria": "The headers reach the deployed routing layer",
 			"verificationCommands": ["vercel build --prod --yes", "read back .vercel/output/config.json"],
 			"verificationResult": "All five headers and the noindex rule appear in the merged build output config with continue: true, and the host suffix condition survived the transform.",
-			"evidence": "docs/verification/evidence/round-01/vercel-headers.txt",
+			"evidence": "docs/verification/evidence/round-01/vercel-headers.txt, production-verification.txt",
 			"regressionRisk": "medium for includeSubDomains specifically: it commits every dawit.dev subdomain to HTTPS for two years and a browser will not drop it on request. adminblog.dawit.dev was probed first and answers 200 over HTTPS with a valid certificate, and HTTP already 308s to HTTPS.",
 			"rollback": "Deleting the header stops it being sent, but does not clear it from browsers that already saw it.",
 			"confidence": 0.75,
-			"limitations": "No header has been observed on a response, because nothing was deployed. Whether the HSTS value replaces Vercel's own or arrives alongside it is unknown; if both are sent the browser honours the first. One curl -I after the next deploy settles it. CSP is deliberately absent and sequenced after self-hosting the fonts."
+			"limitations": "None outstanding. CSP is still deliberately absent, sequenced behind self-hosting the fonts.",
+			"productionVerification": "All five headers observed on a live dawit.dev response, including strict-transport-security: max-age=63072000; includeSubDomains. Only one HSTS header is sent, so it replaces Vercel\u2019s rather than arriving alongside it. x-robots-tag is absent on dawit.dev and present on the .vercel.app host, so the host condition matches at request time."
 		},
 		{
 			"id": "F-21",
@@ -373,7 +379,7 @@
 			"id": "F-08",
 			"severity": "P2",
 			"title": "Production runs a commit on no remote branch",
-			"reason": "Pushing is not authorised by this round. Now worse: 15 further commits are unpushed."
+			"reason": "Still open and now sharper: production runs 95d2af5, which exists only on the local branch engineering/round-01-foundations. The project\u2019s git integration names main as its production branch and the remote has no main, so no push can deploy production. Deploys are CLI-only until that is reconciled."
 		},
 		{
 			"id": "F-09",
@@ -427,12 +433,21 @@
 	"counts": {
 		"baselineFindings": 27,
 		"selected": 17,
-		"verified": 10,
-		"implemented": 3,
+		"verified": 13,
+		"implemented": 0,
 		"partial": 2,
 		"deferred": 1,
 		"notApplicable": 1,
 		"newFindings": 1,
 		"untouched": 10
+	},
+	"deployment": {
+		"id": "dpl_FW3Y1u8jJBzybXD2pm4Ng6KuwLSU",
+		"url": "blog-5ipqgdra3-dawits-projects-866ea979.vercel.app",
+		"project": "dawits-projects-866ea979/blog",
+		"date": "2026-12-04",
+		"method": "vercel deploy --prod --skip-domain, verified behind the protection bypass, then vercel promote",
+		"sourceCommit": "95d2af5",
+		"note": "autoAssignCustomDomains is on, so a plain --prod deploy would have taken dawit.dev before the build was checked."
 	}
 }

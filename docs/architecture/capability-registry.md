@@ -3,8 +3,8 @@
 Round 00 baseline, 2026-12-04, with Round 01 outcomes folded in the same day. Status of every
 capability this publication actually has, needs, or should decline.
 
-A Round 01 row marked **existing** was verified against the local build or a local preview, not
-against production: nothing was deployed. `docs/verification/round-01-ledger.json` says which.
+Round 01 is deployed, so a row marked **existing** was verified against `dawit.dev` unless it says
+otherwise. `docs/verification/round-01-ledger.json` carries the evidence per finding.
 
 `docs/architecture.md` holds the longer prose catalogue and the reasoning behind each verdict. This
 file is the structured register. Where the two disagree, this one is newer.
@@ -30,7 +30,7 @@ fill a table is the exact anti-goal the directive names.
 | Heading anchors          | existing    | ids plus anchor links, 27px targets                                                                |
 | Drop cap                 | existing    | 84px, `float: left`, renders correctly                                                             |
 | Footnotes                | existing    | mdsvex plugin configured                                                                           |
-| Monospaced code font     | existing    | Round 01: `--font-mono` token; `iiii` and `MMMM` measure identically in both engines               |
+| Monospaced code font     | existing    | Round 01: `--font-mono` token; `iiii` == `MMMM` measured on the live site                          |
 | Table of contents        | partial     | plugin configured, not rendered on any page                                                        |
 | Reading time             | required    | absent; cheap and expected on a text site                                                          |
 | Post series / sequencing | optional    | 4 posts do not need it                                                                             |
@@ -59,18 +59,18 @@ fill a table is the exact anti-goal the directive names.
 
 ## Delivery and performance
 
-| Capability               | Status      | Evidence / note                                                              |
-| ------------------------ | ----------- | ---------------------------------------------------------------------------- |
-| Immutable asset caching  | existing    | `/_app/immutable/*` content-hashed                                           |
-| HTTP/2                   | existing    |                                                                              |
-| Zero layout shift        | existing    | CLS exactly 0 on every run                                                   |
-| Lean payload             | existing    | 72.7 KB over 24 requests                                                     |
-| Static prerendering      | existing    | Round 01: 9 static files, 3 functions. Built, not deployed                   |
-| Edge caching of HTML     | partial     | the artefact is static and `Vary: Cookie` is gone; unobserved until a deploy |
-| `preconnect` for fonts   | required    | only while fonts stay third party                                            |
-| Image optimisation       | unnecessary | the site has zero images                                                     |
-| Service worker / offline | optional    |                                                                              |
-| Bundle analysis in CI    | optional    |                                                                              |
+| Capability               | Status      | Evidence / note                                                                |
+| ------------------------ | ----------- | ------------------------------------------------------------------------------ |
+| Immutable asset caching  | existing    | `/_app/immutable/*` content-hashed                                             |
+| HTTP/2                   | existing    |                                                                                |
+| Zero layout shift        | existing    | CLS exactly 0 on every run                                                     |
+| Lean payload             | existing    | 72.7 KB over 24 requests                                                       |
+| Static prerendering      | existing    | Round 01: 9 static files, 3 functions, live on dawit.dev                       |
+| Edge caching of HTML     | existing    | `x-vercel-cache: HIT` on dawit.dev; Round 00 measured MISS three times running |
+| `preconnect` for fonts   | required    | only while fonts stay third party                                              |
+| Image optimisation       | unnecessary | the site has zero images                                                       |
+| Service worker / offline | optional    |                                                                                |
+| Bundle analysis in CI    | optional    |                                                                                |
 
 ## SEO and distribution
 

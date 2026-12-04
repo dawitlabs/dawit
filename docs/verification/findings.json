@@ -32,7 +32,7 @@
 			"severity": "P1",
 			"title": "blog-eosin-beta-87.vercel.app serves the whole site at 200, self-canonicalising",
 			"evidence": "E4",
-			"round01": "IMPLEMENTED"
+			"round01": "VERIFIED"
 		},
 		{
 			"id": "F-04",
@@ -47,14 +47,14 @@
 			"title": "HTML is never cached at the edge",
 			"rootCauseAddedThisRound": "Two causes, both confirmed: no route exports prerender, so every view runs a function; and Paraglide's cookie locale strategy sets Vary: Cookie at src/lib/paraglide/server.js:124, which would fragment a shared cache even with a usable max-age",
 			"evidence": "E2+E4",
-			"round01": "IMPLEMENTED"
+			"round01": "VERIFIED"
 		},
 		{
 			"id": "F-06",
 			"severity": "P2",
 			"title": "Only HSTS is set, and without includeSubDomains or preload",
 			"evidence": "E4",
-			"round01": "IMPLEMENTED"
+			"round01": "VERIFIED"
 		},
 		{
 			"id": "F-07",
@@ -71,7 +71,7 @@
 			"title": "Production runs ab713d8, which is on no remote branch",
 			"evidence": "E1",
 			"round01": "OPEN",
-			"round01Note": "Pushing is not authorised by this round. Now worse: 15 further commits are unpushed."
+			"round01Note": "Still open and now sharper: production runs 95d2af5, which exists only on the local branch engineering/round-01-foundations. The project\u2019s git integration names main as its production branch and the remote has no main, so no push can deploy production. Deploys are CLI-only until that is reconciled."
 		},
 		{
 			"id": "F-09",
@@ -319,9 +319,8 @@
 		"P3": 15,
 		"total": 28,
 		"round01": {
-			"VERIFIED": 10,
+			"VERIFIED": 13,
 			"PARTIAL": 2,
-			"IMPLEMENTED": 3,
 			"OPEN": 11,
 			"DEFERRED": 1,
 			"NOT_APPLICABLE": 1

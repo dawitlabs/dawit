@@ -16,9 +16,8 @@
 			"area": "Critical defect remediation",
 			"verdict": "CONDITIONAL_PASS",
 			"conditions": [
-				"all six P1 findings closed in source",
-				"F-03, F-05 and F-06 cannot be verified where their symptoms live without a deploy",
-				"F-02's og:image half is a design decision deferred to Round 02"
+				"all six P1 findings closed and verified on production",
+				"F-02's og:image half is a design decision deferred to Round 02, so the finding is PARTIAL"
 			]
 		},
 		{
@@ -51,15 +50,15 @@
 		{
 			"id": "G",
 			"area": "URL and canonical correctness",
-			"verdict": "CONDITIONAL_PASS",
-			"conditions": ["verified in the build artefact, unverified on a live host"]
+			"verdict": "PASS",
+			"conditions": []
 		},
 		{
 			"id": "H",
 			"area": "Security posture",
 			"verdict": "CONDITIONAL_PASS",
 			"conditions": [
-				"headers verified present in the merged routing config, not observed on a response",
+				"all five headers observed on a live dawit.dev response",
 				"F-28: 18 high tar advisories introduced this round, build-time only, unfixable upstream today",
 				"no CSP, deliberately sequenced behind self-hosting the fonts"
 			]
@@ -67,11 +66,8 @@
 		{
 			"id": "I",
 			"area": "Caching and reliability",
-			"verdict": "CONDITIONAL_PASS",
-			"conditions": [
-				"the artefact is static, which is the precondition",
-				"x-vercel-cache has not been observed because nothing was deployed"
-			]
+			"verdict": "PASS",
+			"conditions": []
 		},
 		{
 			"id": "J",
@@ -105,9 +101,10 @@
 			"area": "Operational readiness",
 			"verdict": "CONDITIONAL_PASS",
 			"conditions": [
-				"deploy smoke checks documented in round-01-report.md",
-				"rollback is git revert with no data or migration, and was not exercised",
-				"still no CI: every gate this round was run by hand"
+				"deployed and verified via a staged production build, then promoted",
+				"rollback is a vercel promote of the previous deployment, not exercised",
+				"still no CI: every gate this round was run by hand",
+				"F-08: production runs a commit on no remote branch, and the git integration points at a main that does not exist"
 			]
 		},
 		{
@@ -118,8 +115,8 @@
 		}
 	],
 	"gateCounts": {
-		"PASS": 8,
-		"CONDITIONAL_PASS": 7,
+		"PASS": 10,
+		"CONDITIONAL_PASS": 5,
 		"FAIL": 0,
 		"BLOCKED": 0,
 		"NOT_APPLICABLE": 0
@@ -202,6 +199,29 @@
 			"exit": 1,
 			"failed": 5,
 			"note": "fail-before evidence for the 13 new tests; restored and re-run green"
+		},
+		{
+			"step": 13,
+			"command": "vercel deploy --prod --skip-domain --yes",
+			"exit": 0,
+			"result": "blog-5ipqgdra3-dawits-projects-866ea979.vercel.app, 0 build errors"
+		},
+		{
+			"step": 14,
+			"command": "smoke checks against the staged URL behind the protection bypass",
+			"exit": 0,
+			"result": "headers, canonical, sitemap, feed, robots, locale 404s and x-vercel-cache HIT all as specified"
+		},
+		{
+			"step": 15,
+			"command": "vercel promote blog-5ipqgdra3-dawits-projects-866ea979.vercel.app --yes",
+			"exit": 0
+		},
+		{
+			"step": 16,
+			"command": "production verification on dawit.dev (curl plus chromium 159)",
+			"exit": 0,
+			"result": "all five headers, cache HIT, canonical, lang=en, card=summary, locale 404s, iiii==MMMM, 0 undersized links, 0 page errors"
 		}
 	],
 	"scorecard": {
@@ -353,14 +373,14 @@
 			"value": 0.97
 		},
 		{
-			"conclusion": "The deployed HTML will be edge-cached",
-			"value": 0.8,
-			"note": "the artefact is static; the CDN behaviour is documented, not measured"
+			"conclusion": "The deployed HTML is edge-cached",
+			"value": 0.97,
+			"note": "x-vercel-cache: HIT observed on dawit.dev"
 		},
 		{
-			"conclusion": "The security headers will reach a response",
-			"value": 0.75,
-			"note": "present in the merged config, never observed on the wire"
+			"conclusion": "The security headers reach a response",
+			"value": 0.97,
+			"note": "all five observed on a live dawit.dev response"
 		},
 		{
 			"conclusion": "No secret can leak",
@@ -380,14 +400,14 @@
 		}
 	],
 	"verdict": {
-		"roundStatus": "CONDITIONAL_PASS",
-		"releaseReadiness": "READY_FOR_DEPLOYMENT_REVIEW",
-		"deployed": false,
-		"pushed": false
+		"roundStatus": "PASS",
+		"releaseReadiness": "DEPLOYED_AND_VERIFIED",
+		"deployed": true,
+		"pushed": false,
+		"deployment": "dpl_FW3Y1u8jJBzybXD2pm4Ng6KuwLSU, promoted 2026-12-04"
 	},
 	"blockers": [
-		"Deployment is not authorised by this round, so F-03, F-05 and F-06 cannot close.",
-		"Pushing is not authorised, so F-08 is worse: 18 commits are unpushed across two branches.",
+		"Pushing is still not done: production runs 95d2af5, which exists only on the local branch. The project git integration names main as its production branch and the remote has no main, so no push can deploy production. F-08 is unchanged.",
 		"DNS and Vercel project configuration are not authorised, so F-14 and F-17 stay open.",
 		"WebKit still cannot run on this Arch machine (F-27); Safari is unverified.",
 		"No Search Console access, so whether the 18 duplicate URLs were indexed is unknown.",

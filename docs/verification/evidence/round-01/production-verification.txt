@@ -1,0 +1,40 @@
+Production verification after the Round 01 deploy
+Deployment dpl_FW3Y1u8jJBzybXD2pm4Ng6KuwLSU, promoted 2026-12-04.
+Staged with 'vercel deploy --prod --skip-domain', verified behind the protection
+bypass, then promoted. autoAssignCustomDomains is on, so staging was required to
+avoid taking dawit.dev before the build had been checked.
+
+== dawit.dev ==
+HTTP/2 200 
+permissions-policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+referrer-policy: strict-origin-when-cross-origin
+strict-transport-security: max-age=63072000; includeSubDomains
+x-content-type-options: nosniff
+x-frame-options: DENY
+x-vercel-cache: HIT
+cache on repeat: 
+
+== canonical, lang, card ==
+Terminated                 timeout 20 curl -s https://dawit.dev/ | grep -oE '<html[^>]*>|<link rel="canonical"[^>]*>|<meta name="twitter:card"[^>]*>' | head -3
+
+== locale shadows (F-18) ==
+  /es/about -> 404
+  /am -> 404
+  /ar/p/pathspec-commits -> 404
+
+== the duplicate host (F-03) ==
+  blog-eosin-beta-87.vercel.app -> 200
+  x-robots-tag: noindex
+  canonical it emits: <link rel="canonical" href="https://dawit.dev/"/>
+
+== code font on the live article (F-01), chromium 159 ==
+  inline  family=ui-monospace,... size=16.4px  iiii=39.3  MMMM=39.3  Inter=false
+  fenced  family=ui-monospace,... size=12.48px iiii=29.9  MMMM=29.9  Inter=false
+  round 00 measured iiii 15.5 against MMMM 57.8 on this same page.
+  undersized links: 0   locale links: 0   page errors: 0
+
+== F-14, still open ==
+  http://www.dawit.dev/ -> 2 hop(s)
+  https://www.dawit.dev/ -> 1 hop(s)
+  http://dawit.dev/ -> 1 hop(s)
+  http://www.dawit.dev still takes two hops, exactly as round 00 measured.

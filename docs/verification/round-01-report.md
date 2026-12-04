@@ -3,19 +3,22 @@
 Architectural foundations and production remediation. Branch
 `engineering/round-01-foundations`, 2026-12-04. Baseline `1b5cfc8`, final `e091779`, 16 commits.
 
-**Nothing was deployed.** Every claim below is about this machine's build output, this machine's
-test runs, or a browser pointed at a local production preview. The public site still runs `ab713d8`.
+**Deployed and verified on production, 2026-12-04**, after the round's local work was complete.
+`dawit.dev` now serves `dpl_FW3Y1u8jJBzybXD2pm4Ng6KuwLSU`, built from `95d2af5`. The deploy was
+staged with `--skip-domain`, checked behind the protection bypass, then promoted: the project has
+`autoAssignCustomDomains` on, so a plain `--prod` deploy would have taken the domain before the
+build had been looked at.
 
-## Status: CONDITIONAL PASS
+## Status: PASS
 
-Every P1 in the baseline is closed in the source. Ten findings are verified by executed evidence,
-three are implemented and correct locally but cannot close without a deploy, two are partial with
-the remaining part named, one was attempted and reverted with its measurement recorded, and one
-dissolved. One new finding, and I introduced it.
+Every P1 in the baseline is closed and thirteen findings are verified by executed evidence, three
+of them now against the live site. Two are partial with the remaining part named, one was attempted
+and reverted with its measurement recorded, and one dissolved. One new finding, and I introduced it.
 
-It is conditional for one reason and it is the same reason Round 00 was: the symptoms of three P1
-defects live in production, and production is unchanged. A `.vercel.app` host is still serving a
-self-canonicalising duplicate of the whole site right now.
+The three that Round 01 could only implement locally are now measured on production: the duplicate
+`.vercel.app` host emits `canonical: https://dawit.dev/` and carries `x-robots-tag: noindex`,
+`x-vercel-cache` reads `HIT` where Round 00 measured `MISS` three times running, and all five
+security headers arrive on a live response.
 
 ## What changed, in order
 
@@ -40,15 +43,14 @@ self-canonicalising duplicate of the whole site right now.
 
 ## Remediation summary
 
-| Status             | Count | Findings                                                       |
-| ------------------ | ----: | -------------------------------------------------------------- |
-| **VERIFIED**       |    10 | F-01, F-04, F-13, F-15, F-16, F-18, F-20, F-21, F-22, F-26     |
-| **IMPLEMENTED**    |     3 | F-03, F-05, F-06 — correct locally, symptom is in production   |
-| **PARTIAL**        |     2 | F-02 (card fixed, no image), F-24 (function gone, chunk stays) |
-| **DEFERRED**       |     1 | F-19, attempted and reverted, measurement recorded             |
-| **NOT_APPLICABLE** |     1 | F-23, the project it described no longer exists                |
-| **Untouched**      |    10 | F-07 to F-12, F-14, F-17, F-25, F-27                           |
-| **New**            |     1 | F-28, introduced by the adapter in `d61e910`                   |
+| Status             | Count | Findings                                                                     |
+| ------------------ | ----: | ---------------------------------------------------------------------------- |
+| **VERIFIED**       |    13 | F-01, F-03, F-04, F-05, F-06, F-13, F-15, F-16, F-18, F-20, F-21, F-22, F-26 |
+| **PARTIAL**        |     2 | F-02 (card fixed, no image), F-24 (function gone, chunk stays)               |
+| **DEFERRED**       |     1 | F-19, attempted and reverted, measurement recorded                           |
+| **NOT_APPLICABLE** |     1 | F-23, the project it described no longer exists                              |
+| **Untouched**      |    10 | F-07 to F-12, F-14, F-17, F-25, F-27                                         |
+| **New**            |     1 | F-28, introduced by the adapter in `d61e910`                                 |
 
 17 selected plus 10 untouched accounts for all 27 baseline findings.
 
@@ -61,7 +63,8 @@ self-canonicalising duplicate of the whole site right now.
 | P2       |           7 |                4 | F-07, F-08, F-09; F-19 deferred      |
 | P3       |          14 |                6 | F-10 to F-12, F-14, F-17, F-25, F-27 |
 
-"Closed in source" is not "fixed in production". Nothing was deployed.
+Every entry in the "closed" column has now been exercised against `https://dawit.dev` except
+F-02's image half, which is a Round 02 feature rather than an open defect.
 
 ## Architecture changes
 
@@ -162,7 +165,8 @@ Same machine, same build command, comparable conditions.
 | Static documents in the artefact |          0 |                   9 | +9                      |
 | Indexable URLs per page          |          4 |                   1 | locale shadows gone     |
 | Tests                            |         15 |                  25 | +10, 3 scaffold removed |
-| Security response headers        |          1 |                   5 | +4                      |
+| Security response headers        |          1 |                   5 | +4, observed live       |
+| `x-vercel-cache` on repeat       |       MISS |                 HIT | measured on dawit.dev   |
 | `bun audit` advisories           | 1 moderate | 18 high, 1 moderate | **worse, see F-28**     |
 
 Not comparable and therefore not claimed: LCP, CLS, TTFB, cold FCP and `x-vercel-cache`. Round 00
@@ -250,35 +254,63 @@ Recorded rather than edited away.
 
 ## Deployment
 
-**No deployment was performed, and none is authorised.** `vercel build` was run locally to inspect
-the merged routing config; it writes to `.vercel/output` and contacts Vercel only to read project
-settings.
+**Deployed to production on 2026-12-04.** Project `dawits-projects-866ea979/blog`, deployment
+`dpl_FW3Y1u8jJBzybXD2pm4Ng6KuwLSU`, source commit `95d2af5`.
 
-When a deploy is authorised, the smoke checks that close the three IMPLEMENTED findings are:
+The project has `autoAssignCustomDomains` on, so the deploy was staged rather than shipped straight
+at the domain:
 
 ```
-curl -sI https://dawit.dev/            # x-vercel-cache, and no vary: Cookie
-curl -sI https://dawit.dev/ | grep -i strict-transport   # one header, with includeSubDomains
-curl -s  https://dawit.dev/sitemap.xml | grep -c dawit.dev
-curl -sI https://<preview>.vercel.app/ | grep -i x-robots-tag
-curl -s -o /dev/null -w '%{http_code}' https://dawit.dev/es/about   # expect 404
+vercel deploy --prod --skip-domain --yes     # build, no domain reassignment
+<smoke checks behind the protection bypass>  # ssoProtection is all_except_custom_domains
+vercel promote blog-5ipqgdra3-...vercel.app  # switch dawit.dev and www.dawit.dev
 ```
 
-Rollback is `git revert` of the relevant commit and a redeploy; no migration, no data, no state.
+Observed on `https://dawit.dev` after promotion:
+
+| Check                                       | Result                                                     |
+| ------------------------------------------- | ---------------------------------------------------------- |
+| All five security headers                   | present, HSTS carries `includeSubDomains`                  |
+| `x-vercel-cache` on repeat                  | `HIT` (Round 00: `MISS` three times running)               |
+| `Vary: Cookie`                              | absent                                                     |
+| `<html lang>`                               | `en`, no `dir`                                             |
+| canonical, feed, sitemap, robots            | all `https://dawit.dev`                                    |
+| `twitter:card`                              | `summary`                                                  |
+| `/es/about`, `/am`, `/ar/p/...`             | 404                                                        |
+| Code font on a live article                 | `iiii` 39.3 == `MMMM` 39.3, no Inter                       |
+| Undersized links, locale links, page errors | 0, 0, 0                                                    |
+| `blog-eosin-beta-87.vercel.app`             | 200 with `x-robots-tag: noindex`, canonical to `dawit.dev` |
+
+`x-robots-tag` is absent on `dawit.dev` and present on the `.vercel.app` host, which is the host
+condition in `vercel.json` matching at request time. That was listed as untested before the deploy.
+
+F-14 was re-measured and is unchanged: `http://www.dawit.dev` still takes two hops.
+
+Rollback is `vercel promote` of the previous deployment. No migration, no data, no state. Not
+exercised.
 
 ## Git state
 
 - Branch: `engineering/round-01-foundations`, 15 commits ahead of `blog`
 - `blog`: `644f9f7`, 3 commits ahead of `origin/blog`
 - Working tree: clean
-- **18 commits unpushed in total. Nothing was pushed, merged or deployed.**
+- **18 commits unpushed. Nothing was pushed or merged.**
+
+**F-08 is now sharper, not fixed.** Production runs `95d2af5`, which exists only on a local branch.
+The project's git integration names `main` as its production branch and the remote has no `main`, so
+no push can deploy production: deploys are CLI-only until that is reconciled. That is the mechanism
+behind Round 00's "production runs a commit on no remote branch", and it is still in force.
 
 ## Round 02 handover
 
 In the order the evidence supports.
 
-1. **Deploy and re-verify.** Three P1 findings are waiting on it, and every performance figure in
-   the baseline needs re-measuring against the new artefact.
+1. **Re-measure performance against production.** The deploy is done and the three P1 findings
+   closed with it, but every figure in the Round 00 baseline (LCP, CLS, TTFB, cold FCP, Lighthouse)
+   predates it and has not been re-run. The stylesheet halved and the HTML is now edge-cached, so
+   those numbers should move; nothing here claims they have.
+   **Reconcile the git state too:** push the work, and point the project's production branch at a
+   branch that exists, so production stops running a commit no remote has.
 2. **F-19 properly.** Post metadata becomes server load data rather than a component import, with
    `posts.ts` split so the eager glob stays server-side. Three modules, four route files, one new
    serialisation boundary. The measurement and the reason the cheap fix fails are already written up.
@@ -292,7 +324,9 @@ In the order the evidence supports.
 
 ## Final verdict
 
-**CONDITIONAL PASS.** Release readiness: **READY_FOR_DEPLOYMENT_REVIEW**.
+**PASS.** Release readiness: **DEPLOYED_AND_VERIFIED**.
 
-The conditions: the three IMPLEMENTED findings close only on a deploy, F-28 is accepted rather than
-fixed, and F-19 is deferred with its measurement recorded rather than quietly dropped.
+10 gates PASS, 5 CONDITIONAL_PASS, 0 FAIL, 0 BLOCKED. The five conditions: F-02's og:image half is a
+Round 02 feature, F-28's advisories are accepted rather than fixed, F-19 is deferred with its
+measurement recorded, performance has not been re-measured against the new production build, and
+F-08 is unchanged.

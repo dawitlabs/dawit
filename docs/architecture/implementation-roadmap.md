@@ -3,10 +3,10 @@
 Derived from the Round 00 baseline, 2026-12-04. Ordered by value per unit of effort, not by the
 order the directive lists its sections.
 
-**Round 01 is implemented and verified locally, 2026-12-04.** Its results are in
+**Round 01 is implemented, verified and deployed, 2026-12-04.** Its results are in
 `docs/verification/round-01-report.md` and `round-01-ledger.json`; the per-item outcomes are marked
-below. Nothing was deployed, so the three findings whose symptoms live in production are closed in
-source only. Rounds 02 onward are still unimplemented.
+below. It is live on `dawit.dev` as `dpl_FW3Y1u8jJBzybXD2pm4Ng6KuwLSU`, so the three findings whose
+symptoms lived in production are now verified there too. Rounds 02 onward are still unimplemented.
 
 ## Round 01: correctness and the defects that are visible to a reader — DONE
 
@@ -74,9 +74,10 @@ Two further items change priority on the evidence:
 
 ## Round 02: deploy, then the ones that need a decision
 
-**First: deploy and re-verify.** F-03, F-05 and F-06 are implemented and cannot close without it,
-and every performance figure in the Round 00 baseline needs re-measuring against the new artefact.
-The smoke checks are listed in `docs/verification/round-01-report.md`.
+**First: re-measure performance against production.** The deploy is done, but every figure in the
+Round 00 baseline (LCP, CLS, TTFB, cold FCP, Lighthouse) predates it. Also reconcile the git state:
+production runs a commit no remote has, and the project's git integration points at a `main` branch
+that does not exist, so no push can deploy production.
 
 **Second: F-19 properly**, as described above. Three modules, four route files, one new
 serialisation boundary.
