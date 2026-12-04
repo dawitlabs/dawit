@@ -63,7 +63,9 @@ export default defineConfig({
 
 			adapter: adapter(),
 			paths: { origin: site.origin },
-			experimental: { remoteFunctions: true, forkPreloads: true }
+			// remoteFunctions stays off until one is written: it emits a whole extra
+			// serverless function and a 54 kB server entry for zero remote functions
+			experimental: { forkPreloads: true }
 		})
 	],
 	test: {

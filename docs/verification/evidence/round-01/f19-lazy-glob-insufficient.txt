@@ -1,0 +1,47 @@
+# F-19: the lazy glob alone does not separate post bodies
+
+Attempted in Round 01 and reverted. Recorded because the finding's own remediation
+note ("make the glob lazy with eager: false, resolving the single component in
++page.ts") turns out to be insufficient, and because the roadmap's claim that
+"prerendering hides it for readers" is wrong.
+
+## What was built
+posts.ts split into three globs: eager import: 'metadata', eager import:
+'plugin_data', and a lazy glob for the bodies. The body resolved in
+p/[slug]/+page.ts and arrived as load data. svelte-check exit 0, build exit 0.
+
+## What was measured
+shared body chunk            14752 bytes raw, 5185 bytes gzip
+statically imported by       app.js, node 2 (/), node 4 (/p/[slug])
+referenced in / HTML         yes
+
+All four post bodies still share ONE chunk, and that chunk is still in the
+initial graph of the home page. Probe strings, one unique to each post, all
+resolve to the same file:
+  ses-sendrawemail           "SendRawEmail" -> CE3ixLOl.js 
+  never-move-a-virtualenv    "203/EXEC" -> CE3ixLOl.js 
+  the-quota-you-disabled     "86,400" -> CE3ixLOl.js 
+
+## Why
+Two reasons, and the lazy glob addresses neither.
+
+1. The eager metadata globs still statically import all four .svx modules.
+   Rollup's default moduleSideEffects is true, so it will not drop the compiled
+   component from a module whose metadata export is used. The body rides along.
+2. posts.ts is one module mixing the eager content glob with formatPostDate,
+   which PostList needs in the browser. Any client route that imports anything
+   from posts.ts pulls the whole glob in.
+
+## The actual fix, and why it is not a Round 01 patch
+Post metadata has to stop being a component import and become load data: a
+server load for the index and for the article, serialised as JSON into the
+prerendered HTML, with posts.ts split so the eager glob lives server-side and
+the client keeps only the lazy body glob and the date helper. That is three
+modules, four route files and a new serialisation boundary, which is Round 02's
+content-index work (directive section 43), not a one-line glob change.
+
+## Correction to the roadmap
+"Prerendering hides it for readers" is false. Prerendering makes the document
+static; it does not change the client bundle. The prerendered index.html still
+references the body chunk, so a reader on the home page still downloads every
+post. F-19 is undiminished by the prerender work in this round.
