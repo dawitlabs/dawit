@@ -30,6 +30,8 @@
 	<meta name="twitter:card" content="summary" />
 </svelte:head>
 
+<a class="skip-link" href="#content">Skip to the writing</a>
+
 <div class="flex min-h-screen flex-col">
 	<header class="pt-16 text-center">
 		<div class="mx-auto max-w-[640px] px-7">
@@ -42,17 +44,22 @@
 		</div>
 	</header>
 
-	{@render children()}
+	<!-- the layout owns the landmark so every route has exactly one, and the skip link one target -->
+	<main id="content" tabindex="-1">
+		{@render children()}
+	</main>
 
 	<footer class="mt-auto border-t border-rule py-8 pb-16">
-		<div class="mx-auto flex max-w-[760px] flex-wrap gap-6 px-7 font-ui text-meta text-ink-faint">
+		<div class="mx-auto flex max-w-[640px] flex-wrap gap-6 px-7 font-ui text-meta text-ink-faint">
 			<span>{site.author}</span>
-			<a href={resolve('/about')} class="-my-1 inline-block py-1 no-underline hover:underline">
-				About
-			</a>
-			<a href={resolve('/rss.xml')} class="-my-1 inline-block py-1 no-underline hover:underline">
-				RSS
-			</a>
+			<nav aria-label="Site" class="flex flex-wrap gap-6">
+				<a href={resolve('/about')} class="-my-1 inline-block py-1 no-underline hover:underline">
+					About
+				</a>
+				<a href={resolve('/rss.xml')} class="-my-1 inline-block py-1 no-underline hover:underline">
+					RSS
+				</a>
+			</nav>
 		</div>
 	</footer>
 </div>

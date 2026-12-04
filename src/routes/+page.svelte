@@ -13,28 +13,26 @@
 	<meta property="og:description" content={site.description} />
 </svelte:head>
 
-<main>
-	<div class="mx-auto max-w-[640px] px-7 pt-6 text-center">
-		<h1 class="text-display">
-			I write down what broke, <em class="italic">so the next session</em> does not pay for it twice.
-		</h1>
-		<p class="mt-6 text-lede text-ink-muted">{site.promise}</p>
-		<p class="mt-3.5 text-small text-ink-faint italic">{site.cadence}</p>
-	</div>
+<div class="mx-auto max-w-[640px] px-7 pt-6 text-center">
+	<h1 class="text-display">
+		I write down what broke, <em class="italic">so the next session</em> does not pay for it twice.
+	</h1>
+	<p class="mt-6 text-lede text-ink-muted">{site.promise}</p>
+	<p class="mt-3.5 text-small text-ink-faint italic">{site.cadence}</p>
+</div>
 
-	<div class="mx-auto mt-10 max-w-[430px] px-7 text-center">
-		<a
-			href={resolve('/rss.xml')}
-			class="-my-1 inline-block py-1 font-ui text-meta underline underline-offset-4"
-		>
-			Follow by RSS
-		</a>
-	</div>
+<div class="mx-auto mt-10 max-w-[430px] px-7 text-center">
+	<a
+		href={resolve('/rss.xml')}
+		class="-my-1 inline-block py-1 font-ui text-meta underline underline-offset-4"
+	>
+		Follow by RSS
+	</a>
+</div>
 
-	<hr class="mx-auto my-19 w-30 border-t border-rule" />
+<hr class="mx-auto my-19 w-30 border-t border-rule" />
 
-	<section class="mx-auto max-w-[640px] px-7 pb-5">
-		<h2 class="font-ui text-label font-medium text-ink-faint uppercase">Writing</h2>
-		<PostList {posts} />
-	</section>
-</main>
+<section class="mx-auto max-w-[640px] px-7 pb-5">
+	<h2 class="font-ui text-label font-medium text-ink-faint uppercase">Writing</h2>
+	<PostList {posts} />
+</section>

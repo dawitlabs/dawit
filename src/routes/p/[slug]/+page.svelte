@@ -36,36 +36,34 @@
 	{@html `<script type="application/ld+json">${articleLd}</script>`}
 </svelte:head>
 
-<main>
-	<article class="pt-14">
-		<header class="mx-auto max-w-[640px] px-7 text-center">
-			<p class="font-ui text-label font-medium text-ink-faint uppercase">{data.post.tag}</p>
-			<h1 class="mt-5 text-headline">{data.post.title}</h1>
-			<p class="mt-5 text-lede text-ink-muted italic">{data.post.summary}</p>
-			<p class="mt-7 font-ui text-meta text-ink-faint">
-				{site.author} · {formatPostDate(data.post.date)} · {data.post.minutes} min
+<article class="pt-14">
+	<header class="mx-auto max-w-[640px] px-7 text-center">
+		<p class="font-ui text-label font-medium text-ink-faint uppercase">{data.post.tag}</p>
+		<h1 class="mt-5 text-headline">{data.post.title}</h1>
+		<p class="mt-5 text-lede text-ink-muted italic">{data.post.summary}</p>
+		<p class="mt-7 font-ui text-meta text-ink-faint">
+			{site.author} · {formatPostDate(data.post.date)} · {data.post.minutes} min
+		</p>
+	</header>
+
+	<div class="reading dropcap mx-auto mt-13 max-w-[640px] px-7">
+		{#if Post}
+			<Post />
+		{/if}
+	</div>
+
+	<p class="mt-14 text-center text-ink-faint">※</p>
+
+	<section class="mt-16 border-t border-rule py-11">
+		<div class="mx-auto max-w-[640px] px-7 text-center">
+			<p class="font-ui text-meta">
+				<a
+					class="-my-1 inline-block py-1 text-ink-faint no-underline hover:underline"
+					href={resolve('/')}
+				>
+					Everything else written
+				</a>
 			</p>
-		</header>
-
-		<div class="reading dropcap mx-auto mt-13 max-w-[640px] px-7">
-			{#if Post}
-				<Post />
-			{/if}
 		</div>
-
-		<p class="mt-14 text-center text-ink-faint">※</p>
-
-		<section class="mt-16 border-t border-rule py-11">
-			<div class="mx-auto max-w-[640px] px-7 text-center">
-				<p class="font-ui text-meta">
-					<a
-						class="-my-1 inline-block py-1 text-ink-faint no-underline hover:underline"
-						href={resolve('/')}
-					>
-						Everything else written
-					</a>
-				</p>
-			</div>
-		</section>
-	</article>
-</main>
+	</section>
+</article>

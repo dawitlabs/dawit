@@ -19,18 +19,16 @@
 	<meta name="robots" content="noindex" />
 </svelte:head>
 
-<main>
-	<div class="mx-auto max-w-[640px] px-7 pt-14 pb-20 text-center">
-		<p class="font-ui text-label font-medium text-ink-faint uppercase">{page.status}</p>
-		<h1 class="mt-5 text-headline">{heading}</h1>
-		<p class="mt-5 text-lede text-ink-muted italic">{detail}</p>
-		<p class="mt-9 font-ui text-meta">
-			<a
-				class="-my-1 inline-block py-1 text-ink-faint no-underline hover:underline"
-				href={resolve('/')}
-			>
-				Everything written so far
-			</a>
-		</p>
-	</div>
-</main>
+<div class="mx-auto max-w-[640px] px-7 pt-14 pb-20 text-center">
+	<p class="font-ui text-label font-medium text-ink-faint uppercase">{page.status}</p>
+	<h1 class="mt-5 text-headline">{heading}</h1>
+	<p class="mt-5 text-lede text-ink-muted italic">{detail}</p>
+	<p class="mt-9 font-ui text-meta">
+		<a
+			class="-my-1 inline-block py-1 text-ink-faint no-underline hover:underline"
+			href={resolve('/')}
+		>
+			Everything written so far
+		</a>
+	</p>
+</div>
