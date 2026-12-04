@@ -498,3 +498,59 @@ because it now names components from two folders.
 | xterm.js                            | a terminal emulator for a transcript that is already text. `shellsession` tokenises the prompt and the output, which is the whole look |
 | Twoslash                            | available as an optional peer of mdsvex and worth enabling the day a post carries TypeScript worth hovering. Nothing here does yet     |
 | Geist Mono                          | the decision above about the third webfont still holds: code sets in the reader's own monospace                                        |
+
+## Round 06: searching the writing
+
+Pagefind indexes the built site, and Bits UI gives the dialog its behaviour. Both were named in the
+brief, and for a publication of four articles that is already prerendered they are the only two
+pieces that are not written here.
+
+### Why an index built from the pages, not a search engine
+
+Meilisearch, Typesense and Orama all want a service or a bundle of the whole corpus. Pagefind reads
+the HTML that the build has already written and emits a fragment per page, which the reader's
+browser fetches a piece at a time. Nothing runs on a server, nothing is configured, and the index
+cannot drift from the pages, because it is made from them.
+
+`pagefind --site .vercel/output/static` runs after `vite build`, against the artifact that Vercel
+deploys. The same output is copied into `.svelte-kit/output/client/` so that `vite preview`, which
+the whole test suite runs against, serves the index the deployment will serve.
+
+### What the index covers
+
+`data-pagefind-body` on the article and on the about page. With one such element anywhere on the
+site, nothing without it is indexed, so the masthead, the footer and the related links at the foot
+of an article are out of every result without a single exclusion.
+
+The tag carries `data-pagefind-filter`, the summary and the date carry `data-pagefind-meta`, and
+the article carries `data-pagefind-sort` with its ISO date. The index page is not indexed: it is a
+list of links to pages that already are.
+
+### What the reader sees before they type
+
+`search(null, { sort: { date: 'desc' } })` asks the index for everything it holds, newest first,
+which makes the empty state the archive rather than an instruction. The excerpt a result carries
+without a query is the opening of the page, which for an article is its own title again, so the
+summary is shown instead. With a query the excerpt is the indexer's own: the match, in context,
+with the words that matched marked.
+
+A page with no date carries no sort key and so is absent from that first list, which is why About
+appears when its words match and not before.
+
+### Where it lives
+
+Below the RSS link on the index page, as a field the width of that column, and nowhere else. The
+dialog, the component library it is built with and the index itself are all fetched on the first
+open: a reader who never searches downloads none of it, and the gate in `search.e2e.ts` holds that.
+
+### What was not added, and why
+
+| Not added                             | Why                                                                                                                             |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Fuse.js, MiniSearch, FlexSearch, Lunr | they index in the browser, which means shipping the corpus to every reader to search four articles                              |
+| Meilisearch, Typesense, Orama Cloud   | a service, its keys and its sync, for a site that has no server at all                                                          |
+| Tantivy, Quickwit                     | log-scale engines; the whole corpus here is 550 indexed words                                                                   |
+| Pagefind's own UI bundle              | it brings its own stylesheet and its own look. The index is the part worth having                                               |
+| Filters in the dialog                 | the tag is indexed and filterable, but four articles across four tags makes a filter a second way to say the same thing         |
+| Recent searches in localStorage       | storage, a clear control and a privacy line in exchange for retyping one word                                                   |
+| A `?q=` parameter and a search page   | the dialog answers in single-digit milliseconds; a shareable search URL for a four-article archive is a link to a list of links |

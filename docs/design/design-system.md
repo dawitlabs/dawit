@@ -178,19 +178,21 @@ today and bounds whatever Round 03 adds. Asserted by test.
 
 ## Components
 
-| Component         | Where                                       | Notes                                                                 |
-| ----------------- | ------------------------------------------- | --------------------------------------------------------------------- |
-| `PostList`        | `src/lib/components/PostList.svelte`        | the only reusable component. Has an empty state                       |
-| Media             | `src/lib/media/`                            | image, gallery, comparison, video, audio. Round 04                    |
-| Code              | `src/lib/code/`                             | the `pre` every fence renders through, with its copy button. Round 04 |
-| Skip link         | `.skip-link` in `src/routes/+layout.svelte` | off screen until focused, 137 by 39 when it is                        |
-| Code block + copy | `@mdsvex/plugin-code-blocks`, restyled      | see below                                                             |
-| Article header    | `src/routes/p/[slug]/+page.svelte`          | label, title, lede, byline                                            |
-| Prose             | `.reading` in `src/routes/layout.css`       | styles markdown output, not components                                |
+| Component         | Where                                       | Notes                                                                        |
+| ----------------- | ------------------------------------------- | ---------------------------------------------------------------------------- |
+| `PostList`        | `src/lib/components/PostList.svelte`        | the only reusable component. Has an empty state                              |
+| Media             | `src/lib/media/`                            | image, gallery, comparison, video, audio. Round 04                           |
+| Code              | `src/lib/code/`                             | the `pre` every fence renders through, with its copy button. Round 04        |
+| Skip link         | `.skip-link` in `src/routes/+layout.svelte` | off screen until focused, 137 by 39 when it is                               |
+| Code block + copy | `@mdsvex/plugin-code-blocks`, restyled      | see below                                                                    |
+| Article header    | `src/routes/p/[slug]/+page.svelte`          | label, title, lede, byline                                                   |
+| Search            | `src/lib/search/`                           | field, dialog, command list. Bits UI behaviour, this system's skin. Round 06 |
+| Prose             | `.reading` in `src/routes/layout.css`       | styles markdown output, not components                                       |
 
-No button, input, select, switch, tooltip, dialog, drawer, popover, tabs, breadcrumb, pagination or
-command palette. The site has one control and no forms. Building the rest would be inventory, not
-design.
+One button, one input, one dialog, and no forms. Round 06 added the search field, the dialog it
+opens and the list inside it; everything else, from select and switch to tabs, breadcrumb and
+pagination, is still absent, because nothing on the site needs it. Building the rest would be
+inventory, not design.
 
 ### The code block is borrowed, and now adopted
 
@@ -250,6 +252,28 @@ every word a fence understands.
 Every colour in that table is measured against the panel by the contrast gate, in both themes, on
 every run.
 
+## Search
+
+Round 06. A field below the RSS link opens a dialog over the page; it is the only overlay on the
+site, and the only place where a surface sits above the paper.
+
+| Role           | Value                                                                             |
+| -------------- | --------------------------------------------------------------------------------- |
+| Field          | full width of its column, `--color-rule` border, `--radius-control`, ink-faint    |
+| Field, hovered | ink, and the border to `--color-ink-faint`                                        |
+| Key hint       | the reader's own modifier, named after mount, hidden on a coarse pointer          |
+| Overlay        | 32% `--color-ink`, no blur                                                        |
+| Panel          | `--color-paper`, one hairline border, no radius and no shadow, 34rem at 12vh      |
+| Input          | Inter at 1rem, placeholder in ink-faint, no focus ring of its own                 |
+| Result title   | the serif at 1.0625rem, ink                                                       |
+| Result tag     | the label role, uppercase, ink-muted, right of the title                          |
+| Result excerpt | Inter at `--text-meta`, ink-muted, the matched words on `--color-selection`       |
+| Selected       | `--color-surface`, the same inset the code panel uses                             |
+| Note           | searching, nothing matched, and the index missing: all three in ink-faint at meta |
+
+The panel has no shadow because nothing else on the site has one. It is told apart from the page
+by the overlay beneath it and by its own hairline, which is how every other edge here is drawn.
+
 ## Accessibility
 
 Target is WCAG 2.2 AA. What is asserted on every run, per theme, per route:
@@ -287,26 +311,26 @@ For anyone changing the look:
 
 ## Deliberately absent
 
-| Not built                       | Why                                                                                                                                                      |
-| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Primitive colour ramp           | Eight roles, two themes, zero chroma. A ramp underneath would be indirection for sixteen values                                                          |
-| Accent, success, warning, error | Nothing on the site has a state to report                                                                                                                |
-| Icon system                     | There are no icons                                                                                                                                       |
-| Elevation and shadow scale      | One inset surface, no overlays                                                                                                                           |
-| Component library               | One control, no forms. See the component table                                                                                                           |
-| Full bleed and wide media       | One column, one width, on every route. A wide diagram is read by opening it, which the lightbox does                                                     |
-| Theme toggle and engine         | `prefers-color-scheme` answers it with no JavaScript                                                                                                     |
-| Spacing scale of our own        | Tailwind's step was never the problem                                                                                                                    |
-| Design laboratory route         | Storybook is installed and already renders `PostList`                                                                                                    |
-| Token build pipeline            | Sixteen values in one file                                                                                                                               |
-| Screenshot regression suite     | Fonts load from Google, so a pixel baseline is network-dependent. Self-hosting is Round 03; the assertions above cover what a baseline would have caught |
+| Not built                       | Why                                                                                                                                                                     |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Primitive colour ramp           | Eight roles, two themes, zero chroma. A ramp underneath would be indirection for sixteen values                                                                         |
+| Accent, success, warning, error | Nothing on the site has a state to report                                                                                                                               |
+| Icon system                     | Three inline SVGs: clipboard, check, cross for copying, and a magnifier for search. A family would be 200 unused files                                                  |
+| Elevation and shadow scale      | One inset surface, no overlays                                                                                                                                          |
+| Component library of our own    | Bits UI supplies the dialog's and the command list's behaviour, styled entirely from these tokens. Wrapping it in house components would add a layer with nothing in it |
+| Full bleed and wide media       | One column, one width, on every route. A wide diagram is read by opening it, which the lightbox does                                                                    |
+| Theme toggle and engine         | `prefers-color-scheme` answers it with no JavaScript                                                                                                                    |
+| Spacing scale of our own        | Tailwind's step was never the problem                                                                                                                                   |
+| Design laboratory route         | Storybook is installed and already renders `PostList`                                                                                                                   |
+| Token build pipeline            | Sixteen values in one file                                                                                                                                              |
+| Screenshot regression suite     | Fonts load from Google, so a pixel baseline is network-dependent. Self-hosting is Round 03; the assertions above cover what a baseline would have caught                |
 
 ## Open
 
-| Item                | Note                                                                                                                                    |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| Self-hosted fonts   | Four render-blocking requests to Google, and a visitor IP leak. Blocks both a strict CSP and deterministic screenshot testing. Round 03 |
-| `og:image`          | F-02's remaining half. A design asset, still unmade                                                                                     |
-| Syntax highlighting | The one fenced block on the site carries no language, so there is nothing to colour yet                                                 |
-| Screen reader pass  | None available in this environment                                                                                                      |
-| Contrast headroom   | 5% on the faint roles, now guarded by a test rather than by care                                                                        |
+| Item               | Note                                                                                                                                    |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Self-hosted fonts  | Four render-blocking requests to Google, and a visitor IP leak. Blocks both a strict CSP and deterministic screenshot testing. Round 03 |
+| `og:image`         | F-02's remaining half. A design asset, still unmade                                                                                     |
+| Typo tolerance     | The index matches prefixes and stems, not transpositions. Adding it means an engine this site does not run                              |
+| Screen reader pass | None available in this environment                                                                                                      |
+| Contrast headroom  | 5% on the faint roles, now guarded by a test rather than by care                                                                        |

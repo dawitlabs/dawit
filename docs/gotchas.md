@@ -306,3 +306,53 @@ use, so there is no browser project for the runner to start.
 
 Running stories as tests needs that dependency and a second test project. The stories themselves
 type-check and render in Storybook; it is only the CLI runner that has nothing to start.
+
+## `vite preview` does not serve what the adapter wrote
+
+The Vercel adapter writes the deployable site to `.vercel/output/static`, which is where Pagefind
+must index. `vite preview` serves `.svelte-kit/output` instead, so an index written only into the
+adapter's output answers 404 under preview and under every Playwright test.
+
+The build therefore indexes the deployed artifact and copies the result into
+`.svelte-kit/output/client/`. Both paths are in the `build` script; changing one without the other
+breaks either production or the tests, and the test is the one that tells you.
+
+## The indexer's urls end in `.html`
+
+Pagefind reads files from disk, so it returns `/p/never-move-a-virtualenv.html` while the site's
+own route is `/p/never-move-a-virtualenv`. `toRoute()` in `src/lib/search/pagefind.ts` drops the
+extension; linking to the raw value works but puts a second url for every article into the wild.
+
+## Pagefind matches prefixes and stems, not typos
+
+`typescrpt` returns nothing. The index is built on stems and prefixes, so `deploy` finds
+`deployed` and `deploys`, but a transposed letter finds nothing at all. Typo tolerance is a
+property of the engines this project chose not to run, and no amount of configuration adds it here.
+
+## The index module cannot be imported by name
+
+`import('/pagefind/pagefind.js')` fails the build: vite resolves a literal path at build time and
+the file does not exist until after the build. The import has to go through a variable, with
+`/* @vite-ignore */`, which is why `INDEX_URL` exists.
+
+## `let state = $state(...)` does not compile
+
+`svelte-check` answers "Block-scoped variable '$state' used before its declaration" and two more
+errors from the same line. A variable named `state` shadows the rune inside its own initialiser.
+The dialog's variable is called `status`.
+
+## Bits UI gives the input its combobox role but no `aria-controls`
+
+`Command.Input` renders `role="combobox"` with `aria-autocomplete` and `aria-activedescendant`,
+and `Command.List` renders `role="listbox"`, but nothing points the one at the other. ARIA requires
+it, and axe fails the dialog with a critical `aria-required-attr`.
+
+The dialog gives the list an `id` of its own and names it from the input. Any other Bits UI
+component used here is worth running axe against before it is trusted.
+
+## Faint ink does not survive a surface
+
+`--color-ink-faint` is tuned against the paper, where it measures 4.74. On `--color-surface`, which
+is what a selected row and a code panel carry, it drops to 4.08 and fails AA. Code blocks solved it
+with `--tok-faint`; the search dialog uses `--color-ink-muted` for the one role that sits on a
+selected row. Any new text on a surface needs measuring, not assuming.
