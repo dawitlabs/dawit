@@ -210,6 +210,37 @@
 	--code-block-radius: 0;
 }
 
+/*
+ * The plugin floats the copy button over the first line of code. A shell command is usually wider
+ * than the panel on a phone, so at 390px the button covered the command it was offering to copy.
+ * Taking it out of the overlay turns the actions row into a toolbar above the code, which is where
+ * it already sits in the DOM.
+ */
+.code-block-body {
+	background: var(--color-surface);
+}
+
+.code-block-actions {
+	position: static;
+	justify-content: flex-end;
+	padding: 0.55rem 0.6rem 0;
+}
+
+.code-block-body > pre {
+	padding-top: 0.75rem;
+}
+
+/*
+ * Forced colours flatten every background, so the code panel loses the surface that separates it
+ * from the prose. The text stays legible and the copy button keeps its border; this gives the
+ * panel back the one structural cue the design was using a background for.
+ */
+@media (forced-colors: active) {
+	.code-block-body {
+		border: 1px solid CanvasText;
+	}
+}
+
 .code-block-copy,
 .code-block-status {
 	background: var(--color-paper);
