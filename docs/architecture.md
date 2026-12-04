@@ -8,7 +8,7 @@ Verdicts: **in place** (working, with a path), **partial** (exists, incomplete),
 (waiting on something), **gap** (missing and worth fixing), **not needed** (no input it could act
 on at this size).
 
-Last reviewed 2026-12-03 against 4 published posts, no deployment, no database.
+Last reviewed 2026-12-04 against 4 published posts, no deployment, no database.
 
 ## 1. Building blocks
 
@@ -61,7 +61,7 @@ builds a second one.
 | Component System                                        | partial           | Storybook 11 with one real component                                |
 | Observability System                                    | partial           | `/health` only; no error tracking                                   |
 | Migration System                                        | installed, unused | Drizzle, with no database to migrate                                |
-| Backup System                                           | gap               | see Versioning                                                      |
+| Backup System                                           | partial           | git history only; no remote, so one disk is still one copy          |
 | Permission, Event, Notification, Feature Flag, Feedback | not needed        | no users, no modules to decouple                                    |
 
 ## 4. Gateways
@@ -102,27 +102,53 @@ The most relevant section, and mostly already satisfied by the framework.
 
 ## 7. Disciplines
 
-| Discipline                                                                | Verdict    | Where                                                              |
-| ------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------ |
-| Architecture Decision Records                                             | in place   | `docs/decisions.md` and this file                                  |
-| Data Governance                                                           | in place   | GPC and DNT honoured; no registry parameter holds identifying data |
-| Regression Testing                                                        | partial    | 12 unit tests, 1 e2e; Storybook story tests cannot start           |
-| Performance Budgets                                                       | gap        | the build already prints chunk sizes; nothing asserts them         |
-| Disaster Recovery                                                         | gap        | see Versioning                                                     |
-| RFCs, API Contracts, SLOs, Threat Modeling, Chaos, Load, Contract testing | not needed | solo project, no consumers, no traffic                             |
+| Discipline                                                                | Verdict    | Where                                                                     |
+| ------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------- |
+| Architecture Decision Records                                             | in place   | `docs/decisions.md` and this file                                         |
+| Data Governance                                                           | in place   | GPC and DNT honoured; no registry parameter holds identifying data        |
+| Regression Testing                                                        | partial    | 13 unit tests pass; browser project blocked, Storybook tests cannot start |
+| Performance Budgets                                                       | gap        | the build already prints chunk sizes; nothing asserts them                |
+| Disaster Recovery                                                         | partial    | recoverable to the last commit; nothing off this machine                  |
+| RFCs, API Contracts, SLOs, Threat Modeling, Chaos, Load, Contract testing | not needed | solo project, no consumers, no traffic                                    |
 
-## The one real gap
+## What closed on 2026-12-04
 
-**This directory is not a git repository.** `git rev-parse` fails.
+**The repository now exists.** `git init`, identity set to `dawitlabs <dawitworkujima@gmail.com>`,
+five commits, `.env` confirmed ignored before the first one. Versioning is in place; Backup and
+Disaster Recovery move to partial, because a local repository with no remote is still a single
+disk.
 
-That single fact is why Versioning, Backup System, Publishing pipeline and Disaster Recovery are
-all missing, and it is the cheapest fix in this entire catalogue:
+Three defects were found and fixed in the same pass:
 
-```sh
-git init && git add -A && git commit -m "feat: editorial blog with URL parameter engine"
-```
+1. **The prose in three of the four posts was mechanically broken.** Every possessive `X's` had
+   been flattened to `X is`: "somebody else is unfinished work", "the provider is own limit", "the
+   file is working tree content", "in a virtualenv is `bin/`". Seven sites across three files, one
+   of them the `pathspec-commits` frontmatter summary, which renders on the index, in the post
+   lede, in the RSS description, in the meta description and in the JSON-LD. Zero apostrophes
+   existed in any post body; the four straight quotes per file were the frontmatter dates. Fixed,
+   and `ses-sendrawemail` was undamaged.
 
-`.gitignore` already excludes `.env` and keeps `.env.example`, so the first commit is safe to make.
-Four capabilities from four different sections of the catalogue resolve in one command. A
-deployment pipeline and security scanning then become possible, because both need a repository to
-run against.
+2. **`--color-ink-faint` failed WCAG 2.2 AA.** `oklch(19% 0 0 / 0.45)` over `--color-paper` is
+   `#939393` on `#fafafa`, which measures 2.97:1, below both the 4.5:1 body threshold and the
+   3:1 large-text one. It carried all eleven small-text usages on the site. Raised to `0.6`
+   (4.76:1). Recorded in `decisions.md` with the arithmetic.
+
+3. **`bun run lint` exited 1 on a clean checkout.** Prettier failed on 35 files, which
+   short-circuited the `&&` and hid 17 ESLint errors underneath: nine `no-navigation-without-resolve`,
+   a floating `replaceState` promise, an unexplained `{@html}`, a `no-control-regex`, two
+   `.storybook` parsing errors and three dead symbols. All cleared. Both gates now exit 0:
+   `svelte-check` reports 0 errors across 1944 files.
+
+## The gaps that remain, in order
+
+| Gap                                     | Why it matters                                                                                                                                                                                                                 | Cost                   |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------- |
+| No git remote                           | one disk is one copy; nothing survives this machine                                                                                                                                                                            | minutes                |
+| No deployment                           | the site has never been served to anyone                                                                                                                                                                                       | hours                  |
+| Browser test project cannot run         | `chromium_headless_shell` is not downloaded, so component tests and the one e2e test are unverifiable                                                                                                                          | one ~130 MB download   |
+| No dark theme                           | `theme` is in the URL registry and in the brief, and nothing reads it                                                                                                                                                          | half a day             |
+| Presentation parameters are inert       | `decisions.md` claims `lang`, `theme`, `view`, `mode` and `highlight` "change what renders"; nothing reads any of them                                                                                                         | varies by parameter    |
+| Scaffold still on disk                  | `src/stories/*` (Storybook's own template), `src/lib/vitest-examples/*`, `src/routes/demo/better-auth/*`, which imports a database client that throws on an unset `DATABASE_URL`, so the route 500s and `robots.txt` allows it | an hour                |
+| Fonts are third-party                   | Newsreader and Inter load from `fonts.googleapis.com`: a render-blocking request and every visitor's IP to Google, on a site whose own code honours GPC and DNT                                                                | an hour                |
+| 17 mdsvex plugins, almost none consumed | `toc`, `citations`, `references`, `figures`, `embeds`, `tabs`, `steps`, `diagram` and `callouts` all run on every build; the posts use headings, code fences and bold                                                          | measure before cutting |
+| No performance baseline                 | nothing has been built or measured, so every performance claim in this file is unverified                                                                                                                                      | an hour, needs a port  |
