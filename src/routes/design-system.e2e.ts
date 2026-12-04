@@ -223,6 +223,27 @@ for (const colorScheme of ['light', 'dark'] as const) {
 				expect(violations, `${route}: ${JSON.stringify(violations)}`).toEqual([]);
 			}
 		});
+
+		test('every text role in the search dialog meets WCAG AA', async ({ page }) => {
+			await page.goto('/');
+			await page.evaluate(() => document.fonts.ready);
+			await page.locator('.search-trigger').click();
+			await page.locator('.search-input').fill('shebang');
+			await expect(page.locator('.search-result mark').first()).toBeVisible();
+
+			const roles = await readTextRoles(page);
+			const failing = roles.filter((role) => role.ratio < role.required);
+			expect(failing, JSON.stringify(failing, null, 2)).toEqual([]);
+		});
+
+		test('axe reports no violation with the search dialog open', async ({ page }) => {
+			await page.goto('/');
+			await page.locator('.search-trigger').click();
+			await expect(page.locator('.search-result').first()).toBeVisible();
+
+			const violations = await runAxe(page);
+			expect(violations, JSON.stringify(violations)).toEqual([]);
+		});
 	});
 }
 
