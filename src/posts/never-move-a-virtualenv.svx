@@ -13,6 +13,13 @@ Every executable in a virtualenv's `bin/` carries a shebang pointing at the inte
 
 Move the directory and none of that follows. The shebang points at a path that no longer exists, the kernel cannot exec it, and systemd reports 203. There is no warning at move time because `mv` has no idea it is breaking anything.
 
+```shellsession
+$ systemctl status app
+* app.service - app gunicorn
+     Active: failed (Result: exit-code)
+    Process: 2114 ExecStart=/opt/app/backend/.venv/bin/gunicorn (code=exited, status=203/EXEC)
+```
+
 :::figure[The same executable before and after the move. The interpreter path is written once, when the virtualenv is created.]
 
 ![Two copies of a gunicorn script, one whose shebang resolves and one whose shebang points at a path that no longer exists, ending in systemd status 203 EXEC](./media/venv-shebang.svg)
@@ -23,9 +30,11 @@ Move the directory and none of that follows. The shebang points at a path that n
 
 The fix is not a repair step, it is an ordering change. Build each release's venv at its final path and switch a `current` symlink when it is ready:
 
-```
-/opt/app/releases/2026-11-29-a1b2c3/.venv
-/opt/app/current -> releases/2026-11-29-a1b2c3
+```bash [deploy.sh] {4} caption="The venv is built where it will run, and the symlink is the only thing that moves."
+rev=2026-11-29-a1b2c3
+python -m venv /opt/app/releases/$rev/.venv
+/opt/app/releases/$rev/.venv/bin/pip install -r requirements.txt
+ln -sfn /opt/app/releases/$rev /opt/app/current
 ```
 
 The venv is never moved. The symlink moves instead, which is atomic, and rolling back is pointing it at the previous release.

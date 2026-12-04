@@ -260,3 +260,49 @@ whole look rather than sixty lines.
 
 The symptom is subtle: the code panel reads correctly either way, it is just missing the plugin's
 own layout rules without javascript.
+
+## A line span per line doubles the leading in a `pre`
+
+The highlighter writes one `<span class="l">` per line with a newline between the spans. Making
+those spans `display: block` so a highlighted line can carry a band across the panel then renders
+the newlines too, as a blank line between every line of code: the snippet comes out double spaced.
+
+`display: flex; flex-direction: column` on the `code` element fixes it, because a flex container
+drops a whitespace-only text run instead of making an anonymous item for it.
+
+## `vite preview` serves a stale entry after a rebuild, and nothing hydrates
+
+Rebuilding while a preview server is running leaves it serving html that names the new chunk
+hashes from a manifest it read at startup. Every module 404s, the console fills with
+`Failed to fetch dynamically imported module …/start.<hash>.js`, and the page renders perfectly
+while no component is interactive: a click does nothing at all.
+
+It reads exactly like a broken event handler. Check the console for 404s before debugging the
+handler, and restart the preview server after every build. Find its pid with `ss -ltnp | grep 4173`
+and kill that pid: `pkill -f "vite preview"` matches the shell running it and kills the whole chain.
+
+## The annotation verbs are on by default, and shiki's are not the ones to use
+
+`create_highlight({ annotations: [...default_annotations] })` is what mdsvex already does when the
+`highlight` option is absent, so passing it changes nothing. The eleven verbs (`hl em focus dim add
+del mod err warn info eval`) work in any fence without configuration.
+
+`shiki_notation` is exported too, for `// [!code ++]`. Wiring it with `shiki_notation()` left the
+notation in the rendered output as a literal comment, so it is not used here.
+
+## A fence's `src=` is relative to the document, not the project root
+
+`src=./src/lib/media/picture.ts` in a post fails the build with `Could not resolve`. The path is
+resolved against the `.svx` file, so from `src/posts` it is `src=../lib/media/picture.ts`.
+
+That the build fails at all is the point: a quoted snippet cannot outlive the file it quotes.
+
+## Storybook's story tests cannot start in this project
+
+`npx storybook tools test run <file>` answers `Failed to start Vitest`, for every story file,
+including the ones written before this round. `@storybook/addon-vitest` is installed but
+`@vitest/browser` is not, and `vite.config.ts` defines only the node test project the unit tests
+use, so there is no browser project for the runner to start.
+
+Running stories as tests needs that dependency and a second test project. The stories themselves
+type-check and render in Storybook; it is only the CLI runner that has nothing to start.

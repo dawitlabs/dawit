@@ -178,14 +178,15 @@ today and bounds whatever Round 03 adds. Asserted by test.
 
 ## Components
 
-| Component         | Where                                       | Notes                                              |
-| ----------------- | ------------------------------------------- | -------------------------------------------------- |
-| `PostList`        | `src/lib/components/PostList.svelte`        | the only reusable component. Has an empty state    |
-| Media             | `src/lib/media/`                            | image, gallery, comparison, video, audio. Round 04 |
-| Skip link         | `.skip-link` in `src/routes/+layout.svelte` | off screen until focused, 137 by 39 when it is     |
-| Code block + copy | `@mdsvex/plugin-code-blocks`, restyled      | see below                                          |
-| Article header    | `src/routes/p/[slug]/+page.svelte`          | label, title, lede, byline                         |
-| Prose             | `.reading` in `src/routes/layout.css`       | styles markdown output, not components             |
+| Component         | Where                                       | Notes                                                                 |
+| ----------------- | ------------------------------------------- | --------------------------------------------------------------------- |
+| `PostList`        | `src/lib/components/PostList.svelte`        | the only reusable component. Has an empty state                       |
+| Media             | `src/lib/media/`                            | image, gallery, comparison, video, audio. Round 04                    |
+| Code              | `src/lib/code/`                             | the `pre` every fence renders through, with its copy button. Round 04 |
+| Skip link         | `.skip-link` in `src/routes/+layout.svelte` | off screen until focused, 137 by 39 when it is                        |
+| Code block + copy | `@mdsvex/plugin-code-blocks`, restyled      | see below                                                             |
+| Article header    | `src/routes/p/[slug]/+page.svelte`          | label, title, lede, byline                                            |
+| Prose             | `.reading` in `src/routes/layout.css`       | styles markdown output, not components                                |
 
 No button, input, select, switch, tooltip, dialog, drawer, popover, tabs, breadcrumb, pagination or
 command palette. The site has one control and no forms. Building the rest would be inventory, not
@@ -225,6 +226,29 @@ full size file that the lightbox intercepts. `:::figure`, `:::gallery`, `:::comp
 Three libraries are involved and none is in any page's initial download: PhotoSwipe opens on the
 first click, Embla takes over a gallery that is already scrollable, and img-comparison-slider
 upgrades a figure that is already two images. Each is gated in `src/routes/media.e2e.ts`.
+
+## Code
+
+Round 04. A fence is the authoring interface, and the highlighter runs at build time, so a reader
+without javascript gets the same highlighted panel as everyone else. `docs/decisions.md` lists
+every word a fence understands.
+
+| Role                     | Value                                                                              |
+| ------------------------ | ---------------------------------------------------------------------------------- |
+| Panel                    | `--color-surface`, no radius, full bleed to the panel edge                         |
+| Title                    | mono at `--text-meta`, `--color-ink-muted`, on a ruled row above the code          |
+| Caption                  | Inter at `--text-meta`, `--color-ink-faint`, below the panel                       |
+| Code                     | `--text-code` at 0.9375rem, line height 1.65, the reader's own monospace           |
+| Comment                  | `--color-ink-faint`, italic                                                        |
+| Keyword, function, type  | `--tok-keyword` `--tok-function` `--tok-type` at weight 500                        |
+| String, number, property | `--tok-string` `--tok-number` `--tok-property`                                     |
+| Prompt, output           | `--color-ink-faint`, `--color-ink-muted`: a terminal needs no emulator             |
+| Added, removed line      | an 11% band of `--color-added` / `--color-removed`, and a `+` or `-` in the gutter |
+| Marked line              | a 7% ink band and a 2px ink bar, never colour alone                                |
+| Copy button              | 26px icon target, ink-faint at rest, `--color-added` when copied                   |
+
+Every colour in that table is measured against the panel by the contrast gate, in both themes, on
+every run.
 
 ## Accessibility
 

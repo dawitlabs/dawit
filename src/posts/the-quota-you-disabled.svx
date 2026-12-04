@@ -15,6 +15,12 @@ What I did not do was convert the other limiter. The pacing left in place was 60
 
 So the system now believed it had unlimited daily headroom while running a pacing rate that exceeds the account grant by 73%. The cap I deleted was not redundant. It was the only thing keeping the two numbers consistent.
 
+```diff [bulk-adapter.ts] caption="The deleted line is the one that gets read. The line above it is the one that mattered."
+   pacing: { perMinute: 60 },
+-  dailyCap: 50_000,
++  dailyCap: null,
+```
+
 :::figure[Both limiters converted to the same unit. The pacing allows a third more than the account grants.]
 
 ![A bar for 86,400 a day from the pacing, extending well past a shorter bar marking the 50,000 a day the account grants](./media/quota-arithmetic.svg)

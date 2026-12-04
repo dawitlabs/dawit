@@ -425,3 +425,76 @@ suppressed on that element and the strip is a named `group`.
 **A video carries captions only when the author passes a file.** 1.2.2 covers prerecorded speech,
 and a silent screen recording has none to caption, so `a11y_media_has_caption` is suppressed on the
 element. A clip with speech and no track is a bug, not a preference.
+
+## The highlighter was already in the repository, and it needed a theme, not a library
+
+Round 04, 2026-12-04.
+
+mdsvex 1.2 ships its own build-time highlighter, twinkleplop, with grammars for 25 languages and
+annotation verbs of its own. It had been running since the blog was scaffolded: the one fence in
+the publication came out as `<pre class="twinkleplop">` with a line span per line, in plain ink,
+because nothing in `layout.css` styled a single token class.
+
+So the work was a stylesheet, not a dependency. Shiki, Prism, Highlight.js, Expressive Code and
+rehype-pretty-code would each have added a second engine for a job the toolchain already does at
+build time, and brought an editor theme's palette with them. Shiki's own `[!code ++]` notation is
+even available here, as `shiki_notation` from `mdsvex/highlight`; it did not consume its own syntax
+in a probe, and mdsvex's verbs cover the same ground, so it is not wired.
+
+The authoring interface is the fence:
+
+| Written in the fence            | What it does                                          |
+| ------------------------------- | ----------------------------------------------------- |
+| ` ```ts [app.ts] `              | the language, and a title above the code              |
+| `caption="…"`                   | a caption below it, in the figure's voice             |
+| `{2,5-7}`                       | highlights those lines                                |
+| `// [!add]` `[!del]` `[!mod]`   | diff states on one line, with a gutter glyph          |
+| `// [!hl]` `[!dim]`             | emphasise a line, or step one back as context         |
+| `// [!err]` `[!warn]` `[!info]` | mark a line as the failure, the risk or the note      |
+| `src=../lib/media/picture.ts`   | quotes a real file, and fails the build when it moves |
+| `nocopy`                        | no copy button for this fence                         |
+| `:::tabs` around fences         | a code group, one tab per file                        |
+
+`src=` is the one worth remembering: a snippet quoted from a path cannot drift from the code it
+quotes, because the build stops when the file is gone.
+
+## The syntax palette is derived, not imported
+
+Round 04. Both a monochrome set and a muted colour set were built and rendered on a real post in
+both themes; the colour set was chosen by sight.
+
+The hues are `--tok-keyword`, `-string`, `-function`, `-number`, `-type` and `-property`, written
+in oklch at one lightness per theme, 45% on paper and about 78% on ink. They lean on Vitesse the
+way an editor theme leans on its own background, but no value is copied from it: each was placed
+at a lightness that clears AA against `--color-surface`, which is the panel they sit on.
+
+`/p/ses-sendrawemail` joined the routes the contrast gate walks, so every one of those colours is
+measured in both themes on every run, rather than trusted.
+
+## The copy button is an icon with three states, so the publication owns its own `pre`
+
+Round 04. `src/lib/code/Pre.svelte`, exported as `pre` from `src/lib/markdown.ts`.
+
+The plugin's button says "Copy" and announces "Copied" in a live region beside it. The replacement
+keeps the live region and the announcement, and gives a sighted reader a clipboard icon that
+becomes a check on success and a cross on failure, then returns to the clipboard after two seconds.
+
+The three states are not decoration. A copy can fail, on any page without a secure context or when
+the reader refuses the clipboard, and a check for a failed copy would be a lie. So the icon carries
+the success, where the check is unambiguous, and the failure keeps its words: the live region stays
+visible for `failed` and is hidden visually for `copied`, where the icon already says it.
+
+The registry moved from `src/lib/media/markdown.ts` to `src/lib/markdown.ts` with that change,
+because it now names components from two folders.
+
+### What was not added, and why
+
+| Not added                           | Why                                                                                                                                    |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Shiki, Prism, Highlight.js          | mdsvex highlights at build time already, in the same pass that parses the markdown                                                     |
+| Expressive Code, rehype-pretty-code | wrappers around a highlighter this project does not use                                                                                |
+| Shiki Magic Move                    | an animation between two code states, in a publication whose design system says it does not animate                                    |
+| CodeMirror, Monaco                  | an editor, for snippets nobody can run. The pasted brief says it too: do not ship an IDE to a reader                                   |
+| xterm.js                            | a terminal emulator for a transcript that is already text. `shellsession` tokenises the prompt and the output, which is the whole look |
+| Twoslash                            | available as an optional peer of mdsvex and worth enabling the day a post carries TypeScript worth hovering. Nothing here does yet     |
+| Geist Mono                          | the decision above about the third webfont still holds: code sets in the reader's own monospace                                        |

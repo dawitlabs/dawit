@@ -13,6 +13,26 @@ The AWS SDK exposes one `SendEmail` call, and that hides the shape of the permis
 
 Our policy granted the first and not the second. Bulk mail is plain, so it sent. Every receipt had an inline logo, so it was built as raw MIME, so it was denied at the identity.
 
+```ts [send.ts] caption="One command, one identity, two different authorisations. The policy granted the first."
+await ses.send(
+	new SendEmailCommand({
+		FromEmailAddress: from,
+		Destination: { ToAddresses: [to] },
+		// simple content authorises against ses:SendEmail
+		Content: { Simple: { Subject: subject, Body: body } }
+	})
+);
+
+await ses.send(
+	new SendEmailCommand({
+		FromEmailAddress: from,
+		Destination: { ToAddresses: [to] },
+		// raw mime authorises against ses:SendRawEmail
+		Content: { Raw: { Data: mime } } // [!err]
+	})
+);
+```
+
 :::figure[One SDK call, two authorised actions. The policy granted the top row only.]
 
 ![Bulk mail with simple content authorising against ses:SendEmail and granted, a receipt with raw MIME authorising against ses:SendRawEmail and denied](./media/ses-two-actions.svg)
