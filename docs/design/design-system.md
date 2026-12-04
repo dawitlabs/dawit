@@ -178,13 +178,14 @@ today and bounds whatever Round 03 adds. Asserted by test.
 
 ## Components
 
-| Component         | Where                                       | Notes                                           |
-| ----------------- | ------------------------------------------- | ----------------------------------------------- |
-| `PostList`        | `src/lib/components/PostList.svelte`        | the only reusable component. Has an empty state |
-| Skip link         | `.skip-link` in `src/routes/+layout.svelte` | off screen until focused, 137 by 39 when it is  |
-| Code block + copy | `@mdsvex/plugin-code-blocks`, restyled      | see below                                       |
-| Article header    | `src/routes/p/[slug]/+page.svelte`          | label, title, lede, byline                      |
-| Prose             | `.reading` in `src/routes/layout.css`       | styles markdown output, not components          |
+| Component         | Where                                       | Notes                                              |
+| ----------------- | ------------------------------------------- | -------------------------------------------------- |
+| `PostList`        | `src/lib/components/PostList.svelte`        | the only reusable component. Has an empty state    |
+| Media             | `src/lib/media/`                            | image, gallery, comparison, video, audio. Round 04 |
+| Skip link         | `.skip-link` in `src/routes/+layout.svelte` | off screen until focused, 137 by 39 when it is     |
+| Code block + copy | `@mdsvex/plugin-code-blocks`, restyled      | see below                                          |
+| Article header    | `src/routes/p/[slug]/+page.svelte`          | label, title, lede, byline                         |
+| Prose             | `.reading` in `src/routes/layout.css`       | styles markdown output, not components             |
 
 No button, input, select, switch, tooltip, dialog, drawer, popover, tabs, breadcrumb, pagination or
 command palette. The site has one control and no forms. Building the rest would be inventory, not
@@ -203,6 +204,27 @@ the overlay and sits above the code, because the button was covering the first l
 layered one whatever the specificity, so a rule inside `@layer components` loses to the plugin even
 at higher specificity. Outside the layer, these rules win on specificity, because the plugin wraps
 its own selectors in `:where()`. This is recorded in `docs/gotchas.md`.
+
+## Media
+
+Round 04. Markdown is the authoring interface: `![alt](./diagram.svg)` renders a `<picture>` with
+an avif and a webp source, the file's own width and height, `loading="lazy"`, and a link to the
+full size file that the lightbox intercepts. `:::figure`, `:::gallery`, `:::compare`, `::video`,
+`::audio`, `::youtube` and `::vimeo` are directives, not components to import.
+
+| Rule                     | Value                                                                                 |
+| ------------------------ | ------------------------------------------------------------------------------------- |
+| Figure and embed spacing | `2.2rem` block margins, against the prose rhythm of `1.3em`                           |
+| Caption                  | Inter at `--text-meta`, `--color-ink-faint`, 0.7rem below the media                   |
+| Figure number            | `--color-ink-muted` at 500, when a figure has an id and the numbering plugin names it |
+| Raster edge              | 1px `--color-rule`, because a screenshot carries its own white                        |
+| Vector edge              | none: a diagram is drawn in the page's own ink and a frame boxes a box                |
+| Gallery slide            | 86% of the strip, so the next image is visibly cut                                    |
+| Lightbox                 | `--color-paper` with ink icons, in both themes                                        |
+
+Three libraries are involved and none is in any page's initial download: PhotoSwipe opens on the
+first click, Embla takes over a gallery that is already scrollable, and img-comparison-slider
+upgrades a figure that is already two images. Each is gated in `src/routes/media.e2e.ts`.
 
 ## Accessibility
 
@@ -248,6 +270,7 @@ For anyone changing the look:
 | Icon system                     | There are no icons                                                                                                                                       |
 | Elevation and shadow scale      | One inset surface, no overlays                                                                                                                           |
 | Component library               | One control, no forms. See the component table                                                                                                           |
+| Full bleed and wide media       | One column, one width, on every route. A wide diagram is read by opening it, which the lightbox does                                                     |
 | Theme toggle and engine         | `prefers-color-scheme` answers it with no JavaScript                                                                                                     |
 | Spacing scale of our own        | Tailwind's step was never the problem                                                                                                                    |
 | Design laboratory route         | Storybook is installed and already renders `PostList`                                                                                                    |

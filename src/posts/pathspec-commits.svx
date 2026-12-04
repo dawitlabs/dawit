@@ -11,6 +11,12 @@ Two of us were editing the same file. I staged my hunks, committed with a pathsp
 
 `git commit -m "..." -- path/to/file` does not commit the staged version of that file. It commits the file's **working tree** content. The index is bypassed for every path you list. So a carefully staged subset of hunks is irrelevant the moment you add a pathspec.
 
+:::figure[What the index held, and what the commit took.]
+
+![A working tree file with staged header hunks and unstaged icon hunks, and the resulting commit holding both](./media/pathspec-whole-file.svg)
+
+:::
+
 That alone is worth knowing. The second half is worse.
 
 ## The formatting hook closes the gap you left

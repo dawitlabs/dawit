@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 260" width="600" height="260">
+	<title>60 a minute is 86,400 a day against a 50,000 a day cap</title>
+	<style>
+		text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 13px; fill: #141414 }
+		.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px }
+		.label { font-size: 10.5px; letter-spacing: 1.6px; fill: #707070 }
+		.faint { fill: #707070 }
+		.bar { fill: #141414 }
+		.over { fill: none; stroke: #141414; stroke-dasharray: 3 3 }
+		.cap { stroke: #141414 }
+		.plate { fill: none; stroke: #dcdcdc }
+		@media (prefers-color-scheme: dark) {
+			text { fill: #e4e4e4 }
+			.label, .faint { fill: #828282 }
+			.bar { fill: #e4e4e4 }
+			.over { stroke: #e4e4e4 }
+			.cap { stroke: #e4e4e4 }
+			.plate { stroke: #383838 }
+		}
+	</style>
+
+	<text class="label" x="0" y="14">WHAT THE PACING ALLOWS</text>
+	<text class="mono" x="0" y="40">60 / minute &#215; 60 &#215; 24 = 86,400 / day</text>
+	<rect class="bar" x="0" y="54" width="347" height="22" />
+	<rect class="over" x="347.5" y="54.5" width="252" height="21" />
+	<text class="faint" x="0" y="96">dailyCap: null, reasoned as "far above anything a facility sends"</text>
+
+	<text class="label" x="0" y="140">WHAT THE ACCOUNT GRANTS</text>
+	<text class="mono" x="0" y="166">50,000 / day</text>
+	<rect class="bar" x="0" y="180" width="347" height="22" />
+	<path class="cap" d="M347.5 170 v42" />
+	<text class="mono" x="356" y="196">cap</text>
+
+	<text x="0" y="238">73% of the allowance sat outside the quota it believed it was under.</text>
+	<text class="faint" x="0" y="256">One line of arithmetic, in the same units, is the whole check.</text>
+</svg>

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300" width="600" height="300">
+	<title>Why a moved virtualenv exits 203</title>
+	<style>
+		text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 13px; fill: #141414 }
+		.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px }
+		.label { font-size: 10.5px; letter-spacing: 1.6px; fill: #707070 }
+		.faint { fill: #707070 }
+		.plate { fill: none; stroke: #dcdcdc }
+		.arrow { stroke: #707070; fill: none }
+		.gone { stroke: #141414 }
+		@media (prefers-color-scheme: dark) {
+			text { fill: #e4e4e4 }
+			.label, .faint { fill: #828282 }
+			.plate { stroke: #383838 }
+			.arrow { stroke: #828282 }
+			.gone { stroke: #e4e4e4 }
+		}
+	</style>
+
+	<text class="label" x="0" y="14">BUILT IN PLACE</text>
+	<rect class="plate" x="0.5" y="26.5" width="599" height="76" />
+	<text class="mono" x="16" y="52">releases/a1b2c3/.venv/bin/gunicorn</text>
+	<text class="mono faint" x="16" y="76">#!/opt/app/releases/a1b2c3/.venv/bin/python</text>
+	<text x="16" y="94" class="label">SHEBANG RESOLVES</text>
+	<path class="arrow" d="M470 64 h96" />
+	<path class="arrow" d="M558 56 l10 8 -10 8" />
+	<text class="mono" x="476" y="56">exec</text>
+
+	<text class="label" x="0" y="146">AFTER mv</text>
+	<rect class="plate" x="0.5" y="158.5" width="599" height="76" />
+	<text class="mono" x="16" y="184">backend/.venv/bin/gunicorn</text>
+	<text class="mono faint" x="16" y="208">#!/opt/app/releases/a1b2c3/.venv/bin/python</text>
+	<text x="16" y="226" class="label">PATH NO LONGER EXISTS</text>
+	<path class="arrow" d="M470 196 h70" />
+	<path class="gone" d="M548 188 l16 16 M564 188 l-16 16" />
+
+	<text class="mono" x="0" y="268">systemd: status=203/EXEC</text>
+	<text class="faint" x="0" y="290">The interpreter path is written into every script at build time, and mv rewrites nothing.</text>
+</svg>

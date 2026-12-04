@@ -13,6 +13,12 @@ The AWS SDK exposes one `SendEmail` call, and that hides the shape of the permis
 
 Our policy granted the first and not the second. Bulk mail is plain, so it sent. Every receipt had an inline logo, so it was built as raw MIME, so it was denied at the identity.
 
+:::figure[One SDK call, two authorised actions. The policy granted the top row only.]
+
+![Bulk mail with simple content authorising against ses:SendEmail and granted, a receipt with raw MIME authorising against ses:SendRawEmail and denied](./media/ses-two-actions.svg)
+
+:::
+
 ## Why the error did not say so
 
 The denial names the first action it refuses, not every action the call path could need. We had already been through one round of this: the configuration set ARN was missing from the policy, we added it, bulk started working, and we read that as the fix. It was half the fix, and the half that was still broken was the half customers actually see.
@@ -20,5 +26,13 @@ The denial names the first action it refuses, not every action the call path cou
 ## The rule I now follow
 
 Before handing anyone a permission edit, enumerate every action the code path calls, derived from the call the code actually makes, content mode included. Not from the error text. The error text is a single sample from a set you have not enumerated yet.
+
+:::compare[Drag to read the statement that was deployed against the one that had to be. The second action is the whole fix.]
+
+![An IAM statement allowing ses:SendEmail only](./media/ses-policy-before.svg)
+
+![The same IAM statement allowing both ses:SendEmail and ses:SendRawEmail](./media/ses-policy-after.svg)
+
+:::
 
 That one reading of the send call would have saved two round trips.

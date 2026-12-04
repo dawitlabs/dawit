@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 290" width="600" height="290">
+	<title>A pathspec commit takes the working tree file, not the staged hunks</title>
+	<style>
+		text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 13px; fill: #141414 }
+		.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px }
+		.label { font-size: 10.5px; letter-spacing: 1.6px; fill: #707070 }
+		.faint { fill: #707070 }
+		.plate { fill: none; stroke: #dcdcdc }
+		.hunk { fill: none; stroke: #141414 }
+		.hunk-loose { fill: none; stroke: #707070; stroke-dasharray: 3 3 }
+		.arrow { stroke: #707070; fill: none }
+		@media (prefers-color-scheme: dark) {
+			text { fill: #e4e4e4 }
+			.label, .faint { fill: #828282 }
+			.plate { stroke: #383838 }
+			.hunk { stroke: #e4e4e4 }
+			.hunk-loose { stroke: #828282 }
+			.arrow { stroke: #828282 }
+		}
+	</style>
+
+	<text class="label" x="0" y="14">WORKING TREE</text>
+	<rect class="plate" x="0.5" y="26.5" width="250" height="118" />
+	<text class="mono" x="16" y="50">site.css</text>
+	<rect class="hunk" x="16.5" y="64.5" width="217" height="26" />
+	<text class="mono" x="26" y="82">header hunks</text>
+	<text class="label" x="150" y="82">STAGED</text>
+	<rect class="hunk-loose" x="16.5" y="100.5" width="217" height="26" />
+	<text class="mono faint" x="26" y="118">icon hunks</text>
+	<text class="label" x="134" y="118">NOT STAGED</text>
+
+	<path class="arrow" d="M252 86 h78 M322 80 l8 6 -8 6" />
+	<text class="mono" x="258" y="76">commit -- site.css</text>
+
+	<text class="label" x="340" y="14">THE COMMIT</text>
+	<rect class="plate" x="340.5" y="26.5" width="259" height="118" />
+	<rect class="hunk" x="356.5" y="64.5" width="227" height="26" />
+	<text class="mono" x="366" y="82">header hunks</text>
+	<rect class="hunk" x="356.5" y="100.5" width="227" height="26" />
+	<text class="mono" x="366" y="118">icon hunks</text>
+	<text class="label" x="480" y="118">SWEPT IN</text>
+
+	<text x="0" y="186">A pathspec names files, not the index: each one goes in with whatever the working tree holds.</text>
+	<text class="faint" x="0" y="208">A formatting pre-commit hook restages whole files, so a plain commit has the same reach.</text>
+	<text class="label" x="0" y="246">THE CHECK</text>
+	<text class="mono" x="0" y="268">git diff --cached --name-only</text>
+	<text class="faint" x="0" y="286">read it in a call of its own, before the commit</text>
+</svg>

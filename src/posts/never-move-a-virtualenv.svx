@@ -13,6 +13,12 @@ Every executable in a virtualenv's `bin/` carries a shebang pointing at the inte
 
 Move the directory and none of that follows. The shebang points at a path that no longer exists, the kernel cannot exec it, and systemd reports 203. There is no warning at move time because `mv` has no idea it is breaking anything.
 
+:::figure[The same executable before and after the move. The interpreter path is written once, when the virtualenv is created.]
+
+![Two copies of a gunicorn script, one whose shebang resolves and one whose shebang points at a path that no longer exists, ending in systemd status 203 EXEC](./media/venv-shebang.svg)
+
+:::
+
 ## Build it where it will live
 
 The fix is not a repair step, it is an ordering change. Build each release's venv at its final path and switch a `current` symlink when it is ready:

@@ -318,3 +318,110 @@ gone before it would paint.
 
 Revisit if a route ever stops being prerendered, or if an article grows large enough that its body
 chunk is a visible wait.
+
+## Media renders through mdsvex's own pipeline, not a component authors have to remember
+
+Round 04, 2026-12-04.
+
+A relative markdown image was already being imported by mdsvex (`import_images` defaults to on) and
+turned into a `<picture>` by `enhancedImages()`. That was implicit. `import_images: { enhanced: true }`
+now says so in `vite.config.ts`, which also means the build fails if the enhanced-img plugin ever
+goes, rather than quietly serving the original file at its original weight.
+
+So `![alt](./diagram.svg)` is the whole authoring interface for an image: avif, webp and the
+original in one `<picture>`, 1x and 2x, the file's own width and height on the `img`, hashed, and a
+missing file fails the build. For more widths than the default pair, query the import:
+`![alt](./wide.png?enhanced&w=584;1168)`.
+
+`src/lib/media/markdown.ts` replaces the `img` element and adds the `gallery`, `compare`, `video`
+and `audio` directives. Replacing the element rather than asking authors to write a component is
+what keeps a post plain markdown.
+
+## The figure and embed styles moved into the layout stylesheet
+
+Round 04. `figures({ css: false })` and `embeds({ css: false })`.
+
+Both plugins ship their own stylesheet, imported by their components. Since Round 03 a post's body
+is imported lazily, so a stylesheet that travels with the body arrives with the body's javascript
+and never arrives for a reader without it. Measured before the change: the figure and embed rules
+sat in `zz-media-probe.<hash>.css`, a chunk the prerendered html did not link.
+
+The rules are 60 lines; they now live in `src/routes/layout.css`, which every page links in its
+head. `src/routes/media.e2e.ts` fetches every stylesheet the article links and fails if
+`.figure-caption`, `.media-zoom` or `.embed` is missing from all of them.
+
+The code block plugin has the same shape of problem and keeps its own stylesheet: adopting it means
+porting its whole look, which is a bigger change than this round justified. Noted in
+`docs/gotchas.md`.
+
+## An image is a link to its own full size, and the lightbox is an enhancement
+
+Round 04.
+
+Every image with alt text is wrapped in a link to the file. Without javascript, and for anyone who
+opens it in a new tab, that is the whole feature: the full size image. With javascript, the click
+is intercepted and PhotoSwipe opens it over the page, with pinch and wheel zoom, and returns focus
+to the image on close.
+
+This is the one deliberate exception to the rule that every link carries a rule at rest, recorded
+in this file under the link cues decision. There is no text in the link to underline, the cursor
+says `zoom-in`, and the focus ring is drawn by the base layer like any other control.
+
+An image with empty alt text is decorative, so it gets no link: a link whose only content is an
+image with no accessible name has no name either.
+
+**The lightbox is paper, not a backdrop.** A diagram is drawn in the ink of whichever theme the
+reader is in, so a dark field under a light-theme diagram is unreadable. `--pswp-bg` and the icon
+colours are the site's own roles.
+
+## Three libraries, each loaded when the reader asks for it
+
+Round 04. `photoswipe`, `embla-carousel-svelte` and `img-comparison-slider`, all dev dependencies
+like everything else here, because the site is prerendered and nothing is installed at runtime.
+
+None of them is in the initial download of any page. PhotoSwipe is imported on the first click on
+an image, with its stylesheet in the same chunk. Embla is imported by the gallery once it is on the
+page, and never under `prefers-reduced-motion`, where the native scroll is already the better
+answer. img-comparison-slider, and the stylesheet that hides the element until it upgrades, are
+imported by the comparison figure.
+
+`src/routes/media.e2e.ts` reads the body of every script an article downloads and fails if any of
+them carries PhotoSwipe before the reader has clicked.
+
+### What was not added, and why
+
+| Not added                             | Why                                                                                                                                                                                                       |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Video.js, Media Chrome                | A player skin for a publication with no video. `<video controls>` is 0 kB and already has keyboard support, PiP and the reader's own preferences. Revisit when a post needs chapters or a custom scrubber |
+| HLS.js                                | Adaptive streaming needs a ladder of renditions and an origin that serves them. There is no video                                                                                                         |
+| Threlte                               | 3D on a text publication                                                                                                                                                                                  |
+| Flowbite                              | A component framework for a masonry layout that CSS columns already does                                                                                                                                  |
+| Motion                                | The design system says the publication does not animate. The two motions here, the lightbox opening and the gallery drag, belong to their libraries and both stop under `prefers-reduced-motion`          |
+| ThumbHash, BlurHash                   | A placeholder answers layout shift, and `enhanced-img` already stamps every raster with its width and height, so there is none. A blur that resolves is also motion                                       |
+| Cloudflare R2 and a transform service | Every image is in the repo and optimised at build time. A pipeline is for uploads, and nothing here uploads                                                                                               |
+
+## Diagrams are svg, authored in the repository
+
+Round 04. `src/posts/media/*.svg`.
+
+Four posts carry a diagram each, and the SES post carries a before and after pair. They are written
+by hand as svg because the text in them stays sharp at any zoom, each file is under 2 kB, and a
+`prefers-color-scheme` block inside the file gives them the dark theme's ink without a second asset.
+
+Two consequences, both recorded in `docs/gotchas.md`: the page's webfonts do not reach an image, so
+labels are set in the reader's own `system-ui`, and vite inlines a small asset as a data uri, which
+for a figure means the whole file twice in the html. `build.assetsInlineLimit` in `vite.config.ts`
+excludes `src/posts/media` from inlining for that reason.
+
+## Two accessibility judgements, both suppressed warnings with a reason
+
+Round 04.
+
+**The gallery strip is focusable.** A scrolling region that cannot be focused cannot be scrolled
+from a keyboard, which is what axe's `scrollable-region-focusable` is about. Svelte's
+`a11y_no_noninteractive_tabindex` warns about exactly the markup that fixes it, so the warning is
+suppressed on that element and the strip is a named `group`.
+
+**A video carries captions only when the author passes a file.** 1.2.2 covers prerecorded speech,
+and a silent screen recording has none to caption, so `a11y_media_has_caption` is suppressed on the
+element. A clip with speech and no track is a bug, not a preference.

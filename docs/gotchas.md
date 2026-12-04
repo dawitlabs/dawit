@@ -200,3 +200,63 @@ after the click and saw `y` go from 1212 to 360. Nothing moved: Playwright scrol
 view in order to click it, and the box is relative to the viewport.
 
 Call `scrollIntoViewIfNeeded()` and let the scroll settle before taking the before measurement.
+
+## `event.currentTarget` is null after the first `await`
+
+The zoom handler read `event.currentTarget` after `await import('./zoom.js')` and threw
+`Cannot read properties of null (reading 'closest')`. The event had finished dispatching by then,
+and the DOM nulls `currentTarget` when it does. `target` survives, but it is whatever was clicked,
+which for an image link is the `img`, not the anchor.
+
+Read the element out of the event synchronously, before any `await`.
+
+## PhotoSwipe binds its keyboard when the opening animation ends
+
+A test that opened the lightbox and pressed Escape immediately watched nothing happen, while the
+close button worked. PhotoSwipe dispatches `bindEvents` inside its `openingAnimationEnd` handler,
+so for the first few hundred milliseconds there is no `keydown` listener and no focus trap: the
+keypress goes to the page behind.
+
+Wait for the effect, not the element. `document.activeElement.classList.contains('pswp')` is true
+once the focus trap is up, which is the same moment the keyboard starts working.
+
+## PhotoSwipe declares its variables on `.pswp`, so a `:root` override does nothing
+
+`--pswp-bg` and friends are set in `photoswipe.css` on `.pswp` itself. A value declared on the
+element beats one inherited from `:root`, whatever the inheritance chain, so overriding them at the
+root changes nothing at all.
+
+Its stylesheet is also unlayered and loads late, with the chunk that opens the lightbox, so an
+override inside `@layer` loses on layer order and an unlayered `.pswp` rule loses on source order.
+`html .pswp` wins on specificity, which does not depend on load order. Same shape as the code block
+override above.
+
+## Vite inlines a small image as a data uri, and a figure carries it twice
+
+A 1.9 kB svg sat under `assetsInlineLimit` (4 kB), so the build put the whole file in the html as
+base64. A figure references its image twice, once as the picture and once as the link to the full
+size, so each diagram rode in the page twice and could never be cached.
+
+`build.assetsInlineLimit` in `vite.config.ts` is a function: it returns `false` for anything under
+`src/posts/media`, and `undefined` for everything else, which keeps vite's own threshold for the
+favicon.
+
+## An `<img>` svg gets the reader's fonts, not the page's
+
+An svg in an `<img>` is a separate document. The page's `@font-face` rules do not reach it, so
+Newsreader and Inter are not available: label text in `src/posts/media/*.svg` is set in
+`system-ui` and renders in whatever the reader's system sans is.
+
+`@media (prefers-color-scheme: dark)` inside the file does work, which is what gives the diagrams
+their dark theme. Verified in Chromium at both schemes.
+
+## The code block stylesheet still arrives with javascript
+
+`@mdsvex/plugin-code-blocks` ships its stylesheet with its component, and a post's body is imported
+lazily, so a reader with javascript off gets the site's overrides from `layout.css` and none of the
+plugin's own rules. The figure and embed plugins were switched to `css: false` in Round 04 and
+their rules moved into `layout.css`; the code block was not, because adopting it means porting its
+whole look rather than sixty lines.
+
+The symptom is subtle: the code panel reads correctly either way, it is just missing the plugin's
+own layout rules without javascript.
