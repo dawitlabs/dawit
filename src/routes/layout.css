@@ -1,12 +1,21 @@
 @import 'tailwindcss';
 
+/*
+ * Colour roles are declared opaque, once per theme, rather than as alpha tints of the ink.
+ * Alpha made a role's contrast depend on whatever sat behind it, which is why the Round 00
+ * audit had to composite through a canvas to measure it at all. An opaque value is measurable
+ * from the token alone, which is what src/routes/design-system.e2e.ts asserts on every run.
+ * The light values render the same pixels the alpha tints did; see docs/design/design-system.md.
+ */
 @theme {
 	--color-paper: oklch(98.6% 0 0);
 	--color-ink: oklch(19% 0 0);
-	--color-ink-muted: oklch(19% 0 0 / 0.7);
-	--color-ink-faint: oklch(19% 0 0 / 0.6);
-	--color-rule: oklch(19% 0 0 / 0.13);
-	--color-rule-soft: oklch(19% 0 0 / 0.07);
+	--color-ink-muted: oklch(46.4% 0 0);
+	--color-ink-faint: oklch(54.5% 0 0);
+	--color-rule: oklch(89.4% 0 0);
+	--color-surface: oklch(93.4% 0 0);
+	--color-focus: oklch(19% 0 0);
+	--color-selection: oklch(87% 0 0);
 
 	--font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
 	--font-ui: 'Inter', system-ui, sans-serif;
@@ -35,6 +44,10 @@
 	--text-small: 1.125rem;
 	--text-small--line-height: 1.6;
 
+	/* code sets smaller than prose at the same nominal size, so it carries its own role */
+	--text-code: 0.9375rem;
+	--text-code--line-height: 1.65;
+
 	--text-meta: 0.78125rem;
 	--text-meta--line-height: 1.5;
 
@@ -42,10 +55,36 @@
 	--text-label--line-height: 1.4;
 	--text-label--letter-spacing: 0.18em;
 
+	/* the publication is sharp edged; only controls take a radius */
+	--radius-control: 2px;
+
+	--duration-fast: 120ms;
 	--ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/*
+ * Dark is engineered against its own background, not inverted from light. Text stops short of
+ * white to cut halation on a near-black page, and the rule and surface lift further from the
+ * page than their light counterparts drop, because a dark surface hides a small delta.
+ */
+@media (prefers-color-scheme: dark) {
+	:root {
+		--color-paper: oklch(18.5% 0 0);
+		--color-ink: oklch(92% 0 0);
+		--color-ink-muted: oklch(70.2% 0 0);
+		--color-ink-faint: oklch(60.5% 0 0);
+		--color-rule: oklch(34% 0 0);
+		--color-surface: oklch(24.5% 0 0);
+		--color-focus: oklch(92% 0 0);
+		--color-selection: oklch(36% 0 0);
+	}
+}
+
 @layer base {
+	:root {
+		/* tells the browser to render its own surfaces, scrollbars and form controls to match */
+		color-scheme: light dark;
+	}
 	body {
 		background: var(--color-paper);
 		color: var(--color-ink);
@@ -64,13 +103,35 @@
 		text-decoration-thickness: 1px;
 		text-underline-offset: 3px;
 	}
+	::selection {
+		background: var(--color-selection);
+		color: var(--color-ink);
+	}
 	:focus-visible {
-		outline: 2px solid var(--color-ink);
+		outline: 2px solid var(--color-focus);
 		outline-offset: 3px;
 	}
 }
 
 @layer components {
+	/* lands keyboard focus on the article without putting a visible control in the design */
+	.skip-link {
+		position: absolute;
+		left: 50%;
+		translate: -50% -100%;
+		z-index: 10;
+		background: var(--color-paper);
+		border: 1px solid var(--color-rule);
+		border-radius: var(--radius-control);
+		padding: 0.5rem 0.9rem;
+		font-family: var(--font-ui);
+		font-size: var(--text-meta);
+		text-decoration: none;
+	}
+	.skip-link:focus {
+		translate: -50% 0.5rem;
+	}
+
 	/* the reading column: posts are markdown, so their elements are styled here */
 	.reading > * + * {
 		margin-top: 1.3em;
@@ -105,16 +166,16 @@
 	.reading code {
 		font-family: var(--font-mono);
 		font-size: 0.82em;
-		background: var(--color-rule-soft);
+		background: var(--color-surface);
 		padding: 0.1em 0.3em;
 		overflow-wrap: anywhere;
 	}
 	.reading pre {
-		background: var(--color-rule-soft);
+		background: var(--color-surface);
 		padding: 1.1rem 1.2rem;
 		overflow-x: auto;
-		font-size: 0.78rem;
-		line-height: 1.6;
+		font-size: var(--text-code);
+		line-height: var(--text-code--line-height);
 	}
 	.reading pre code {
 		background: none;
@@ -137,8 +198,47 @@
 	}
 }
 
+/*
+ * @mdsvex/plugin-code-blocks ships its own look: a serif button on Canvas white with a 4px radius,
+ * which was the only radius and the only pure white on the site. Its stylesheet is unlayered, and
+ * an unlayered rule beats every layered one whatever its specificity, so these rules stay outside
+ * @layer too. There they win on specificity alone, because the plugin wraps its selectors in
+ * :where() to be overridable.
+ */
+.code-block {
+	--code-block-line: var(--color-rule);
+	--code-block-radius: 0;
+}
+
+.code-block-copy,
+.code-block-status {
+	background: var(--color-paper);
+	color: var(--color-ink-faint);
+	border-radius: var(--radius-control);
+	font-family: var(--font-ui);
+	font-size: var(--text-meta);
+	transition: color var(--duration-fast) var(--ease-out-expo);
+}
+
+.code-block-copy:hover,
+.code-block-copy:focus-visible {
+	color: var(--color-ink);
+}
+
 @media (max-width: 640px) {
 	.dropcap > p:first-child::first-letter {
 		font-size: 3.4em;
+	}
+}
+
+/* nothing on the publication animates; this bounds whatever Round 03 adds */
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
 	}
 }
