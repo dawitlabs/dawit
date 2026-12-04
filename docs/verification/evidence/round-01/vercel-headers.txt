@@ -1,0 +1,43 @@
+# vercel.json headers reach the deployed routing layer
+
+SvelteKit builds through the Build Output API, so the adapter writes
+.vercel/output/config.json itself. Whether vercel.json headers survive that was
+verified rather than assumed, by running the real production build locally:
+
+    vercel build --prod --yes      exit 0
+
+The two rules below are the merged result, read back out of
+.vercel/output/config.json. Both carry continue: true, so they append headers
+without terminating the route chain, and the host suffix condition survived the
+transform intact.
+
+{
+  "src": "^(?:/(.*))$",
+  "headers": {
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "X-Frame-Options": "DENY",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+  },
+  "continue": true
+}
+{
+  "src": "^(?:/(.*))$",
+  "headers": {
+    "X-Robots-Tag": "noindex"
+  },
+  "continue": true,
+  "has": [
+    {
+      "type": "host",
+      "value": {
+        "suf": ".vercel.app"
+      }
+    }
+  ]
+}
+
+## Not verified
+That the host condition MATCHES at request time. The config is correct and the
+regex is Vercel's own, but no deployment was made this round, so the noindex
+header has not been observed on a .vercel.app response.
