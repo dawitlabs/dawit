@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { site } from '#lib/site.js';
 
 	const description = 'Who writes this, and how the notes get made.';
@@ -15,7 +16,7 @@
 <main>
 	<article class="pt-14">
 		<header class="mx-auto max-w-[640px] px-7 text-center">
-			<p class="font-medium font-ui text-ink-faint text-label uppercase">About</p>
+			<p class="font-ui text-label font-medium text-ink-faint uppercase">About</p>
 			<h1 class="mt-5 text-headline">Who writes this</h1>
 		</header>
 
@@ -25,9 +26,9 @@
 				with Postgres behind it.
 			</p>
 			<p>
-				Everything here started as a note written the day something broke. A permission that
-				covered half a code path, a commit that took more of a file than I staged, a cap I removed
-				that turned out to be the only thing holding two numbers together. Writing them down is the
+				Everything here started as a note written the day something broke. A permission that covered
+				half a code path, a commit that took more of a file than I staged, a cap I removed that
+				turned out to be the only thing holding two numbers together. Writing them down is the
 				cheapest way I know to stop paying for the same hour twice.
 			</p>
 			<h2>How the notes get made</h2>
@@ -38,7 +39,8 @@
 			</p>
 			<h2>Elsewhere</h2>
 			<p>
-				There is an <a href="/rss.xml">RSS feed</a>. That is the whole distribution strategy.
+				There is an <a href={resolve('/rss.xml')}>RSS feed</a>. That is the whole distribution
+				strategy.
 			</p>
 		</div>
 	</article>

@@ -16,7 +16,10 @@
 
 	$effect(() => {
 		const { cleaned } = captureAttribution(new URL(page.url.href));
-		if (cleaned) replaceState(cleaned, {});
+		// cleaned is this page's own URL with the attribution parameters removed, so it is
+		// already a resolved route; resolve() takes a route id and cannot express it.
+		// eslint-disable-next-line svelte/no-navigation-without-resolve
+		if (cleaned) void replaceState(cleaned, {});
 	});
 </script>
 
@@ -32,17 +35,19 @@
 <div class="flex min-h-screen flex-col">
 	<header class="pt-16 text-center">
 		<div class="mx-auto max-w-[640px] px-7">
-			<a href="/" class="font-ui text-[0.9375rem] no-underline hover:underline">{site.name}</a>
+			<a href={resolve('/')} class="font-ui text-[0.9375rem] no-underline hover:underline">
+				{site.name}
+			</a>
 		</div>
 	</header>
 
 	{@render children()}
 
-	<footer class="mt-auto border-rule border-t py-8 pb-16">
-		<div class="mx-auto flex max-w-[760px] flex-wrap gap-6 px-7 font-ui text-ink-faint text-meta">
+	<footer class="mt-auto border-t border-rule py-8 pb-16">
+		<div class="mx-auto flex max-w-[760px] flex-wrap gap-6 px-7 font-ui text-meta text-ink-faint">
 			<span>{site.author}</span>
-			<a href="/about" class="no-underline hover:underline">About</a>
-			<a href="/rss.xml" class="no-underline hover:underline">RSS</a>
+			<a href={resolve('/about')} class="no-underline hover:underline">About</a>
+			<a href={resolve('/rss.xml')} class="no-underline hover:underline">RSS</a>
 		</div>
 	</footer>
 </div>

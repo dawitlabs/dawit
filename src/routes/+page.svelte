@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import PostList from '#lib/components/PostList.svelte';
 	import { posts } from '#lib/posts.js';
 	import { site } from '#lib/site.js';
@@ -17,18 +18,20 @@
 		<h1 class="text-display">
 			I write down what broke, <em class="italic">so the next session</em> does not pay for it twice.
 		</h1>
-		<p class="mt-6 text-ink-muted text-lede">{site.promise}</p>
-		<p class="mt-3.5 text-ink-faint text-small italic">{site.cadence}</p>
+		<p class="mt-6 text-lede text-ink-muted">{site.promise}</p>
+		<p class="mt-3.5 text-small text-ink-faint italic">{site.cadence}</p>
 	</div>
 
 	<div class="mx-auto mt-10 max-w-[430px] px-7 text-center">
-		<a href="/rss.xml" class="font-ui text-meta underline underline-offset-4">Follow by RSS</a>
+		<a href={resolve('/rss.xml')} class="font-ui text-meta underline underline-offset-4">
+			Follow by RSS
+		</a>
 	</div>
 
-	<hr class="mx-auto my-19 w-30 border-rule border-t" />
+	<hr class="mx-auto my-19 w-30 border-t border-rule" />
 
 	<section class="mx-auto max-w-[640px] px-7 pb-5">
-		<h2 class="font-medium font-ui text-ink-faint text-label uppercase">Writing</h2>
+		<h2 class="font-ui text-label font-medium text-ink-faint uppercase">Writing</h2>
 		<PostList {posts} />
 	</section>
 </main>

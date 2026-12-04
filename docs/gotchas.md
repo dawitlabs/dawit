@@ -70,3 +70,25 @@ Find the PID in that error message and kill it directly rather than by command p
 `pkill -f vite` run from a shell whose own command line contains `vite` matches itself. If the
 advisory lock at `node_modules/.vite/lock` ever outlives the process, `--bypass-lock` skips the
 check. I did not confirm whether that file clears itself on a clean exit.
+
+## `eslint-plugin-storybook` cannot be enabled under ESLint 10
+
+The scaffold imported it in `eslint.config.js` and never added it to the config array, so the
+import sat unused and `eslint .` failed on its own `no-unused-vars` rule. Spreading
+`storybook.configs['flat/recommended']` fixes the lint error and replaces it with a `svelte-check`
+error: the plugin's `RuleModule` type is not assignable to ESLint 10's `RuleDefinition`, because
+its `create(context)` signature expects the old `RuleContext`. The rules run correctly; only the
+types disagree.
+
+Enabling it therefore costs a `@ts-expect-error` in `eslint.config.js`. With one real story file
+and no play functions, the fifteen rules buy nothing yet, so the import is removed instead. Put it
+back with a suppression, or when upstream types catch up, if play functions start appearing.
+
+## TypeScript `include` ignores a dot-prefixed directory
+
+`"include": [".storybook"]` resolves to zero files: TypeScript's glob expansion skips path
+segments beginning with a dot. `tsc --showConfig` lists the directory in `include` and no
+`.storybook` file in `files`, so it looks like it worked. ESLint's `projectService` then reports
+`was not found by the project service` for `.storybook/main.ts` and `.storybook/preview.ts`.
+
+`".storybook/*.ts"` matches. An explicit extension glob is the fix for any dotted directory.

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { site } from '#lib/site.js';
 
@@ -20,11 +21,13 @@
 
 <main>
 	<div class="mx-auto max-w-[640px] px-7 pt-14 pb-20 text-center">
-		<p class="font-medium font-ui text-ink-faint text-label uppercase">{page.status}</p>
+		<p class="font-ui text-label font-medium text-ink-faint uppercase">{page.status}</p>
 		<h1 class="mt-5 text-headline">{heading}</h1>
-		<p class="mt-5 text-ink-muted text-lede italic">{detail}</p>
+		<p class="mt-5 text-lede text-ink-muted italic">{detail}</p>
 		<p class="mt-9 font-ui text-meta">
-			<a href="/" class="text-ink-faint no-underline hover:underline">Everything written so far</a>
+			<a href={resolve('/')} class="text-ink-faint no-underline hover:underline">
+				Everything written so far
+			</a>
 		</p>
 	</div>
 </main>

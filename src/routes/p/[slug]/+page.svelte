@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { formatPostDate, postComponent } from '#lib/posts.js';
 	import { jsonLd } from '#lib/seo.js';
@@ -31,16 +32,18 @@
 	<meta property="og:description" content={data.post.summary} />
 	<meta property="article:published_time" content={data.post.date} />
 	<meta property="article:tag" content={data.post.tag} />
+	<!-- jsonLd() escapes `<`, so no value in the payload can close this script tag -->
+	<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 	{@html `<script type="application/ld+json">${articleLd}</script>`}
 </svelte:head>
 
 <main>
 	<article class="pt-14">
 		<header class="mx-auto max-w-[640px] px-7 text-center">
-			<p class="font-medium font-ui text-ink-faint text-label uppercase">{data.post.tag}</p>
+			<p class="font-ui text-label font-medium text-ink-faint uppercase">{data.post.tag}</p>
 			<h1 class="mt-5 text-headline">{data.post.title}</h1>
-			<p class="mt-5 text-ink-muted text-lede italic">{data.post.summary}</p>
-			<p class="mt-7 font-ui text-ink-faint text-meta">
+			<p class="mt-5 text-lede text-ink-muted italic">{data.post.summary}</p>
+			<p class="mt-7 font-ui text-meta text-ink-faint">
 				{site.author} · {formatPostDate(data.post.date)} · {data.post.minutes} min
 			</p>
 		</header>
@@ -53,10 +56,12 @@
 
 		<p class="mt-14 text-center text-ink-faint">※</p>
 
-		<section class="mt-16 border-rule border-t py-11">
+		<section class="mt-16 border-t border-rule py-11">
 			<div class="mx-auto max-w-[640px] px-7 text-center">
 				<p class="font-ui text-meta">
-					<a href="/" class="text-ink-faint no-underline hover:underline">Everything else written</a>
+					<a href={resolve('/')} class="text-ink-faint no-underline hover:underline">
+						Everything else written
+					</a>
 				</p>
 			</div>
 		</section>

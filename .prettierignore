@@ -8,3 +8,7 @@ bun.lockb
 # Miscellaneous
 /static/
 /drizzle/
+
+# Reference artefacts and generated manifests: reflowing them only adds noise
+/docs/design/variants/
+skills-lock.json

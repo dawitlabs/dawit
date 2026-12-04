@@ -101,6 +101,8 @@ export const TRACKING_PARAM_NAMES = PARAM_NAMES.filter(
 );
 
 const TOKEN = /^[\w.:-]+$/;
+// rejecting control characters is the point of this pattern
+// eslint-disable-next-line no-control-regex
 const CONTROL = /[\u0000-\u001f\u007f]/;
 
 function normalize(raw: string, rule: Rule): string | null {
