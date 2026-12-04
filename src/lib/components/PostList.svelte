@@ -12,7 +12,7 @@
 {:else}
 	<div>
 		{#each posts as post (post.slug)}
-			<article class="border-b border-rule py-7 first:pt-5">
+			<article class="border-b border-rule py-7 first:pt-5 last:border-b-0">
 				<div class="flex flex-wrap gap-3.5 font-ui text-meta text-ink-faint">
 					<span>{formatPostDate(post.date)}</span>
 					<span>{post.tag}</span>
