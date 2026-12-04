@@ -55,3 +55,18 @@ Nothing sends the captured attribution anywhere. The analytics database, the adm
 the experimentation and personalization engines all need a database this project does not have:
 `DATABASE_URL` is still the scaffold placeholder. `captureAttribution` returns the parameters, so a
 sink is one call away once there is somewhere to send them.
+
+## `--color-ink-faint` diverges from the ported token set, for contrast
+
+The A Letter block set it to `oklch(19% 0 0 / 0.45)`. Composited over `--color-paper` that is
+`#939393` on `#fafafa`, which measures **2.97:1** and fails WCAG 2.2 AA for body text (4.5:1) and
+for large text (3:1). It was carrying every metadata line on the site at 12.5px: post dates, tags,
+reading time, the section labels, the footer and the error status.
+
+It is now `0.6`, which measures **4.76:1**. `0.59` is the lowest value that clears 4.5:1, so there
+is almost no room above the threshold; anything fainter cannot pass on this paper. The cost is a
+narrower gap to `--color-ink-muted` at `0.7`, so the muted and faint tiers now read as closer
+relatives than before.
+
+`--color-rule` at `0.13` (1.31:1) is left alone: it draws hairline dividers, not text or controls,
+and a decorative divider is outside 1.4.11. That is a judgement, not a measurement.

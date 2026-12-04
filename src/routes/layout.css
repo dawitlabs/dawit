@@ -6,7 +6,7 @@
 	--color-paper: oklch(98.6% 0 0);
 	--color-ink: oklch(19% 0 0);
 	--color-ink-muted: oklch(19% 0 0 / 0.7);
-	--color-ink-faint: oklch(19% 0 0 / 0.45);
+	--color-ink-faint: oklch(19% 0 0 / 0.6);
 	--color-rule: oklch(19% 0 0 / 0.13);
 	--color-rule-soft: oklch(19% 0 0 / 0.07);
 
