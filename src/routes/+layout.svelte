@@ -27,13 +27,16 @@
 	<link rel="canonical" href={canonical} />
 	<meta property="og:site_name" content={site.name} />
 	<meta property="og:url" content={canonical} />
-	<meta name="twitter:card" content="summary_large_image" />
+	<meta name="twitter:card" content="summary" />
 </svelte:head>
 
 <div class="flex min-h-screen flex-col">
 	<header class="pt-16 text-center">
 		<div class="mx-auto max-w-[640px] px-7">
-			<a href={resolve('/')} class="font-ui text-[0.9375rem] no-underline hover:underline">
+			<a
+				href={resolve('/')}
+				class="-my-1 inline-block py-1 font-ui text-[0.9375rem] no-underline hover:underline"
+			>
 				{site.name}
 			</a>
 		</div>
@@ -44,8 +47,12 @@
 	<footer class="mt-auto border-t border-rule py-8 pb-16">
 		<div class="mx-auto flex max-w-[760px] flex-wrap gap-6 px-7 font-ui text-meta text-ink-faint">
 			<span>{site.author}</span>
-			<a href={resolve('/about')} class="no-underline hover:underline">About</a>
-			<a href={resolve('/rss.xml')} class="no-underline hover:underline">RSS</a>
+			<a href={resolve('/about')} class="-my-1 inline-block py-1 no-underline hover:underline">
+				About
+			</a>
+			<a href={resolve('/rss.xml')} class="-my-1 inline-block py-1 no-underline hover:underline">
+				RSS
+			</a>
 		</div>
 	</footer>
 </div>

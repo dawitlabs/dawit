@@ -23,7 +23,10 @@
 	</div>
 
 	<div class="mx-auto mt-10 max-w-[430px] px-7 text-center">
-		<a href={resolve('/rss.xml')} class="font-ui text-meta underline underline-offset-4">
+		<a
+			href={resolve('/rss.xml')}
+			class="-my-1 inline-block py-1 font-ui text-meta underline underline-offset-4"
+		>
 			Follow by RSS
 		</a>
 	</div>

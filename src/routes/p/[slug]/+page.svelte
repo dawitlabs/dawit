@@ -58,7 +58,10 @@
 		<section class="mt-16 border-t border-rule py-11">
 			<div class="mx-auto max-w-[640px] px-7 text-center">
 				<p class="font-ui text-meta">
-					<a href={resolve('/')} class="text-ink-faint no-underline hover:underline">
+					<a
+						class="-my-1 inline-block py-1 text-ink-faint no-underline hover:underline"
+						href={resolve('/')}
+					>
 						Everything else written
 					</a>
 				</p>
