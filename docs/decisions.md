@@ -75,3 +75,28 @@ relatives than before.
 
 `--color-rule` at `0.13` (1.31:1) is left alone: it draws hairline dividers, not text or controls,
 and a decorative divider is outside 1.4.11. That is a judgement, not a measurement.
+
+## The domain was taken back from a dead Vercel project
+
+`dawit.dev` sits in Cloudflare DNS (`arvind`/`ligia.ns.cloudflare.com`) and its apex was attached
+to a Vercel project in an account this machine is not logged into. That project was
+payment-disabled, so the apex and `www` both answered `402 DEPLOYMENT_DISABLED`.
+
+Ownership moved without touching the other account, because controlling the zone is enough.
+Vercel's project-level domain endpoint issues a `_vercel` TXT challenge where the account-level
+`domains add` only returns `domain_not_owned`. Verification then fails while a _different_ TXT
+still claims the same hostname, so exactly one stale record had to go per hostname: the old apex
+claim and the old `www` claim. The other fourteen `_vercel` TXT records are left alone, because
+they claim subdomains (`lineup`, `suq`, `meda`, `pixel` and the rest) that may still be in use.
+
+Both the apex and `www` CNAME now point at this project's own target,
+`8faf082ffe5b12c4.vercel-dns-017.com`, rather than the old project's. They resolved correctly
+through the old target too, but a hostname belonging to a foreign project is a latent outage.
+
+`MX` (`mx.seefun.dev`), SPF and the Google site verification TXT on the apex were not touched.
+
+Nothing in the app reads the domain: canonical URLs, RSS, the sitemap and `robots.txt` are all
+derived from `url.origin` at request time, so moving the domain again needs no code change.
+
+The personal Cloudflare credential is `.local/cloudflare.env` in the desta project.
+`~/.config/cloudflare/ph.env` is Client Reach's and must not be used here.

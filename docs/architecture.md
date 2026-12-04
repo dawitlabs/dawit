@@ -139,12 +139,16 @@ Three defects were found and fixed in the same pass:
    `.storybook` parsing errors and three dead symbols. All cleared. Both gates now exit 0:
    `svelte-check` reports 0 errors across 1944 files.
 
+## Shipped on 2026-12-04
+
+The site is live at **https://dawit.dev**, served by the Vercel project `blog` in the personal
+scope, from `github.com/dawitlabs/dawit` on branch `blog`. `www` returns 308 to the apex. The
+GitHub repository is connected to Vercel, so a push to `blog` is a production deploy.
+
 ## The gaps that remain, in order
 
 | Gap                                     | Why it matters                                                                                                                                                           | Cost                   |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------- |
-| No git remote                           | one disk is one copy; nothing survives this machine                                                                                                                      | minutes                |
-| No deployment                           | the site has never been served to anyone                                                                                                                                 | hours                  |
 | Browser test project cannot run         | `chromium_headless_shell` is not downloaded, so component tests and the one e2e test are unverifiable                                                                    | one ~130 MB download   |
 | No dark theme                           | `theme` is in the URL registry and in the brief, and nothing reads it                                                                                                    | half a day             |
 | Presentation parameters are inert       | `decisions.md` claims `lang`, `theme`, `view`, `mode` and `highlight` "change what renders"; nothing reads any of them                                                   | varies by parameter    |
