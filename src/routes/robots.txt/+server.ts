@@ -1,6 +1,8 @@
 import { site } from '#lib/site.js';
 import type { RequestHandler } from './$types';
 
+export const prerender = true;
+
 /** A route rather than a static file so the sitemap line stays in step with site.origin. */
 export const GET: RequestHandler = () => {
 	const body = `User-agent: *

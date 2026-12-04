@@ -1,0 +1,28 @@
+# Build output after prerendering (adapter-vercel 7.0.5)
+
+## Functions emitted
+![-]
+_app
+health
+health.func
+
+## Static files emitted (non-_app)
+.vercel/output/static/about.html
+.vercel/output/static/index.html
+.vercel/output/static/p/never-move-a-virtualenv.html
+.vercel/output/static/p/pathspec-commits.html
+.vercel/output/static/p/ses-sendrawemail.html
+.vercel/output/static/p/the-quota-you-disabled.html
+.vercel/output/static/robots.txt
+.vercel/output/static/rss.xml
+.vercel/output/static/sitemap.xml
+
+## Generated URLs, grepped from the built artefact
+
+Sitemap: https://dawit.dev/sitemap.xml
+sitemap.xml dawit.dev occurrences: 6
+rel="canonical" href="https://dawit.dev/"
+
+## Leak probe
+sveltekit-prerender: 0 occurrences
+vercel.app: 0 occurrences

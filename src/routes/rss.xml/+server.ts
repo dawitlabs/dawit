@@ -10,6 +10,8 @@ function escapeXml(value: string): string {
 		.replace(/"/g, '&quot;');
 }
 
+export const prerender = true;
+
 export const GET: RequestHandler = () => {
 	const origin = site.origin;
 	const items = posts

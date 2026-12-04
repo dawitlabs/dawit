@@ -2,6 +2,8 @@ import { posts } from '#lib/posts.js';
 import { site } from '#lib/site.js';
 import type { RequestHandler } from './$types';
 
+export const prerender = true;
+
 export const GET: RequestHandler = () => {
 	const entries = [
 		{ loc: site.origin, lastmod: posts[0]?.date },
