@@ -5,7 +5,7 @@ tag: capacity
 summary: Sixty a minute is 86,400 a day. The cap I removed as too generous was never the ceiling, and the arithmetic to prove it is one line.
 ---
 
-I turned off a daily send cap because the provider is own limit sat far above anything we would ever send. The reasoning felt obvious at the time and it was wrong by a wide margin.
+I turned off a daily send cap because the provider's own limit sat far above anything we would ever send. The reasoning felt obvious at the time and it was wrong by a wide margin.
 
 ## The numbers
 

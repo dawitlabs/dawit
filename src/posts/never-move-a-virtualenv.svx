@@ -9,13 +9,13 @@ The deploy built a release directory, created the virtualenv inside it, then mov
 
 ## The shebang is absolute
 
-Every executable in a virtualenv is `bin/` carries a shebang pointing at the interpreter by absolute path. `bin/gunicorn` starts with the full path to the `python` that created it. `pyvenv.cfg` records absolute paths too.
+Every executable in a virtualenv's `bin/` carries a shebang pointing at the interpreter by absolute path. `bin/gunicorn` starts with the full path to the `python` that created it. `pyvenv.cfg` records absolute paths too.
 
 Move the directory and none of that follows. The shebang points at a path that no longer exists, the kernel cannot exec it, and systemd reports 203. There is no warning at move time because `mv` has no idea it is breaking anything.
 
 ## Build it where it will live
 
-The fix is not a repair step, it is an ordering change. Build each release is venv at its final path and switch a `current` symlink when it is ready:
+The fix is not a repair step, it is an ordering change. Build each release's venv at its final path and switch a `current` symlink when it is ready:
 
 ```
 /opt/app/releases/2026-11-29-a1b2c3/.venv
