@@ -251,3 +251,70 @@ The override rules sit outside `@layer`, which looks wrong and is not. The plugi
 unlayered, and an unlayered rule beats every layered one whatever its specificity, so the same
 rules inside `@layer components` lost. Outside, they win on specificity, because the plugin wraps
 its own selectors in `:where()` precisely so that a site can override them.
+
+## Post bodies cross to the browser one at a time, from a server load
+
+Round 03, 2026-12-04.
+
+`src/lib/posts.ts` read every article with an eager `import.meta.glob` and also exported
+`formatPostDate`. Rollup keeps a module whole once anything imports it, so a component asking for
+the date formatter got all four compiled articles with it: one 14,135 byte chunk, statically
+imported by the index to render a list of four titles, growing with every post published.
+
+The split is at the glob rather than around it. `src/lib/post.ts` holds what a post is and how its
+date reads and imports nothing, so components can use it. `src/lib/posts.ts` keeps the glob, and
+only server loads and endpoints import it. On a fully prerendered site a server load runs at build
+time, so its output reaches the browser as serialised data and the glob never enters the client
+graph.
+
+The article's body is handled separately, because it is the one thing a component genuinely needs.
+A universal load is not serialised, so it can hand the page a component; a lazy glob then gives
+each article its own chunk. Alternatives considered: `{#await}` in the component, which risks a
+hydration flash on a page whose whole value is that the text is already there; and confining the
+eager glob to the article route, which would have left every article carrying every other.
+
+Reversible by moving the four exports back into one file. The test that would fail first asserts
+that the index downloads no script containing a phrase from inside an article.
+
+## A link carries its rule at rest, in ink-faint rather than the rule weight
+
+Round 03, 2026-12-04.
+
+Links were `no-underline hover:underline`, so their only affordance needed a pointer. On touch
+there was none, and in the footer the author's name and the About link computed identically: same
+colour, same decoration, same face, same size.
+
+Links now carry an underline at rest that darkens to `currentColor` on hover and focus-visible.
+The rest colour is `--color-ink-faint` and not `--color-rule`, although the rule weight is what
+"faint" suggests. `--color-rule` sits at 1.31:1 against paper, which Round 02 recorded as
+acceptable for a decorative divider. In the footer this line is not decorative: it is the only
+thing separating a link from plain text, so it has to be seen. `--color-ink-faint` measures 4.74:1
+and still reads as quiet beside ink at 17.65:1.
+
+Two exceptions. The index's RSS call to action keeps a full-ink rule, because it is the page's one
+deliberate emphasis. The masthead keeps none, because a wordmark is identified by position and
+size, and on the index it links to itself.
+
+## Page transitions were evaluated and not built
+
+Round 03, 2026-12-04.
+
+The View Transition API, a crossfade and shared-element continuity were all considered for
+navigation between articles.
+
+Navigation here is already continuous and already instant. Every route is prerendered, the layout
+persists across navigations so the masthead and footer never move, and `data-sveltekit-preload-data`
+is set to `hover`, so the next page is usually fetched before the click. A measured client-side
+navigation on this machine completes in 27ms.
+
+A transition would therefore add time to a navigation that has none to spare, in exchange for an
+effect nobody is waiting through. The directive this round answered asks for restrained
+transitions and warns against animating the whole application; the restrained answer here is
+nothing.
+
+What navigation did lack was feedback when it is genuinely slow, which is a different problem and
+got a different answer: a rule with a 200ms animation delay, so a navigation served from cache is
+gone before it would paint.
+
+Revisit if a route ever stops being prerendered, or if an article grows large enough that its body
+chunk is a visible wait.

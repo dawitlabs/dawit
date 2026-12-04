@@ -78,18 +78,21 @@ Round 02 rewrote this section. Evidence for every "existing" row below is a meas
 
 ## Delivery and performance
 
-| Capability               | Status      | Evidence / note                                                                |
-| ------------------------ | ----------- | ------------------------------------------------------------------------------ |
-| Immutable asset caching  | existing    | `/_app/immutable/*` content-hashed                                             |
-| HTTP/2                   | existing    |                                                                                |
-| Zero layout shift        | existing    | CLS exactly 0 on every run                                                     |
-| Lean payload             | existing    | 72.7 KB over 24 requests                                                       |
-| Static prerendering      | existing    | Round 01: 9 static files, 3 functions, live on dawit.dev                       |
-| Edge caching of HTML     | existing    | `x-vercel-cache: HIT` on dawit.dev; Round 00 measured MISS three times running |
-| `preconnect` for fonts   | required    | only while fonts stay third party                                              |
-| Image optimisation       | unnecessary | the site has zero images                                                       |
-| Service worker / offline | optional    |                                                                                |
-| Bundle analysis in CI    | optional    |                                                                                |
+| Capability               | Status      | Evidence / note                                                                 |
+| ------------------------ | ----------- | ------------------------------------------------------------------------------- |
+| Immutable asset caching  | existing    | `/_app/immutable/*` content-hashed                                              |
+| HTTP/2                   | existing    |                                                                                 |
+| Layout stability         | existing    | CLS 0 with fonts cached; 0.02 on a cold load, all of it the 3 Google font files |
+| Lean payload             | existing    | 72.7 KB over 24 requests                                                        |
+| Per-article code split   | existing    | Round 03: each article its own chunk, index carries none. −4.0 KB gzip          |
+| Route-level data loading | existing    | Round 03: server loads keep the post glob out of the client graph               |
+| Hover preloading         | existing    | `data-sveltekit-preload-data="hover"` on `<body>`, scaffolded, verified         |
+| Static prerendering      | existing    | Round 01: 9 static files, 3 functions, live on dawit.dev                        |
+| Edge caching of HTML     | existing    | `x-vercel-cache: HIT` on dawit.dev; Round 00 measured MISS three times running  |
+| `preconnect` for fonts   | required    | only while fonts stay third party                                               |
+| Image optimisation       | unnecessary | the site has zero images                                                        |
+| Service worker / offline | optional    |                                                                                 |
+| Bundle analysis in CI    | optional    |                                                                                 |
 
 ## SEO and distribution
 
@@ -114,19 +117,42 @@ Round 02 rewrote this section. Evidence for every "existing" row below is a meas
 
 ## Accessibility
 
-| Capability                 | Status       | Evidence / note                                              |
-| -------------------------- | ------------ | ------------------------------------------------------------ |
-| Contrast AA                | existing     | all 13 text roles pass; faint role 4.74 against 4.5          |
-| Focus indicator            | existing     | 2px solid at 3px offset, `:focus-visible`                    |
-| Heading hierarchy          | existing     | H1 to H2 to H3, no skips                                     |
-| Semantic landmarks         | partial      | main, header, footer present; **`<nav>` count is 0**         |
-| Reflow at 320px            | existing     | no horizontal scroll at any of 9 widths                      |
-| Keyboard operability       | existing     | no traps, tab order matches visual order                     |
-| `alt` text                 | existing     | 0 images, so vacuously true                                  |
-| **Target size 2.5.8**      | **required** | 3 standalone links at 19px height against a 24px minimum. P1 |
-| Skip link                  | required     | absent. Level A, low impact here, trivial                    |
-| Screen reader verification | required     | **never performed**. DOM correctness is not an announcement  |
-| `forced-colors` support    | optional     | untested                                                     |
+| Capability                    | Status   | Evidence / note                                                     |
+| ----------------------------- | -------- | ------------------------------------------------------------------- |
+| Contrast AA                   | existing | every text role passes in both themes, asserted per run             |
+| Focus indicator               | existing | 2px solid at 3px offset, `:focus-visible`, both themes              |
+| Heading hierarchy             | existing | H1 to H2 to H3, no skips                                            |
+| Semantic landmarks            | existing | Round 02: one `main`, one `nav`, header and footer                  |
+| Skip link                     | existing | Round 02: first in tab order, 137 by 39 focused                     |
+| Target size 2.5.8             | existing | Round 02: every standalone control over 24 by 24                    |
+| Reflow at 320px               | existing | no horizontal scroll at any of 9 widths, both themes                |
+| Keyboard operability          | existing | no traps, tab order matches visual order                            |
+| Link affordance without hover | existing | Round 03: a rule at rest on every link but the masthead, asserted   |
+| Heading permalinks            | existing | Round 03: mark out of the accessible name, 32px scroll padding      |
+| Status announcements          | existing | copy uses `role="status"`; SvelteKit announces route changes itself |
+| Readable without JavaScript   | existing | Round 03: article body, headings, code and the index list, asserted |
+| `prefers-reduced-motion`      | existing | Round 02: site-wide block, asserted                                 |
+| `forced-colors` support       | existing | Round 02: probed; controls and focus keep system colours            |
+| `alt` text                    | existing | 0 images, so vacuously true                                         |
+| Screen reader verification    | required | **never performed**. DOM correctness is not an announcement         |
+
+## Frontend runtime
+
+| Capability                                 | Status      | Evidence / note                                                                   |
+| ------------------------------------------ | ----------- | --------------------------------------------------------------------------------- |
+| Client-side routing                        | existing    | SvelteKit's router; no parallel router was built                                  |
+| Scroll restoration                         | existing    | native; measured restoring 900px on back navigation                               |
+| Navigation feedback                        | existing    | Round 03: 2px rule, 200ms delay, so a fast navigation never paints it             |
+| Reactive state                             | existing    | one `$effect`, for attribution; settles after a single write-back                 |
+| Event listeners                            | unnecessary | the app source registers none                                                     |
+| Observers (Intersection, Resize, Mutation) | unnecessary | nothing in the product needs element geometry                                     |
+| Timers                                     | existing    | one, in the code-block plugin, cleared on destroy and on re-entry                 |
+| Workers                                    | unnecessary | no computation leaves the main thread because there is none                       |
+| Gesture handling                           | unnecessary | a reading column with no draggable or swipeable surface                           |
+| View transitions                           | declined    | navigation measured at 27ms; see `docs/decisions.md`                              |
+| Keyboard shortcuts                         | unnecessary | none exist, so none to register or document                                       |
+| Loading and skeleton states                | unnecessary | every route is prerendered; there is nothing to wait for                          |
+| Runtime error tracking                     | required    | `handleError` exists in `hooks.server.ts` only: a client-side error is unreported |
 
 ## Security and privacy
 

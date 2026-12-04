@@ -128,16 +128,24 @@ source for whatever the dependency provides.
 ## Rollup will not tree-shake a post body out of the bundle
 
 `moduleSideEffects` defaults to true, so importing _anything_ from a module keeps the whole module.
-Making the `import.meta.glob` for post bodies lazy while an eager glob still reads each post's
-`metadata` leaves every compiled component in the bundle: the eager glob is a static import of the
-same module.
+An eager `import.meta.glob` over the posts therefore pulls every compiled article in, and so does
+any other export living in the same file: `formatPostDate` sat beside the glob, so a component
+asking for the date formatter imported four articles.
 
 Measured in Round 01: all four post bodies stayed in one 14,752-byte chunk, statically imported by
-`app.js` and referenced in the prerendered `index.html`. Prerendering does not help, because the
-document is static but the client bundle it references is not.
+`app.js` and referenced in the prerendered `index.html`. Still 14,135 bytes at the Round 02 head.
+Making the body glob lazy while an eager glob remains does nothing, because the eager glob is a
+static import of the same modules.
 
-The fix is a server-load boundary, so post metadata crosses as serialised data rather than as a
-component import. Evidence in `docs/verification/evidence/round-01/f19-lazy-glob-insufficient.txt`.
+Fixed in Round 03 by splitting at the glob rather than around it. `src/lib/post.ts` holds the type
+and the date formatter and imports nothing. `src/lib/posts.ts` keeps the eager glob and is imported
+only by server loads and endpoints, which on a prerendered site run at build time, so the data
+crosses as serialised JSON. The body comes from a lazy glob in the route's universal load, which is
+not serialised and so may return a component.
+
+If you add an export to `posts.ts`, check who imports it. The gate that catches a regression is in
+`src/routes/frontend-runtime.e2e.ts`: the index may download no script containing a phrase from
+inside an article.
 
 ## An unlayered rule beats a layered one, whatever the specificity
 
@@ -175,3 +183,20 @@ that looks like a real finding.
 used" rather than reusing it. `reuseExistingServer: !process.env.CI` is now set in
 `playwright.config.ts`, which keeps a local verification pass from rebuilding the site each run
 while still making CI start its own.
+
+## A computed style read in the same tick as a transition is the start value
+
+Focusing the heading anchor and reading `getComputedStyle(el, '::after').opacity` straight after
+returns `0`, because the 120ms opacity transition has only just started and computed style reports
+the currently animated value, not the target. It reads exactly like a selector that does not match.
+
+Check `el.matches(':focus-visible')` and the selector itself before believing the number, or poll
+the value instead of sampling it once. Playwright's `expect.poll` is the right tool in a test.
+
+## `boundingBox()` is viewport relative, so a click that scrolls looks like a layout shift
+
+A test asserting that the copy confirmation does not move the button compared the box before and
+after the click and saw `y` go from 1212 to 360. Nothing moved: Playwright scrolled the button into
+view in order to click it, and the box is relative to the viewport.
+
+Call `scrollIntoViewIfNeeded()` and let the scroll settle before taking the before measurement.

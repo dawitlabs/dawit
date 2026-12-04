@@ -230,26 +230,26 @@ pick up the new tokens automatically, and no component API changed. Storybook wa
 
 ## Gates
 
-| Gate | Area                 | Verdict              | Condition                                                                                   |
-| ---- | -------------------- | -------------------- | ------------------------------------------------------------------------------------------- |
-| A    | Design baseline      | **PASS**             | Before screenshots and a computed-style dump from production                                |
-| B    | Visual identity      | **PASS**             | Light renders the same pixels; dark chosen by sight from 3 variants                         |
-| C    | Token integrity      | **PASS**             | All 8 roles resolve in both themes, asserted per run                                        |
-| D    | Colour               | **PASS**             | Every rendered text role AA in both themes; rule exemption recorded                         |
-| E    | Typography           | **PASS**             | Scale unchanged and re-measured; code role raised; 72 chars per line                        |
-| F    | Geometry             | **PASS**             | One radius asserted; footer delta 0; double rule closed                                     |
-| G    | Layout               | **PASS**             | 9 widths, 3 routes, 2 themes, fresh load each, no sideways scroll                           |
-| H    | Components           | **CONDITIONAL_PASS** | Contracts hold, but no story was written and Storybook was not opened                       |
+| Gate | Area                 | Verdict              | Condition                                                                                         |
+| ---- | -------------------- | -------------------- | ------------------------------------------------------------------------------------------------- |
+| A    | Design baseline      | **PASS**             | Before screenshots and a computed-style dump from production                                      |
+| B    | Visual identity      | **PASS**             | Light renders the same pixels; dark chosen by sight from 3 variants                               |
+| C    | Token integrity      | **PASS**             | All 8 roles resolve in both themes, asserted per run                                              |
+| D    | Colour               | **PASS**             | Every rendered text role AA in both themes; rule exemption recorded                               |
+| E    | Typography           | **PASS**             | Scale unchanged and re-measured; code role raised; 72 chars per line                              |
+| F    | Geometry             | **PASS**             | One radius asserted; footer delta 0; double rule closed                                           |
+| G    | Layout               | **PASS**             | 9 widths, 3 routes, 2 themes, fresh load each, no sideways scroll                                 |
+| H    | Components           | **CONDITIONAL_PASS** | Contracts hold, but no story was written and Storybook was not opened                             |
 | I    | CSS architecture     | **PASS**             | One stylesheet, 275 lines. The unlayered block and the one `!important` block are each documented |
-| J    | Motion               | **PASS**             | Reduced motion asserted; one transition, on one control                                     |
-| K    | Editorial quality    | **PASS**             | Composition preserved; two visible defects fixed                                            |
-| L    | Technical content    | **CONDITIONAL_PASS** | Code legible and responsive; syntax highlighting still unexercised                          |
-| M    | Accessibility        | **CONDITIONAL_PASS** | axe clean and gates asserted; no screen reader, no WebKit, zoom not driven                  |
-| N    | Performance          | **PASS**             | +480 B gzip CSS, +115 B JS, measured against a worktree build. Vitals not re-run            |
-| O    | Visual verification  | **PASS**             | Rendered pages inspected in both themes at 1440 and 390                                     |
-| P    | Round 01 guarantees  | **PASS**             | Same 9 prerendered files, canonical URLs and `lang` unchanged                               |
-| Q    | Documentation        | **PASS**             | Design system, 4 ADRs, 3 gotchas, capability registry rewritten                             |
-| R    | Build and regression | **PASS**             | build, check, lint, 25 unit and 19 e2e all exit 0                                           |
+| J    | Motion               | **PASS**             | Reduced motion asserted; one transition, on one control                                           |
+| K    | Editorial quality    | **PASS**             | Composition preserved; two visible defects fixed                                                  |
+| L    | Technical content    | **CONDITIONAL_PASS** | Code legible and responsive; syntax highlighting still unexercised                                |
+| M    | Accessibility        | **CONDITIONAL_PASS** | axe clean and gates asserted; no screen reader, no WebKit, zoom not driven                        |
+| N    | Performance          | **PASS**             | +480 B gzip CSS, +115 B JS, measured against a worktree build. Vitals not re-run                  |
+| O    | Visual verification  | **PASS**             | Rendered pages inspected in both themes at 1440 and 390                                           |
+| P    | Round 01 guarantees  | **PASS**             | Same 9 prerendered files, canonical URLs and `lang` unchanged                                     |
+| Q    | Documentation        | **PASS**             | Design system, 4 ADRs, 3 gotchas, capability registry rewritten                                   |
+| R    | Build and regression | **PASS**             | build, check, lint, 25 unit and 19 e2e all exit 0                                                 |
 
 15 PASS, 3 CONDITIONAL_PASS, 0 FAIL, 0 BLOCKED.
 

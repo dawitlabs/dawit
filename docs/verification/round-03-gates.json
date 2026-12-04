@@ -1,0 +1,347 @@
+{
+	"schemaVersion": "1.0.0",
+	"generated": "2026-12-04",
+	"round": "03",
+	"gateScheme": "Round 03 uses the directive's A to V scheme for frontend runtime, motion and micro-interactions. Earlier rounds' letters mean different areas and stay in their own files.",
+	"verdictMeaning": "A gate verdict describes whether this round's work in that area is complete and proven, not whether the product is finished.",
+	"gates": [
+		{
+			"id": "A",
+			"area": "Baseline traceability",
+			"verdict": "PASS",
+			"conditions": []
+		},
+		{
+			"id": "B",
+			"area": "Existing architecture",
+			"verdict": "PASS",
+			"conditions": []
+		},
+		{
+			"id": "C",
+			"area": "Design system",
+			"verdict": "PASS",
+			"conditions": []
+		},
+		{
+			"id": "D",
+			"area": "Motion correctness",
+			"verdict": "PASS",
+			"conditions": []
+		},
+		{
+			"id": "E",
+			"area": "Micro-interactions",
+			"verdict": "PASS",
+			"conditions": []
+		},
+		{
+			"id": "F",
+			"area": "Navigation",
+			"verdict": "CONDITIONAL_PASS",
+			"conditions": [
+				"routing, history, scroll restoration and slow-path feedback verified",
+				"navigation failure recovery was not exercised: every route is prerendered and no failure path was induced"
+			]
+		},
+		{
+			"id": "G",
+			"area": "Scroll behaviour",
+			"verdict": "PASS",
+			"conditions": []
+		},
+		{
+			"id": "H",
+			"area": "Input modalities",
+			"verdict": "CONDITIONAL_PASS",
+			"conditions": [
+				"mouse and keyboard verified on the rendered page",
+				"touch verified only through viewport emulation, never on a device"
+			]
+		},
+		{
+			"id": "I",
+			"area": "Focus",
+			"verdict": "PASS",
+			"conditions": []
+		},
+		{
+			"id": "J",
+			"area": "Reduced motion",
+			"verdict": "PASS",
+			"conditions": []
+		},
+		{
+			"id": "K",
+			"area": "Runtime lifecycle",
+			"verdict": "PASS",
+			"conditions": []
+		},
+		{
+			"id": "L",
+			"area": "Rendering",
+			"verdict": "PASS",
+			"conditions": []
+		},
+		{
+			"id": "M",
+			"area": "JavaScript performance",
+			"verdict": "PASS",
+			"conditions": []
+		},
+		{
+			"id": "N",
+			"area": "Resource scheduling",
+			"verdict": "PASS",
+			"conditions": []
+		},
+		{
+			"id": "O",
+			"area": "Progressive enhancement",
+			"verdict": "PASS",
+			"conditions": []
+		},
+		{
+			"id": "P",
+			"area": "Responsive experience",
+			"verdict": "CONDITIONAL_PASS",
+			"conditions": [
+				"Round 02's nine widths still asserted on every run",
+				"no responsive work and no real device this round"
+			]
+		},
+		{
+			"id": "Q",
+			"area": "Browser compatibility",
+			"verdict": "CONDITIONAL_PASS",
+			"conditions": [
+				"Chromium only",
+				"WebKit cannot launch on this machine",
+				"Firefox was not run",
+				"content: '#' / '' alt text verified in Chromium only; elsewhere the mark is dropped, which is a safe failure but an unwatched one"
+			]
+		},
+		{
+			"id": "R",
+			"area": "Privacy",
+			"verdict": "PASS",
+			"conditions": []
+		},
+		{
+			"id": "S",
+			"area": "Testing",
+			"verdict": "PASS",
+			"conditions": []
+		},
+		{
+			"id": "T",
+			"area": "Build",
+			"verdict": "PASS",
+			"conditions": []
+		},
+		{
+			"id": "U",
+			"area": "Evidence integrity",
+			"verdict": "PASS",
+			"conditions": []
+		},
+		{
+			"id": "V",
+			"area": "Documentation",
+			"verdict": "PASS",
+			"conditions": []
+		}
+	],
+	"gateCounts": {
+		"PASS": 18,
+		"CONDITIONAL_PASS": 4,
+		"FAIL": 0,
+		"BLOCKED": 0,
+		"NOT_APPLICABLE": 0
+	},
+	"commands": [
+		{
+			"command": "bun run build",
+			"exit": 0,
+			"result": "9 prerendered pages unchanged, plus 5 __data.json payloads"
+		},
+		{
+			"command": "bun run check",
+			"exit": 0,
+			"result": "1042 files, 0 errors, 0 warnings"
+		},
+		{
+			"command": "bun run lint",
+			"exit": 0,
+			"result": "prettier and eslint clean"
+		},
+		{
+			"command": "bun run test:unit --run",
+			"exit": 0,
+			"result": "25 tests passed"
+		},
+		{
+			"command": "npx playwright test --workers=1",
+			"exit": 0,
+			"result": "32 passed: 19 from Round 02, 13 new"
+		}
+	],
+	"bundle": {
+		"method": "transitive static JavaScript graph of each prerendered page, resolved from the page's own module list; before built from 796b629 in a git worktree on the same machine with the same command",
+		"routes": {
+			"index": {
+				"beforeRaw": 128721,
+				"afterRaw": 117582,
+				"beforeGzip": 49011,
+				"afterGzip": 44969,
+				"deltaGzip": -4042
+			},
+			"article": {
+				"beforeRaw": 129064,
+				"afterRaw": 118559,
+				"beforeGzip": 49149,
+				"afterGzip": 45305,
+				"deltaGzip": -3844
+			},
+			"about": {
+				"beforeRaw": 113958,
+				"afterRaw": 116828,
+				"beforeGzip": 43755,
+				"afterGzip": 44637,
+				"deltaGzip": 882
+			}
+		},
+		"articleBodiesInIndexStaticGraph": {
+			"before": "one 14,135 byte chunk holding all four",
+			"after": "none"
+		},
+		"fetchedOnDemandGzip": {
+			"indexData": 734,
+			"articleData": 290,
+			"articleBodyMin": 1143,
+			"articleBodyMax": 2035
+		},
+		"scalingBefore": "O(posts) on every route",
+		"scalingAfter": "O(1) per route, one body per article"
+	},
+	"vitals": {
+		"environment": "localhost preview of the production build, Chromium, unthrottled, one run",
+		"fieldData": null,
+		"lcpMs": 105,
+		"lcpTtfbMs": 5,
+		"lcpRenderDelayMs": 100,
+		"cls": 0.02,
+		"clsCulprit": "the three Google Fonts files; Chrome names one Inter and two Newsreader woff2 as the root cause of the only shift cluster, scoring 0.0159",
+		"caveat": "lab numbers on a machine with no network latency; not a production claim"
+	},
+	"interactionTiming": {
+		"clientNavigationWarmMs": 27,
+		"clientNavigationSlow3gMs": 2057,
+		"navigationIndicatorDelayMs": 200,
+		"indicatorCreatedOnWarmNavigation": false,
+		"scrollRestoredPx": 900,
+		"replaceStateCallsPerAttributedLoad": 1
+	},
+	"findings": [
+		{
+			"id": "R-01",
+			"area": "bundle",
+			"severity": "P2",
+			"status": "fixed",
+			"finding": "all four article bodies in one 14,135 byte chunk the index statically imported, growing with every post",
+			"verification": "index static graph now contains no script carrying an article phrase; asserted from the network per run"
+		},
+		{
+			"id": "R-02",
+			"area": "links",
+			"severity": "P2",
+			"status": "fixed",
+			"finding": "every link outside prose needed a pointer to read as a link; footer link and plain text computed identically",
+			"verification": "every link but the masthead underlined at rest, and the footer pair differs in decoration while sharing a colour; both asserted"
+		},
+		{
+			"id": "R-03",
+			"area": "anchors",
+			"severity": "P3",
+			"status": "fixed",
+			"finding": "no scroll-padding, so a fragment landed a heading at viewport top 0",
+			"verification": "heading lands at 32px, asserted"
+		},
+		{
+			"id": "R-04",
+			"area": "anchors",
+			"severity": "P3",
+			"status": "fixed",
+			"finding": "article headings are links with no visible purpose, adding three silent tab stops",
+			"verification": "mark appears on hover and focus-visible, reserves its space, and stays out of the accessible name"
+		},
+		{
+			"id": "R-05",
+			"area": "navigation",
+			"severity": "P3",
+			"status": "fixed",
+			"finding": "no feedback during a navigation, however slow",
+			"verification": "never created on a 27ms navigation; visible from 200ms on a 2,057ms Slow 3G navigation"
+		},
+		{
+			"id": "R-06",
+			"area": "prose",
+			"severity": "P2",
+			"status": "fixed",
+			"finding": "a prose link computed the exact body text colour with no underline, so it would be invisible",
+			"verification": "proved by injecting a real anchor into a real paragraph and reading the computed style",
+			"note": "latent: no post contains an inline link, so no reader has ever been affected"
+		},
+		{
+			"id": "R-07",
+			"area": "observability",
+			"severity": "P3",
+			"status": "open",
+			"finding": "handleError exists in hooks.server.ts only, so a client-side error is unreported",
+			"verification": "deferred to Round 04: it needs a sink, which is new infrastructure this round does not authorise"
+		}
+	],
+	"dependencyChanges": [],
+	"confidence": [
+		{
+			"claim": "the index no longer downloads any article body",
+			"confidence": 0.95,
+			"basis": "asserted from response bodies on every run, and confirmed in the build output against a worktree build of the previous head"
+		},
+		{
+			"claim": "every link is identifiable without a pointer",
+			"confidence": 0.9,
+			"basis": "computed decoration read on every anchor in Chromium; not checked in another engine and not seen by a screen reader user"
+		},
+		{
+			"claim": "the heading mark stays out of the accessible name",
+			"confidence": 0.85,
+			"basis": "confirmed in Chromium's accessibility tree; the content alt-text syntax is unverified in Firefox and Safari"
+		},
+		{
+			"claim": "nothing on the site leaks a listener, observer or timer",
+			"confidence": 0.85,
+			"basis": "the app source registers none and the one plugin timer clears on destroy; no heap snapshot over repeated cycles was taken"
+		},
+		{
+			"claim": "navigation feedback never appears on a fast navigation",
+			"confidence": 0.8,
+			"basis": "measured once at 27ms with the element never created; the guarantee is a 200ms CSS delay, not a runtime check"
+		},
+		{
+			"claim": "these vitals describe what a reader experiences",
+			"confidence": 0.2,
+			"basis": "localhost, unthrottled, one run, no field data. CLS travels better than LCP because it is geometry"
+		}
+	],
+	"verdict": "CONDITIONAL_PASS",
+	"releaseReadiness": "READY_FOR_DEPLOYMENT_REVIEW",
+	"deployed": false,
+	"pushed": false,
+	"blockers": [
+		"deployment and push are outside this round's authorisation, so nothing here is live",
+		"WebKit cannot launch on this machine, so Safari stays unverified",
+		"no screen reader is available in this environment",
+		"client-side error reporting needs a sink, which is new infrastructure this round does not authorise"
+	]
+}
