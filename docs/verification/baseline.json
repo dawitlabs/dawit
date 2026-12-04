@@ -1,0 +1,344 @@
+{
+	"schemaVersion": "1.0.0",
+	"generated": "2026-12-04",
+	"round": "00.5",
+	"consolidationNote": "The directive lists seven machine-readable artefacts. Four are produced: baseline.json, findings.json, route-registry.json and verification-gates.json. capability-registry.md and performance-baseline.md already exist as prose from Round 00 and were not duplicated as JSON, and the evidence index is folded into this file rather than kept separately. No empty artefact was created to satisfy a count.",
+	"identity": {
+		"repository": "github.com/dawitlabs/dawit",
+		"branch": "blog",
+		"defaultBranch": "blog",
+		"localHead": "1b5cfc8e5e37c9d7ce2e018bb4fc307ad2d2fa44",
+		"remoteHead": "e277f73a6bdf151a7cfa543f97e582a8eda8563c",
+		"unpushedCommits": 2,
+		"deployedCommit": "ab713d8",
+		"deployedCommitOnRemoteBranch": false,
+		"productionOrigin": "https://dawit.dev",
+		"vercelProjectId": "prj_8pV8f0podUtH6KB4LJmTmOwKMZ2U",
+		"workingTree": {
+			"modified": [".prettierignore"],
+			"untracked": ["docs/architecture/", "docs/audit/", "docs/verification/"]
+		},
+		"tags": []
+	},
+	"environment": {
+		"os": "Linux 7.2.15-1-omarchy",
+		"node": "26.12.0",
+		"packageManager": "bun 1.4.4",
+		"lockfile": "bun.lock",
+		"cpuCores": 2,
+		"testLocation": "Addis Ababa",
+		"browsersInstalled": [
+			"chromium-1255",
+			"chromium_headless_shell-1255",
+			"firefox-1511",
+			"firefox-1572",
+			"webkit-2272",
+			"webkit-2388 (installed, cannot launch on this host)"
+		],
+		"crossEngineVerified": {
+			"firefox": "159.0",
+			"chromium": "159.0.8154.6",
+			"webkit": null,
+			"result": "oklch() and clamp() resolve identically on firefox and chromium; faint metadata role composites to rgb(112,112,112) on both, matching the Chrome 143 measurement; zero console and page errors on both; no horizontal overflow at 1440",
+			"webkitBlocker": "Playwright's Ubuntu 24.04 WebKit build needs libicu*.so.74 and libxml2.so.2; Arch ships ICU 78 and libxml2.so.16"
+		}
+	},
+	"technology": {
+		"note": "Installed versions read from node_modules, not from package.json ranges.",
+		"@sveltejs/kit": {
+			"range": "^3.2.0",
+			"installed": "3.4.1"
+		},
+		"svelte": {
+			"range": "^5.57.3",
+			"installed": "5.60.0"
+		},
+		"vite": {
+			"range": "^8.3.8",
+			"installed": "8.4.1"
+		},
+		"typescript": {
+			"range": "^6.0.3",
+			"installed": "6.0.3"
+		},
+		"@sveltejs/adapter-auto": {
+			"range": "^8.0.1",
+			"installed": "8.0.1"
+		},
+		"@sveltejs/adapter-vercel": {
+			"range": null,
+			"installed": null,
+			"note": "Not a declared dependency. Resolved at build time by adapter-auto on Vercel. See F-20."
+		},
+		"mdsvex": {
+			"range": "^1.0.0",
+			"installed": "1.2.0"
+		},
+		"tailwindcss": {
+			"range": "^4.3.5",
+			"installed": "4.3.5"
+		},
+		"vitest": {
+			"range": "^5.1.0",
+			"installed": "5.1.2"
+		},
+		"@playwright/test": {
+			"range": "^1.65.1",
+			"installed": "1.65.2"
+		},
+		"svelteConfigFile": null,
+		"svelteConfigLocation": "inline in the sveltekit() plugin call in vite.config.ts",
+		"database": null,
+		"auth": null,
+		"environmentVariablesDeclared": 0,
+		"experimentalFlags": {
+			"compiler.async": {
+				"enabled": true,
+				"used": false
+			},
+			"kit.remoteFunctions": {
+				"enabled": true,
+				"used": false
+			},
+			"kit.forkPreloads": {
+				"enabled": true,
+				"used": false
+			}
+		}
+	},
+	"content": {
+		"store": "markdown on disk",
+		"extension": ".svx",
+		"location": "src/posts/",
+		"postCount": 4,
+		"compilation": "build time, mdsvex with 18 plugins",
+		"runtimeCompilation": false,
+		"frontmatterFields": ["title", "date", "tag", "summary"],
+		"readingTimeSource": "@mdsvex/plugin-page-data, plugin_data.page.minutes",
+		"draftState": null
+	},
+	"rendering": {
+		"declaredDirectives": 0,
+		"effectiveStrategy": "server-rendered on demand, fully hydrated, for every route",
+		"prerenderedRoutes": 0,
+		"evidence": "grep for export const prerender|ssr|csr|trailingSlash|entries across src returns nothing; production serves x-sveltekit-page: true with x-vercel-cache: MISS"
+	},
+	"bundle": {
+		"clientJsFiles": 20,
+		"clientJsRawBytes": 140824,
+		"largestChunks": [
+			{
+				"file": "chunks/DP8jlZh2.js",
+				"rawBytes": 55830,
+				"gzipBytes": 21480,
+				"contents": "Svelte 5 client runtime"
+			},
+			{
+				"file": "chunks/CWWEoGkA.js",
+				"rawBytes": 41610,
+				"gzipBytes": 15340,
+				"contents": "SvelteKit client runtime and router"
+			},
+			{
+				"file": "chunks/CWbPB7IR.js",
+				"rawBytes": 14135,
+				"gzipBytes": 5077,
+				"contents": "all four compiled posts, imported by nodes 2 and 4. See F-19."
+			}
+		],
+		"css": {
+			"file": "assets/0.DByVxQUO.css",
+			"rawBytes": 34760,
+			"gzipBytes": 6850
+		},
+		"serverRemoteEntryBytes": 54840,
+		"serverRemoteEntryNote": "emitted for zero remote functions. See F-24."
+	},
+	"performance": {
+		"note": "All figures are lab data from one machine on one connection. No field data exists. Carried forward from Round 00; not remeasured in Round 00.5.",
+		"fieldDataAvailable": false,
+		"desktopWarm": {
+			"lcpMs": 436,
+			"cls": 0,
+			"fcpMs": 436,
+			"ttfbMs": 112,
+			"longTasks": 0
+		},
+		"mobileThrottled": {
+			"profile": "Slow 4G + 4x CPU",
+			"lcpMs": 760,
+			"cls": 0,
+			"fcpMs": 760,
+			"ttfbMs": 563,
+			"longTasks": 2,
+			"longTaskTotalMs": 162
+		},
+		"coldFirstLoad": {
+			"fcpMs": 1780
+		},
+		"inpMs": null,
+		"weight": {
+			"requests": 24,
+			"transferredBytes": 72700,
+			"jsBytes": 60013,
+			"jsFiles": 17,
+			"cssBytes": 9064,
+			"documentBytes": 3603,
+			"images": 0
+		},
+		"fontTransferBytes": null,
+		"fontTransferNote": "unavailable: fonts.gstatic.com sends no Timing-Allow-Origin. Not estimated."
+	},
+	"accessibility": {
+		"contrastRolesTested": 13,
+		"contrastRolesPassingAA": 13,
+		"faintRole": {
+			"foreground": "#707070",
+			"background": "#fafafa",
+			"ratio": 4.74,
+			"requirement": 4.5,
+			"minimumPassingAlpha": 0.59
+		},
+		"lighthouseMobile": {
+			"accessibility": 100,
+			"bestPractices": 100,
+			"seo": 100,
+			"agenticBrowsing": 100,
+			"audited": 46,
+			"failed": 0
+		},
+		"targetSizeFailures": 3,
+		"screenReaderTested": false,
+		"forcedColorsTested": false,
+		"zoom400Tested": false
+	},
+	"security": {
+		"secretsInRepo": 0,
+		"environmentVariablesDeclared": 0,
+		"serverOnlyDirectory": null,
+		"htmlInjectionSites": 1,
+		"htmlInjectionSitesNote": "one {@html} for JSON-LD, with < escaped by jsonLd() in src/lib/seo.ts; interpolates only own frontmatter",
+		"hostHeaderInjection": "tested, not exploitable: X-Forwarded-Host and Host overrides did not reach canonical, og:url, sitemap or RSS",
+		"headersPresent": ["strict-transport-security"],
+		"headersAbsent": [
+			"content-security-policy",
+			"x-content-type-options",
+			"referrer-policy",
+			"permissions-policy",
+			"x-frame-options"
+		],
+		"errorHandlerHook": null
+	},
+	"evidenceIndex": [
+		{
+			"path": "docs/audit/evidence/headers-apex.txt",
+			"kind": "http-headers",
+			"level": "E4"
+		},
+		{
+			"path": "docs/audit/evidence/home-320.png",
+			"kind": "screenshot",
+			"viewport": 320,
+			"level": "E4"
+		},
+		{
+			"path": "docs/audit/evidence/home-375.png",
+			"kind": "screenshot",
+			"viewport": 375,
+			"level": "E4"
+		},
+		{
+			"path": "docs/audit/evidence/home-390.png",
+			"kind": "screenshot",
+			"viewport": 390,
+			"level": "E4"
+		},
+		{
+			"path": "docs/audit/evidence/home-430.png",
+			"kind": "screenshot",
+			"viewport": 430,
+			"level": "E4"
+		},
+		{
+			"path": "docs/audit/evidence/home-768.png",
+			"kind": "screenshot",
+			"viewport": 768,
+			"level": "E4"
+		},
+		{
+			"path": "docs/audit/evidence/home-1024.png",
+			"kind": "screenshot",
+			"viewport": 1024,
+			"level": "E4"
+		},
+		{
+			"path": "docs/audit/evidence/home-1280.png",
+			"kind": "screenshot",
+			"viewport": 1280,
+			"level": "E4"
+		},
+		{
+			"path": "docs/audit/evidence/home-1440.png",
+			"kind": "screenshot",
+			"viewport": 1440,
+			"level": "E4"
+		},
+		{
+			"path": "docs/audit/evidence/home-1920.png",
+			"kind": "screenshot",
+			"viewport": 1920,
+			"level": "E4"
+		},
+		{
+			"path": "docs/audit/evidence/home-1440-dark-preference.png",
+			"kind": "screenshot",
+			"theme": "dark-preference",
+			"level": "E4"
+		},
+		{
+			"path": "docs/audit/evidence/article-1440.png",
+			"kind": "screenshot",
+			"viewport": 1440,
+			"level": "E4"
+		},
+		{
+			"path": "docs/audit/evidence/lighthouse-article-mobile.html",
+			"kind": "lighthouse-report",
+			"level": "E4"
+		},
+		{
+			"path": "docs/audit/evidence/lighthouse-article-mobile.json",
+			"kind": "lighthouse-report",
+			"level": "E4"
+		},
+		{
+			"path": "docs/audit/build-verification.md",
+			"kind": "gate-log",
+			"level": "E3"
+		},
+		{
+			"path": "docs/audit/bundle-analysis.md",
+			"kind": "bundle-measurement",
+			"level": "E3"
+		},
+		{
+			"path": "docs/audit/sveltekit-architecture.md",
+			"kind": "source-and-production-audit",
+			"level": "E2+E4"
+		},
+		{
+			"path": "docs/audit/evidence/article-1440-firefox.png",
+			"kind": "screenshot",
+			"viewport": 1440,
+			"engine": "firefox 159.0",
+			"level": "E4"
+		},
+		{
+			"path": "docs/audit/evidence/article-1440-chromium.png",
+			"kind": "screenshot",
+			"viewport": 1440,
+			"engine": "chromium 159.0.8154.6",
+			"level": "E4"
+		}
+	]
+}

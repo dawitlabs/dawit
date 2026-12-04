@@ -1,0 +1,14 @@
+HTTP/2 200 
+age: 0
+cache-control: public, max-age=0, must-revalidate
+content-type: text/html
+date: Fri, 04 Dec 2026 06:30:35 GMT
+etag: "bdasjn"
+server: Vercel
+strict-transport-security: max-age=63072000
+vary: Cookie
+x-sveltekit-page: true
+x-vercel-cache: MISS
+x-vercel-id: cdg1::iad1::wxw89-1796365835780-16c4a4c16e14
+content-length: 9261
+

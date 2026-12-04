@@ -1,0 +1,271 @@
+{
+	"schemaVersion": "1.0.0",
+	"generated": "2026-12-04",
+	"round": "00.5",
+	"note": "F-01 to F-17 are the defects already tabled in round-00-report.md and are referenced here by id and severity only, not restated. F-18 onward are new in Round 00.5, which audited the areas Round 00 left unverified: source-level SvelteKit architecture, the build gate, and the bundle.",
+	"evidenceLevels": {
+		"E0": "assumption",
+		"E1": "documentation or configuration",
+		"E2": "source inspection",
+		"E3": "executed local verification",
+		"E4": "executed production observation",
+		"E5": "repeated reproducible verification"
+	},
+	"priorFindings": [
+		{
+			"id": "F-01",
+			"severity": "P1",
+			"title": "Code blocks render in Inter, a proportional font",
+			"rootCauseAddedThisRound": "src/routes/layout.css declares .reading code { font-family: var(--font-ui) } and no --font-mono token exists in the @theme block",
+			"evidence": "E2+E4"
+		},
+		{
+			"id": "F-02",
+			"severity": "P1",
+			"title": "twitter:card summary_large_image with no og:image on any page",
+			"evidence": "E4"
+		},
+		{
+			"id": "F-03",
+			"severity": "P1",
+			"title": "blog-eosin-beta-87.vercel.app serves the whole site at 200, self-canonicalising",
+			"evidence": "E4"
+		},
+		{
+			"id": "F-04",
+			"severity": "P1",
+			"title": "Three standalone links fail WCAG 2.2 AA 2.5.8 at 19px height",
+			"evidence": "E4"
+		},
+		{
+			"id": "F-05",
+			"severity": "P1",
+			"title": "HTML is never cached at the edge",
+			"rootCauseAddedThisRound": "Two causes, both confirmed: no route exports prerender, so every view runs a function; and Paraglide's cookie locale strategy sets Vary: Cookie at src/lib/paraglide/server.js:124, which would fragment a shared cache even with a usable max-age",
+			"evidence": "E2+E4"
+		},
+		{
+			"id": "F-06",
+			"severity": "P2",
+			"title": "Only HSTS is set, and without includeSubDomains or preload",
+			"evidence": "E4"
+		},
+		{
+			"id": "F-07",
+			"severity": "P2",
+			"title": "No dark theme",
+			"rootCauseAddedThisRound": "grep for prefers-color-scheme across src returns nothing; layout.css is the only stylesheet and declares a single light palette",
+			"evidence": "E2+E4"
+		},
+		{
+			"id": "F-08",
+			"severity": "P2",
+			"title": "Production runs ab713d8, which is on no remote branch",
+			"evidence": "E1"
+		},
+		{
+			"id": "F-09",
+			"severity": "P2",
+			"title": "Fonts are third party, four requests to Google, one render-blocking stylesheet",
+			"evidence": "E2+E4"
+		},
+		{
+			"id": "F-10",
+			"severity": "P3",
+			"title": "No nav landmark anywhere",
+			"evidence": "E4"
+		},
+		{
+			"id": "F-11",
+			"severity": "P3",
+			"title": "No skip link",
+			"evidence": "E4"
+		},
+		{
+			"id": "F-12",
+			"severity": "P3",
+			"title": "No prefers-reduced-motion rules",
+			"rootCauseAddedThisRound": "Confirmed at source: grep for prefers-reduced-motion across src returns nothing. Still latent, nothing animates",
+			"evidence": "E2"
+		},
+		{
+			"id": "F-13",
+			"severity": "P3",
+			"title": "postcss-selector-parser moderate advisory, devDependency only",
+			"evidence": "E3"
+		},
+		{
+			"id": "F-14",
+			"severity": "P3",
+			"title": "http://www.dawit.dev takes two redirect hops to reach the apex",
+			"evidence": "E4"
+		},
+		{
+			"id": "F-15",
+			"severity": "P3",
+			"title": "tsconfig.json include still lists drizzle.config.ts, deleted in e277f73",
+			"evidence": "E2"
+		},
+		{
+			"id": "F-16",
+			"severity": "P3",
+			"title": "src/lib/vitest-examples scaffold specs still ship",
+			"evidence": "E2"
+		},
+		{
+			"id": "F-17",
+			"severity": "P3",
+			"title": "Fourteen stale vc-domain-verify TXT records",
+			"evidence": "E4"
+		}
+	],
+	"newFindings": [
+		{
+			"id": "F-18",
+			"severity": "P1",
+			"category": "seo",
+			"title": "Every page is served at four self-canonicalising URLs with identical English content",
+			"files": ["src/routes/+layout.svelte", "src/hooks.ts", "src/lib/paraglide/runtime.js"],
+			"reproduction": "curl -s https://dawit.dev/es/about | grep -E 'rel=\"canonical\"|<html'",
+			"expected": "A locale prefix either serves translated content with hreflang, or does not resolve",
+			"actual": "/es/about, /am/about and /ar/about all return 200 with the identical English page, each declaring itself canonical, each with lang=\"en\" dir=\"ltr\", and zero hreflang tags",
+			"rootCause": "+layout.svelte renders localizeHref links for all four locales, but the Paraglide strategy is [cookie, globalVariable, baseLocale] and omits \"url\", so the prefix it writes is never read back. reroute strips it and baseLocale serves English.",
+			"userImpact": "18 duplicate indexable URLs against 6 real pages, linked internally from a hidden div on every page, crawlable under Allow: /, none in the sitemap",
+			"engineeringImpact": "Worse than F-03 because it is on the production domain and fed by internal links",
+			"remediation": "Delete the hidden locale link block in +layout.svelte. Alternatively add \"url\" to the strategy plus hreflang, which is only justified if the site will actually be translated; all four message catalogues currently hold only the scaffold's hello_world.",
+			"acceptanceCriteria": "A locale-prefixed URL either 404s or carries translated content with a correct hreflang set and matching html lang; no hidden locale links remain in the served HTML",
+			"evidence": "E4"
+		},
+		{
+			"id": "F-19",
+			"severity": "P2",
+			"severityNote": "becomes P1 past roughly 20 posts",
+			"category": "performance",
+			"title": "The home page and every article ship the full body of every post to the browser",
+			"files": ["src/lib/posts.ts", "src/routes/p/[slug]/+page.svelte"],
+			"reproduction": "bun run build, then grep -rl 'SendRawEmail' .svelte-kit/output/client/_app/immutable/",
+			"expected": "An article page carries one article; a list page carries metadata only",
+			"actual": "chunks/CWbPB7IR.js, 14135 bytes raw and 5077 gzip, contains the compiled body of all four posts, and both content route nodes import it: nodes/2 (/) and nodes/4 (/p/[slug])",
+			"rootCause": "import.meta.glob('/src/posts/*.svx', { eager: true }) in posts.ts, reached from a component import because +page.svelte calls postComponent() rather than the load function resolving it",
+			"userImpact": "About 3.5 kB raw per post on every page view, including a home page that renders only headlines. Linear: roughly 71 kB raw at 20 posts, 177 kB at 50",
+			"remediation": "Prerender the content routes, which removes the need to ship the component at all; and make the glob lazy with eager: false, resolving the single component in +page.ts",
+			"acceptanceCriteria": "No client chunk contains the body text of a post the current route does not render",
+			"evidence": "E3"
+		},
+		{
+			"id": "F-20",
+			"severity": "P2",
+			"category": "infrastructure",
+			"title": "The production platform is undeclared in the repository",
+			"files": ["vite.config.ts", "package.json"],
+			"reproduction": "bun run build",
+			"expected": "A local production build produces the same artefact the host deploys",
+			"actual": "Build exits 0 then prints 'Using @sveltejs/adapter-auto / Could not detect a supported production environment' and emits no deployable output. @sveltejs/adapter-vercel is not a declared dependency, and there is no vercel.json or vercel.ts.",
+			"rootCause": "adapter-auto resolves the real adapter at build time from environment detection, so on Vercel it works and locally it cannot",
+			"engineeringImpact": "The adapter version that builds production is unpinned and absent from the lockfile; route-level platform config (runtime, regions, isr) cannot be written or type-checked; a local build is not evidence about the production artefact. This is why a visitor entering at cdg1 is served from a function in iad1: no region can be expressed.",
+			"remediation": "Install @sveltejs/adapter-vercel and name it in vite.config.ts. Prerequisite for the prerender work.",
+			"acceptanceCriteria": "The adapter is a pinned dependency and a local build produces adapter output",
+			"evidence": "E3"
+		},
+		{
+			"id": "F-21",
+			"severity": "P2",
+			"category": "observability",
+			"title": "No handleError hook, so a server-side exception is recorded nowhere",
+			"files": ["src/hooks.server.ts"],
+			"expected": "An unexpected error is captured with enough context to diagnose it",
+			"actual": "hooks.server.ts exports handle only. No handleError on the server and none on the client.",
+			"engineeringImpact": "Names the precise mechanism behind the 'production failure is silent' risk already recorded. +error.svelte correctly withholds internals from the visitor, so nothing sees the error from either side.",
+			"remediation": "Add handleError alongside error tracking in roadmap Round 04",
+			"acceptanceCriteria": "A thrown error in a load function appears in the error tracker with route and request id",
+			"evidence": "E2"
+		},
+		{
+			"id": "F-22",
+			"severity": "P3",
+			"category": "tooling",
+			"title": "bun run lint is red on the committed tree",
+			"files": [".prettierignore", "docs/audit/evidence/"],
+			"reproduction": "git show HEAD:.prettierignore > /tmp/committed.prettierignore && bun x prettier --check docs/audit/evidence/ --ignore-path /tmp/committed.prettierignore",
+			"expected": "The committed tree passes its own lint script",
+			"actual": "Exit 1 on two files, docs/audit/evidence/lighthouse-article-mobile.html and .json",
+			"rootCause": "The uncommitted .prettierignore adds /docs/audit/evidence/. Without that line the Lighthouse report files are checked and fail.",
+			"remediation": "The .prettierignore change must land in the same commit as the evidence directory",
+			"acceptanceCriteria": "bun run lint exits 0 against a clean checkout of HEAD",
+			"evidence": "E3"
+		},
+		{
+			"id": "F-23",
+			"severity": "P3",
+			"category": "testing",
+			"title": "vitest --project client cannot run without a prior browser install, and the project has no script that performs one",
+			"files": ["vite.config.ts", "package.json"],
+			"reproduction": "bun x vitest --run --project client",
+			"expected": "A configured test project runs from a clean machine",
+			"actual": "Exit 1. browserType.launch: Executable doesn't exist at ~/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell",
+			"correctionToRound00": "Round 00 recorded that 'the project's browser tests cannot run locally at all'. That is too strong and is corrected here. test:e2e runs playwright install before playwright test, so the end-to-end suite installs its own browser and could always have run; it had simply never been run. Only the Vitest client project lacks an install step, and it is the one that fails.",
+			"remediation": "Either add a browser install step to test:unit, or document the one-time bun x playwright install chromium",
+			"acceptanceCriteria": "A documented command sequence takes a clean checkout to a green test run",
+			"evidence": "E3",
+			"resolvedLocally": "After bun x playwright install chromium (556s, 125.7 MiB), the same command passes. The repository is unchanged by this: a fresh clone still fails until someone runs the install."
+		},
+		{
+			"id": "F-24",
+			"severity": "P3",
+			"category": "build",
+			"title": "A 54.84 kB remote-entry.js server chunk is emitted for zero remote functions",
+			"files": ["vite.config.ts"],
+			"actual": "experimental.remoteFunctions is true and no source file defines a remote function. All three enabled experimental flags (remoteFunctions, forkPreloads, compiler async) are unused by any source file.",
+			"remediation": "Turn remoteFunctions off until one is written",
+			"acceptanceCriteria": "No remote-entry chunk in the server build",
+			"evidence": "E3"
+		},
+		{
+			"id": "F-25",
+			"severity": "P3",
+			"category": "api",
+			"title": "POST /health returns 403 rather than the conventional 405",
+			"reproduction": "curl -s -o /dev/null -w '%{http_code}' -X POST https://dawit.dev/health",
+			"actual": "403. GET and HEAD both return 200.",
+			"unverified": "SvelteKit's CSRF origin check is the likely mechanism, but the probe sent no Origin header, so the mechanism is not confirmed and is recorded as observed behaviour only. The refusal is safe either way.",
+			"remediation": "None required; record the expected status so a future change does not read as a regression",
+			"evidence": "E4"
+		},
+		{
+			"id": "F-26",
+			"severity": "P3",
+			"category": "testing",
+			"title": "The codebase's two security-relevant pure functions have no tests",
+			"files": ["src/lib/seo.ts", "src/routes/rss.xml/+server.ts"],
+			"expected": "The escaping that prevents script breakout and feed corruption is covered by a test",
+			"actual": "jsonLd() in src/lib/seo.ts escapes < so a value cannot close the script tag carrying the JSON-LD payload. It is the only XSS boundary in the project and has no test. escapeXml() in rss.xml has no test either. Of 15 tests in the project, 12 cover src/lib/url-params.ts and 3 are scaffold or trivial.",
+			"userImpact": "None today: both functions are correct. The risk is a silent regression at the one boundary where correctness matters.",
+			"remediation": "Two unit tests: a post title containing </script> must not break the JSON-LD block; a title containing & and < must produce a valid feed.",
+			"acceptanceCriteria": "Both tests exist and fail if the escaping is removed",
+			"evidence": "E2"
+		},
+		{
+			"id": "F-27",
+			"severity": "P3",
+			"category": "testing",
+			"title": "WebKit cannot run on this development machine, so Safari behaviour is unverifiable locally",
+			"files": [],
+			"reproduction": "bun x playwright install webkit && bun x playwright test --browser=webkit",
+			"expected": "An installed browser launches",
+			"actual": "webkit-2388 installs cleanly (101.2 MiB, exit 0) and fails to launch. Playwright ships a WebKit built for Ubuntu 24.04; this machine is Arch. ldd on minibrowser-wpe reports libicudata.so.74, libicui18n.so.74, libicuuc.so.74 and libxml2.so.2 missing. Arch has icu 78.3-1 and libxml2 2.15.4-1 (libxml2.so.16).",
+			"partialWorkaround": "Extracting Ubuntu's libicu74 into ~/.cache/ms-playwright/webkit-2388/minibrowser-{wpe,gtk}/sys/lib cleared the three ICU libraries with no system change. libxml2.so.2 would need a sudo install, which was not made.",
+			"userImpact": "None directly. The risk is that a Safari-only rendering defect cannot be found before a reader finds it.",
+			"remediation": "Either install a libxml2 compatibility package alongside the extracted ICU libraries, or run WebKit tests in the official Playwright container, or accept the gap and rely on the two engines that do run.",
+			"acceptanceCriteria": "playwright test --browser=webkit loads a page and reports a result about the site rather than about the host",
+			"note": "This is a property of the development machine, not of the blog. It is recorded because it bounds what any future round can claim about cross-browser support.",
+			"evidence": "E3"
+		}
+	],
+	"counts": {
+		"P0": 0,
+		"P1": 6,
+		"P2": 7,
+		"P3": 14,
+		"total": 27
+	}
+}

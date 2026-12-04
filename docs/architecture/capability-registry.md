@@ -1,0 +1,165 @@
+# Capability registry
+
+Round 00 baseline, 2026-12-04. Status of every capability this publication actually has, needs, or
+should decline.
+
+`docs/architecture.md` holds the longer prose catalogue and the reasoning behind each verdict. This
+file is the structured register. Where the two disagree, this one is newer.
+
+Statuses: **existing** (built and verified working) · **partial** (built, incomplete or unproven) ·
+**needs improvement** (built, measured defect) · **required** (absent, must be built) ·
+**optional** (absent, defensible either way) · **unnecessary** (absent, and should stay absent).
+
+No capability is listed as existing unless it was exercised against production in this round. The
+register is deliberately not padded to a round number: a 4-post blog that invents 100 subsystems to
+fill a table is the exact anti-goal the directive names.
+
+## Content and rendering
+
+| Capability               | Status       | Evidence / note                                                                                    |
+| ------------------------ | ------------ | -------------------------------------------------------------------------------------------------- |
+| Markdown authoring       | existing     | mdsvex, 4 `.svx` posts                                                                             |
+| Frontmatter schema       | existing     | title, summary, date, category, slug                                                               |
+| Build-time content glob  | existing     | `import.meta.glob`, no runtime file IO                                                             |
+| Syntax highlighting      | existing     | verified on the article page                                                                       |
+| Code copy button         | existing     | `aria-label="Copy code"`, 49x31px, keyboard reachable                                              |
+| Heading anchors          | existing     | ids plus anchor links, 27px targets                                                                |
+| Drop cap                 | existing     | 84px, `float: left`, renders correctly                                                             |
+| Footnotes                | existing     | mdsvex plugin configured                                                                           |
+| **Monospaced code font** | **required** | code renders in Inter; `--font-mono` token does not exist. P1                                      |
+| Table of contents        | partial      | plugin configured, not rendered on any page                                                        |
+| Reading time             | required     | absent; cheap and expected on a text site                                                          |
+| Post series / sequencing | optional     | 4 posts do not need it                                                                             |
+| Related posts            | optional     |                                                                                                    |
+| Draft state              | required     | no way to write without publishing. See state machine below                                        |
+| Scheduled publishing     | optional     |                                                                                                    |
+| Content versioning       | unnecessary  | git is the version history                                                                         |
+| CMS / admin UI           | unnecessary  | author writes files in Neovim; a CMS adds a deploy dependency and an attack surface for one writer |
+
+## Design system
+
+| Capability               | Status       | Evidence / note                                                                            |
+| ------------------------ | ------------ | ------------------------------------------------------------------------------------------ |
+| Type scale               | existing     | `clamp()` verified: 38.4px at 320, 64px at 1440, hits the ceiling exactly                  |
+| Spacing scale            | existing     | `@theme` tokens                                                                            |
+| Colour tokens            | existing     | oklch, paper `#fafafa`, ink `#141414`                                                      |
+| Fluid interpolation      | existing     | one 375 to 1440 range                                                                      |
+| Reading measure          | existing     | 640px column, ~60 characters per line, inside the ideal band                               |
+| Serif / UI font roles    | existing     | Newsreader and Inter, all 4 faces confirmed loaded                                         |
+| **Mono font role**       | **required** | no `--font-mono`. Root cause of the code defect                                            |
+| **Dark theme**           | **required** | zero `prefers-color-scheme` rules; `theme` is a registered URL param that does nothing. P2 |
+| Self-hosted fonts        | required     | 4 requests to Google, render blocking, leaks visitor IP. P2                                |
+| Motion system            | optional     | `--ease-out-expo` defined and unused                                                       |
+| `prefers-reduced-motion` | required     | zero rules; blocks any motion work                                                         |
+| Print stylesheet         | optional     |                                                                                            |
+
+## Delivery and performance
+
+| Capability               | Status       | Evidence / note                                                                                |
+| ------------------------ | ------------ | ---------------------------------------------------------------------------------------------- |
+| Immutable asset caching  | existing     | `/_app/immutable/*` content-hashed                                                             |
+| HTTP/2                   | existing     |                                                                                                |
+| Zero layout shift        | existing     | CLS exactly 0 on every run                                                                     |
+| Lean payload             | existing     | 72.7 KB over 24 requests                                                                       |
+| **Static prerendering**  | **required** | `x-vercel-cache: MISS` three times running; every view runs a function in `iad1`. P1, one line |
+| Edge caching of HTML     | required     | follows from prerendering                                                                      |
+| `preconnect` for fonts   | required     | only while fonts stay third party                                                              |
+| Image optimisation       | unnecessary  | the site has zero images                                                                       |
+| Service worker / offline | optional     |                                                                                                |
+| Bundle analysis in CI    | optional     |                                                                                                |
+
+## SEO and distribution
+
+| Capability                                | Status       | Evidence / note                                                                              |
+| ----------------------------------------- | ------------ | -------------------------------------------------------------------------------------------- |
+| Unique titles                             | existing     | all 6 pages                                                                                  |
+| Meta descriptions                         | existing     | written, not templated                                                                       |
+| Canonical tags                            | existing     | absolute, self-referential, correct                                                          |
+| `og:title` / `og:description` / `og:type` | existing     | `website`, `profile`, `article` correctly varied                                             |
+| JSON-LD                                   | existing     | `BlogPosting`, parses, escaped against tag breakout                                          |
+| `sitemap.xml`                             | existing     | 6 URLs, all 200                                                                              |
+| `robots.txt`                              | existing     |                                                                                              |
+| RSS                                       | existing     | 4 items, `application/xml`                                                                   |
+| True 404 with `noindex`                   | existing     | not a soft 200                                                                               |
+| **`og:image`**                            | **required** | `twitter:card: summary_large_image` declared with no image. Every share is a broken card. P1 |
+| **Single trusted origin for URLs**        | **required** | `url.origin` branded the `.vercel.app` host, creating a self-canonicalising duplicate. P1    |
+| `x-robots-tag` on non-production hosts    | required     | cheap belt-and-braces for the above                                                          |
+| `hreflang`                                | unnecessary  | 4 locales configured, zero translated content. Emitting it would be worse than omitting      |
+| Newsletter                                | optional     | the removed subdomain had one. A real decision, not an oversight                             |
+| Comments                                  | optional     | the removed subdomain used giscus                                                            |
+| Search                                    | optional     | 4 posts are navigable without it                                                             |
+
+## Accessibility
+
+| Capability                 | Status       | Evidence / note                                              |
+| -------------------------- | ------------ | ------------------------------------------------------------ |
+| Contrast AA                | existing     | all 13 text roles pass; faint role 4.74 against 4.5          |
+| Focus indicator            | existing     | 2px solid at 3px offset, `:focus-visible`                    |
+| Heading hierarchy          | existing     | H1 to H2 to H3, no skips                                     |
+| Semantic landmarks         | partial      | main, header, footer present; **`<nav>` count is 0**         |
+| Reflow at 320px            | existing     | no horizontal scroll at any of 9 widths                      |
+| Keyboard operability       | existing     | no traps, tab order matches visual order                     |
+| `alt` text                 | existing     | 0 images, so vacuously true                                  |
+| **Target size 2.5.8**      | **required** | 3 standalone links at 19px height against a 24px minimum. P1 |
+| Skip link                  | required     | absent. Level A, low impact here, trivial                    |
+| Screen reader verification | required     | **never performed**. DOM correctness is not an announcement  |
+| `forced-colors` support    | optional     | untested                                                     |
+
+## Security and privacy
+
+| Capability                   | Status            | Evidence / note                                                                                          |
+| ---------------------------- | ----------------- | -------------------------------------------------------------------------------------------------------- |
+| HTTPS with valid certs       | existing          | both hosts, auto-renewed                                                                                 |
+| HSTS                         | partial           | `max-age=63072000`, **no `includeSubDomains`, no `preload`**                                             |
+| No source maps in production | existing          | `.map` 404s, no `sourceMappingURL`                                                                       |
+| No secret exposure           | existing          | zero env vars declared; dotfile probes all 404                                                           |
+| No injection vector          | existing          | one `@html`, correctly escaped; all content author-written                                               |
+| Safe error responses         | existing          | `+error.svelte` shows fixed copy                                                                         |
+| Host-header hardening        | existing          | by platform, not by code. Forwarded-host canonical poisoning not exploitable                             |
+| GPC / DNT honoured           | existing          | `src/lib/url-params.ts`                                                                                  |
+| **CSP**                      | **required**      | absent. Sequence after self-hosting fonts                                                                |
+| `x-content-type-options`     | required          | absent. Clearest cheap gap                                                                               |
+| `referrer-policy`            | required          | absent, inheriting the browser default                                                                   |
+| `permissions-policy`         | required          | absent                                                                                                   |
+| Frame protection             | optional          | nothing to clickjack without controls                                                                    |
+| Dependency auditing          | partial           | 1 moderate advisory, devDependency only, build-time. P3                                                  |
+| Project-scoped credentials   | needs improvement | a work Global API Key sits alongside the personal token with nothing in the filename to distinguish them |
+| Rate limiting                | unnecessary       | no mutating endpoint exists                                                                              |
+| Auth                         | unnecessary       | deliberately deleted in `e277f73`. Restore via `bun x sv add better-auth drizzle` if ever needed         |
+| Database                     | unnecessary       | content is files; adding one would add a failure mode and no capability                                  |
+
+## Operations
+
+| Capability                      | Status                | Evidence / note                                                                                                 |
+| ------------------------------- | --------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Version control                 | existing              | `dawitlabs` identity verified                                                                                   |
+| Health endpoint                 | existing              | `/health` returns `{"status":"ok","posts":4}`                                                                   |
+| Production deploys              | existing              | Vercel git integration plus CLI                                                                                 |
+| Type checking                   | existing              | svelte-check, 1421 files                                                                                        |
+| Linting                         | existing              | ESLint 10 flat config, gate green                                                                               |
+| Formatting                      | existing              | Prettier                                                                                                        |
+| Unit test runner                | partial               | Vitest present; only scaffold example specs exist                                                               |
+| **Browser tests runnable**      | **required**          | Playwright configured but `chromium_headless_shell` is not installed, so they cannot run locally at all         |
+| Storybook                       | partial               | installed; `eslint-plugin-storybook` cannot be enabled under ESLint 10                                          |
+| **CI**                          | **required**          | no pipeline. Nothing blocks a broken push                                                                       |
+| **Error tracking**              | **required**          | no Sentry or equivalent. A runtime error in production is currently invisible                                   |
+| **Analytics / RUM**             | **required**          | no field data exists, so LCP, CLS and INP for real users are unknown and INP is unmeasurable                    |
+| Uptime monitoring               | required              | `/health` exists and nothing polls it                                                                           |
+| **Remote parity of production** | **needs improvement** | production runs `ab713d8`, which is on no remote branch. P2                                                     |
+| Backup / disaster recovery      | partial               | content is in git; the Vercel project is not reproducible from code                                             |
+| Publishing state machine        | required              | no draft state, no preview of unpublished work                                                                  |
+| Stale `tsconfig` include        | needs improvement     | `include` still lists `drizzle.config.ts`, deleted in `e277f73`. Silent, since TypeScript ignores missing globs |
+| Scaffold leftovers              | needs improvement     | `src/lib/vitest-examples/` still ships example specs                                                            |
+
+## Declined on purpose
+
+Recorded so no later round treats them as gaps:
+
+- **Database, auth, sessions.** Deleted in `e277f73` with the reasoning in `docs/gotchas.md`. The
+  blog renders files from disk and declares zero environment variables. That is the feature.
+- **A CMS.** One author who writes in Neovim and commits. A CMS would add an admin surface, a
+  second deploy path, and a hostname to defend, which is exactly the situation
+  `adminblog.dawit.dev` is now in.
+- **Image pipeline.** Zero images. `enhanced-img` is installed and unused.
+- **i18n content.** Paraglide is wired for 4 locales with nothing translated. Either translate or
+  remove it; shipping the machinery alone is the worst of both.

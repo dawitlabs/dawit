@@ -81,3 +81,28 @@ segments beginning with a dot. `tsc --showConfig` lists the directory in `includ
 `was not found by the project service` for `.storybook/main.ts` and `.storybook/preview.ts`.
 
 `".storybook/*.ts"` matches. An explicit extension glob is the fix for any dotted directory.
+
+## WebKit cannot run on this machine, and the error message misleads twice
+
+`bun x playwright install webkit` succeeds and the browser still refuses to launch. Playwright ships
+a WebKit built for Ubuntu 24.04; this is Arch. The binary wants `libicudata.so.74`,
+`libicui18n.so.74`, `libicuuc.so.74` and `libxml2.so.2`. Arch has `icu 78.3` and `libxml2.so.16`.
+
+Two traps in diagnosing it.
+
+Playwright's own message names only some of the libraries and changes as each one is satisfied, so
+it reads like a moving target. `ldd` on the binary is the authority.
+
+And `ldd` has to be run on the **right** binary. `pw_run.sh` picks `minibrowser-gtk` for headed runs
+and `minibrowser-wpe` for `--headless`. They have different dependencies: the GTK one resolves
+`libxml2.so.16` happily, the WPE one needs `libxml2.so.2`. Checking the GTK binary and concluding
+the dependency message was wrong cost a round trip here.
+
+Three libraries that `ldd` reports as not found are false alarms: `libbacktrace.so.0`,
+`libjavascriptcoregtk-6.0.so.1` and `libwebkitgtk-6.0.so.4` ship inside the bundle and resolve at
+runtime through the wrapper's own `LD_LIBRARY_PATH`. Setting `LD_LIBRARY_PATH` yourself does not
+help, because that wrapper overwrites it; put the libraries in the bundle's `sys/lib` instead.
+
+Ubuntu's `libicu74` extracted into `~/.cache/ms-playwright/webkit-2388/minibrowser-{wpe,gtk}/sys/lib`
+clears the ICU half with no system change, and those files are sitting there now. `libxml2.so.2`
+still needs a `sudo` install. Until then, Chromium and Firefox are the only engines that run here.

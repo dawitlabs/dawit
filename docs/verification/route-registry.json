@@ -1,0 +1,156 @@
+{
+	"schemaVersion": "1.0.0",
+	"generated": "2026-12-04",
+	"origin": "https://dawit.dev",
+	"deployedCommit": "ab713d8",
+	"notes": "Rendering column is the effective strategy, not a declared one: no route in this project exports prerender, ssr, csr, trailingSlash or entries, so every route takes SvelteKit's default of server-rendered on demand with full hydration.",
+	"routes": [
+		{
+			"id": "/",
+			"node": 2,
+			"files": ["src/routes/+page.svelte"],
+			"load": null,
+			"rendering": "ssr-on-demand",
+			"hydrated": true,
+			"auth": "none",
+			"cachePolicy": "public, max-age=0, must-revalidate",
+			"edgeCached": false,
+			"canonical": "https://dawit.dev/",
+			"indexable": true,
+			"inSitemap": true,
+			"expectedStatus": 200,
+			"observedStatus": 200,
+			"evidence": "E4"
+		},
+		{
+			"id": "/about",
+			"node": 3,
+			"files": ["src/routes/about/+page.svelte"],
+			"load": null,
+			"rendering": "ssr-on-demand",
+			"hydrated": true,
+			"auth": "none",
+			"cachePolicy": "public, max-age=0, must-revalidate",
+			"edgeCached": false,
+			"canonical": "https://dawit.dev/about",
+			"indexable": true,
+			"inSitemap": true,
+			"expectedStatus": 200,
+			"observedStatus": 200,
+			"evidence": "E4"
+		},
+		{
+			"id": "/p/[slug]",
+			"node": 4,
+			"files": ["src/routes/p/[slug]/+page.ts", "src/routes/p/[slug]/+page.svelte"],
+			"load": "universal, synchronous, no I/O",
+			"rendering": "ssr-on-demand",
+			"hydrated": true,
+			"auth": "none",
+			"cachePolicy": "public, max-age=0, must-revalidate",
+			"edgeCached": false,
+			"canonical": "self, derived from url.origin + url.pathname",
+			"indexable": true,
+			"inSitemap": true,
+			"expectedStatus": 200,
+			"observedStatus": 200,
+			"instances": 4,
+			"evidence": "E4"
+		},
+		{
+			"id": "/health",
+			"files": ["src/routes/health/+server.ts"],
+			"methods": { "GET": 200, "HEAD": 200, "POST": 403 },
+			"rendering": "function",
+			"auth": "none",
+			"cachePolicy": "no-store",
+			"edgeCached": false,
+			"indexable": false,
+			"inSitemap": false,
+			"expectedStatus": 200,
+			"observedStatus": 200,
+			"evidence": "E4"
+		},
+		{
+			"id": "/robots.txt",
+			"files": ["src/routes/robots.txt/+server.ts"],
+			"rendering": "function",
+			"cachePolicy": "inherited default",
+			"indexable": false,
+			"inSitemap": false,
+			"expectedStatus": 200,
+			"observedStatus": 200,
+			"evidence": "E4"
+		},
+		{
+			"id": "/rss.xml",
+			"files": ["src/routes/rss.xml/+server.ts"],
+			"rendering": "function",
+			"cachePolicy": "inherited default",
+			"indexable": false,
+			"inSitemap": false,
+			"expectedStatus": 200,
+			"observedStatus": 200,
+			"evidence": "E4"
+		},
+		{
+			"id": "/sitemap.xml",
+			"files": ["src/routes/sitemap.xml/+server.ts"],
+			"rendering": "function",
+			"cachePolicy": "inherited default",
+			"indexable": false,
+			"inSitemap": false,
+			"locCount": 6,
+			"expectedStatus": 200,
+			"observedStatus": 200,
+			"evidence": "E4"
+		},
+		{
+			"id": "/demo/better-auth",
+			"files": [],
+			"rendering": "absent",
+			"expectedStatus": 404,
+			"observedStatus": 404,
+			"verdict": "correct",
+			"note": "Deleted in e277f73 and never present in the deployed tree: git ls-tree ab713d8 returns 0 matches for routes/demo. Not a regression.",
+			"evidence": "E4"
+		}
+	],
+	"localeShadowRoutes": {
+		"finding": "F-18",
+		"severity": "P1",
+		"description": "Every page is additionally served under /es, /am and /ar prefixes with identical English content, each self-canonicalising, linked from a hidden div in the root layout, crawlable, absent from the sitemap, with no hreflang and lang=en on all of them.",
+		"measured": [
+			{ "url": "/about", "status": 200, "canonical": "https://dawit.dev/about", "lang": "en" },
+			{
+				"url": "/es/about",
+				"status": 200,
+				"canonical": "https://dawit.dev/es/about",
+				"lang": "en"
+			},
+			{
+				"url": "/am/about",
+				"status": 200,
+				"canonical": "https://dawit.dev/am/about",
+				"lang": "en"
+			},
+			{
+				"url": "/ar/about",
+				"status": 200,
+				"canonical": "https://dawit.dev/ar/about",
+				"lang": "en"
+			},
+			{
+				"url": "/es/p/pathspec-commits",
+				"status": 200,
+				"canonical": "https://dawit.dev/es/p/pathspec-commits",
+				"lang": "en"
+			},
+			{ "url": "/zz/about", "status": 404, "canonical": null, "lang": "en" }
+		],
+		"canonicalUrlCount": 6,
+		"duplicateUrlCount": 18,
+		"hreflangCount": 0,
+		"evidence": "E4"
+	}
+}

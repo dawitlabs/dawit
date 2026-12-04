@@ -12,3 +12,4 @@ bun.lockb
 # Reference artefacts and generated manifests: reflowing them only adds noise
 /docs/design/variants/
 skills-lock.json
+/docs/audit/evidence/
