@@ -3,13 +3,33 @@
 Derived from the Round 00 baseline, 2026-12-04. Ordered by value per unit of effort, not by the
 order the directive lists its sections.
 
-Nothing here has been implemented. Round 00 is a verification round and the gate forbids changes
-beyond evidence gathering.
+**Round 01 is implemented and verified locally, 2026-12-04.** Its results are in
+`docs/verification/round-01-report.md` and `round-01-ledger.json`; the per-item outcomes are marked
+below. Nothing was deployed, so the three findings whose symptoms live in production are closed in
+source only. Rounds 02 onward are still unimplemented.
 
-## Round 01: correctness and the defects that are visible to a reader
+## Round 01: correctness and the defects that are visible to a reader — DONE
 
 Everything in this round is measured, cheap, and user-facing. It is the whole of the P1 list except
 the two that need a design decision.
+
+Outcome per item: 1 done, 2 done, 3 done (six links, not three), 4 done, 5 done, 6 done,
+**7 not done** (pushing is not authorised), 8 done, **9 done by a different route than the one
+below**.
+
+Three claims in this section turned out to be wrong, and the corrections are kept rather than
+edited away:
+
+- **Item 9, "`bun audit fix` — trivial", is false.** It reports `Fixed 0 of 20`:
+  `@tailwindcss/typography@0.5.20` pins `postcss-selector-parser@6.0.10` exactly and the advisory
+  needs `>=6.1.5`. The real fix was deleting the plugin, which had never been used. That also
+  removed `@tailwindcss/forms` and halved the stylesheet.
+- **Item 1c understated the cost.** Besides the 54.84 kB chunk, `remoteFunctions` was deploying a
+  whole extra serverless function at `_app/remote.func` with its own routing rule. The function is
+  gone; the unreferenced chunk is still emitted into `.svelte-kit/output/server`.
+- **Item 1d's "needs Round 04" was wrong.** `handleError` does not need error tracking to be worth
+  having: structured logging into the platform's runtime log is useful on its own, and it shipped
+  this round. Sentry stays Round 04.
 
 | #   | Change                                                                                                               | Why                                                                                                                      | Cost                |
 | --- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------- |
@@ -42,12 +62,26 @@ Two further items change priority on the evidence:
   `Vary: Cookie` on every HTML response (`src/lib/paraglide/server.js:124`), so it is part of the
   root cause of item 1 and of P1 #5, while delivering zero translated content. Removing it, or
   dropping the cookie strategy, is a Round 01 change rather than a someday one.
-- **Make the posts glob lazy** (`eager: false`, resolve the one component in `+page.ts`). Today the
-  home page and every article download all four article bodies, 14.1 kB raw, growing ~3.5 kB per
-  post. Prerendering hides it for readers; the glob fix is still worth doing so the home page does
-  not carry the archive. Round 02, unless post count climbs first.
+- **Make the posts glob lazy** — **attempted in Round 01, reverted, and this description is wrong
+  twice.** "Prerendering hides it for readers" is false: prerendering makes the document static and
+  changes nothing about the client bundle it references. And the prescribed fix does not work:
+  implemented exactly as written, all four bodies still shared one 14,752-byte chunk, statically
+  imported by `app.js` and referenced in the prerendered `index.html`. Rollup's `moduleSideEffects`
+  defaults to true, so the eager metadata glob keeps every compiled component. The real fix is a
+  server-load boundary, where post metadata crosses as serialised data rather than as a component
+  import. Measurement in `docs/verification/evidence/round-01/f19-lazy-glob-insufficient.txt`.
+  **Round 02.**
 
-## Round 02: the two that need a decision, not just a patch
+## Round 02: deploy, then the ones that need a decision
+
+**First: deploy and re-verify.** F-03, F-05 and F-06 are implemented and cannot close without it,
+and every performance figure in the Round 00 baseline needs re-measuring against the new artefact.
+The smoke checks are listed in `docs/verification/round-01-report.md`.
+
+**Second: F-19 properly**, as described above. Three modules, four route files, one new
+serialisation boundary.
+
+Then the two that need a decision, not just a patch:
 
 | #   | Change     | The decision                                                                                                                                                                                                                                                                                      |
 | --- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

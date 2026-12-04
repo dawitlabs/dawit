@@ -1,0 +1,397 @@
+{
+	"schemaVersion": "1.0.0",
+	"generated": "2026-12-04",
+	"round": "01",
+	"gateScheme": "Round 01 uses the directive's A to O scheme. Round 00's A to N letters mean different areas and stay recorded in verification-gates.json.",
+	"verdictMeaning": "A gate verdict describes whether this round's work in that area is complete and proven, not whether the product is finished.",
+	"gates": [
+		{
+			"id": "A",
+			"area": "Baseline traceability",
+			"verdict": "PASS",
+			"conditions": []
+		},
+		{
+			"id": "B",
+			"area": "Critical defect remediation",
+			"verdict": "CONDITIONAL_PASS",
+			"conditions": [
+				"all six P1 findings closed in source",
+				"F-03, F-05 and F-06 cannot be verified where their symptoms live without a deploy",
+				"F-02's og:image half is a design decision deferred to Round 02"
+			]
+		},
+		{
+			"id": "C",
+			"area": "SvelteKit architecture",
+			"verdict": "PASS",
+			"conditions": []
+		},
+		{
+			"id": "D",
+			"area": "Server and client isolation",
+			"verdict": "PASS",
+			"conditions": []
+		},
+		{
+			"id": "E",
+			"area": "State and reactivity correctness",
+			"verdict": "PASS",
+			"conditions": []
+		},
+		{
+			"id": "F",
+			"area": "Content integrity",
+			"verdict": "CONDITIONAL_PASS",
+			"conditions": [
+				"public output verified in both engines",
+				"no frontmatter schema validation exists: a post with a missing summary or a malformed date builds silently"
+			]
+		},
+		{
+			"id": "G",
+			"area": "URL and canonical correctness",
+			"verdict": "CONDITIONAL_PASS",
+			"conditions": ["verified in the build artefact, unverified on a live host"]
+		},
+		{
+			"id": "H",
+			"area": "Security posture",
+			"verdict": "CONDITIONAL_PASS",
+			"conditions": [
+				"headers verified present in the merged routing config, not observed on a response",
+				"F-28: 18 high tar advisories introduced this round, build-time only, unfixable upstream today",
+				"no CSP, deliberately sequenced behind self-hosting the fonts"
+			]
+		},
+		{
+			"id": "I",
+			"area": "Caching and reliability",
+			"verdict": "CONDITIONAL_PASS",
+			"conditions": [
+				"the artefact is static, which is the precondition",
+				"x-vercel-cache has not been observed because nothing was deployed"
+			]
+		},
+		{
+			"id": "J",
+			"area": "Testing",
+			"verdict": "PASS",
+			"conditions": []
+		},
+		{
+			"id": "K",
+			"area": "Build and deployment artefact",
+			"verdict": "PASS",
+			"conditions": []
+		},
+		{
+			"id": "L",
+			"area": "Performance",
+			"verdict": "CONDITIONAL_PASS",
+			"conditions": [
+				"stylesheet halved, measured locally",
+				"LCP, CLS, TTFB and cache state are not comparable to the Round 00 production figures and were not claimed"
+			]
+		},
+		{
+			"id": "M",
+			"area": "Architecture governance",
+			"verdict": "PASS",
+			"conditions": []
+		},
+		{
+			"id": "N",
+			"area": "Operational readiness",
+			"verdict": "CONDITIONAL_PASS",
+			"conditions": [
+				"deploy smoke checks documented in round-01-report.md",
+				"rollback is git revert with no data or migration, and was not exercised",
+				"still no CI: every gate this round was run by hand"
+			]
+		},
+		{
+			"id": "O",
+			"area": "Evidence integrity",
+			"verdict": "PASS",
+			"conditions": []
+		}
+	],
+	"gateCounts": {
+		"PASS": 8,
+		"CONDITIONAL_PASS": 7,
+		"FAIL": 0,
+		"BLOCKED": 0,
+		"NOT_APPLICABLE": 0
+	},
+	"commands": [
+		{
+			"step": 1,
+			"command": "bun x svelte-kit sync",
+			"exit": 0
+		},
+		{
+			"step": 2,
+			"command": "bun x prettier --check .",
+			"exit": 0
+		},
+		{
+			"step": 3,
+			"command": "bun x eslint .",
+			"exit": 0,
+			"problems": 0
+		},
+		{
+			"step": 4,
+			"command": "bun x svelte-check --tsconfig ./tsconfig.json",
+			"exit": 0,
+			"files": 1036,
+			"errors": 0,
+			"warnings": 0
+		},
+		{
+			"step": 5,
+			"command": "bun x vitest --run",
+			"exit": 0,
+			"files": 3,
+			"tests": 25
+		},
+		{
+			"step": 6,
+			"command": "bun run build",
+			"exit": 0,
+			"prerendered": 9
+		},
+		{
+			"step": 7,
+			"command": "vercel build --prod --yes",
+			"exit": 0
+		},
+		{
+			"step": 8,
+			"command": "bun x playwright test --browser=chromium --workers=1",
+			"exit": 0,
+			"tests": 1,
+			"durationSeconds": 14.0
+		},
+		{
+			"step": 9,
+			"command": "bun x playwright test --browser=firefox --workers=1",
+			"exit": 0,
+			"tests": 1,
+			"durationSeconds": 20.6
+		},
+		{
+			"step": 10,
+			"command": "node verify.mjs (tap targets, metadata, fonts, overflow, errors)",
+			"exit": 0,
+			"engines": ["chromium 159.0.8154.6", "firefox 159.0"],
+			"widths": [375, 390, 430, 1440],
+			"pageLoads": 20,
+			"screenshots": 7
+		},
+		{
+			"step": 11,
+			"command": "bun audit",
+			"exit": 0,
+			"result": "18 high and 1 moderate, every one tar via the Vercel adapter. See F-28."
+		},
+		{
+			"step": 12,
+			"command": "deliberate mutation of jsonLd, escapeXml and handleError, then bun x vitest --run",
+			"exit": 1,
+			"failed": 5,
+			"note": "fail-before evidence for the 13 new tests; restored and re-run green"
+		}
+	],
+	"scorecard": {
+		"basis": "Round 00's dimensions and weights, re-scored only where this round produced evidence. Scores are judgement, not measurement; the evidence behind each move is in round-01-report.md.",
+		"dimensions": [
+			{
+				"name": "Architecture and correctness",
+				"weight": 0.12,
+				"round00": 7.5,
+				"score": 8.5,
+				"weighted": 1.02,
+				"moved": "adapter pinned, prerendering, trusted origin, boundaries verified"
+			},
+			{
+				"name": "SvelteKit implementation quality",
+				"weight": 0.1,
+				"round00": 7.0,
+				"score": 8.0,
+				"weighted": 0.8,
+				"moved": "page options correct, hooks reduced to one purpose, i18n scaffold gone"
+			},
+			{
+				"name": "Functional correctness",
+				"weight": 0.08,
+				"round00": 8.0,
+				"score": 8.0,
+				"weighted": 0.64,
+				"moved": null
+			},
+			{
+				"name": "Frontend design",
+				"weight": 0.1,
+				"round00": 7.5,
+				"score": 7.5,
+				"weighted": 0.75,
+				"provisional": true,
+				"moved": null
+			},
+			{
+				"name": "Reading experience",
+				"weight": 0.08,
+				"round00": 6.5,
+				"score": 7.5,
+				"weighted": 0.6,
+				"provisional": true,
+				"moved": "code renders in a monospaced face, measured in both engines"
+			},
+			{
+				"name": "Performance",
+				"weight": 0.12,
+				"round00": 7.0,
+				"score": 7.0,
+				"weighted": 0.84,
+				"provisional": true,
+				"moved": "stylesheet halved locally, but no production measurement exists to move this honestly"
+			},
+			{
+				"name": "Security",
+				"weight": 0.1,
+				"round00": 8.0,
+				"score": 8.0,
+				"weighted": 0.8,
+				"moved": "four headers gained but not yet live, and 18 high advisories gained; held flat on purpose"
+			},
+			{
+				"name": "Accessibility",
+				"weight": 0.08,
+				"round00": 7.0,
+				"score": 7.5,
+				"weighted": 0.6,
+				"provisional": true,
+				"moved": "2.5.8 target size now passes everywhere; still no nav landmark, no skip link, no screen reader test"
+			},
+			{
+				"name": "SEO",
+				"weight": 0.05,
+				"round00": 5.0,
+				"score": 7.5,
+				"weighted": 0.375,
+				"moved": "canonical, sitemap, feed and robots all from the trusted origin; duplicate locale URLs gone"
+			},
+			{
+				"name": "Reliability",
+				"weight": 0.05,
+				"round00": 3.5,
+				"score": 4.5,
+				"weighted": 0.225,
+				"moved": "static artefact removes most runtime failure modes; still no CI and no alerting"
+			},
+			{
+				"name": "Testing",
+				"weight": 0.05,
+				"round00": 3.0,
+				"score": 6.0,
+				"weighted": 0.3,
+				"moved": "25 real tests over 3 modules with fail-before evidence, two e2e engines green"
+			},
+			{
+				"name": "Privacy",
+				"weight": 0.03,
+				"round00": 7.0,
+				"score": 7.0,
+				"weighted": 0.21,
+				"moved": null
+			},
+			{
+				"name": "Maintainability",
+				"weight": 0.02,
+				"round00": 9.0,
+				"score": 9.0,
+				"weighted": 0.18,
+				"moved": null
+			},
+			{
+				"name": "Observability",
+				"weight": 0.02,
+				"round00": 1.0,
+				"score": 3.0,
+				"weighted": 0.06,
+				"moved": "structured error logging exists; nothing alerts and nothing is tracked"
+			}
+		],
+		"weightSum": 1.0,
+		"round00Total": 6.7,
+		"total": 7.4,
+		"scale": 10
+	},
+	"confidence": [
+		{
+			"conclusion": "No P0 defect exists",
+			"value": 0.85,
+			"round00": 0.85
+		},
+		{
+			"conclusion": "Every P1 defect is closed in the source",
+			"value": 0.92
+		},
+		{
+			"conclusion": "Code renders in a monospaced face",
+			"value": 0.97,
+			"round00": null
+		},
+		{
+			"conclusion": "No standalone link fails WCAG 2.5.8",
+			"value": 0.95
+		},
+		{
+			"conclusion": "No duplicate locale URL can be generated",
+			"value": 0.97
+		},
+		{
+			"conclusion": "The deployed HTML will be edge-cached",
+			"value": 0.8,
+			"note": "the artefact is static; the CDN behaviour is documented, not measured"
+		},
+		{
+			"conclusion": "The security headers will reach a response",
+			"value": 0.75,
+			"note": "present in the merged config, never observed on the wire"
+		},
+		{
+			"conclusion": "No secret can leak",
+			"value": 0.9,
+			"round00": 0.9
+		},
+		{
+			"conclusion": "Performance is good for real users",
+			"value": 0.4,
+			"round00": 0.4,
+			"note": "unchanged: nothing was measured against production this round"
+		},
+		{
+			"conclusion": "Accessibility meets WCAG 2.2 AA",
+			"value": 0.6,
+			"round00": 0.5
+		}
+	],
+	"verdict": {
+		"roundStatus": "CONDITIONAL_PASS",
+		"releaseReadiness": "READY_FOR_DEPLOYMENT_REVIEW",
+		"deployed": false,
+		"pushed": false
+	},
+	"blockers": [
+		"Deployment is not authorised by this round, so F-03, F-05 and F-06 cannot close.",
+		"Pushing is not authorised, so F-08 is worse: 18 commits are unpushed across two branches.",
+		"DNS and Vercel project configuration are not authorised, so F-14 and F-17 stay open.",
+		"WebKit still cannot run on this Arch machine (F-27); Safari is unverified.",
+		"No Search Console access, so whether the 18 duplicate URLs were indexed is unknown.",
+		"No screen reader available in this environment.",
+		"F-28 has no upstream fix today: node-pre-gyp pins tar ^7.4.0 and the fix is 8.0.2."
+	]
+}

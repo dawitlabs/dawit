@@ -106,3 +106,35 @@ help, because that wrapper overwrites it; put the libraries in the bundle's `sys
 Ubuntu's `libicu74` extracted into `~/.cache/ms-playwright/webkit-2388/minibrowser-{wpe,gtk}/sys/lib`
 clears the ICU half with no system change, and those files are sitting there now. `libxml2.so.2`
 still needs a `sudo` install. Until then, Chromium and Firefox are the only engines that run here.
+
+## Page options in `+layout.ts` do not reach `+server.ts` endpoints
+
+`export const prerender = true` in `src/routes/+layout.ts` applies to pages. It does **not** cascade
+to endpoints: `robots.txt`, `rss.xml` and `sitemap.xml` kept building as serverless functions across
+a full rebuild until each `+server.ts` declared `export const prerender = true` itself.
+
+Nothing warns. The build succeeds either way and the only symptom is a function in
+`.vercel/output/functions` that should have been a file. Check the build output, not the config.
+
+## `bun audit fix` cannot fix an exactly pinned transitive dependency
+
+It reported `Fixed 0 of 20 vulnerabilities` on a `postcss-selector-parser` advisory, which reads like
+a tool failure. It is not: `@tailwindcss/typography@0.5.20` depends on `postcss-selector-parser@6.0.10`
+with no range, and the advisory needs `>=6.1.5`. There is no resolution to pick.
+
+The fix was to notice the plugin had never been used. Before reaching for an override, grep the
+source for whatever the dependency provides.
+
+## Rollup will not tree-shake a post body out of the bundle
+
+`moduleSideEffects` defaults to true, so importing _anything_ from a module keeps the whole module.
+Making the `import.meta.glob` for post bodies lazy while an eager glob still reads each post's
+`metadata` leaves every compiled component in the bundle: the eager glob is a static import of the
+same module.
+
+Measured in Round 01: all four post bodies stayed in one 14,752-byte chunk, statically imported by
+`app.js` and referenced in the prerendered `index.html`. Prerendering does not help, because the
+document is static but the client bundle it references is not.
+
+The fix is a server-load boundary, so post metadata crosses as serialised data rather than as a
+component import. Evidence in `docs/verification/evidence/round-01/f19-lazy-glob-insufficient.txt`.

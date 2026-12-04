@@ -100,3 +100,53 @@ derived from `url.origin` at request time, so moving the domain again needs no c
 
 The personal Cloudflare credential is `.local/cloudflare.env` in the desta project.
 `~/.config/cloudflare/ph.env` is Client Reach's and must not be used here.
+
+## The production origin is a constant in the repository, not an environment variable
+
+Round 01, 2026-12-04.
+
+`site.origin` is `'https://dawit.dev'`, written in `src/lib/site.ts` and read by `kit.paths.origin`
+in `vite.config.ts`.
+
+An environment variable would be the reflex. It is the wrong tool here for two reasons. Prerendering
+runs at build time, so the value has to exist when the build starts, which means it would be a build
+variable configured in a dashboard and invisible in the repository. And the origin is not a secret
+and not per-environment: a preview build that branded itself `preview-xyz.vercel.app` would be
+reintroducing F-03, which is the defect this closes.
+
+The cost is that a fork serving the blog on another domain edits one line. That is the right price
+for a value that is part of the publication's identity rather than its configuration.
+
+## Internationalisation was removed rather than finished
+
+Round 01, 2026-12-04.
+
+The repository carried Paraglide with four locale catalogues, `am`, `ar`, `en` and `es`. Every one
+held a single scaffold message and no source file ever called a message function.
+
+It was not free. The locale strategy was `[cookie, globalVariable, baseLocale]` with no `url`
+strategy, so the prefixed links the layout wrote into every page were never read back: `reroute`
+stripped the prefix and the base locale served English. That is four self-canonicalising URLs for
+every page, 18 in total, all serving identical content. The cookie strategy also set `Vary: Cookie`,
+which fragments a shared cache and would have defeated the prerendering work in the same round.
+
+Two P1 defects for a feature with no content behind it. If the blog is ever translated, `sv add
+paraglide` regenerates the scaffold in the shape the then-current versions expect, which is a better
+starting point than a year-old one.
+
+## Response headers live in `vercel.json`, not in a `handle` hook
+
+Round 01, 2026-12-04.
+
+A `handle` hook is the portable way to set headers in SvelteKit, and it is the wrong one here. Every
+page is now prerendered, so there is no function in the request path to run a hook: the CDN serves a
+file. Headers set in a hook would apply to `/health` and to unknown paths, and to nothing a reader
+ever loads.
+
+`vercel.json` sets them in the routing layer, which runs for static responses too. The trade is
+portability: moving off Vercel means rewriting this file. The blog is pinned to
+`@sveltejs/adapter-vercel` anyway, so that dependency is already declared rather than hidden.
+
+CSP is deliberately not among them. The site loads Inter and Newsreader from `fonts.googleapis.com`
+and `fonts.gstatic.com`, so a useful policy would have to allow a third-party origin for both styles
+and font files. Self-hosting the fonts first makes the policy shorter and stricter. That is Round 03.

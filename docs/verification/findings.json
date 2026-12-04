@@ -1,8 +1,8 @@
 {
 	"schemaVersion": "1.0.0",
 	"generated": "2026-12-04",
-	"round": "00.5",
-	"note": "F-01 to F-17 are the defects already tabled in round-00-report.md and are referenced here by id and severity only, not restated. F-18 onward are new in Round 00.5, which audited the areas Round 00 left unverified: source-level SvelteKit architecture, the build gate, and the bundle.",
+	"round": "01",
+	"note": "F-01 to F-17 are the defects already tabled in round-00-report.md and are referenced here by id and severity only, not restated. F-18 onward are new in Round 00.5, which audited the areas Round 00 left unverified: source-level SvelteKit architecture, the build gate, and the bundle. Round 01 added a `round01` field to every finding: VERIFIED, IMPLEMENTED (correct locally, symptom lives in production), PARTIAL, DEFERRED, NOT_APPLICABLE or OPEN. The per-finding root cause, implementation, verification and limitations are in round-01-ledger.json; this file stays the register of what is wrong.",
 	"evidenceLevels": {
 		"E0": "assumption",
 		"E1": "documentation or configuration",
@@ -17,106 +17,131 @@
 			"severity": "P1",
 			"title": "Code blocks render in Inter, a proportional font",
 			"rootCauseAddedThisRound": "src/routes/layout.css declares .reading code { font-family: var(--font-ui) } and no --font-mono token exists in the @theme block",
-			"evidence": "E2+E4"
+			"evidence": "E2+E4",
+			"round01": "VERIFIED"
 		},
 		{
 			"id": "F-02",
 			"severity": "P1",
 			"title": "twitter:card summary_large_image with no og:image on any page",
-			"evidence": "E4"
+			"evidence": "E4",
+			"round01": "PARTIAL"
 		},
 		{
 			"id": "F-03",
 			"severity": "P1",
 			"title": "blog-eosin-beta-87.vercel.app serves the whole site at 200, self-canonicalising",
-			"evidence": "E4"
+			"evidence": "E4",
+			"round01": "IMPLEMENTED"
 		},
 		{
 			"id": "F-04",
 			"severity": "P1",
 			"title": "Three standalone links fail WCAG 2.2 AA 2.5.8 at 19px height",
-			"evidence": "E4"
+			"evidence": "E4",
+			"round01": "VERIFIED"
 		},
 		{
 			"id": "F-05",
 			"severity": "P1",
 			"title": "HTML is never cached at the edge",
 			"rootCauseAddedThisRound": "Two causes, both confirmed: no route exports prerender, so every view runs a function; and Paraglide's cookie locale strategy sets Vary: Cookie at src/lib/paraglide/server.js:124, which would fragment a shared cache even with a usable max-age",
-			"evidence": "E2+E4"
+			"evidence": "E2+E4",
+			"round01": "IMPLEMENTED"
 		},
 		{
 			"id": "F-06",
 			"severity": "P2",
 			"title": "Only HSTS is set, and without includeSubDomains or preload",
-			"evidence": "E4"
+			"evidence": "E4",
+			"round01": "IMPLEMENTED"
 		},
 		{
 			"id": "F-07",
 			"severity": "P2",
 			"title": "No dark theme",
 			"rootCauseAddedThisRound": "grep for prefers-color-scheme across src returns nothing; layout.css is the only stylesheet and declares a single light palette",
-			"evidence": "E2+E4"
+			"evidence": "E2+E4",
+			"round01": "OPEN",
+			"round01Note": "Round 02. Needs variants shown by sight before building."
 		},
 		{
 			"id": "F-08",
 			"severity": "P2",
 			"title": "Production runs ab713d8, which is on no remote branch",
-			"evidence": "E1"
+			"evidence": "E1",
+			"round01": "OPEN",
+			"round01Note": "Pushing is not authorised by this round. Now worse: 15 further commits are unpushed."
 		},
 		{
 			"id": "F-09",
 			"severity": "P2",
 			"title": "Fonts are third party, four requests to Google, one render-blocking stylesheet",
-			"evidence": "E2+E4"
+			"evidence": "E2+E4",
+			"round01": "OPEN",
+			"round01Note": "Round 03. Precedes CSP."
 		},
 		{
 			"id": "F-10",
 			"severity": "P3",
 			"title": "No nav landmark anywhere",
-			"evidence": "E4"
+			"evidence": "E4",
+			"round01": "OPEN",
+			"round01Note": "Confirmed still true this round: navLandmarks is 0 on every page. Not in the Round 01 scope the roadmap set; it is the cheapest remaining item."
 		},
 		{
 			"id": "F-11",
 			"severity": "P3",
 			"title": "No skip link",
-			"evidence": "E4"
+			"evidence": "E4",
+			"round01": "OPEN",
+			"round01Note": "Adds a visible-on-focus element, which is a design decision."
 		},
 		{
 			"id": "F-12",
 			"severity": "P3",
 			"title": "No prefers-reduced-motion rules",
 			"rootCauseAddedThisRound": "Confirmed at source: grep for prefers-reduced-motion across src returns nothing. Still latent, nothing animates",
-			"evidence": "E2"
+			"evidence": "E2",
+			"round01": "OPEN",
+			"round01Note": "Still latent; nothing animates."
 		},
 		{
 			"id": "F-13",
 			"severity": "P3",
 			"title": "postcss-selector-parser moderate advisory, devDependency only",
-			"evidence": "E3"
+			"evidence": "E3",
+			"round01": "VERIFIED"
 		},
 		{
 			"id": "F-14",
 			"severity": "P3",
 			"title": "http://www.dawit.dev takes two redirect hops to reach the apex",
-			"evidence": "E4"
+			"evidence": "E4",
+			"round01": "OPEN",
+			"round01Note": "DNS and platform configuration, not authorised."
 		},
 		{
 			"id": "F-15",
 			"severity": "P3",
 			"title": "tsconfig.json include still lists drizzle.config.ts, deleted in e277f73",
-			"evidence": "E2"
+			"evidence": "E2",
+			"round01": "VERIFIED"
 		},
 		{
 			"id": "F-16",
 			"severity": "P3",
 			"title": "src/lib/vitest-examples scaffold specs still ship",
-			"evidence": "E2"
+			"evidence": "E2",
+			"round01": "VERIFIED"
 		},
 		{
 			"id": "F-17",
 			"severity": "P3",
 			"title": "Fourteen stale vc-domain-verify TXT records",
-			"evidence": "E4"
+			"evidence": "E4",
+			"round01": "OPEN",
+			"round01Note": "DNS change, not authorised."
 		}
 	],
 	"newFindings": [
@@ -134,7 +159,8 @@
 			"engineeringImpact": "Worse than F-03 because it is on the production domain and fed by internal links",
 			"remediation": "Delete the hidden locale link block in +layout.svelte. Alternatively add \"url\" to the strategy plus hreflang, which is only justified if the site will actually be translated; all four message catalogues currently hold only the scaffold's hello_world.",
 			"acceptanceCriteria": "A locale-prefixed URL either 404s or carries translated content with a correct hreflang set and matching html lang; no hidden locale links remain in the served HTML",
-			"evidence": "E4"
+			"evidence": "E4",
+			"round01": "VERIFIED"
 		},
 		{
 			"id": "F-19",
@@ -150,7 +176,8 @@
 			"userImpact": "About 3.5 kB raw per post on every page view, including a home page that renders only headlines. Linear: roughly 71 kB raw at 20 posts, 177 kB at 50",
 			"remediation": "Prerender the content routes, which removes the need to ship the component at all; and make the glob lazy with eager: false, resolving the single component in +page.ts",
 			"acceptanceCriteria": "No client chunk contains the body text of a post the current route does not render",
-			"evidence": "E3"
+			"evidence": "E3",
+			"round01": "DEFERRED"
 		},
 		{
 			"id": "F-20",
@@ -165,7 +192,8 @@
 			"engineeringImpact": "The adapter version that builds production is unpinned and absent from the lockfile; route-level platform config (runtime, regions, isr) cannot be written or type-checked; a local build is not evidence about the production artefact. This is why a visitor entering at cdg1 is served from a function in iad1: no region can be expressed.",
 			"remediation": "Install @sveltejs/adapter-vercel and name it in vite.config.ts. Prerequisite for the prerender work.",
 			"acceptanceCriteria": "The adapter is a pinned dependency and a local build produces adapter output",
-			"evidence": "E3"
+			"evidence": "E3",
+			"round01": "VERIFIED"
 		},
 		{
 			"id": "F-21",
@@ -178,7 +206,8 @@
 			"engineeringImpact": "Names the precise mechanism behind the 'production failure is silent' risk already recorded. +error.svelte correctly withholds internals from the visitor, so nothing sees the error from either side.",
 			"remediation": "Add handleError alongside error tracking in roadmap Round 04",
 			"acceptanceCriteria": "A thrown error in a load function appears in the error tracker with route and request id",
-			"evidence": "E2"
+			"evidence": "E2",
+			"round01": "VERIFIED"
 		},
 		{
 			"id": "F-22",
@@ -192,7 +221,8 @@
 			"rootCause": "The uncommitted .prettierignore adds /docs/audit/evidence/. Without that line the Lighthouse report files are checked and fail.",
 			"remediation": "The .prettierignore change must land in the same commit as the evidence directory",
 			"acceptanceCriteria": "bun run lint exits 0 against a clean checkout of HEAD",
-			"evidence": "E3"
+			"evidence": "E3",
+			"round01": "VERIFIED"
 		},
 		{
 			"id": "F-23",
@@ -207,7 +237,8 @@
 			"remediation": "Either add a browser install step to test:unit, or document the one-time bun x playwright install chromium",
 			"acceptanceCriteria": "A documented command sequence takes a clean checkout to a green test run",
 			"evidence": "E3",
-			"resolvedLocally": "After bun x playwright install chromium (556s, 125.7 MiB), the same command passes. The repository is unchanged by this: a fresh clone still fails until someone runs the install."
+			"resolvedLocally": "After bun x playwright install chromium (556s, 125.7 MiB), the same command passes. The repository is unchanged by this: a fresh clone still fails until someone runs the install.",
+			"round01": "NOT_APPLICABLE"
 		},
 		{
 			"id": "F-24",
@@ -218,7 +249,8 @@
 			"actual": "experimental.remoteFunctions is true and no source file defines a remote function. All three enabled experimental flags (remoteFunctions, forkPreloads, compiler async) are unused by any source file.",
 			"remediation": "Turn remoteFunctions off until one is written",
 			"acceptanceCriteria": "No remote-entry chunk in the server build",
-			"evidence": "E3"
+			"evidence": "E3",
+			"round01": "PARTIAL"
 		},
 		{
 			"id": "F-25",
@@ -229,7 +261,9 @@
 			"actual": "403. GET and HEAD both return 200.",
 			"unverified": "SvelteKit's CSRF origin check is the likely mechanism, but the probe sent no Origin header, so the mechanism is not confirmed and is recorded as observed behaviour only. The refusal is safe either way.",
 			"remediation": "None required; record the expected status so a future change does not read as a regression",
-			"evidence": "E4"
+			"evidence": "E4",
+			"round01": "OPEN",
+			"round01Note": "The baseline's own remediation is to record the expected status, not to change it. The refusal is safe either way."
 		},
 		{
 			"id": "F-26",
@@ -242,7 +276,8 @@
 			"userImpact": "None today: both functions are correct. The risk is a silent regression at the one boundary where correctness matters.",
 			"remediation": "Two unit tests: a post title containing </script> must not break the JSON-LD block; a title containing & and < must produce a valid feed.",
 			"acceptanceCriteria": "Both tests exist and fail if the escaping is removed",
-			"evidence": "E2"
+			"evidence": "E2",
+			"round01": "VERIFIED"
 		},
 		{
 			"id": "F-27",
@@ -258,14 +293,38 @@
 			"remediation": "Either install a libxml2 compatibility package alongside the extracted ICU libraries, or run WebKit tests in the official Playwright container, or accept the gap and rely on the two engines that do run.",
 			"acceptanceCriteria": "playwright test --browser=webkit loads a page and reports a result about the site rather than about the host",
 			"note": "This is a property of the development machine, not of the blog. It is recorded because it bounds what any future round can claim about cross-browser support.",
-			"evidence": "E3"
+			"evidence": "E3",
+			"round01": "OPEN",
+			"round01Note": "A property of the host, not the blog. Safari remains unverified."
+		},
+		{
+			"id": "F-28",
+			"severity": "P3",
+			"category": "dependencies",
+			"title": "Nineteen tar advisories introduced by the Vercel adapter",
+			"rootCause": "@sveltejs/adapter-vercel > @vercel/nft > @mapbox/node-pre-gyp > tar@7.5.24. Round 00 measured 1 moderate; this round measures 18 high and 1 moderate, and the difference is the adapter I added.",
+			"userImpact": "None. The vulnerable code path is never executed by this project.",
+			"engineeringImpact": "bun audit is red, so it stops being a useful signal for a real advisory.",
+			"remediation": "None available. node-pre-gyp@2.0.3 pins tar ^7.4.0 while the fix is 8.0.2, and adapter-vercel 7.0.5 and @vercel/nft 1.11.18 are both already the newest. Forcing tar 8 through an override would push an unvalidated major onto a build tool whose vulnerable code path this project never executes, and a green build would not evidence that the override is safe because the build never calls it.",
+			"acceptanceCriteria": "bun audit reports no high advisory, or the exposure is documented and accepted",
+			"evidence": "E1+E2",
+			"introducedBy": "Round 01, commit d61e910",
+			"round01": "OPEN"
 		}
 	],
 	"counts": {
 		"P0": 0,
 		"P1": 6,
 		"P2": 7,
-		"P3": 14,
-		"total": 27
+		"P3": 15,
+		"total": 28,
+		"round01": {
+			"VERIFIED": 10,
+			"PARTIAL": 2,
+			"IMPLEMENTED": 3,
+			"OPEN": 11,
+			"DEFERRED": 1,
+			"NOT_APPLICABLE": 1
+		}
 	}
 }
