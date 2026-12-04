@@ -36,14 +36,15 @@ export default defineConfig({
 			   ever goes, rather than quietly serving the original file. */
 			import_images: { enhanced: true },
 			// the media components in src/lib/media replace the img element and add the directives
-			components: ['#lib/media/markdown.ts'],
+			components: ['#lib/markdown.ts'],
 			plugins: [
 				callouts(),
 				elements(),
 				steps(),
 				tabs(),
 				emoji(),
-				code_blocks(),
+				// its stylesheet would travel with the lazily imported post body, so layout.css owns it
+				code_blocks({ css: false }),
 				diagram(),
 				embeds({ css: false }),
 				figures({ css: false }),

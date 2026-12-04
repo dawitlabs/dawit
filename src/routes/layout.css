@@ -16,6 +16,25 @@
 	--color-surface: oklch(93.4% 0 0);
 	--color-focus: oklch(19% 0 0);
 	--color-selection: oklch(87% 0 0);
+	/*
+	 * The only hues in the publication, and only inside a code panel. Added and removed are the
+	 * two states a diff shows; the rest are the syntax theme, derived in oklch at a lightness
+	 * that clears AA on the panel rather than copied from an editor theme's hex.
+	 */
+	--color-added: oklch(45% 0.1 150);
+	--color-removed: oklch(45% 0.13 25);
+	/*
+	 * The faint grey of a code panel. It is darker than the page's own faint role because the
+	 * panel is darker than paper, and darker again than that because a marked line puts a band
+	 * under it: this value clears AA on the deepest band, not just on the panel.
+	 */
+	--tok-faint: oklch(47% 0 0);
+	--tok-keyword: oklch(45% 0.11 25);
+	--tok-string: oklch(47% 0.09 55);
+	--tok-function: oklch(45% 0.1 140);
+	--tok-number: oklch(45% 0.08 220);
+	--tok-type: oklch(46% 0.07 195);
+	--tok-property: oklch(46% 0.09 100);
 
 	--font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
 	--font-ui: 'Inter', system-ui, sans-serif;
@@ -77,6 +96,15 @@
 		--color-surface: oklch(24.5% 0 0);
 		--color-focus: oklch(92% 0 0);
 		--color-selection: oklch(36% 0 0);
+		--color-added: oklch(78% 0.11 150);
+		--color-removed: oklch(74% 0.13 25);
+		--tok-faint: oklch(69% 0 0);
+		--tok-keyword: oklch(77% 0.09 160);
+		--tok-string: oklch(79% 0.07 45);
+		--tok-function: oklch(79% 0.1 135);
+		--tok-number: oklch(77% 0.07 195);
+		--tok-type: oklch(78% 0.08 172);
+		--tok-property: oklch(81% 0.08 95);
 	}
 }
 
@@ -222,10 +250,21 @@
 	}
 	.reading pre {
 		background: var(--color-surface);
-		padding: 1.1rem 1.2rem;
-		overflow-x: auto;
+		padding: 1.1rem 0;
 		font-size: var(--text-code);
 		line-height: var(--text-code--line-height);
+	}
+	/*
+	 * Each line is its own block so a highlighted one can carry a band across the panel. The
+	 * newline between two line spans is a text node, and in a pre it would render as a second
+	 * line break: a column of flex items drops a whitespace-only text node instead.
+	 */
+	.reading pre code {
+		display: flex;
+		flex-direction: column;
+	}
+	.reading pre .l {
+		padding-inline: 1.2rem;
 	}
 	.reading pre code {
 		background: none;
@@ -233,6 +272,248 @@
 		font-size: inherit;
 		overflow-wrap: normal;
 	}
+	/*
+	 * The code block plugin's own stylesheet is off: it travels with the post body, which is
+	 * imported lazily, so a reader without javascript got an unstyled panel. These rules are the
+	 * publication's version of the same sixty lines, in the sheet every page links.
+	 */
+	.reading .code-block {
+		margin-block: 2.2rem;
+	}
+	.code-block-title {
+		background: var(--color-surface);
+		border-bottom: 1px solid var(--color-rule);
+		padding: 0.5rem 1.2rem;
+		font-family: var(--font-mono);
+		font-size: var(--text-meta);
+		color: var(--color-ink-muted);
+	}
+	.code-block-body {
+		position: relative;
+		background: var(--color-surface);
+	}
+	.code-block-scroll {
+		overflow-x: auto;
+	}
+	.code-block-scroll > pre {
+		margin: 0;
+		/* the actions row above the code already carries the panel's top space */
+		padding-top: 0.35rem;
+	}
+	/*
+	 * The plugin floats the copy button over the first line of code. A shell command is usually
+	 * wider than the panel on a phone, so at 390px the button covered the command it was offering
+	 * to copy. The actions row sits above the code instead, where it already is in the DOM.
+	 */
+	.code-block-actions {
+		display: flex;
+		gap: 0.5rem;
+		align-items: center;
+		justify-content: flex-end;
+		padding: 0.45rem 0.5rem 0;
+		font-size: var(--text-meta);
+	}
+	/* an icon the size of the text beside it, in a target that clears 2.5.8's 24px */
+	.code-block-copy {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 26px;
+		min-height: 26px;
+		background: var(--color-paper);
+		color: var(--tok-faint);
+		border: 1px solid var(--color-rule);
+		border-radius: var(--radius-control);
+		cursor: pointer;
+		transition: color var(--duration-fast) var(--ease-out-expo);
+	}
+	.code-block-copy:hover,
+	.code-block-copy:focus-visible {
+		color: var(--color-ink);
+	}
+	.code-block-copy[data-state='copied'] {
+		color: var(--color-added);
+	}
+	.code-block-copy[data-state='failed'] {
+		color: var(--color-removed);
+	}
+	.code-block-status {
+		font-family: var(--font-ui);
+		font-size: var(--text-meta);
+		color: var(--color-removed);
+	}
+	/*
+	 * The check in the button is the sighted reader's "copied", so the live region behind it is
+	 * for a screen reader only. A failure has no icon a reader could act on, so it keeps its text.
+	 */
+	.code-block-status[data-state=''],
+	.code-block-status[data-state='copied'] {
+		flex: 0 0 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+	/* a button that cannot copy is not offered */
+	@media (scripting: none) {
+		.code-block-actions {
+			display: none;
+		}
+	}
+	.code-block-caption {
+		margin-top: 0.7rem;
+		font-family: var(--font-ui);
+		font-size: var(--text-meta);
+		color: var(--color-ink-faint);
+	}
+	/* in a code group the tab button already carries the title */
+	.tabs-code > .tab-panel > .code-block > .code-block-title {
+		display: none;
+	}
+	/*
+	 * Forced colours flatten every background, so the code panel loses the surface that separates
+	 * it from the prose. This gives the panel back the one structural cue it was using one for.
+	 */
+	@media (forced-colors: active) {
+		.code-block-body {
+			border: 1px solid CanvasText;
+		}
+	}
+
+	/* a code group's tabs are chrome, not prose */
+	.tabs-code .tabs-list {
+		font-family: var(--font-ui);
+		font-size: var(--text-meta);
+	}
+	.tabs-code .tab {
+		color: var(--color-ink-faint);
+	}
+	.tabs-code .tab[aria-selected='true'] {
+		color: var(--color-ink);
+	}
+
+	/*
+	 * The syntax theme. The highlighter runs at build time and emits these classes, so nothing is
+	 * downloaded to colour a snippet. The hues are low chroma and sit at one lightness per theme,
+	 * so a panel reads as code at a glance without becoming the loudest thing on the page.
+	 */
+	.tok.keyword {
+		color: var(--tok-keyword);
+		font-weight: 500;
+	}
+	.tok.function {
+		color: var(--tok-function);
+		font-weight: 500;
+	}
+	.tok.type {
+		color: var(--tok-type);
+		font-weight: 500;
+	}
+	.tok.string,
+	.tok.template {
+		color: var(--tok-string);
+	}
+	.tok.number,
+	.tok.constant {
+		color: var(--tok-number);
+	}
+	.tok.property {
+		color: var(--tok-property);
+	}
+	.tok.output {
+		color: var(--color-ink-muted);
+	}
+	.tok.comment {
+		color: var(--tok-faint);
+		font-style: italic;
+	}
+	.tok.punctuation,
+	.tok.operator,
+	.tok.prompt {
+		color: var(--tok-faint);
+	}
+	.tok.inserted {
+		color: var(--color-added);
+	}
+	.tok.deleted {
+		color: var(--color-removed);
+	}
+	.tok.inserted_marker,
+	.tok.deleted_marker {
+		font-weight: 600;
+	}
+	.twinkleplop .l:has(.inserted) {
+		background: color-mix(in oklab, var(--color-added) 9%, transparent);
+	}
+	.twinkleplop .l:has(.deleted) {
+		background: color-mix(in oklab, var(--color-removed) 9%, transparent);
+	}
+
+	/*
+	 * The line states a fence can mark with mdsvex's annotations: [!add] [!del] [!mod] [!hl]
+	 * [!dim] [!err] [!warn] [!info]. Every one of them puts a glyph in the gutter the line's
+	 * padding leaves free, so the state is never carried by a background colour alone.
+	 */
+	.twinkleplop .l {
+		position: relative;
+	}
+	.twinkleplop .l::before {
+		position: absolute;
+		left: 0.35rem;
+		color: var(--tok-faint);
+		font-weight: 600;
+	}
+	.twinkleplop .l.diff-add,
+	.twinkleplop .l.diff-del,
+	.twinkleplop .l.diff-mod,
+	.twinkleplop .l.error,
+	.twinkleplop .l.warning,
+	.twinkleplop .l.info,
+	.twinkleplop .l.highlight {
+		background: color-mix(in oklab, var(--color-ink) 7%, transparent);
+	}
+	.twinkleplop .l.diff-add {
+		background: color-mix(in oklab, var(--color-added) 11%, transparent);
+	}
+	.twinkleplop .l.diff-add::before {
+		content: '+';
+		color: var(--color-added);
+	}
+	.twinkleplop .l.diff-del {
+		background: color-mix(in oklab, var(--color-removed) 11%, transparent);
+	}
+	.twinkleplop .l.diff-del::before {
+		content: '-';
+		color: var(--color-removed);
+	}
+	.twinkleplop .l.diff-mod::before {
+		content: '~';
+	}
+	.twinkleplop .l.highlight {
+		box-shadow: inset 2px 0 0 var(--color-ink);
+	}
+	.twinkleplop .l.error {
+		background: color-mix(in oklab, var(--color-removed) 11%, transparent);
+	}
+	.twinkleplop .l.error::before {
+		content: '!';
+		color: var(--color-removed);
+	}
+	.twinkleplop .l.warning::before {
+		content: '!';
+		color: var(--color-ink);
+	}
+	.twinkleplop .l.info::before {
+		content: 'i';
+		font-style: italic;
+	}
+	/* dim is the opposite: the line is context, so it steps back without losing its contrast */
+	.twinkleplop .l.subdued .tok {
+		color: var(--tok-faint);
+		font-weight: 400;
+		font-style: normal;
+	}
+
 	.reading blockquote {
 		border-left: 2px solid var(--color-rule);
 		padding-left: 1.1em;
@@ -347,64 +628,6 @@
 		line-height: 0.82;
 		padding: 0.08em 0.14em 0 0;
 	}
-}
-
-/*
- * @mdsvex/plugin-code-blocks ships its own look: a serif button on Canvas white with a 4px radius,
- * which was the only radius and the only pure white on the site. Its stylesheet is unlayered, and
- * an unlayered rule beats every layered one whatever its specificity, so these rules stay outside
- * @layer too. There they win on specificity alone, because the plugin wraps its selectors in
- * :where() to be overridable.
- */
-.code-block {
-	--code-block-line: var(--color-rule);
-	--code-block-radius: 0;
-}
-
-/*
- * The plugin floats the copy button over the first line of code. A shell command is usually wider
- * than the panel on a phone, so at 390px the button covered the command it was offering to copy.
- * Taking it out of the overlay turns the actions row into a toolbar above the code, which is where
- * it already sits in the DOM.
- */
-.code-block-body {
-	background: var(--color-surface);
-}
-
-.code-block-actions {
-	position: static;
-	justify-content: flex-end;
-	padding: 0.55rem 0.6rem 0;
-}
-
-.code-block-body > pre {
-	padding-top: 0.75rem;
-}
-
-/*
- * Forced colours flatten every background, so the code panel loses the surface that separates it
- * from the prose. The text stays legible and the copy button keeps its border; this gives the
- * panel back the one structural cue the design was using a background for.
- */
-@media (forced-colors: active) {
-	.code-block-body {
-		border: 1px solid CanvasText;
-	}
-}
-
-.code-block-copy,
-.code-block-status {
-	background: var(--color-paper);
-	color: var(--color-ink-faint);
-	border-radius: var(--radius-control);
-	font-family: var(--font-ui);
-	font-size: var(--text-meta);
-	transition: color var(--duration-fast) var(--ease-out-expo);
-}
-
-.code-block-copy:hover,
-.code-block-copy:focus-visible {
-	color: var(--color-ink);
 }
 
 @media (max-width: 640px) {
