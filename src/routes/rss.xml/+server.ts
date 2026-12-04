@@ -1,14 +1,7 @@
 import { posts } from '#lib/posts.js';
+import { escapeXml } from '#lib/seo.js';
 import { site } from '#lib/site.js';
 import type { RequestHandler } from './$types';
-
-function escapeXml(value: string): string {
-	return value
-		.replace(/&/g, '&amp;')
-		.replace(/</g, '&lt;')
-		.replace(/>/g, '&gt;')
-		.replace(/"/g, '&quot;');
-}
 
 export const prerender = true;
 
