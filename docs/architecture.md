@@ -41,28 +41,28 @@ builds a second one.
 | Publishing                                | gap        | see Versioning below                                            |
 | Deployment                                | gap        | no `.github/workflows`                                          |
 | Security scanning                         | gap        | needs a deployment pipeline to run in                           |
-| Analytics, Email delivery                 | blocked    | both need a database                                            |
+| Analytics, Email delivery                 | not needed | both need a database; there is deliberately none                |
 | Search indexing                           | not needed | 4 posts; revisit around 20                                      |
 | Video, Data ingestion, AI, Data retention | not needed | no media, no external sources, nothing stored server side       |
 
 ## 3. Platform-wide systems
 
-| System                                                  | Verdict           | Where                                                               |
-| ------------------------------------------------------- | ----------------- | ------------------------------------------------------------------- |
-| Design System                                           | in place          | `src/routes/layout.css`                                             |
-| Design Token System                                     | in place          | same file; type roles carry size, line height and tracking together |
-| Template System                                         | in place          | SvelteKit layouts                                                   |
-| Plugin System                                           | in place          | mdsvex and Vite plugin chains                                       |
-| Configuration System                                    | in place          | `src/lib/site.ts` and `vite.config.ts`                              |
-| Error Recovery System                                   | in place          | `src/routes/+error.svelte`                                          |
-| Documentation System                                    | in place          | `docs/`                                                             |
-| Dependency System                                       | in place          | `bun.lock`                                                          |
-| Localization System                                     | in place, unused  | Paraglide, four locales wired, blog is English only                 |
-| Component System                                        | partial           | Storybook 11 with one real component                                |
-| Observability System                                    | partial           | `/health` only; no error tracking                                   |
-| Migration System                                        | installed, unused | Drizzle, with no database to migrate                                |
-| Backup System                                           | partial           | git history only; no remote, so one disk is still one copy          |
-| Permission, Event, Notification, Feature Flag, Feedback | not needed        | no users, no modules to decouple                                    |
+| System                                                  | Verdict          | Where                                                               |
+| ------------------------------------------------------- | ---------------- | ------------------------------------------------------------------- |
+| Design System                                           | in place         | `src/routes/layout.css`                                             |
+| Design Token System                                     | in place         | same file; type roles carry size, line height and tracking together |
+| Template System                                         | in place         | SvelteKit layouts                                                   |
+| Plugin System                                           | in place         | mdsvex and Vite plugin chains                                       |
+| Configuration System                                    | in place         | `src/lib/site.ts` and `vite.config.ts`                              |
+| Error Recovery System                                   | in place         | `src/routes/+error.svelte`                                          |
+| Documentation System                                    | in place         | `docs/`                                                             |
+| Dependency System                                       | in place         | `bun.lock`                                                          |
+| Localization System                                     | in place, unused | Paraglide, four locales wired, blog is English only                 |
+| Component System                                        | partial          | Storybook 11 with one real component                                |
+| Observability System                                    | partial          | `/health` only; no error tracking                                   |
+| Migration System                                        | not needed       | Drizzle removed 2026-12-04; no database to migrate                  |
+| Backup System                                           | partial          | git history only; no remote, so one disk is still one copy          |
+| Permission, Event, Notification, Feature Flag, Feedback | not needed       | no users, no modules to decouple                                    |
 
 ## 4. Gateways
 
@@ -75,7 +75,7 @@ of a single static site is a hop that can fail.
 | --------------- | ---------- | ---------------------------------------------------------------------------------------------------------- |
 | Health Checker  | in place   | `/health` reports resolved post count                                                                      |
 | CDN             | host's     | Vercel, once deployed                                                                                      |
-| Secrets Vault   | partial    | `.env`, correctly ignored by `.gitignore`                                                                  |
+| Secrets Vault   | not needed | the app declares no environment variables; `.env` is ignored and now empty                                 |
 | Rate Limiter    | not needed | no write endpoint exists; required the day one does                                                        |
 | Connection Pool | not needed | no database                                                                                                |
 | The other 13    | not needed | load balancers, queues, locks, failover and replication all presuppose scale and state this has neither of |
@@ -141,14 +141,14 @@ Three defects were found and fixed in the same pass:
 
 ## The gaps that remain, in order
 
-| Gap                                     | Why it matters                                                                                                                                                                                                                 | Cost                   |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------- |
-| No git remote                           | one disk is one copy; nothing survives this machine                                                                                                                                                                            | minutes                |
-| No deployment                           | the site has never been served to anyone                                                                                                                                                                                       | hours                  |
-| Browser test project cannot run         | `chromium_headless_shell` is not downloaded, so component tests and the one e2e test are unverifiable                                                                                                                          | one ~130 MB download   |
-| No dark theme                           | `theme` is in the URL registry and in the brief, and nothing reads it                                                                                                                                                          | half a day             |
-| Presentation parameters are inert       | `decisions.md` claims `lang`, `theme`, `view`, `mode` and `highlight` "change what renders"; nothing reads any of them                                                                                                         | varies by parameter    |
-| Scaffold still on disk                  | `src/stories/*` (Storybook's own template), `src/lib/vitest-examples/*`, `src/routes/demo/better-auth/*`, which imports a database client that throws on an unset `DATABASE_URL`, so the route 500s and `robots.txt` allows it | an hour                |
-| Fonts are third-party                   | Newsreader and Inter load from `fonts.googleapis.com`: a render-blocking request and every visitor's IP to Google, on a site whose own code honours GPC and DNT                                                                | an hour                |
-| 17 mdsvex plugins, almost none consumed | `toc`, `citations`, `references`, `figures`, `embeds`, `tabs`, `steps`, `diagram` and `callouts` all run on every build; the posts use headings, code fences and bold                                                          | measure before cutting |
-| No performance baseline                 | nothing has been built or measured, so every performance claim in this file is unverified                                                                                                                                      | an hour, needs a port  |
+| Gap                                     | Why it matters                                                                                                                                                           | Cost                   |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------- |
+| No git remote                           | one disk is one copy; nothing survives this machine                                                                                                                      | minutes                |
+| No deployment                           | the site has never been served to anyone                                                                                                                                 | hours                  |
+| Browser test project cannot run         | `chromium_headless_shell` is not downloaded, so component tests and the one e2e test are unverifiable                                                                    | one ~130 MB download   |
+| No dark theme                           | `theme` is in the URL registry and in the brief, and nothing reads it                                                                                                    | half a day             |
+| Presentation parameters are inert       | `decisions.md` claims `lang`, `theme`, `view`, `mode` and `highlight` "change what renders"; nothing reads any of them                                                   | varies by parameter    |
+| Storybook template still on disk        | `src/stories/*` is Storybook's own demo (Button, Header, Page and 16 assets) and `src/lib/vitest-examples/*` is the Vitest demo; both are template output, not this blog | minutes                |
+| Fonts are third-party                   | Newsreader and Inter load from `fonts.googleapis.com`: a render-blocking request and every visitor's IP to Google, on a site whose own code honours GPC and DNT          | an hour                |
+| 17 mdsvex plugins, almost none consumed | `toc`, `citations`, `references`, `figures`, `embeds`, `tabs`, `steps`, `diagram` and `callouts` all run on every build; the posts use headings, code fences and bold    | measure before cutting |
+| No performance baseline                 | nothing has been built or measured, so every performance claim in this file is unverified                                                                                | an hour, needs a port  |

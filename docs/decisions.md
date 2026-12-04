@@ -52,9 +52,14 @@ Control and `DNT: 1` suppress storage; stripping still runs. No parameter in the
 email, a token or anything else identifying.
 
 Nothing sends the captured attribution anywhere. The analytics database, the admin dashboard and
-the experimentation and personalization engines all need a database this project does not have:
-`DATABASE_URL` is still the scaffold placeholder. `captureAttribution` returns the parameters, so a
-sink is one call away once there is somewhere to send them.
+the experimentation and personalization engines all need a database this project does not have,
+and on 2026-12-04 the unused Drizzle and Better Auth scaffold was deleted rather than left waiting
+for one. `captureAttribution` returns the parameters, so a sink is one call away once there is
+somewhere to send them.
+
+The five presentation parameters are the exception to "captured once, then stripped", and they are
+currently inert: nothing reads `lang`, `theme`, `view`, `mode` or `highlight`. `theme` in
+particular has nothing to select, because there is only a light theme.
 
 ## `--color-ink-faint` diverges from the ported token set, for contrast
 

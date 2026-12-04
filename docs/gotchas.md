@@ -1,37 +1,26 @@
 # Gotchas
 
-## Better Auth in the server hook made every route answer 500
+## Better Auth and the database are gone, and why
 
-The `sv create` scaffold puts `handleBetterAuth` in `hooks.server.ts`, and it calls
+The `sv create` scaffold put `handleBetterAuth` in `hooks.server.ts`, where it called
 `auth.api.getSession()` on **every** request. That reaches Drizzle, which reaches Neon, using
-`DATABASE_URL`. A fresh scaffold leaves `DATABASE_URL` as the literal placeholder
-`postgres://user:password@host:port/db-name`, so the connection throws and SvelteKit answers 500
-for every page, including ones that never touch the database. The error does not reach the dev
-server log, which only prints `500 GET /`, so it reads like a routing fault.
+`DATABASE_URL`. A fresh scaffold leaves that variable unset, so the connection threw and SvelteKit
+answered 500 for every page, including ones that never touch a database. The error never reached
+the dev server log, which printed only `500 GET /`, so it read like a routing fault.
 
-The blog is markdown on disk and needs neither auth nor a database, so the hook now runs
-Paraglide only. `src/lib/server/auth.ts`, the Drizzle schema and the `/demo/better-auth` routes are
-untouched on disk and still need a real database to work.
+The hook was cut back to Paraglide only, which left `src/lib/server/auth.ts`, the Drizzle schema
+and the `/demo/better-auth` routes on disk as dead code. Those routes still imported the database
+client, so they threw on import and 500'd for anyone who found the URL, and `robots.txt` allows
+every path. On 2026-12-04 they were deleted, along with `src/lib/server/`, `src/env.ts`,
+`drizzle.config.ts`, `.env.example`, the `db:*` and `auth:schema` scripts, and five packages:
+`better-auth`, `auth`, `drizzle-orm`, `drizzle-kit` and `@neondatabase/serverless`.
 
-To restore it, set a real `DATABASE_URL` in `.env`, run `bun run db:push`, then put this back:
+The blog is markdown on disk. It needs no database, and now it declares no environment variables
+at all, so there is nothing to configure on a host and no secret to leak.
 
-```ts
-import { building } from '$app/env';
-import { auth } from '#lib/server/auth.ts';
-import { svelteKitHandler } from 'better-auth/svelte-kit';
-import { sequence } from '@sveltejs/kit/hooks';
-
-const handleBetterAuth: Handle = async ({ event, resolve }) => {
-	const session = await auth.api.getSession({ headers: event.request.headers });
-	if (session) {
-		event.locals.session = session.session;
-		event.locals.user = session.user;
-	}
-	return svelteKitHandler({ event, resolve, auth, building });
-};
-
-export const handle: Handle = sequence(handleParaglide, handleBetterAuth);
-```
+To add auth back, run `bun x sv add better-auth drizzle` rather than rebuilding it by hand: that
+regenerates `src/env.ts`, the adapter wiring and the schema in the shapes the current versions
+expect. Then keep the session lookup out of the global hook, and read it per route instead.
 
 ## Posts are `.svx`, not `.md`
 

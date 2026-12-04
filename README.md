@@ -1,56 +1,60 @@
-# sv
+# Dawit Worku
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+A writing site. Measured notes on shipping software, and the things that broke first.
 
-## Creating a project
+Posts are markdown on disk. There is no database, no admin, and no environment variable to set:
+the site reads `src/posts/*.svx` at build time and serves static pages, an RSS feed, a sitemap and
+a health check.
 
-If you're seeing this, you've probably already done this step. Congrats!
+## Stack
 
-```sh
-# create a new project
-npx sv create my-app
-```
+SvelteKit 3 and Svelte 5 in runes mode, Tailwind v4 with the theme in `src/routes/layout.css`,
+mdsvex for the posts, Paraglide for localisation that is wired but unused, Storybook 11, Vitest and
+Playwright. Package manager is bun.
 
-To recreate this project with the same configuration:
-
-```sh
-# recreate this project
-bun x sv@1.7.1 create --template minimal --types ts --add prettier eslint vitest="usages:unit,component" playwright="demo:no" tailwindcss="plugins:typography,forms" enhanced-img devtools="plugins:rolldown,vite,vitest,oxc" sveltekit-adapter="adapter:auto" drizzle="database:postgresql+postgresql:neon" better-auth="demo:password" mdsvex="plugins:anchors,code-blocks,external-links,figures,page-data,toc,callouts,citations,diagram,elements,embeds,link-check,numbering,emoji,references,steps,tabs" storybook paraglide="languageTags:en, es, am, ar+demo:no" ai-tools="ide:claude-code,other+delivery:plugin+agentsMd:yes+optInSkills:svelte-mcp-feedback" experimental="features:async,remoteFunctions,forkPreloads" --install bun blog
-```
-
-## Adding features
-
-Add features to your project with `sv add`:
+## Running it
 
 ```sh
-npx sv add
+bun install
+bun run dev        # http://localhost:5173
+bun run build      # production build
+bun run check      # svelte-check, must report 0 errors
+bun run lint       # prettier --check plus eslint, must exit 0
+bun run test:unit  # unit and component tests
+bun run storybook  # component workshop on :6006
 ```
 
-For example, to add Tailwind CSS:
+Both `check` and `lint` are expected to pass on a clean checkout. If either fails, that is the bug.
 
-```sh
-npx sv add tailwindcss
+## Writing a post
+
+Add `src/posts/<slug>.svx`. The slug becomes the URL at `/p/<slug>`.
+
+```
+---
+title: What broke
+date: '2026-12-04'
+tag: deploys
+summary: One sentence that carries the finding on its own, because it is the index entry, the lede, the RSS description and the meta description.
+---
+
+Opening paragraph. It gets the drop cap.
+
+## A heading
+
+Body.
 ```
 
-## Developing
+All four frontmatter fields are required. Reading time is not written by hand: it comes from
+`@mdsvex/plugin-page-data` as `plugin_data.page.minutes`. The post appears on the index, in
+`/rss.xml` and in `/sitemap.xml` with no further wiring, sorted by `date` descending.
 
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+Posts must be `.svx`. A file saved as `.md` is served as a plain file and never compiled.
 
-```sh
-npm run dev
+## Documentation
 
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
-```
-
-## Building
-
-To create a production version of your app:
-
-```sh
-npm run build
-```
-
-You can preview the production build with `npm run preview`.
-
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+- `docs/architecture.md` is the capability catalogue: what exists, what is partial, what is a
+  deliberate gap, and what this blog does not need at its size.
+- `docs/decisions.md` records why things are the way they are, with the arithmetic where a number
+  decided it.
+- `docs/gotchas.md` records traps that cost time once already.

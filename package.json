@@ -20,12 +20,7 @@
 		"test": "npm run test:unit -- --run && npm run test:e2e",
 		"test:e2e": "playwright install && playwright test",
 		"storybook": "storybook dev -p 6006",
-		"build-storybook": "storybook build",
-		"db:push": "drizzle-kit push",
-		"db:generate": "drizzle-kit generate",
-		"db:migrate": "drizzle-kit migrate",
-		"db:studio": "drizzle-kit studio",
-		"auth:schema": "auth generate --config src/lib/server/auth.ts --output src/lib/server/db/auth.schema.ts --yes"
+		"build-storybook": "storybook build"
 	},
 	"devDependencies": {
 		"@chromatic-com/storybook": "latest",
@@ -49,7 +44,6 @@
 		"@mdsvex/plugin-tabs": "^0.1.0",
 		"@mdsvex/plugin-toc": "^0.1.0",
 		"@mdsvex/prettier-plugin": "^0.1.0",
-		"@neondatabase/serverless": "^1.2.1",
 		"@playwright/test": "^1.65.1",
 		"@storybook/addon-a11y": "^11.0.2",
 		"@storybook/addon-docs": "^11.0.2",
@@ -71,10 +65,6 @@
 		"@vitejs/devtools-vitest": "^0.8.3",
 		"@vitest/browser-playwright": "^5.1.0",
 		"@vitest/coverage-v8": "^5.1.0",
-		"auth": "^1.7.25",
-		"better-auth": "^1.7.25",
-		"drizzle-kit": "^0.31.11",
-		"drizzle-orm": "^0.45.4",
 		"eslint": "^10.15.0",
 		"eslint-config-prettier": "^10.1.8",
 		"eslint-plugin-storybook": "^11.0.2",
