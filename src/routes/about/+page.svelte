@@ -13,7 +13,7 @@
 	<meta property="og:description" content={description} />
 </svelte:head>
 
-<article class="pt-14">
+<article class="pt-14" data-pagefind-body>
 	<header class="mx-auto max-w-[640px] px-7 text-center">
 		<p class="font-ui text-label font-medium text-ink-faint uppercase">About</p>
 		<h1 class="mt-5 text-headline">Who writes this</h1>

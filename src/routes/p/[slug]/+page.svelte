@@ -36,13 +36,23 @@
 	{@html `<script type="application/ld+json">${articleLd}</script>`}
 </svelte:head>
 
-<article class="pt-14">
+<!--
+	data-pagefind-body is what the indexer looks for: with one on the site it indexes nothing else,
+	so the masthead, the footer and the related links stay out of every result.
+-->
+<article class="pt-14" data-pagefind-body data-pagefind-sort="date:{data.post.date}">
 	<header class="mx-auto max-w-[640px] px-7 text-center">
-		<p class="font-ui text-label font-medium text-ink-faint uppercase">{data.post.tag}</p>
+		<p class="font-ui text-label font-medium text-ink-faint uppercase" data-pagefind-filter="tag">
+			{data.post.tag}
+		</p>
 		<h1 class="mt-5 text-headline">{data.post.title}</h1>
-		<p class="mt-5 text-lede text-ink-muted italic">{data.post.summary}</p>
+		<p class="mt-5 text-lede text-ink-muted italic" data-pagefind-meta="summary">
+			{data.post.summary}
+		</p>
 		<p class="mt-7 font-ui text-meta text-ink-faint">
-			{site.author} · {formatPostDate(data.post.date)} · {data.post.minutes} min
+			{site.author} ·
+			<span data-pagefind-meta="date">{formatPostDate(data.post.date)}</span>
+			· {data.post.minutes} min
 		</p>
 	</header>
 

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import PostList from '#lib/components/PostList.svelte';
+	import Search from '#lib/search/Search.svelte';
 	import { site } from '#lib/site.js';
 	import type { PageProps } from './$types';
 
@@ -30,6 +31,8 @@
 	>
 		Follow by RSS
 	</a>
+
+	<Search />
 </div>
 
 <hr class="mx-auto my-19 w-30 border-t border-rule" />
