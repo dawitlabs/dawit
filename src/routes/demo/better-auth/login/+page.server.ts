@@ -4,7 +4,7 @@ import type { PageServerLoad } from './$types';
 import { auth } from '#lib/server/auth.ts';
 import { APIError } from 'better-auth/api';
 
-const parseEntry = (input : FormDataEntryValue | null): string =>
+const parseEntry = (input: FormDataEntryValue | null): string =>
 	input instanceof File ? input.name : (input ?? '');
 
 export const load: PageServerLoad = (event) => {
@@ -60,5 +60,5 @@ export const actions: Actions = {
 		}
 
 		return redirect(302, '/demo/better-auth');
-	},
+	}
 };

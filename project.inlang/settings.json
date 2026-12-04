@@ -8,10 +8,5 @@
 		"pathPattern": "./messages/{locale}.json"
 	},
 	"baseLocale": "en",
-	"locales": [
-		"en",
-		"es",
-		"am",
-		"ar"
-	]
+	"locales": ["en", "es", "am", "ar"]
 }
