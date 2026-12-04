@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { page } from '$app/state';
+	import { navigating, page } from '$app/state';
 	import { replaceState } from '$app/navigation';
 	import { captureAttribution } from '#lib/attribution.js';
 	import './layout.css';
@@ -32,13 +32,15 @@
 
 <a class="skip-link" href="#content">Skip to the writing</a>
 
+{#if navigating.to}
+	<!-- SvelteKit announces the route change itself, so this is the visual half only -->
+	<div class="nav-progress" aria-hidden="true"></div>
+{/if}
+
 <div class="flex min-h-screen flex-col">
 	<header class="pt-16 text-center">
 		<div class="mx-auto max-w-[640px] px-7">
-			<a
-				href={resolve('/')}
-				class="-my-1 inline-block py-1 font-ui text-[0.9375rem] no-underline hover:underline"
-			>
+			<a href={resolve('/')} class="-my-1 inline-block py-1 font-ui text-[0.9375rem] no-underline">
 				{site.name}
 			</a>
 		</div>
@@ -53,12 +55,8 @@
 		<div class="mx-auto flex max-w-[640px] flex-wrap gap-6 px-7 font-ui text-meta text-ink-faint">
 			<span>{site.author}</span>
 			<nav aria-label="Site" class="flex flex-wrap gap-6">
-				<a href={resolve('/about')} class="-my-1 inline-block py-1 no-underline hover:underline">
-					About
-				</a>
-				<a href={resolve('/rss.xml')} class="-my-1 inline-block py-1 no-underline hover:underline">
-					RSS
-				</a>
+				<a href={resolve('/about')} class="-my-1 inline-block py-1"> About </a>
+				<a href={resolve('/rss.xml')} class="-my-1 inline-block py-1"> RSS </a>
 			</nav>
 		</div>
 	</footer>

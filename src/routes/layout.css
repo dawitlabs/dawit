@@ -84,6 +84,7 @@
 	:root {
 		/* tells the browser to render its own surfaces, scrollbars and form controls to match */
 		color-scheme: light dark;
+		scroll-padding-top: 2rem;
 	}
 	body {
 		background: var(--color-paper);
@@ -100,8 +101,17 @@
 		font-weight: 400;
 	}
 	a {
+		text-decoration-line: underline;
+		/* the rule weight is the site's decorative divider; in the footer this line is the only
+		   thing separating a link from the plain text beside it, so it has to be seen */
+		text-decoration-color: var(--color-ink-faint);
 		text-decoration-thickness: 1px;
 		text-underline-offset: 3px;
+		transition: text-decoration-color var(--duration-fast) var(--ease-out-expo);
+	}
+	a:hover,
+	a:focus-visible {
+		text-decoration-color: currentColor;
 	}
 	::selection {
 		background: var(--color-selection);
@@ -132,6 +142,27 @@
 		translate: -50% 0.5rem;
 	}
 
+	/* a navigation this site can serve from cache finishes before the delay elapses, so the
+	   reader only ever sees this on a connection slow enough to need it */
+	.nav-progress {
+		position: fixed;
+		inset-block-start: 0;
+		inset-inline: 0;
+		z-index: 10;
+		height: 2px;
+		background: var(--color-ink);
+		transform-origin: 0 50%;
+		animation: nav-progress 6s var(--ease-out-expo) 200ms both;
+	}
+	@keyframes nav-progress {
+		from {
+			scale: 0 1;
+		}
+		to {
+			scale: 1 1;
+		}
+	}
+
 	/* the reading column: posts are markdown, so their elements are styled here */
 	.reading > * + * {
 		margin-top: 1.3em;
@@ -146,6 +177,25 @@
 	}
 	.reading a {
 		color: var(--color-ink);
+	}
+
+	/* every heading is its own permalink; the mark earns its tab stop without shouting */
+	.reading :is(h2, h3) > a {
+		text-decoration-line: none;
+	}
+	.reading :is(h2, h3) > a::after {
+		/* the empty alt text keeps the mark out of the heading's accessible name */
+		content: '#' / '';
+		margin-left: 0.4em;
+		color: var(--color-ink-faint);
+		font-family: var(--font-ui);
+		font-size: 0.55em;
+		opacity: 0;
+		transition: opacity var(--duration-fast) var(--ease-out-expo);
+	}
+	.reading :is(h2, h3) > a:hover::after,
+	.reading :is(h2, h3) > a:focus-visible::after {
+		opacity: 1;
 	}
 	.reading strong {
 		font-weight: 600;

@@ -24,10 +24,7 @@
 	<h1 class="mt-5 text-headline">{heading}</h1>
 	<p class="mt-5 text-lede text-ink-muted italic">{detail}</p>
 	<p class="mt-9 font-ui text-meta">
-		<a
-			class="-my-1 inline-block py-1 text-ink-faint no-underline hover:underline"
-			href={resolve('/')}
-		>
+		<a class="-my-1 inline-block py-1 text-ink-faint" href={resolve('/')}>
 			Everything written so far
 		</a>
 	</p>
