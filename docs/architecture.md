@@ -142,7 +142,7 @@ Three defects were found and fixed in the same pass:
 ## Shipped on 2026-12-04
 
 The site is live at **https://dawit.dev**, served by the Vercel project `blog` in the personal
-scope, from `github.com/dawitlabs/dawit` on branch `blog`. `www` returns 308 to the apex. The
+scope, from `github.com/dawitlabs/dawit` on branch `main`. `www` returns 308 to the apex. The
 GitHub repository is connected to Vercel, so a push to `blog` is a production deploy.
 
 ## The gaps that remain, in order
