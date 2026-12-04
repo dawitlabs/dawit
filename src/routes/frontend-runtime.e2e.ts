@@ -114,19 +114,22 @@ test.describe('the copy control tells the truth', () => {
 			});
 		});
 		await page.goto(ARTICLE);
-		await page.locator('.code-block-copy').click();
-		await expect(page.locator('.code-block-status')).toHaveText('Copy failed');
+		// an article carries more than one fence, so each assertion names the block it is about
+		const block = page.locator('.code-block').first();
+		await block.locator('.code-block-copy').click();
+		await expect(block.locator('.code-block-status')).toHaveText('Copy failed');
 	});
 
 	test('the confirmation does not move the code or the button', async ({ page }) => {
 		await page.goto(ARTICLE);
-		const button = page.locator('.code-block-copy');
-		const code = page.locator('.code-block-body > pre');
+		const block = page.locator('.code-block').first();
+		const button = block.locator('.code-block-copy');
+		const code = block.locator('.code-block-body pre');
 		// clicking scrolls, and boundingBox is viewport relative: settle the scroll before measuring
 		await button.scrollIntoViewIfNeeded();
 		const before = { button: await button.boundingBox(), code: await code.boundingBox() };
 		await button.click();
-		await expect(page.locator('.code-block-status')).not.toHaveText('');
+		await expect(block.locator('.code-block-status')).not.toHaveText('');
 		expect(await button.boundingBox()).toEqual(before.button);
 		expect(await code.boundingBox()).toEqual(before.code);
 	});
@@ -154,7 +157,7 @@ test.describe('the publication reads without JavaScript', () => {
 		await page.goto(ARTICLE);
 		await expect(page.locator('h1')).toBeVisible();
 		await expect(page.locator('.reading h2')).toHaveCount(3);
-		await expect(page.locator('.code-block-body')).toBeVisible();
+		await expect(page.locator('.code-block-body').first()).toBeVisible();
 		expect((await page.locator('.reading').innerText()).length).toBeGreaterThan(500);
 	});
 

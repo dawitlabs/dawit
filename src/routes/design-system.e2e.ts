@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 const AXE_PATH = createRequire(import.meta.url).resolve('axe-core/axe.min.js');
 
-const ROUTES = ['/', '/about', '/p/never-move-a-virtualenv'];
+const ROUTES = ['/', '/about', '/p/never-move-a-virtualenv', '/p/ses-sendrawemail'];
 const WIDTHS = [320, 375, 390, 430, 768, 1024, 1280, 1440, 1920];
 const TOKENS = ['paper', 'ink', 'ink-muted', 'ink-faint', 'rule', 'surface', 'focus', 'selection'];
 
