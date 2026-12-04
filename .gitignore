@@ -30,3 +30,6 @@ project.inlang/cache/
 
 *storybook.log
 storybook-static
+.env*
+!.env.example
+!.env.test
