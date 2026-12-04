@@ -1,7 +1,8 @@
 # Round 03 — frontend runtime, motion and micro-interactions
 
 2026-12-04. Branch `engineering/round-03-frontend-runtime`, 4 commits on top of `796b629`.
-Nothing was pushed, merged or deployed.
+**Deployed to production at Dawit's instruction after the round closed.** Nothing was pushed or
+merged; the deploy went out from the CLI, which is how this project ships.
 
 ## Executive summary
 
@@ -251,18 +252,17 @@ SvelteKit emits relative hrefs (`./p/slug`) where the assertion expected absolut
 
 ## Risks and gaps
 
-| Item                                | Note                                                                                                     |
-| ----------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| **Nothing is deployed**             | Production still serves `95d2af5`. None of this is live                                                  |
-| **Nothing is pushed**               | 27 commits now sit unpushed across four local branches                                                   |
-| **Client errors are unreported**    | `handleError` exists server-side only; a hydration or runtime error in the browser goes nowhere          |
-| **Fonts are the whole CLS**         | Measured this round. Self-hosting is now a performance fix as well as a privacy one                      |
-| **`/about` got 882 B heavier**      | It carries no posts, so it pays for the boundary and gains nothing                                       |
-| **An extra request per navigation** | A client navigation now fetches `__data.json` plus the body chunk, where it previously had both baked in |
-| **Chromium only**                   | No Firefox run, no WebKit possible, no real device                                                       |
-| **No screen reader**                | Heading navigation and the copy announcement remain tooling-verified only                                |
-| **Vitals are lab only**             | localhost, one run, no field data. They are not a production claim                                       |
-| **The gate still needs a browser**  | 13 new tests run in `test:e2e`, and there is still no CI to run them                                     |
+| Item                                | Note                                                                                                                                         |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Production runs unpushed code**   | `dawit.dev` now serves `c4cf309`, which exists on no remote. `origin/blog` is 29 commits behind, so production cannot be rebuilt from GitHub |
+| **Client errors are unreported**    | `handleError` exists server-side only; a hydration or runtime error in the browser goes nowhere                                              |
+| **Fonts are the whole CLS**         | Measured this round. Self-hosting is now a performance fix as well as a privacy one                                                          |
+| **`/about` got 882 B heavier**      | It carries no posts, so it pays for the boundary and gains nothing                                                                           |
+| **An extra request per navigation** | A client navigation now fetches `__data.json` plus the body chunk, where it previously had both baked in                                     |
+| **Chromium only**                   | No Firefox run, no WebKit possible, no real device                                                                                           |
+| **No screen reader**                | Heading navigation and the copy announcement remain tooling-verified only                                                                    |
+| **Vitals are lab only**             | localhost, one run, no field data. They are not a production claim                                                                           |
+| **The gate still needs a browser**  | 13 new tests run in `test:e2e`, and there is still no CI to run them                                                                         |
 
 ### Decisions taken without asking
 
@@ -293,11 +293,41 @@ I did not make it, because it is a change to a post you wrote.
 
 - Branch: `engineering/round-03-frontend-runtime`, 4 commits ahead of `796b629`
 - Working tree: clean
-- **Nothing pushed, nothing merged, nothing deployed.** Production is unchanged
+- Nothing pushed, nothing merged. `origin/blog` is still `e277f73`, 29 commits behind
 
 ## Deployment status
 
-**No deployment occurred.** Production serves `95d2af5`.
+**Deployed.** `dawit.dev` served the Round 01 build until this round was promoted; it now serves
+`c4cf309`, which is Rounds 02 and 03 together.
+
+Vercel project `blog` (`prj_8pV8f0podUtH6KB4LJmTmOwKMZ2U`) in `dawits-projects-866ea979`, which
+holds the `dawit.dev` and `www.dawit.dev` aliases. The project deploys from the CLI: there is no
+`.github/workflows`, no git integration and no GitHub deployment on the repository, so a push would
+not have shipped anything.
+
+Procedure, in order:
+
+1. `vercel env ls` — the project declares no environment variables, so there was nothing to audit.
+2. `vercel build --prod` — built on this machine, then checked before it left it: Round 02's skip
+   link, `nav` and `color-scheme` meta present, the article prerendered, and no script in the index
+   carrying article body text.
+3. `vercel deploy --prebuilt --prod --skip-domain` — a staged production deployment with the
+   domains deliberately unassigned. The first attempt failed with `fetch failed` during upload and
+   created nothing; the retry produced `blog-nsww1ewkw`.
+4. Verified the staged deployment through `vercel curl`, since Vercel Authentication protects the
+   deployment URL: the stylesheet carries the link rule, the heading mark, the scroll padding and
+   the navigation indicator, and the article serves three headings, its code block and its body.
+   `dawit.dev` was confirmed still on the old build at this point.
+5. `vercel promote blog-nsww1ewkw…` — `dpl_5cyAUqrkUKXpyraqsa2nMv5spR5x`.
+
+Verified on production afterwards: `dawit.dev` 9,129 to 10,270 bytes, `www` redirecting 308,
+article, about, RSS, sitemap, robots and health all 200. Round 01's security headers intact (HSTS
+with `includeSubDomains`, `nosniff`, `DENY`, referrer and permissions policy). **The headline fix
+holds on the live site: 14 scripts fetched from the index, none carrying article body text.** No
+console errors at 1440 light or 390 dark, no sideways scroll at 390, and the copy button sits above
+the code rather than over it. Screenshots in `docs/verification/evidence/round-03/`.
+
+Rollback is `vercel promote` on the previous deployment, `blog-5ipqgdra3`.
 
 ## Round 04 handover
 

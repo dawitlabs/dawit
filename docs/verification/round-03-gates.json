@@ -336,12 +336,30 @@
 	],
 	"verdict": "CONDITIONAL_PASS",
 	"releaseReadiness": "READY_FOR_DEPLOYMENT_REVIEW",
-	"deployed": false,
+	"deployed": true,
 	"pushed": false,
 	"blockers": [
-		"deployment and push are outside this round's authorisation, so nothing here is live",
+		"production runs c4cf309, which exists on no remote: origin/blog is 29 commits behind",
 		"WebKit cannot launch on this machine, so Safari stays unverified",
 		"no screen reader is available in this environment",
 		"client-side error reporting needs a sink, which is new infrastructure this round does not authorise"
-	]
+	],
+	"deployment": {
+		"target": "https://dawit.dev",
+		"project": "blog (prj_8pV8f0podUtH6KB4LJmTmOwKMZ2U) in dawits-projects-866ea979",
+		"deploymentId": "dpl_5cyAUqrkUKXpyraqsa2nMv5spR5x",
+		"stagedUrl": "https://blog-nsww1ewkw-dawits-projects-866ea979.vercel.app",
+		"commit": "c4cf309",
+		"method": "vercel build --prod, then deploy --prebuilt --prod --skip-domain, verified via vercel curl, then promote",
+		"indexBytesBefore": 9129,
+		"indexBytesAfter": 10270,
+		"rollback": "vercel promote blog-5ipqgdra3-dawits-projects-866ea979.vercel.app",
+		"verifiedOnProduction": [
+			"all routes 200, www 308",
+			"round 01 security headers intact",
+			"14 index scripts, none carrying article body text",
+			"no console errors at 1440 light or 390 dark",
+			"no sideways scroll at 390"
+		]
+	}
 }
