@@ -30,6 +30,13 @@ export default defineConfig({
 		mdsvex({
 			heading_ids: true,
 			unwrap_images: true,
+			/* explicit, because the picture a post renders depends on it: every relative markdown
+			   image is imported, and enhancedImages() below turns each raster one into a picture
+			   with an avif and a webp source. { enhanced: true } fails the build if that plugin
+			   ever goes, rather than quietly serving the original file. */
+			import_images: { enhanced: true },
+			// the media components in src/lib/media replace the img element and add the directives
+			components: ['#lib/media/markdown.ts'],
 			plugins: [
 				callouts(),
 				elements(),
@@ -38,8 +45,8 @@ export default defineConfig({
 				emoji(),
 				code_blocks(),
 				diagram(),
-				embeds(),
-				figures(),
+				embeds({ css: false }),
+				figures({ css: false }),
 				anchors(),
 				toc(),
 				external_links(),
@@ -67,6 +74,14 @@ export default defineConfig({
 			experimental: { forkPreloads: true }
 		})
 	],
+	build: {
+		/*
+		 * A post's media is referenced twice, by the picture and by the link to its full size, so a
+		 * small diagram inlined as a data uri would ride in the html twice and never be cached.
+		 * Everything else, the favicon included, keeps vite's own threshold.
+		 */
+		assetsInlineLimit: (file: string) => (file.includes('/posts/media/') ? false : undefined)
+	},
 	test: {
 		expect: { requireAssertions: true },
 		environment: 'node',

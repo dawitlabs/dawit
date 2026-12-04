@@ -240,6 +240,107 @@
 		font-style: italic;
 	}
 
+	/*
+	 * Media. The figure, figure-caption, figure-number and embed classes come from
+	 * @mdsvex/plugin-figures and @mdsvex/plugin-embeds, both configured with css: false. Their own
+	 * stylesheets travel with their components, and a post's body is imported lazily, so such a
+	 * stylesheet reaches a reader running javascript and nobody else. These rules ship in the
+	 * layout's stylesheet, which every page links before anything runs.
+	 */
+	.reading :is(.figure, .embed) {
+		margin-block: 2.2rem;
+	}
+	.figure :is(picture, img, video) {
+		display: block;
+		width: 100%;
+	}
+	/* a screenshot carries its own white, and on this paper it needs the site's edge to end */
+	.reading :is(.figure, .media-gallery-track) :is(img, video) {
+		border: 1px solid var(--color-rule);
+	}
+	/* a diagram is drawn in the page's own ink on the page's own paper, so a frame around it is
+	   a second box around the boxes it already draws */
+	.reading .figure img[src$='.svg'] {
+		border: 0;
+	}
+	.figure-caption {
+		margin-top: 0.7rem;
+		color: var(--color-ink-faint);
+		font-family: var(--font-ui);
+		font-size: var(--text-meta);
+		line-height: var(--text-meta--line-height);
+	}
+	.figure-number {
+		color: var(--color-ink-muted);
+		font-weight: 500;
+	}
+
+	/* an image link has no text to carry the site's underline, so the cue is the cursor, and for
+	   a keyboard the focus ring the base layer already draws */
+	.media-zoom {
+		display: block;
+		text-decoration: none;
+		cursor: zoom-in;
+	}
+
+	/* the strip scrolls and snaps on its own; embla takes it over when it loads */
+	.media-gallery-viewport {
+		overflow-x: auto;
+		overscroll-behavior-x: contain;
+		scroll-snap-type: x mandatory;
+	}
+	.media-gallery-dragging {
+		overflow: hidden;
+		scroll-snap-type: none;
+	}
+	.media-gallery-track {
+		display: flex;
+		gap: 0.75rem;
+	}
+	/* the next image peeks past the edge, which is what tells the reader the strip moves */
+	.media-gallery-track > * {
+		flex: 0 0 86%;
+		min-width: 0;
+		scroll-snap-align: start;
+	}
+
+	.media-compare img-comparison-slider {
+		display: block;
+		width: 100%;
+		/* the library draws a white divider and white arrows, which disappear on paper */
+		--divider-width: 1px;
+		--divider-color: var(--color-ink-faint);
+		--default-handle-color: var(--color-ink);
+		--default-handle-width: 56px;
+		--default-handle-opacity: 1;
+	}
+	/* before the custom element upgrades, and forever without javascript, the two images are
+	   stacked blocks rather than one slider */
+	.media-compare img-comparison-slider:not(.rendered) > * + * {
+		margin-top: 0.5rem;
+	}
+
+	.media-player video {
+		display: block;
+		width: 100%;
+		height: auto;
+		background: var(--color-surface);
+	}
+	.media-player audio {
+		width: 100%;
+	}
+
+	.embed {
+		aspect-ratio: 16 / 9;
+		border: 1px solid var(--color-rule);
+	}
+	.embed > iframe {
+		display: block;
+		width: 100%;
+		height: 100%;
+		border: 0;
+	}
+
 	.dropcap > p:first-child::first-letter {
 		float: left;
 		font-size: 4.2em;
@@ -310,6 +411,23 @@
 	.dropcap > p:first-child::first-letter {
 		font-size: 3.4em;
 	}
+}
+
+/*
+ * The lightbox is the same paper, larger. A diagram is drawn in the ink of whichever theme the
+ * reader is in, so a backdrop of its own would put light ink on a dark field.
+ *
+ * Photoswipe declares these variables on .pswp itself, which beats any value inherited from the
+ * root, and its stylesheet is unlayered and loads after this one. So this rule is unlayered too,
+ * and names the element twice to win on specificity rather than on order. Same mechanism as the
+ * code block overrides above; docs/gotchas.md records it.
+ */
+html .pswp {
+	--pswp-bg: var(--color-paper);
+	--pswp-placeholder-bg: var(--color-surface);
+	--pswp-icon-color: var(--color-ink);
+	--pswp-icon-color-secondary: var(--color-paper);
+	--pswp-icon-stroke-color: var(--color-paper);
 }
 
 /* nothing on the publication animates; this bounds whatever Round 03 adds */
