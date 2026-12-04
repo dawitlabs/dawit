@@ -1,0 +1,57 @@
+# Decisions
+
+## The blog renders from `.svx` files on disk, not a database
+
+Posts live in `src/posts/*.svx` and are read with `import.meta.glob(..., { eager: true })` in
+`src/lib/posts.ts`. Four posts cost nothing to bundle eagerly, and it keeps the index, the reading
+view and the RSS feed on one source with no load-order problem. If the post count reaches a few
+dozen, move the index and feed to a `?data` glob so only metadata is bundled, and lazy-import the
+component in `src/routes/p/[slug]/+page.svelte`.
+
+Reading time is not computed by hand: `@mdsvex/plugin-page-data` is already enabled in
+`vite.config.ts` and exposes it as `plugin_data.page.minutes`.
+
+## Visual design is the A Letter system, ported token for token
+
+`src/routes/layout.css` carries the same `@theme` block the newsletter project uses: paper and ink
+on oklch, Newsreader for reading and Inter for UI chrome, and a type scale whose `clamp()` values
+all interpolate over the same 375px to 1440px range (dividing by `66.5625`). One shared range is
+the point: per-token ranges drift apart the first time a breakpoint moves.
+
+Each type role is a set of tokens that travel together, expressed as Tailwind v4's
+`--text-<name>`, `--text-<name>--line-height` and `--text-<name>--letter-spacing`. Letter-spacing
+is declared per size, never once on `body`, because an `em` value inherits as absolute pixels and
+would leave large headings under-tracked.
+
+There is no subscribe form. The blog has no backend to accept one, and a form that does nothing is
+worse than no form, so the index offers the RSS feed instead.
+
+## The URL parameter engine validates against a registry and strips what it captures
+
+`src/lib/url-params.ts` holds all 55 parameters across the 8 categories, each with a kind, a
+maximum length and whether it is lowercased.
+
+- **Only registry names are read.** An unknown parameter is never parsed, stored or echoed, so a
+  stray `session_token` in a query string cannot reach the attribution store.
+- **Click identifiers keep their case.** `gclid`, `fbclid` and friends are case sensitive.
+  Everything that names a source, channel or surface is lowercased so `Google` and `google` do not
+  become two rows.
+- **Nothing attaches all 55.** `buildTrackedUrl` writes only the parameters passed to it, and
+  throws on a value the parser would later drop, so a bad campaign link fails at the call site.
+- **Presentation parameters stay in the URL.** `lang`, `theme`, `view`, `mode` and `highlight`
+  change what renders, so they survive a reload or a reshare and are read from the URL. The other
+  50 are attribution: captured once, then removed from the address bar with `replaceState` from
+  `$app/navigation`, never raw `history.replaceState`, which would desync SvelteKit's router.
+- **First touch wins.** The campaign that brought someone in is not overwritten by a later
+  internal link.
+- **Parameters the registry does not own are left alone.** Stripping only removes the 50 it knows,
+  because deleting arbitrary query parameters would break any other feature that uses them.
+
+Capture is wired in `src/routes/+layout.svelte` and stores to `sessionStorage`. Global Privacy
+Control and `DNT: 1` suppress storage; stripping still runs. No parameter in the registry holds an
+email, a token or anything else identifying.
+
+Nothing sends the captured attribution anywhere. The analytics database, the admin dashboard and
+the experimentation and personalization engines all need a database this project does not have:
+`DATABASE_URL` is still the scaffold placeholder. `captureAttribution` returns the parameters, so a
+sink is one call away once there is somewhere to send them.

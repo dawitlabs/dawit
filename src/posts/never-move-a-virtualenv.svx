@@ -1,0 +1,29 @@
+---
+title: Never move a Python virtualenv
+date: '2026-11-29'
+tag: deploys
+summary: Its scripts hard code the interpreter path, so gunicorn exits 203 and the API answers 502 for as long as it takes you to read the unit file.
+---
+
+The deploy built a release directory, created the virtualenv inside it, then moved the venv into place beside the application. Gunicorn failed with `status=203/EXEC` and the API returned 502 for about two minutes.
+
+## The shebang is absolute
+
+Every executable in a virtualenv is `bin/` carries a shebang pointing at the interpreter by absolute path. `bin/gunicorn` starts with the full path to the `python` that created it. `pyvenv.cfg` records absolute paths too.
+
+Move the directory and none of that follows. The shebang points at a path that no longer exists, the kernel cannot exec it, and systemd reports 203. There is no warning at move time because `mv` has no idea it is breaking anything.
+
+## Build it where it will live
+
+The fix is not a repair step, it is an ordering change. Build each release is venv at its final path and switch a `current` symlink when it is ready:
+
+```
+/opt/app/releases/2026-11-29-a1b2c3/.venv
+/opt/app/current -> releases/2026-11-29-a1b2c3
+```
+
+The venv is never moved. The symlink moves instead, which is atomic, and rolling back is pointing it at the previous release.
+
+## If you have already moved one
+
+Delete it and rebuild. `--relocatable` existed once, it was never reliable, and it is gone. Rebuilding from a lockfile takes less time than reasoning about which paths got rewritten.

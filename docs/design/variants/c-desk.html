@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Direction C, Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#4a4a4a; --ink2:#707070; --ink3:#9a9a9a;
+  --field:#f4f5f7; --panel:#ffffff; --line:#e3e5e9;
+  --accent:#00615B; --accent-ink:#004a45; --alert:#EA021A;
+  --col:976px; --nav:1024px;
+  --radius:5px; --pill:100px;
+  --shadow:0 2px 12px 0 rgba(0,0,0,.05);
+  --t:background-color .2s ease-in-out,border-color .2s ease-in-out,color .2s ease-in-out;
+  --scrim:linear-gradient(0deg,rgba(0,0,0,.6) 5%,rgba(0,0,0,0) 100%);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--field);color:var(--ink);
+  font-family:Barlow,system-ui,sans-serif;font-size:16px;line-height:1.5;
+  -webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{margin:0;font-weight:400;line-height:1.15;letter-spacing:normal}
+p{margin:0}
+ul,ol{margin:0;padding:0;list-style:none}
+a{color:inherit;text-decoration:none;transition:var(--t)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:16px;top:16px;z-index:9;background:#fff;padding:12px 16px;font-weight:600}
+
+.wrap{max-width:var(--col);margin:0 auto;padding:0 20px}
+.navwrap{max-width:var(--nav);margin:0 auto;padding:0 20px}
+
+/* masthead */
+.top{background:radial-gradient(circle at 20% 0%,#0b3a36 36%,#04211f 100%);color:#fff}
+.top .navwrap{display:flex;align-items:center;justify-content:space-between;gap:20px;height:60px}
+.wordmark{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;font-size:26px;
+  text-transform:uppercase;letter-spacing:.02em;line-height:1}
+.mainnav{display:flex;gap:24px}
+.mainnav a{font-size:18px;color:#dfe4e3}
+.mainnav a:hover{color:#fff}
+.strip{background:var(--accent);color:#fff}
+.strip .navwrap{display:flex;align-items:center;gap:18px;height:40px;overflow-x:auto;scrollbar-width:none}
+.strip a{font-size:14px;white-space:nowrap;color:#e6f2f1}
+.strip a:hover{color:#fff}
+.strip .label{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;font-size:13px;
+  line-height:1.08;text-transform:uppercase;letter-spacing:.04em}
+
+main{padding:20px 0 40px}
+
+/* panels */
+.panel{background:var(--panel);border-radius:var(--radius);box-shadow:var(--shadow)}
+.pad{padding:20px}
+.badge{display:inline-block;background:var(--alert);color:#fff;font-weight:700;font-size:13px;
+  line-height:1.08;text-transform:uppercase;letter-spacing:.04em;padding:4px 8px;border-radius:3px}
+.badge--topic{background:var(--accent)}
+.tag{color:var(--accent);font-size:14px;font-weight:500}
+.tag:hover{color:var(--accent-ink);text-decoration:underline}
+.when{color:var(--ink2);font-size:14px}
+
+/* lead row */
+.lead{display:grid;grid-template-columns:636px 320px;gap:20px}
+.leadmain{display:flex;flex-direction:column;justify-content:space-between;min-height:264px;
+  background:radial-gradient(circle at 80% 10%,#123b38 0%,#0a211f 70%);color:#fff;
+  border-radius:var(--radius);padding:28px;position:relative;overflow:hidden}
+.leadmain::after{content:"";position:absolute;inset:auto 0 0 0;height:60%;background:var(--scrim);pointer-events:none}
+.leadmain > *{position:relative;z-index:1}
+.leadmain .row{display:flex;gap:10px;align-items:center;margin-bottom:14px}
+.leadmain h1{font-size:30px;line-height:1.15;max-width:22ch}
+.leadmain .dek{margin-top:12px;color:#cfd8d7;font-size:16px;max-width:52ch}
+.leadmain .when{color:#a9b5b3;margin-top:16px}
+.railhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+  padding:14px 20px;border-bottom:1px solid var(--line)}
+.railhead h2{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;font-size:20px;
+  text-transform:uppercase;letter-spacing:.03em}
+.railhead a{font-size:14px;color:var(--accent)}
+.rail li{padding:14px 20px;border-bottom:1px solid var(--line)}
+.rail li:last-child{border-bottom:0}
+.rail p{font-size:18px;line-height:1.2}
+.rail .when{margin-top:6px}
+
+/* section heads */
+.sec{margin-top:28px}
+.sechead{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px}
+.sechead h2{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;font-size:28px;
+  text-transform:uppercase;letter-spacing:.02em;color:#2f3f3d}
+.sechead a{font-size:14px;color:var(--accent);font-weight:500}
+
+/* tiles */
+.tiles{display:grid;grid-template-columns:318px 318px 300px;gap:20px}
+.tile{display:flex;flex-direction:column;background:var(--panel);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:18px;transition:var(--t)}
+.tile:hover{background:#fbfcfc}
+.tile .row{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.tile h3{font-size:22px;line-height:1.15}
+.tile .dek{margin-top:10px;color:var(--ink2);font-size:16px}
+.tile .foot{margin-top:auto;padding-top:14px;display:flex;justify-content:space-between;gap:10px;
+  align-items:baseline;border-top:1px solid var(--line)}
+
+/* series strip */
+.series{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.part{background:var(--panel);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;
+  border-top:4px solid var(--accent)}
+.part .n{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;font-size:15px;
+  text-transform:uppercase;letter-spacing:.06em;color:var(--ink3)}
+.part h3{font-size:22px;margin-top:8px}
+.part p{margin-top:8px;color:var(--ink2)}
+
+/* three up rail */
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.topics{display:flex;flex-wrap:wrap;gap:8px;padding:16px 20px}
+.topics a{display:inline-flex;gap:7px;align-items:baseline;border:1px solid var(--line);
+  border-radius:var(--pill);padding:6px 13px;font-size:14px;font-weight:500}
+.topics a:hover{background:var(--field);border-color:var(--accent);color:var(--accent-ink)}
+.topics span{color:var(--ink3);font-size:13px}
+form{padding:16px 20px}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:8px}
+input[type=email]{width:100%;border:1px solid var(--line);border-radius:var(--radius);padding:11px 12px;
+  font:inherit;font-size:16px;color:var(--ink);background:#fff}
+input[type=email]::placeholder{color:var(--ink3)}
+button{margin-top:10px;width:100%;border:0;border-radius:var(--radius);background:var(--accent);color:#fff;
+  padding:12px 16px;font:inherit;font-size:16px;font-weight:600;cursor:pointer;transition:var(--t)}
+button:hover{background:var(--accent-ink)}
+.fineprint{margin-top:10px;color:var(--ink2);font-size:14px}
+.aboutbody{padding:16px 20px}
+.aboutbody p{color:var(--ink2)}
+.aboutbody .now{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.aboutbody .nowlabel{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;font-size:13px;
+  text-transform:uppercase;letter-spacing:.05em;color:var(--ink3)}
+
+/* footer */
+footer{background:#fff;border-top:1px solid var(--line);padding:32px 0 48px;margin-top:32px}
+.frow{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+footer h4{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;font-size:15px;
+  text-transform:uppercase;letter-spacing:.05em;color:var(--ink3);margin:0 0 10px}
+footer li{margin-top:7px}
+footer a{font-size:16px;color:var(--ink2)}
+footer a:hover{color:var(--accent-ink)}
+.legal{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);color:var(--ink3);font-size:14px}
+
+@media (max-width:1024px){
+  .lead{grid-template-columns:1fr}
+  .leadmain{min-height:240px}
+  .tiles{grid-template-columns:repeat(2,1fr);gap:18px}
+  .series,.three,.frow{grid-template-columns:repeat(2,1fr);gap:18px}
+}
+@media (max-width:640px){
+  .wrap{padding:0}
+  .panel,.tile,.part,.leadmain{border-radius:0}
+  .tiles,.series,.three{grid-template-columns:1fr;gap:8px}
+  .tile,.part{padding:14.77px 18.67px}
+  .leadmain{padding:20px 18.67px}
+  .leadmain h1{font-size:24.7px}
+  .sechead{padding:0 18.67px}
+  .sechead h2{font-size:24px}
+  .tile h3,.rail p{font-size:18.1px;line-height:1.2}
+  .frow{grid-template-columns:1fr;padding:0 18.67px}
+  .legal{padding-left:18.67px;padding-right:18.67px}
+  .top .navwrap,.strip .navwrap{padding:0 18.67px}
+  .mainnav{gap:16px}
+  .mainnav a{font-size:16px}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header>
+  <div class="top">
+    <div class="navwrap">
+      <a class="wordmark" href="/">Dawit Worku</a>
+      <nav class="mainnav" aria-label="Primary">
+        <a href="/writing">Writing</a>
+        <a href="/teardowns">Teardowns</a>
+        <a href="/notes">Notes</a>
+        <a href="/about">About</a>
+      </nav>
+    </div>
+  </div>
+  <div class="strip">
+    <div class="navwrap">
+      <span class="label">Topics</span>
+      <a href="/topics/teardowns">Teardowns</a>
+      <a href="/topics/frontend">Frontend</a>
+      <a href="/topics/deploys">Deploys</a>
+      <a href="/topics/git">Git</a>
+      <a href="/topics/ops">Ops</a>
+      <a href="/topics/email">Email</a>
+      <a href="/topics/capacity">Capacity</a>
+      <a href="/rss.xml">Feed</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+
+    <div class="lead">
+      <article class="leadmain">
+        <div class="row">
+          <span class="badge">New</span>
+          <a class="tag" style="color:#8fd6d0" href="/topics/teardowns">Teardowns</a>
+          <span class="when" style="color:#90a09e;margin-left:auto">Issue 09</span>
+        </div>
+        <div>
+          <h1>Nine homepages, measured</h1>
+          <p class="dek">google, openai, nasa, strava, facebook, semrush, arsenal, shopify and Sky Sports,
+            rendered at three widths with the computed styles dumped for every text node. The class names
+            agreed with the paint almost never.</p>
+          <p class="when">3 December 2026 · 11 min read</p>
+        </div>
+      </article>
+
+      <aside class="panel" aria-labelledby="rail-notes">
+        <div class="railhead">
+          <h2 id="rail-notes">Notes</h2>
+          <a href="/notes">All</a>
+        </div>
+        <ul class="rail">
+          <li>
+            <p><a href="/notes/ses-raw-mime">Raw MIME on SES needs ses:SendRawEmail, not ses:SendEmail.</a></p>
+            <p class="when">1 December</p>
+          </li>
+          <li>
+            <p><a href="/notes/ps-elapsed-includes-suspend">ps elapsed time includes suspend. Check journalctl first.</a></p>
+            <p class="when">29 November</p>
+          </li>
+          <li>
+            <p><a href="/notes/semver-not-list-order">Sort registry versions by semver, never list order.</a></p>
+            <p class="when">2 December</p>
+          </li>
+          <li>
+            <p><a href="/notes/venv-absolute-paths">Never move a Python virtualenv.</a></p>
+            <p class="when">29 November</p>
+          </li>
+        </ul>
+      </aside>
+    </div>
+
+    <section class="sec">
+      <div class="sechead">
+        <h2>Latest writing</h2>
+        <a href="/writing">All 34 posts</a>
+      </div>
+      <ul class="tiles">
+        <li class="tile">
+          <div class="row"><a class="tag" href="/topics/teardowns">Teardowns</a></div>
+          <h3><a href="/writing/openai-774-variables">openai.com runs on 774 variables and one 120px gap</a></h3>
+          <p class="dek">One typeface, no accent colour, and no section padding on the whole page.</p>
+          <p class="foot"><span class="when">3 December 2026</span><span class="when">8 min</span></p>
+        </li>
+        <li class="tile">
+          <div class="row"><a class="tag" href="/topics/frontend">Architecture</a></div>
+          <h3><a href="/writing/islands-without-a-framework">A 630 KB page with no framework that behaves like an islands app</a></h3>
+          <p class="dek">Eighty ES modules declared in an inline manifest, twelve actually imported.</p>
+          <p class="foot"><span class="when">3 December 2026</span><span class="when">7 min</span></p>
+        </li>
+        <li class="tile">
+          <div class="row"><a class="tag" href="/topics/frontend">Frontend</a></div>
+          <h3><a href="/writing/class-names-lie">Reading styles off class names is how a rebuild misses by a mile</a></h3>
+          <p class="dek">Pixel exact on page height, and still the wrong grey, the wrong mono, the wrong size.</p>
+          <p class="foot"><span class="when">3 December 2026</span><span class="when">9 min</span></p>
+        </li>
+        <li class="tile">
+          <div class="row"><a class="tag" href="/topics/email">Email</a></div>
+          <h3><a href="/writing/ses-sendrawemail">SES will send your bulk mail and refuse your receipts</a></h3>
+          <p class="dek">Two IAM actions behind one feature, and only one of them was in the policy.</p>
+          <p class="foot"><span class="when">1 December 2026</span><span class="when">6 min</span></p>
+        </li>
+        <li class="tile">
+          <div class="row"><a class="tag" href="/topics/git">Git</a></div>
+          <h3><a href="/writing/pathspec-commits">A pathspec commit takes the whole file, not your hunks</a></h3>
+          <p class="dek">The formatting hook restages whole files, so the partial stage never survives.</p>
+          <p class="foot"><span class="when">28 November 2026</span><span class="when">5 min</span></p>
+        </li>
+        <li class="tile">
+          <div class="row"><a class="tag" href="/topics/capacity">Capacity</a></div>
+          <h3><a href="/writing/the-quota-you-disabled">The quota you disabled was not the one binding you</a></h3>
+          <p class="dek">Sixty a minute is 86,400 a day, which is not below a 50,000 ceiling.</p>
+          <p class="foot"><span class="when">29 November 2026</span><span class="when">5 min</span></p>
+        </li>
+        <li class="tile">
+          <div class="row"><a class="tag" href="/topics/ops">Ops</a></div>
+          <h3><a href="/writing/fail2ban-banned-me">fail2ban banned my laptop from my own server</a></h3>
+          <p class="dek">The box still answered on 443 and looked healthy the whole time.</p>
+          <p class="foot"><span class="when">2 December 2026</span><span class="when">4 min</span></p>
+        </li>
+        <li class="tile">
+          <div class="row"><a class="tag" href="/topics/deploys">Deploys</a></div>
+          <h3><a href="/writing/never-move-a-virtualenv">Never move a Python virtualenv</a></h3>
+          <p class="dek">Its scripts hard code the interpreter path, so gunicorn exits 203.</p>
+          <p class="foot"><span class="when">29 November 2026</span><span class="when">4 min</span></p>
+        </li>
+        <li class="tile">
+          <div class="row"><a class="tag" href="/topics/capacity">Process</a></div>
+          <h3><a href="/writing/three-agents-one-laptop">Three agents, one laptop, seven hours</a></h3>
+          <p class="dek">What parallel test runs cost when they compete for the same cores.</p>
+          <p class="foot"><span class="when">29 November 2026</span><span class="when">6 min</span></p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="sec">
+      <div class="sechead">
+        <h2>Series: nine homepages</h2>
+        <a href="/series/nine-homepages">Open the series</a>
+      </div>
+      <ol class="series">
+        <li class="part">
+          <span class="n">Part one</span>
+          <h3><a href="/series/nine-homepages/tokens">774 variables and one gap</a></h3>
+          <p>What a token layer costs when every type role carries size, line, track and weight.</p>
+        </li>
+        <li class="part">
+          <span class="n">Part two</span>
+          <h3><a href="/series/nine-homepages/bands">Bands, mono kickers, zero shadows</a></h3>
+          <p>A federal site with one border radius on the whole page and no drop shadows at all.</p>
+        </li>
+        <li class="part">
+          <span class="n">Part three</span>
+          <h3><a href="/series/nine-homepages/islands">Eighty declared, twelve imported</a></h3>
+          <p>Server rendered HTML, a hashed path manifest, and no framework underneath.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="sec">
+      <div class="sechead"><h2>Index</h2></div>
+      <div class="three">
+        <div class="panel" aria-labelledby="h-topics">
+          <div class="railhead"><h2 id="h-topics">Topics</h2></div>
+          <div class="topics">
+            <a href="/topics/teardowns">Teardowns <span>9</span></a>
+            <a href="/topics/frontend">Frontend <span>7</span></a>
+            <a href="/topics/deploys">Deploys <span>6</span></a>
+            <a href="/topics/git">Git <span>5</span></a>
+            <a href="/topics/ops">Ops <span>5</span></a>
+            <a href="/topics/email">Email <span>4</span></a>
+            <a href="/topics/capacity">Capacity <span>3</span></a>
+            <a href="/topics/postgres">Postgres <span>2</span></a>
+          </div>
+        </div>
+        <div class="panel" aria-labelledby="h-sub">
+          <div class="railhead"><h2 id="h-sub">Subscribe</h2></div>
+          <form onsubmit="return false">
+            <label for="email-c">Email address</label>
+            <input id="email-c" type="email" name="email" placeholder="you@domain.com" autocomplete="email" required>
+            <button type="submit">Send me new posts</button>
+            <p class="fineprint">One letter most weeks. No tracking pixels.</p>
+          </form>
+        </div>
+        <div class="panel" aria-labelledby="h-about">
+          <div class="railhead"><h2 id="h-about">About</h2></div>
+          <div class="aboutbody">
+            <p>Full stack product engineer. I ship production SaaS, mostly SvelteKit and Next on Vercel with
+              Postgres behind it, and I write down what broke so the next session does not pay for it twice.</p>
+            <div class="now">
+              <p class="nowlabel">Currently</p>
+              <p>Reading computed styles off live sites, and learning Rust ownership the slow way.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="frow">
+      <div>
+        <h4>Archive</h4>
+        <ul>
+          <li><a href="/archive/2026">2026, 34 posts</a></li>
+          <li><a href="/archive/2025">2025, 12 posts</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Feeds</h4>
+        <ul>
+          <li><a href="/rss.xml">RSS</a></li>
+          <li><a href="/feed.json">JSON Feed</a></li>
+          <li><a href="/sitemap.xml">Sitemap</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Elsewhere</h4>
+        <ul>
+          <li><a href="https://github.com/dawitlabs">GitHub</a></li>
+          <li><a href="/about">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="legal">Written and built by Dawit Worku. 2026.</p>
+  </div>
+</footer>
+</body>
+</html>

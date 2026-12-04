@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Direction A, Band</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;500&family=Inter:wght@400;600;700;800&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1B1B1B; --ink2:#58585B; --ink3:#959599; --ink4:#B9B9BB;
+  --rule:#E9E9ED; --paper:#FFFFFF; --paper2:#F6F6F6;
+  --night:#17171B; --night2:#2E2E32;
+  --red:#D83933; --redlink:#F64137;
+  --band:72px; --container:1360px; --gutter:32px;
+  --t:all .2s ease;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Public Sans",Inter,system-ui,sans-serif;font-size:16px;line-height:1.65;
+  -webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,.wordmark,.nav a,.meta,.btn,.count{font-family:Inter,system-ui,sans-serif}
+h1,h2,h3,h4{margin:0;font-weight:700;line-height:1.05;letter-spacing:-.01em}
+p{margin:0}
+ul,ol{margin:0;padding:0;list-style:none}
+a{color:inherit;text-decoration:none;transition:var(--t)}
+a:hover{color:var(--redlink)}
+:focus-visible{outline:2px solid var(--redlink);outline-offset:3px}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:16px;top:16px;z-index:9;background:#fff;color:var(--ink);padding:12px 16px;font-weight:700}
+.wrap{max-width:var(--container);margin:0 auto;padding:0 var(--gutter)}
+.band{padding:var(--band) 0}
+.night{background:var(--night);color:#fff}
+.grey{background:var(--paper2)}
+.kicker{font-family:"DM Mono",ui-monospace,monospace;font-size:11.2px;line-height:1;
+  font-weight:500;letter-spacing:.3125em;text-transform:uppercase;color:var(--ink2);display:block}
+.night .kicker{color:var(--ink4)}
+.meta{font-size:14.4px;line-height:1.2;color:var(--ink2);font-weight:400}
+.night .meta{color:var(--ink3)}
+
+/* masthead */
+.masthead{background:#000;color:#fff}
+.masthead .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;height:64px}
+.wordmark{font-size:18px;font-weight:800;letter-spacing:-.02em;text-transform:uppercase}
+.nav{display:flex;gap:28px}
+.nav a{font-size:14.4px;line-height:1.2;color:#fff}
+.nav a:hover{color:var(--ink4)}
+.feedlink{font-family:"DM Mono",ui-monospace,monospace;font-size:11.2px;letter-spacing:.3125em;
+  text-transform:uppercase;color:var(--ink4)}
+
+/* hero band */
+.herogrid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:80px;align-items:start}
+.issue ol{margin-top:22px}
+.issue li{display:grid;grid-template-columns:34px 1fr;gap:10px;padding:14px 0;
+  border-top:1px solid var(--night2);font-size:16px;line-height:1.4}
+.issue .n{font-family:"DM Mono",ui-monospace,monospace;font-size:14.4px;color:var(--ink3)}
+.issue .meta{margin-top:18px;padding-top:16px;border-top:1px solid var(--night2)}
+.hero h1{font-size:72px;line-height:1.05;margin:20px 0 0;max-width:15ch}
+.hero .dek{margin-top:24px;max-width:62ch;color:var(--ink4);font-size:18px;line-height:1.65}
+.hero .footrow{margin-top:32px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.btn{display:inline-block;background:var(--red);color:#fff;border:0;border-radius:4px;
+  padding:14px 22px;font-size:14.4px;font-weight:600;line-height:1.2;cursor:pointer;transition:var(--t)}
+.btn:hover{background:#B5302B;color:#fff}
+.tagline{color:var(--ink4);font-size:16px;max-width:52ch;margin-top:8px}
+
+/* section head */
+.sechead{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;
+  padding-bottom:20px;border-bottom:1px solid var(--rule);flex-wrap:wrap}
+.night .sechead{border-bottom-color:var(--night2)}
+.sechead h2{font-size:56px;line-height:1.1;margin-top:14px}
+.sechead .more{font-family:"DM Mono",ui-monospace,monospace;font-size:11.2px;letter-spacing:.3125em;
+  text-transform:uppercase;color:var(--ink2)}
+
+/* feed grid */
+.feed{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:0}
+.item{border-top:1px solid var(--rule);padding:28px 0 0}
+.item h3{font-family:"Public Sans",Inter,sans-serif;font-size:22px;line-height:1.05;margin:16px 0 0}
+.item .dek{margin-top:12px;color:var(--ink2);font-size:16px;line-height:1.65}
+.item .meta{margin-top:16px}
+
+/* series */
+.series{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:40px}
+.part{border-top:1px solid #DADADD;padding-top:24px}
+.num{font-family:"DM Mono",ui-monospace,monospace;font-size:28px;line-height:1.14;font-weight:300;color:var(--ink2)}
+.part h3{font-size:22px;margin-top:12px}
+.part p{margin-top:10px;color:var(--ink2)}
+
+/* notes */
+.notes{box-shadow:inset 0 0 0 1px var(--ink2);margin-top:40px}
+.notes li{padding:24px 28px;border-bottom:1px solid var(--rule)}
+.notes li:last-child{border-bottom:0}
+.notes .line{font-size:18px;line-height:1.5;max-width:86ch}
+.notes .meta{margin-top:10px}
+
+/* subscribe */
+.sub{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:end}
+.sub h2{font-size:41px;line-height:1.05}
+.sub p{margin-top:16px;color:var(--ink4);max-width:46ch}
+form{display:flex;gap:12px;flex-wrap:wrap}
+label{display:block;font-family:"DM Mono",ui-monospace,monospace;font-size:11.2px;
+  letter-spacing:.3125em;text-transform:uppercase;color:var(--ink4);margin-bottom:12px}
+input[type=email]{flex:1 1 260px;min-width:0;background:transparent;border:0;
+  box-shadow:inset 0 0 0 1px var(--ink2);color:#fff;padding:14px 16px;font:inherit;font-size:16px}
+input[type=email]::placeholder{color:var(--ink3)}
+.btn-ghost{background:#fff;color:var(--ink);border:0;border-radius:0;padding:14px 22px;
+  font-family:Inter,sans-serif;font-size:14.4px;font-weight:600;cursor:pointer;transition:var(--t)}
+.btn-ghost:hover{background:var(--ink4)}
+
+/* topics and about */
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:80px}
+.topics{display:grid;grid-template-columns:repeat(2,1fr);gap:0 40px;margin-top:32px}
+.topics li{display:flex;justify-content:space-between;align-items:baseline;gap:16px;
+  padding:14px 0;border-bottom:1px solid var(--rule)}
+.topics a{font-size:18px}
+.count{font-family:"DM Mono",ui-monospace,monospace;font-size:14.4px;color:var(--ink3)}
+.about p{margin-top:20px;max-width:56ch}
+.about .now{margin-top:28px;padding-top:24px;border-top:1px solid var(--rule)}
+
+/* footer */
+footer{background:#000;color:#fff;padding:56px 0 40px}
+.frow{display:grid;grid-template-columns:2fr 1fr 1fr;gap:40px}
+footer h4{font-family:"DM Mono",ui-monospace,monospace;font-size:11.2px;letter-spacing:.3125em;
+  text-transform:uppercase;color:var(--ink3);font-weight:500}
+footer li{margin-top:14px}
+footer a{font-size:16px}
+footer a:hover{color:var(--ink4)}
+.legal{margin-top:48px;padding-top:24px;border-top:1px solid #2E2E32;color:var(--ink3);font-size:14.4px}
+
+@media (max-width:1100px){
+  .herogrid{grid-template-columns:1fr;gap:48px}
+  .hero h1{font-size:52px;max-width:19ch}
+  .sechead h2{font-size:40px}
+  .feed,.series{grid-template-columns:repeat(2,1fr)}
+  .twocol{grid-template-columns:1fr;gap:56px}
+  .sub{grid-template-columns:1fr;gap:32px}
+}
+@media (max-width:640px){
+  :root{--gutter:20px}
+  .hero h1{font-size:35.2px;line-height:1.05}
+  .hero .dek{font-size:16px}
+  .sechead h2{font-size:33.6px;line-height:.95}
+  .feed,.series,.topics{grid-template-columns:1fr}
+  .masthead .wrap{height:auto;padding-top:14px;padding-bottom:14px;flex-wrap:wrap;gap:12px}
+  .nav{gap:18px;flex-wrap:wrap}
+  .frow{grid-template-columns:1fr;gap:32px}
+  body{font-size:14.4px}
+  .notes .line{font-size:16px}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="masthead">
+  <div class="wrap">
+    <a class="wordmark" href="/">Dawit Worku</a>
+    <nav class="nav" aria-label="Primary">
+      <a href="/writing">Writing</a>
+      <a href="/teardowns">Teardowns</a>
+      <a href="/notes">Notes</a>
+      <a href="/about">About</a>
+      <a class="feedlink" href="/rss.xml">Feed</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="band hero night">
+    <div class="wrap herogrid">
+      <div>
+      <span class="kicker">Teardown · Issue 09</span>
+      <h1>Nine homepages, measured</h1>
+      <p class="dek">I rendered google, openai, nasa, strava, facebook, semrush, arsenal, shopify and Sky Sports,
+        then dumped the computed styles for every text node and counted. The class names agreed with the paint
+        almost never, and one page ran its entire vertical rhythm off a single flex gap.</p>
+      <div class="footrow">
+        <a class="btn" href="/writing/nine-homepages-measured">Read the teardown</a>
+        <span class="meta">3 December 2026 · 11 min read</span>
+      </div>
+      </div>
+      <aside class="issue">
+        <span class="kicker">In this issue</span>
+        <ol>
+          <li><span class="n">01</span><span>774 variables and one gap</span></li>
+          <li><span class="n">02</span><span>Bands, mono kickers, zero shadows</span></li>
+          <li><span class="n">03</span><span>Eighty declared, twelve imported</span></li>
+        </ol>
+        <p class="meta">Measured in headless Firefox at 1440, 768 and 390. Computed values only,
+          never read off a class name.</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="sechead">
+        <div>
+          <span class="kicker">Latest</span>
+          <h2>Writing</h2>
+        </div>
+        <a class="more" href="/writing">All 34 posts</a>
+      </div>
+      <ul class="feed">
+        <li class="item">
+          <span class="kicker">Teardowns</span>
+          <h3><a href="/writing/openai-774-variables">openai.com runs on 774 variables and one 120px gap</a></h3>
+          <p class="dek">Black text on white, one typeface, no accent colour, and no section padding anywhere.
+            Hierarchy comes out of a four variable type scale and a single gap on one flex column.</p>
+          <p class="meta">3 December 2026 · 8 min</p>
+        </li>
+        <li class="item">
+          <span class="kicker">Architecture</span>
+          <h3><a href="/writing/islands-without-a-framework">A 630 KB page with no framework that behaves like an islands app</a></h3>
+          <p class="dek">Sky Sports declares 80 ES modules in an inline manifest and imports the 12 that are
+            actually on the page. No hydration, no bundler runtime, no SPA.</p>
+          <p class="meta">3 December 2026 · 7 min</p>
+        </li>
+        <li class="item">
+          <span class="kicker">Frontend</span>
+          <h3><a href="/writing/class-names-lie">Reading styles off class names is how a rebuild misses by a mile</a></h3>
+          <p class="dek">Two pages landed pixel exact on document height and the hero heading was still the wrong
+            grey, the mono face wrong, and the headlines twelve pixels short.</p>
+          <p class="meta">3 December 2026 · 9 min</p>
+        </li>
+        <li class="item">
+          <span class="kicker">Email</span>
+          <h3><a href="/writing/ses-sendrawemail">SES will send your bulk mail and refuse your receipts</a></h3>
+          <p class="dek">Simple content and raw MIME are two different IAM actions. Bulk went out on
+            ses:SendEmail while every transactional message with an inline logo was denied.</p>
+          <p class="meta">1 December 2026 · 6 min</p>
+        </li>
+        <li class="item">
+          <span class="kicker">Git</span>
+          <h3><a href="/writing/pathspec-commits">A pathspec commit takes the whole file, not your hunks</a></h3>
+          <p class="dek">A formatting pre-commit hook restages whole files, so a partially staged file goes in
+            whole and somebody else's unfinished work rides along with it.</p>
+          <p class="meta">28 November 2026 · 5 min</p>
+        </li>
+        <li class="item">
+          <span class="kicker">Capacity</span>
+          <h3><a href="/writing/the-quota-you-disabled">The quota you disabled was not the one binding you</a></h3>
+          <p class="dek">Sixty a minute is 86,400 a day. The daily cap I removed as too generous was never the
+            ceiling, and the arithmetic to prove it is one line.</p>
+          <p class="meta">29 November 2026 · 5 min</p>
+        </li>
+        <li class="item">
+          <span class="kicker">Ops</span>
+          <h3><a href="/writing/fail2ban-banned-me">fail2ban banned my laptop from my own server</a></h3>
+          <p class="dek">Eight usernames tried in a loop, then two timeouts. The box still answered on 443
+            and looked healthy, and the unban needed a hand on the provider console.</p>
+          <p class="meta">2 December 2026 · 4 min</p>
+        </li>
+        <li class="item">
+          <span class="kicker">Deploys</span>
+          <h3><a href="/writing/never-move-a-virtualenv">Never move a Python virtualenv</a></h3>
+          <p class="dek">The build put it at one path and the deploy moved it to another. Gunicorn exits
+            203 and the API answers 502 until you build it where it will live.</p>
+          <p class="meta">29 November 2026 · 4 min</p>
+        </li>
+        <li class="item">
+          <span class="kicker">Process</span>
+          <h3><a href="/writing/three-agents-one-laptop">Three agents, one laptop, seven hours</a></h3>
+          <p class="dek">What parallel test runs actually cost when they compete for the same cores, and
+            why a base worktree answers in one run what a full sweep takes forty minutes to say.</p>
+          <p class="meta">29 November 2026 · 6 min</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="band grey">
+    <div class="wrap">
+      <div class="sechead">
+        <div>
+          <span class="kicker">Series, three parts</span>
+          <h2>Nine homepages</h2>
+        </div>
+        <a class="more" href="/series/nine-homepages">Open the series</a>
+      </div>
+      <ol class="series">
+        <li class="part">
+          <span class="num">01</span>
+          <h3><a href="/series/nine-homepages/tokens">774 variables and one gap</a></h3>
+          <p>What a token layer costs when every type role carries size, line, track and weight.</p>
+        </li>
+        <li class="part">
+          <span class="num">02</span>
+          <h3><a href="/series/nine-homepages/bands">Bands, mono kickers, zero shadows</a></h3>
+          <p>A federal site with one border radius on the whole page and not a single drop shadow.</p>
+        </li>
+        <li class="part">
+          <span class="num">03</span>
+          <h3><a href="/series/nine-homepages/islands">Eighty declared, twelve imported</a></h3>
+          <p>Server rendered HTML plus a name to hashed path manifest, and no framework underneath.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="sechead">
+        <div>
+          <span class="kicker">Short form</span>
+          <h2>Notes</h2>
+        </div>
+        <a class="more" href="/notes">All notes</a>
+      </div>
+      <ul class="notes">
+        <li>
+          <p class="line"><a href="/notes/ses-raw-mime">Raw MIME on SES needs ses:SendRawEmail. Granting
+            ses:SendEmail covers the Simple content path only, so inline images fail while plain text sends.</a></p>
+          <p class="meta">1 December 2026</p>
+        </li>
+        <li>
+          <p class="line"><a href="/notes/ps-elapsed-includes-suspend">ps elapsed time includes suspend. Check
+            journalctl for a resume in the window before calling a seven hour job a runaway.</a></p>
+          <p class="meta">29 November 2026</p>
+        </li>
+        <li>
+          <p class="line"><a href="/notes/semver-not-list-order">Registry version arrays are ordered lexically.
+            Sort by semver before calling anything latest, or 9.9.0 outranks 9.19.1.</a></p>
+          <p class="meta">2 December 2026</p>
+        </li>
+        <li>
+          <p class="line"><a href="/notes/venv-absolute-paths">Never move a Python virtualenv. Its scripts
+            hard code the interpreter path, so gunicorn exits 203 and the API answers 502.</a></p>
+          <p class="meta">29 November 2026</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="band night">
+    <div class="wrap sub">
+      <div>
+        <span class="kicker">Subscribe</span>
+        <h2>One letter, most weeks</h2>
+        <p>New writing as it goes up, plus the notes that never become posts. No tracking pixels, no second
+          email asking whether you read the first one.</p>
+      </div>
+      <form onsubmit="return false">
+        <label for="email-a">Email address</label>
+        <input id="email-a" type="email" name="email" placeholder="you@domain.com" autocomplete="email" required>
+        <button class="btn-ghost" type="submit">Subscribe</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap twocol">
+      <div>
+        <span class="kicker">Index</span>
+        <h2 style="font-size:40px;margin-top:14px">Topics</h2>
+        <ul class="topics">
+          <li><a href="/topics/teardowns">Teardowns</a><span class="count">9</span></li>
+          <li><a href="/topics/frontend">Frontend</a><span class="count">7</span></li>
+          <li><a href="/topics/deploys">Deploys</a><span class="count">6</span></li>
+          <li><a href="/topics/git">Git</a><span class="count">5</span></li>
+          <li><a href="/topics/ops">Ops</a><span class="count">5</span></li>
+          <li><a href="/topics/email">Email</a><span class="count">4</span></li>
+          <li><a href="/topics/capacity">Capacity</a><span class="count">3</span></li>
+          <li><a href="/topics/postgres">Postgres</a><span class="count">2</span></li>
+        </ul>
+      </div>
+      <div class="about">
+        <span class="kicker">About</span>
+        <h2 style="font-size:40px;margin-top:14px">Who writes this</h2>
+        <p>Full stack product engineer. I ship production SaaS, mostly SvelteKit and Next on Vercel with
+          Postgres behind it, and I write down what broke so the next session does not pay for it twice.</p>
+        <div class="now">
+          <span class="kicker">Currently</span>
+          <p style="margin-top:12px">Reading computed styles off live sites one viewport at a time, and
+            learning Rust ownership the slow way.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="frow">
+      <div>
+        <h4>Archive</h4>
+        <ul>
+          <li><a href="/archive/2026">2026, 34 posts</a></li>
+          <li><a href="/archive/2025">2025, 12 posts</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Feeds</h4>
+        <ul>
+          <li><a href="/rss.xml">RSS</a></li>
+          <li><a href="/feed.json">JSON Feed</a></li>
+          <li><a href="/sitemap.xml">Sitemap</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Elsewhere</h4>
+        <ul>
+          <li><a href="https://github.com/dawitlabs">GitHub</a></li>
+          <li><a href="/about">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="legal">Written and built by Dawit Worku. 2026.</p>
+  </div>
+</footer>
+</body>
+</html>
