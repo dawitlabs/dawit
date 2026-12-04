@@ -1,11 +1,12 @@
 import { posts } from '#lib/posts.js';
+import { site } from '#lib/site.js';
 import type { RequestHandler } from './$types';
 
-export const GET: RequestHandler = ({ url }) => {
+export const GET: RequestHandler = () => {
 	const entries = [
-		{ loc: url.origin, lastmod: posts[0]?.date },
-		{ loc: `${url.origin}/about`, lastmod: undefined },
-		...posts.map((post) => ({ loc: `${url.origin}/p/${post.slug}`, lastmod: post.date }))
+		{ loc: site.origin, lastmod: posts[0]?.date },
+		{ loc: `${site.origin}/about`, lastmod: undefined },
+		...posts.map((post) => ({ loc: `${site.origin}/p/${post.slug}`, lastmod: post.date }))
 	];
 
 	const body = `<?xml version="1.0" encoding="UTF-8"?>

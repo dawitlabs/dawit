@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { page } from '$app/state';
 	import { formatPostDate, postComponent } from '#lib/posts.js';
 	import { jsonLd } from '#lib/seo.js';
 	import { site } from '#lib/site.js';
@@ -19,7 +18,7 @@
 			datePublished: data.post.date,
 			keywords: data.post.tag,
 			author: { '@type': 'Person', name: site.author },
-			mainEntityOfPage: page.url.origin + page.url.pathname
+			mainEntityOfPage: `${site.origin}/p/${data.post.slug}`
 		})
 	);
 </script>

@@ -10,7 +10,7 @@
 
 	let { children }: LayoutProps = $props();
 
-	const canonical = $derived(page.url.origin + page.url.pathname);
+	const canonical = $derived(site.origin + page.url.pathname);
 
 	$effect(() => {
 		const { cleaned } = captureAttribution(new URL(page.url.href));

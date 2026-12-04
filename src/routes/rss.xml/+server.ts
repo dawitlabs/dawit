@@ -10,8 +10,8 @@ function escapeXml(value: string): string {
 		.replace(/"/g, '&quot;');
 }
 
-export const GET: RequestHandler = ({ url }) => {
-	const origin = url.origin;
+export const GET: RequestHandler = () => {
+	const origin = site.origin;
 	const items = posts
 		.map(
 			(post) => `		<item>
