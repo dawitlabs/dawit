@@ -1,0 +1,38 @@
+# Build output before prerendering (commit 0e6b9ee, adapter-vercel 7.0.5)
+
+## Functions emitted
+![-]
+about
+about.func
+_app
+health
+health.func
+index
+index.func
+p
+robots.txt
+robots.txt.func
+rss.xml
+rss.xml.func
+sitemap.xml
+sitemap.xml.func
+
+## Static files emitted (non-_app)
+
+## Client chunk sizes
+.svelte-kit/output/client/_app/immutable/chunks/C9DoRTOb.js          0.02 kB │ gzip:  0.04 kB
+.svelte-kit/output/client/_app/immutable/chunks/y7SuSx48.js          0.05 kB │ gzip:  0.06 kB
+.svelte-kit/output/client/_app/immutable/chunks/P3Pd_6ND.js          0.22 kB │ gzip:  0.19 kB
+.svelte-kit/output/client/_app/immutable/chunks/B9chFVj7.js          0.41 kB │ gzip:  0.28 kB
+.svelte-kit/output/client/_app/immutable/chunks/Bbkvzshl.js          0.45 kB │ gzip:  0.27 kB
+.svelte-kit/output/client/_app/immutable/nodes/1.CKCyv2nf.js         1.25 kB │ gzip:  0.76 kB
+.svelte-kit/output/client/_app/immutable/chunks/Beqi9dRN.js          1.32 kB │ gzip:  0.65 kB
+.svelte-kit/output/client/_app/immutable/chunks/B8iRc0FO.js          1.51 kB │ gzip:  0.67 kB
+.svelte-kit/output/client/_app/immutable/chunks/DUTjbZNf.js          1.73 kB │ gzip:  0.88 kB
+.svelte-kit/output/client/_app/immutable/nodes/3.DdfPu2r3.js         1.89 kB │ gzip:  1.09 kB
+.svelte-kit/output/client/_app/immutable/nodes/2.BCcNYrOt.js         2.47 kB │ gzip:  1.25 kB
+.svelte-kit/output/client/_app/immutable/nodes/4.CV3b0nQY.js         2.90 kB │ gzip:  1.45 kB
+.svelte-kit/output/client/_app/immutable/nodes/0.DBvCE3Sy.js         7.98 kB │ gzip:  2.73 kB
+.svelte-kit/output/client/_app/immutable/chunks/CWbPB7IR.js         14.13 kB │ gzip:  5.06 kB
+.svelte-kit/output/client/_app/immutable/chunks/D0P0M4CD.js         41.31 kB │ gzip: 15.23 kB
+.svelte-kit/output/client/_app/immutable/chunks/DP8jlZh2.js         55.83 kB │ gzip: 21.48 kB

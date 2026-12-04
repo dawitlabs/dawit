@@ -1,4 +1,11 @@
+/**
+ * `origin` is the one trusted production origin. Every canonical URL, feed link and sitemap entry
+ * is built from it rather than from the request, so a preview host cannot brand itself as a
+ * competing copy of the site. It is also `kit.paths.origin` in `vite.config.ts`, which makes it
+ * the value of `url.origin` while prerendering and the trusted origin for CSRF checks.
+ */
 export const site = {
+	origin: 'https://dawit.dev',
 	name: 'Dawit Worku',
 	author: 'Dawit Worku',
 	title: 'Dawit Worku',
