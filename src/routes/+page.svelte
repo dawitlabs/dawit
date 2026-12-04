@@ -1,8 +1,10 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import PostList from '#lib/components/PostList.svelte';
-	import { posts } from '#lib/posts.js';
 	import { site } from '#lib/site.js';
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
 </script>
 
 <svelte:head>
@@ -24,7 +26,7 @@
 <div class="mx-auto mt-10 max-w-[430px] px-7 text-center">
 	<a
 		href={resolve('/rss.xml')}
-		class="-my-1 inline-block py-1 font-ui text-meta underline underline-offset-4"
+		class="-my-1 inline-block py-1 font-ui text-meta decoration-ink underline-offset-4"
 	>
 		Follow by RSS
 	</a>
@@ -34,5 +36,5 @@
 
 <section class="mx-auto max-w-[640px] px-7 pb-5">
 	<h2 class="font-ui text-label font-medium text-ink-faint uppercase">Writing</h2>
-	<PostList {posts} />
+	<PostList posts={data.posts} />
 </section>

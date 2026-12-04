@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { formatPostDate, postComponent } from '#lib/posts.js';
+	import { formatPostDate } from '#lib/post.js';
 	import { jsonLd } from '#lib/seo.js';
 	import { site } from '#lib/site.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 
-	const Post = $derived(postComponent(data.post.slug));
+	const Body = $derived(data.Body);
 
 	const articleLd = $derived(
 		jsonLd({
@@ -47,8 +47,8 @@
 	</header>
 
 	<div class="reading dropcap mx-auto mt-13 max-w-[640px] px-7">
-		{#if Post}
-			<Post />
+		{#if Body}
+			<Body />
 		{/if}
 	</div>
 
@@ -57,10 +57,7 @@
 	<section class="mt-16 border-t border-rule py-11">
 		<div class="mx-auto max-w-[640px] px-7 text-center">
 			<p class="font-ui text-meta">
-				<a
-					class="-my-1 inline-block py-1 text-ink-faint no-underline hover:underline"
-					href={resolve('/')}
-				>
+				<a class="-my-1 inline-block py-1 text-ink-faint" href={resolve('/')}>
 					Everything else written
 				</a>
 			</p>

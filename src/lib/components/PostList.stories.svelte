@@ -1,6 +1,6 @@
 <script module lang="ts">
 	import { expect } from 'storybook/test';
-	import type { Post } from '#lib/posts.js';
+	import type { Post } from '#lib/post.js';
 	import preview from '../../../.storybook/preview';
 	import PostList from './PostList.svelte';
 

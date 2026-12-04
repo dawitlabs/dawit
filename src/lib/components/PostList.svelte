@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { formatPostDate, type Post } from '#lib/posts.js';
+	import { formatPostDate, type Post } from '#lib/post.js';
 
 	let { posts }: { posts: Post[] } = $props();
 </script>
@@ -19,7 +19,7 @@
 					<span>{post.minutes} min</span>
 				</div>
 				<h3 class="mt-2.5 text-title">
-					<a href={resolve('/p/[slug]', { slug: post.slug })} class="no-underline hover:underline">
+					<a href={resolve('/p/[slug]', { slug: post.slug })}>
 						{post.title}
 					</a>
 				</h3>
