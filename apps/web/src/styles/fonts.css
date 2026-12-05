@@ -1,22 +1,30 @@
 @layer base {
   /*
-   * Geist, self-hosted from apps/web/public/fonts (SIL OFL 1.1, licence
-   * kept alongside the files). The sans is the variable cut, which covers
-   * 400-600 in one 68 KB file instead of three static files totalling 138 KB.
-   * The mono is the single static Regular at 50 KB, smaller than its variable
-   * cut because only one weight is used.
+   * Geist, self-hosted and subsetted (SIL OFL 1.1, licence kept alongside the
+   * files). The unsubsetted originals are committed next to these so the
+   * subsets can always be re-derived: tooling/fonts/subset.sh, which documents
+   * exactly which Unicode ranges are dropped and why.
+   *
+   * Subsetting took the pair from 119,964 to 56,800 bytes, a 52.6% reduction,
+   * mostly by dropping 134 Cyrillic codepoints per face. Round 01 measured
+   * fonts at 81% of an article page's transferred bytes, which is why this ran
+   * before any further JavaScript work.
    */
   @font-face {
     font-family: "Geist Sans";
-    src: url("/fonts/Geist-Variable.woff2") format("woff2-variations");
-    font-weight: 100 900;
+    src: url("/fonts/Geist-Variable.subset.woff2") format("woff2-variations");
+    /* The wght axis is clamped to 400-600 to shrink gvar, because the design
+       tokens use exactly regular, medium and semibold. Declaring the real
+       range matters: claiming 100 900 here would make the browser synthesise
+       weights the file cannot produce. */
+    font-weight: 400 600;
     font-style: normal;
     font-display: swap;
   }
 
   @font-face {
     font-family: "Geist Mono";
-    src: url("/fonts/GeistMono-Regular.woff2") format("woff2");
+    src: url("/fonts/GeistMono-Regular.subset.woff2") format("woff2");
     font-weight: 400;
     font-style: normal;
     font-display: swap;
