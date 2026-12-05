@@ -104,6 +104,35 @@
     text-decoration-color: currentcolor;
   }
 
+  /*
+   * --- Cursors ---------------------------------------------------------
+   *
+   * A cursor is a claim about what an element does, so each one is applied
+   * from function rather than from appearance. The reset already gives every
+   * <button> a pointer; these rules cover what it cannot see.
+   *
+   * Six cursor roles are deliberately used nowhere. `grab` and `grabbing`
+   * need something draggable, `zoom-in` and `zoom-out` need zoomable media,
+   * and `col-resize` and `row-resize` need a resizable pane. This product has
+   * none of those, and a cursor that promises an interaction the page cannot
+   * perform is worse than the default arrow.
+   */
+
+  /* An anchor with no destination is not a link. */
+  a:not([href]) {
+    cursor: default;
+  }
+
+  :disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  [aria-busy="true"],
+  [data-state="loading"] {
+    cursor: progress;
+  }
+
   /* One focus treatment for the whole product, keyboard-only. */
   :focus-visible {
     outline: 2px solid var(--color-focus-ring);
@@ -166,5 +195,24 @@
 
   .stack > * + * {
     margin-block-start: var(--flow, var(--space-4));
+  }
+}
+
+@layer utilities {
+  /*
+   * Present to assistive technology, absent from the page. Used for the live
+   * region that announces the result of an action whose only visible feedback
+   * is an icon changing.
+   */
+  .visually-hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
