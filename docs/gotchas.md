@@ -100,3 +100,42 @@ than from the HTML, so it is unaffected.
 Worth trying next: render anchors in the article layout from the `headings`
 array that `render()` already returns, which avoids the rehype pipeline
 entirely.
+
+## Lightning CSS folds `animation-timeline` into the `animation` shorthand
+
+Written as two declarations, which is the only valid form:
+
+```css
+animation: code-edge-start linear;
+animation-timeline: --code-scroll;
+```
+
+Lightning CSS emits one:
+
+```css
+animation: linear code-edge-start --code-scroll;
+```
+
+`animation-timeline` is reset by the `animation` shorthand but is **not** accepted as a value
+inside it, so that declaration is invalid and the browser drops all of it. Measured in Chromium 159
+by setting each form on an element and reading it back:
+
+| Declaration set on the element                       | `animation-name` | `animation-timeline` |
+| ---------------------------------------------------- | ---------------- | -------------------- |
+| `animation: linear myname --tl`                      | `none`           | `auto`               |
+| `animation: linear myname scroll(self inline)`       | `none`           | `auto`               |
+| `animation: myname linear; animation-timeline: --tl` | `myname`         | `--tl`               |
+
+Nothing warns. The build succeeds, the rule is present in the shipped CSS, `CSS.supports(
+"animation-timeline: scroll(self inline)")` returns `true`, and the effect simply never happens.
+Both scroll-driven affordances on the article page were dead on arrival this way and were only
+found by scrolling a code block in a browser and reading the edge opacity, which stayed at 0.
+
+**Write scroll-driven animations as longhands**: `animation-name`, `animation-timing-function`,
+`animation-fill-mode` and `animation-timeline`, which Lightning CSS leaves alone. Verified in the
+built CSS, not in the source. `tests/e2e/interaction.spec.ts` asserts the edge opacity changes with
+scroll position, and that assertion was proven to fail against the shorthand form.
+
+Also set `animation-fill-mode: both` on them. With the default `none` the animation stops applying
+at the exact ends of its range, where it is in its before or after phase, so the edge the reader
+has just scrolled away from blinks off at the extremes.

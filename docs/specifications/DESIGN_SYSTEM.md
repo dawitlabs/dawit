@@ -74,14 +74,14 @@ hairline at 3:1 would force a heavier border than the design wants, so the meani
 
 ## Geometry
 
-| Scale   | Values                                                                      |
-| ------- | --------------------------------------------------------------------------- |
-| Space   | 4px base: `0, 1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24, 32` as rem multiples |
-| Radius  | button 6px, input 6px, popover 8px, modal 12px, card 16px, full 9999px      |
-| Target  | 44px minimum interactive size                                               |
-| Stroke  | icon 1.5, fine 1.25                                                         |
-| Measure | article 68ch, prose 40rem, wide 76rem                                       |
-| Z-index | base 0, sticky 100, popover 200, modal 300, toast 400                       |
+| Scale   | Values                                                                             |
+| ------- | ---------------------------------------------------------------------------------- |
+| Space   | 4px base: `0, 1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24, 32` as rem multiples        |
+| Radius  | inline 4px, button 6px, input 6px, popover 8px, modal 12px, card 16px, full 9999px |
+| Target  | 44px minimum interactive size                                                      |
+| Stroke  | icon 1.5, fine 1.25                                                                |
+| Measure | article 68ch, prose 40rem, wide 76rem                                              |
+| Z-index | base 0, sticky 100, popover 200, modal 300, toast 400                              |
 
 Space keys are multiples of the base unit, not t-shirt sizes, so `space-6` is unambiguously 24px and
 nobody has to remember whether `lg` is bigger than `xl`.
@@ -109,18 +109,70 @@ Negative tracking tightens as size increases, which is what keeps large text fro
 font files that are actually used are loaded: two files, 128 KB total, both preloaded, `font-display:
 swap` so text paints in a fallback rather than flashing invisible.
 
+## Radius is a role
+
+A component picks the role that describes what it is, not a number that happens to look right, so
+two unrelated components never share a value by coincidence and "what a card looks like" cannot
+leak into "what a button looks like". `inline` is the smallest role and exists for runs of code set
+inside a line of prose, which need a corner that reads at 4px of height.
+
+The two pieces of artwork are the documented exception. Their internal radii are drawn geometry
+rather than control geometry, taken from the approved reference, and are not expressed as roles.
+
 ## Motion
 
-| Token       | Duration | Used for                  |
-| ----------- | -------- | ------------------------- |
-| hover       | 100ms    | hover and active feedback |
-| navigation  | 150ms    | link and nav transitions  |
-| interaction | 200ms    | expand, collapse, reveal  |
-| dialog      | 300ms    | modal and drawer          |
-| theme       | 450ms    | theme crossfade           |
+| Token       | Duration | Used for                                       |
+| ----------- | -------- | ---------------------------------------------- |
+| press       | 80ms     | a control acknowledging the pointer going down |
+| release     | 180ms    | the same control coming back up                |
+| hover       | 100ms    | the pointer arriving                           |
+| hover-out   | 160ms    | the pointer leaving                            |
+| icon        | 150ms    | arrows, chevrons, glyph swaps                  |
+| navigation  | 150ms    | link and nav transitions                       |
+| interaction | 200ms    | expand, collapse, reveal, card elevation       |
+| confirm     | 200ms    | an action reporting that it succeeded          |
+| enter       | 220ms    | something arriving on screen                   |
+| exit        | 140ms    | something leaving it                           |
+| dialog      | 300ms    | modal and drawer                               |
+| theme       | 450ms    | theme crossfade                                |
 
-One easing curve, `cubic-bezier(0.33, 1, 0.68, 1)`, for everything. A single curve is what makes
-motion read as one system rather than a collection of animations.
+Durations come in pairs that are deliberately unequal. A control has to acknowledge a press almost
+immediately or it feels laggy, while nobody is waiting on the release, so press is 80ms against
+release at 180ms and hover is 100ms against hover-out at 160ms. Equal durations in both directions
+are the commonest reason a button feels cheap.
+
+`cubic-bezier(0.33, 1, 0.68, 1)` carries ordinary state changes. Releases spring, using real
+damped-spring solutions rendered as `linear()` by `tooling/motion/spring.py`, so a spring runs as
+an ordinary interruptible CSS transition; presses do not, because overshoot on the way down reads
+as a wobble rather than as quality. Every `linear()` use site is paired with an `@supports` test.
+
+## How a control takes a press
+
+Every pressable control in the product paints its surface on a pseudo-element and compresses that,
+never its own box. Scaling the control scales its hit area, so the pointer can slide out from under
+something it is already holding down. The painted surface moves; the target never does.
+
+The press is not only movement. Movement is what `prefers-reduced-motion` removes, so each control
+also changes colour on `:active`, outside any hover query. A reader on a touch device who has asked
+for less motion has no hover state and no compression, and the colour is the only feedback left.
+`tests/e2e/interaction.spec.ts` asserts exactly that, and found the case where it was missing.
+
+Elevation changes by cross-fading a shadow layer that already exists rather than by transitioning
+`box-shadow`, which re-rasterises a blurred region on every frame. Card hover changes depth and
+border only: the card does not rise, because rising moves the title and description the reader is
+in the middle of reading.
+
+## Cursors
+
+A cursor is a claim about what an element does, so each is applied from function rather than from
+appearance. `pointer` on real controls, `default` on an anchor with no destination and on the
+artwork, `not-allowed` when disabled, `progress` when busy, and the native `text` left alone
+everywhere it belongs.
+
+Six roles are deliberately used nowhere. `grab` and `grabbing` need something draggable, `zoom-in`
+and `zoom-out` need zoomable media, and `col-resize` and `row-resize` need a resizable pane. None
+of those exist in this product, and a cursor that promises an interaction the page cannot perform
+is worse than the default arrow.
 
 `prefers-reduced-motion: reduce` sets **every** duration token to `1ms` at the token layer, so motion
 is removed system-wide by one media query rather than by remembering to guard each animation. The
@@ -143,6 +195,18 @@ Focus indicators are never removed. `:focus-visible` draws a 2px `focus-ring` ou
 offset, measured at 17.18:1 light and 18.23:1 dark. Scrollable regions, which WCAG 2.1.1 requires to
 be keyboard reachable, get `tabindex="0"` from a rehype plugin and a visible ring, so a code block or
 wide table can be scrolled without a mouse.
+
+## Target size
+
+44px is the size this product aims for, and it is met by every control in the chrome and the hero.
+Two of them reach it through a pseudo-element rather than through their own box, because the
+approved design draws a 36px circular control and a 32px wordmark and padding the header out to fit
+would change the composition: the paint stays as drawn and the target sits under it.
+
+One place does not reach 44px and says so. A contents entry is 37px, because a seven-entry list at
+44px a row puts 300px of chrome between the reader and the article. That clears the WCAG 2.2
+minimum of 24px by half again; 44px is this product's target, not the requirement, and the two are
+not the same number.
 
 ## What Round 02 adds
 
