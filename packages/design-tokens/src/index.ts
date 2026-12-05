@@ -1,4 +1,11 @@
-export { neutral, status, type NeutralStep } from "./primitives.js";
+export {
+  accent,
+  accentGraphic,
+  neutral,
+  status,
+  type AccentHue,
+  type NeutralStep,
+} from "./primitives.js";
 export {
   light,
   dark,

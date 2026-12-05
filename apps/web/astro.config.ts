@@ -2,7 +2,7 @@ import { unified } from "@astrojs/markdown-remark";
 import svelte from "@astrojs/svelte";
 import { defineConfig } from "astro/config";
 
-import { monochromeDark, monochromeLight } from "./src/shiki-monochrome.js";
+import { syntaxDark, syntaxLight } from "./src/shiki-theme.js";
 import { rehypeScrollableRegions } from "./src/rehype/scrollable-regions.js";
 
 /** Lightning CSS encodes browser targets as (major << 16) | (minor << 8). */
@@ -36,7 +36,7 @@ export default defineConfig({
     }),
     syntaxHighlight: "shiki",
     shikiConfig: {
-      themes: { light: monochromeLight, dark: monochromeDark },
+      themes: { light: syntaxLight, dark: syntaxDark },
       defaultColor: false,
       wrap: false,
     },

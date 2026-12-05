@@ -1,4 +1,5 @@
 ---
+import { categoryColor } from "../../data/category-accent";
 import { render } from "astro:content";
 
 import FormattedDate from "../../components/FormattedDate.astro";
@@ -33,7 +34,7 @@ const { data } = article;
 >
   <article>
     <header class="article-header">
-      <p class="section-label">{data.category}</p>
+      <p class="section-label" style={`color:${categoryColor(data.category)}`}>{data.category}</p>
       <h1 class="article-header__title">{data.title}</h1>
       <div class="article-header__meta">
         <FormattedDate date={data.publishedAt} />

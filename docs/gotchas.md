@@ -73,3 +73,30 @@ verify the restore byte-for-byte rather than trusting it.
 
 Edits made to `package.json` while an install is running are discarded. Wait for the install's exit
 code before editing, then count what actually landed.
+
+## Astro 7's rehype plugins never see heading elements
+
+`rehypeScrollableRegions` wraps tables and adds `tabindex` to `<pre>`, and both
+of those land in the output, so the transformer definitely runs. Adding a
+branch for `h2`/`h3`/`h4` to the same tree walk produced nothing: no anchors,
+across repeated clean builds with `dist`, `.astro` and the Vite cache removed.
+
+Three things were established before giving up on it:
+
+- The table and `<pre>` transforms appear in the built markup, so `visit()`
+  reaches element nodes.
+- Headings in the output carry ids (`<h2 id="the-general-lesson">`), so
+  something assigns them, but not before this plugin runs: assigning the id in
+  the plugin changed nothing either.
+- An unconditional `throw` placed after `visit()` in the returned transformer
+  did **not** fail the build, and `console.log` from inside the walk never
+  reached the build output.
+
+The last point is the odd one and is unexplained. Heading anchor links are
+therefore **not implemented**. The table of contents is the working way to
+link a section, and it is generated from Astro's own `headings` export rather
+than from the HTML, so it is unaffected.
+
+Worth trying next: render anchors in the article layout from the `headings`
+array that `render()` already returns, which avoids the rehype pipeline
+entirely.

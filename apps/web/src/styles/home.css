@@ -131,6 +131,18 @@
     container-name: colophon;
   }
 
+  /* Barely-there wash tying the measured figures to the blue series. 4% keeps
+     it below the threshold where it reads as a coloured panel. */
+  @media (min-width: 60rem) {
+    .colophon {
+      background: linear-gradient(
+        to right,
+        color-mix(in oklab, var(--color-accent-blue) 4%, transparent),
+        transparent 60%
+      );
+    }
+  }
+
   .colophon__list {
     display: grid;
     gap: 0;
@@ -226,7 +238,6 @@
     inline-size: 8px;
     block-size: 8px;
     border-radius: 2px;
-    background-color: var(--color-fg-primary);
   }
 
   .weight-chart__value {
@@ -263,7 +274,7 @@
       grid-template-areas:
         "rail  rail"
         "lead  colophon";
-      align-items: start;
+      align-items: stretch;
     }
 
     .band--lead .band__rail {
@@ -272,6 +283,9 @@
 
     .band--lead .lead {
       grid-area: lead;
+      display: grid;
+      grid-template-rows: auto auto auto 1fr;
+      align-content: start;
     }
 
     /*
@@ -436,8 +450,68 @@
     }
 
     .weight-chart__bar,
+    /* The hue is a convenience, not the signal: in forced colours the legend
+       text carries the series and the swatch follows the system palette. */
     .weight-chart__swatch {
-      forced-color-adjust: none;
+      background: CanvasText !important;
+    }
+
+    .weight-chart__segment {
+      fill: CanvasText;
+    }
+  }
+}
+
+@layer components {
+  /*
+   * The mark is texture, not content: it sits at low opacity so the headline
+   * above it stays the loudest thing in the band, and it is removed entirely
+   * for forced colours, where a decorative grid would only add noise.
+   */
+  .article-mark {
+    inline-size: 100%;
+    max-inline-size: 11.25rem;
+    block-size: auto;
+    align-self: end;
+    justify-self: start;
+    fill: none;
+  }
+
+  .article-mark__tick {
+    stroke: var(--color-border);
+    stroke-width: 1;
+  }
+
+  .article-mark__tick--major {
+    stroke: var(--color-border-strong);
+    opacity: 0.6;
+  }
+
+  .article-mark__arc {
+    stroke: var(--color-border-strong);
+    stroke-width: 1;
+    opacity: 0.45;
+  }
+
+  .article-mark__arc--accent {
+    stroke: var(--mark-accent);
+    stroke-width: 1.5;
+    opacity: 0.85;
+  }
+
+  .article-mark__axis {
+    stroke: var(--color-border);
+    stroke-width: 1;
+    stroke-dasharray: 2 5;
+  }
+
+  .article-mark__node {
+    fill: var(--mark-accent);
+  }
+
+  @media (forced-colors: active) {
+    .article-mark {
+      display: none;
     }
   }
 }

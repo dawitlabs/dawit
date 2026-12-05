@@ -1,4 +1,4 @@
-import { neutral, status } from "./primitives.js";
+import { accent, accentGraphic, neutral, status } from "./primitives.js";
 
 /**
  * Semantic colour roles. Components reference these names only, so a palette
@@ -20,7 +20,17 @@ export type ColorRole =
   | "focus-ring"
   | "danger"
   | "warning"
-  | "success";
+  | "success"
+  | "accent-blue"
+  | "accent-cyan"
+  | "accent-green"
+  | "accent-amber"
+  | "accent-orange"
+  | "accent-blue-graphic"
+  | "accent-cyan-graphic"
+  | "accent-green-graphic"
+  | "accent-amber-graphic"
+  | "accent-orange-graphic";
 
 export type ColorScheme = Record<ColorRole, string>;
 
@@ -46,6 +56,16 @@ export const light: ColorScheme = {
   danger: status.dangerLight,
   warning: status.warningLight,
   success: status.successLight,
+  "accent-blue": accent.blueLight,
+  "accent-cyan": accent.cyanLight,
+  "accent-green": accent.greenLight,
+  "accent-amber": accent.amberLight,
+  "accent-orange": accent.orangeLight,
+  "accent-blue-graphic": accentGraphic.blueLight,
+  "accent-cyan-graphic": accentGraphic.cyanLight,
+  "accent-green-graphic": accentGraphic.greenLight,
+  "accent-amber-graphic": accentGraphic.amberLight,
+  "accent-orange-graphic": accentGraphic.orangeLight,
 };
 
 export const dark: ColorScheme = {
@@ -65,6 +85,16 @@ export const dark: ColorScheme = {
   danger: status.dangerDark,
   warning: status.warningDark,
   success: status.successDark,
+  "accent-blue": accent.blueDark,
+  "accent-cyan": accent.cyanDark,
+  "accent-green": accent.greenDark,
+  "accent-amber": accent.amberDark,
+  "accent-orange": accent.orangeDark,
+  "accent-blue-graphic": accentGraphic.blueDark,
+  "accent-cyan-graphic": accentGraphic.cyanDark,
+  "accent-green-graphic": accentGraphic.greenDark,
+  "accent-amber-graphic": accentGraphic.amberDark,
+  "accent-orange-graphic": accentGraphic.orangeDark,
 };
 
 /**
@@ -103,6 +133,16 @@ export const textOnSurface: ReadonlyArray<{
   { text: "danger", on: "canvas" },
   { text: "warning", on: "canvas" },
   { text: "success", on: "canvas" },
+  { text: "accent-blue", on: "canvas" },
+  { text: "accent-blue", on: "surface" },
+  { text: "accent-cyan", on: "canvas" },
+  { text: "accent-cyan", on: "surface" },
+  { text: "accent-green", on: "canvas" },
+  { text: "accent-green", on: "surface" },
+  { text: "accent-amber", on: "canvas" },
+  { text: "accent-amber", on: "surface" },
+  { text: "accent-orange", on: "canvas" },
+  { text: "accent-orange", on: "surface" },
 ];
 
 /** Non-text roles that must clear 3:1 where they carry meaning. */
@@ -114,4 +154,14 @@ export const nonTextOnSurface: ReadonlyArray<{
   { element: "border-strong", on: "surface" },
   { element: "focus-ring", on: "canvas" },
   { element: "action", on: "canvas" },
+  { element: "accent-blue-graphic", on: "canvas" },
+  { element: "accent-blue-graphic", on: "surface" },
+  { element: "accent-cyan-graphic", on: "canvas" },
+  { element: "accent-cyan-graphic", on: "surface" },
+  { element: "accent-green-graphic", on: "canvas" },
+  { element: "accent-green-graphic", on: "surface" },
+  { element: "accent-amber-graphic", on: "canvas" },
+  { element: "accent-amber-graphic", on: "surface" },
+  { element: "accent-orange-graphic", on: "canvas" },
+  { element: "accent-orange-graphic", on: "surface" },
 ];

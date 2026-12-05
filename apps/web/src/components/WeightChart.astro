@@ -1,13 +1,21 @@
 ---
 /**
- * Monochrome technical illustration: how one article page's transferred bytes
- * divide up. Pure SVG, no script, no colour beyond currentColor and opacity,
- * so it reads correctly in both themes and in forced-colors mode.
+ * Technical illustration: how one article page's transferred bytes divide up.
+ * Pure SVG, no script.
+ *
+ * Each slice carries its own hue from the supporting palette, drawn from the
+ * graphic accents, which clear 3:1 against both canvas and surface. The hue is
+ * never the only signal: every slice is labelled with its name and size in the
+ * legend, and the whole figure has a text alternative. In forced-colors mode
+ * the hues are dropped for system colours and the ordering is carried by the
+ * legend text.
  *
  * The numbers come from src/data/site-metrics.ts, which records when and with
  * what they were measured.
  */
 import { articleWeight } from "../data/site-metrics";
+
+const SERIES_HUES = ["blue", "cyan", "green", "amber"] as const;
 
 const width = 100;
 let offset = 0;
@@ -17,9 +25,7 @@ const segments = articleWeight.parts.map((part, index) => {
     ...part,
     x: offset,
     span,
-    // Each slice is a step darker than the last, so the ordering is readable
-    // without colour and survives a greyscale print.
-    opacity: 1 - index * 0.22,
+    hue: SERIES_HUES[index] ?? "blue",
     share: Math.round((part.bytes / articleWeight.total) * 100),
   };
   offset += span;
@@ -40,7 +46,14 @@ const kb = (bytes: number): string => `${(bytes / 1000).toFixed(1)} kB`;
   >
     {
       segments.map((s) => (
-        <rect x={s.x} y="0" width={s.span} height="6" fill="currentColor" opacity={s.opacity} />
+        <rect
+          class="weight-chart__segment"
+          x={s.x}
+          y="0"
+          width={s.span}
+          height="6"
+          fill={`var(--color-accent-${s.hue}-graphic)`}
+        />
       ))
     }
   </svg>
@@ -49,7 +62,11 @@ const kb = (bytes: number): string => `${(bytes / 1000).toFixed(1)} kB`;
     {
       segments.map((s) => (
         <span class="weight-chart__item">
-          <span class="weight-chart__swatch" style={`opacity:${s.opacity}`} aria-hidden="true"></span>
+          <span
+            class="weight-chart__swatch"
+            style={`background:var(--color-accent-${s.hue}-graphic)`}
+            aria-hidden="true"
+          />
           <span class="weight-chart__label">{s.label}</span>
           <span class="weight-chart__value">{kb(s.bytes)}</span>
         </span>

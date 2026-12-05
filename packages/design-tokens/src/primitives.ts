@@ -33,4 +33,45 @@ export const status = {
   successDark: "#6EE7A8",
 } as const;
 
+/**
+ * Supporting hues. The interface foundation stays neutral; these carry
+ * content: technical illustrations, data series, category marks, syntax and
+ * tints. No purple, and chroma is capped at 0.13 in OKLCH so they read as
+ * technical rather than saturated.
+ *
+ * Each value was derived by walking lightness in OKLCH until the colour just
+ * cleared its contrast floor at the highest chroma still inside sRGB, rather
+ * than being picked by eye. `accent` clears 4.5:1 against both canvas and
+ * surface and is the only set allowed behind text. `accentGraphic` clears
+ * 3:1, the floor for non-text, and is for fills, strokes and series marks.
+ * The contrast test re-derives both and fails if either drifts.
+ */
+export const accent = {
+  blueLight: "#3175BC",
+  blueDark: "#3F83CB",
+  cyanLight: "#067E93",
+  cyanDark: "#158CA2",
+  greenLight: "#0D844C",
+  greenDark: "#269258",
+  amberLight: "#996A06",
+  amberDark: "#AA7705",
+  orangeLight: "#B25A27",
+  orangeDark: "#C16836",
+} as const;
+
+export const accentGraphic = {
+  blueLight: "#5094DD",
+  blueDark: "#2066AC",
+  cyanLight: "#179EB7",
+  cyanDark: "#0A6E80",
+  greenLight: "#3CA368",
+  greenDark: "#037441",
+  amberLight: "#BD871C",
+  amberDark: "#855C01",
+  orangeLight: "#D37947",
+  orangeDark: "#A14B14",
+} as const;
+
+export type AccentHue = "blue" | "cyan" | "green" | "amber" | "orange";
+
 export type NeutralStep = keyof typeof neutral;

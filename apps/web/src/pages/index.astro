@@ -1,5 +1,8 @@
 ---
 import IndexRow from "../components/IndexRow.astro";
+import { categoryColor } from "../data/category-accent";
+import Button from "../components/Button.astro";
+import ArticleMark from "../components/ArticleMark.astro";
 import WeightChart from "../components/WeightChart.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { measuredAt, metrics } from "../data/site-metrics";
@@ -51,10 +54,14 @@ const totalWords = articles.reduce(
           </a>
           <p class="lead__description">{lead.data.description}</p>
           <p class="lead__meta">
-            <span>{lead.data.category}</span>
+            <span class="lead__category" style={`color:${categoryColor(lead.data.category)}`}>
+              {lead.data.category}
+            </span>
             <span class="meta-dot" aria-hidden="true" />
             <span>{readingMinutes(lead)} min read</span>
           </p>
+
+          <ArticleMark slug={lead.id} category={lead.data.category} />
         </article>
 
         <!--
@@ -115,7 +122,7 @@ const totalWords = articles.reduce(
         </div>
 
         <p class="index__more">
-          <a class="link" href="/writing">
+          <Button variant="ghost" href="/writing">
             Full archive
             <svg
               class="button__icon button__icon--trailing"
@@ -127,7 +134,7 @@ const totalWords = articles.reduce(
             >
               <path d="M6 3.5 10.5 8 6 12.5" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
-          </a>
+          </Button>
         </p>
       </section>
     )
