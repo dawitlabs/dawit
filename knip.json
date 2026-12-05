@@ -1,0 +1,17 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "workspaces": {
+    ".": {
+      "entry": ["tests/e2e/*.spec.ts", "tests/*.ts"],
+      "project": ["tests/**/*.ts"]
+    },
+    "apps/web": {
+      "entry": ["src/pages/**/*.{astro,ts}"],
+      "project": ["src/**/*.{astro,svelte,ts}"],
+      "astro": true
+    },
+    "packages/design-tokens": {
+      "project": ["src/**/*.ts"]
+    }
+  }
+}

@@ -1,0 +1,14 @@
+[
+  {
+    "name": "public article page: initial JS (compressed)",
+    "path": "apps/web/dist/_astro/*.js",
+    "limit": "100 kB",
+    "gzip": true
+  },
+  {
+    "name": "public article page: CSS (compressed)",
+    "path": "apps/web/dist/_astro/*.css",
+    "limit": "30 kB",
+    "gzip": true
+  }
+]
