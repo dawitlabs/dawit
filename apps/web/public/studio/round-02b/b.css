@@ -1,0 +1,1151 @@
+/* Prototype B — creative engineering journal. Round 02B, not a public route. */
+
+:root {
+  --canvas: #f6f7fa;
+  --surface: #ffffff;
+  --surface-2: #f0f2f7;
+  --line: #e2e5ee;
+  --line-soft: #edeff5;
+  --text: #0f1219;
+  --text-2: #596072;
+  --text-3: #666d7c;
+  --accent: #4b3ddb;
+  --accent-soft: #ece9ff;
+  --hue-blue: #2563c9;
+  --hue-cyan: #0b7280;
+  --hue-amber: #8a6100;
+  --color-accent-blue: var(--hue-blue);
+  --color-accent-cyan: var(--hue-cyan);
+  --color-accent-amber: var(--hue-amber);
+  --color-fg-muted: var(--text-3);
+  --card-shadow: 0 1px 2px rgb(15 18 25 / 6%), 0 12px 32px -12px rgb(15 18 25 / 14%);
+  --card-top: linear-gradient(180deg, rgb(255 255 255 / 0%), rgb(255 255 255 / 0%));
+  --glass: rgb(255 255 255 / 82%);
+  --glyph-bg: #4b3ddb;
+  --glyph-fg: #ffffff;
+  --field-1: rgb(75 61 219 / 10%);
+  --field-2: rgb(10 127 143 / 8%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --canvas: #08090d;
+    --surface: #101219;
+    --surface-2: #161923;
+    --line: #232736;
+    --line-soft: #1b1f2a;
+    --text: #edeff5;
+    --text-2: #9aa2b4;
+    --text-3: #7f8799;
+    --accent: #8b7bff;
+    --accent-soft: #1b1838;
+    --hue-blue: #6ba8ff;
+    --hue-cyan: #45cfd8;
+    --hue-amber: #f2b544;
+    --card-shadow: 0 1px 0 rgb(255 255 255 / 4%) inset, 0 24px 60px -30px rgb(0 0 0 / 80%);
+    --card-top: linear-gradient(180deg, rgb(255 255 255 / 5%), rgb(255 255 255 / 0%) 45%);
+    --glass: rgb(16 18 25 / 78%);
+    --glyph-bg: #8b7bff;
+    --glyph-fg: #0b0a1a;
+    --glyph-bg: #8b7bff;
+    --glyph-fg: #0b0a1a;
+    --field-1: rgb(109 92 255 / 20%);
+    --field-2: rgb(69 207 216 / 10%);
+  }
+}
+
+:root[data-theme="dark"] {
+  --canvas: #08090d;
+  --surface: #101219;
+  --surface-2: #161923;
+  --line: #232736;
+  --line-soft: #1b1f2a;
+  --text: #edeff5;
+  --text-2: #9aa2b4;
+  --text-3: #7f8799;
+  --accent: #8b7bff;
+  --accent-soft: #1b1838;
+  --hue-blue: #6ba8ff;
+  --hue-cyan: #45cfd8;
+  --hue-amber: #f2b544;
+  --card-shadow: 0 1px 0 rgb(255 255 255 / 4%) inset, 0 24px 60px -30px rgb(0 0 0 / 80%);
+  --card-top: linear-gradient(180deg, rgb(255 255 255 / 5%), rgb(255 255 255 / 0%) 45%);
+  --glass: rgb(16 18 25 / 78%);
+  --glyph-bg: #8b7bff;
+  --glyph-fg: #0b0a1a;
+  --field-1: rgb(109 92 255 / 20%);
+  --field-2: rgb(69 207 216 / 10%);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  background: var(--canvas);
+  color: var(--text);
+  font-family: "Geist Studio", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  position: relative;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Atmosphere, not illustration: two soft fields that give the dark surface
+   somewhere to sit. No canvas, no particles, nothing to load. */
+.field {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(60rem 36rem at 18% -8%, var(--field-1), transparent 65%),
+    radial-gradient(44rem 30rem at 92% 6%, var(--field-2), transparent 70%);
+}
+
+main,
+.dock,
+.footer {
+  position: relative;
+  z-index: 1;
+}
+
+.opening,
+.lead,
+.grid-section,
+.callout,
+.footer,
+.entryB {
+  max-width: 76rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 2.5rem);
+}
+
+/* --- Dock -------------------------------------------------------------- */
+
+.dock {
+  position: sticky;
+  top: 1rem;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  width: fit-content;
+  margin: 1rem auto 0;
+  padding: 0.4rem 0.5rem 0.4rem 1rem;
+  background: var(--glass);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  box-shadow: var(--card-shadow);
+}
+
+.dock__mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.dock__glyph {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  background: var(--glyph-bg);
+  border-radius: 8px;
+  color: var(--glyph-fg);
+  font-family: "Geist Mono", ui-monospace, monospace;
+  font-size: 0.625rem;
+  letter-spacing: 0;
+}
+
+.dock__nav {
+  display: flex;
+  gap: 1.25rem;
+  font-size: 0.875rem;
+  color: var(--text-2);
+}
+
+.dock__nav a:hover,
+.dock__nav a[aria-current="page"] {
+  color: var(--text);
+}
+
+.dock__toggle {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+.dock__dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: linear-gradient(140deg, var(--text) 50%, transparent 50%);
+  border: 1px solid var(--text-2);
+}
+
+/* --- Opening ----------------------------------------------------------- */
+
+.kicker {
+  font-family: "Geist Mono", ui-monospace, monospace;
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--accent);
+}
+
+.opening {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 4rem);
+  align-items: start;
+  padding-top: clamp(4rem, 9vw, 7rem);
+  padding-bottom: clamp(2.5rem, 5vw, 4rem);
+}
+
+.opening__text {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.opening__title {
+  max-width: 24ch;
+  font-size: clamp(1.85rem, 3.2vw, 2.6rem);
+  font-weight: 620;
+  line-height: 1.1;
+  letter-spacing: -0.032em;
+  text-wrap: balance;
+}
+
+.opening--narrow .opening__title {
+  font-size: clamp(1.9rem, 3.4vw, 2.75rem);
+}
+
+.opening__sub {
+  max-width: 52ch;
+  color: var(--text-2);
+  font-size: 1.0625rem;
+}
+
+.readout {
+  padding: 1.25rem;
+  background: var(--surface);
+  background-image: var(--card-top);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--card-shadow);
+}
+
+.readout__head {
+  font-family: "Geist Mono", ui-monospace, monospace;
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--text-3);
+}
+
+.readout__list {
+  display: grid;
+  gap: 0.25rem;
+  margin: 1rem 0;
+}
+
+.readout__list > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--line-soft);
+}
+
+.readout__list dt {
+  font-size: 0.9375rem;
+  color: var(--text-2);
+}
+
+.readout__list dd {
+  font-family: "Geist Mono", ui-monospace, monospace;
+  font-size: 0.875rem;
+  color: var(--text);
+}
+
+.readout__stamp {
+  margin: 0.75rem 0 1rem;
+  font-family: "Geist Mono", ui-monospace, monospace;
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
+}
+
+.readout__foot {
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--text-3);
+}
+
+/* --- Cards ------------------------------------------------------------- */
+
+.card {
+  overflow: hidden;
+  background: var(--surface);
+  background-image: var(--card-top);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: var(--card-shadow);
+}
+
+.card--lead {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  align-items: stretch;
+}
+
+.card__plate {
+  display: grid;
+  place-items: center;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  background: var(--surface-2);
+  border-right: 1px solid var(--line);
+}
+
+.card__plate--small {
+  border-right: none;
+  border-bottom: 1px solid var(--line);
+}
+
+.card__body {
+  display: grid;
+  align-content: center;
+  gap: 1rem;
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.card__title {
+  font-size: clamp(1.45rem, 2.4vw, 2rem);
+  font-weight: 620;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.card__title--small {
+  font-size: 1.25rem;
+}
+
+.card__title a:hover {
+  color: var(--accent);
+}
+
+.card__lede {
+  color: var(--text-2);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--line-soft);
+  font-family: "Geist Mono", ui-monospace, monospace;
+  font-size: 0.75rem;
+  color: var(--text-3);
+}
+
+.card__cta {
+  margin-left: auto;
+  display: inline-flex;
+  gap: 0.4rem;
+  color: var(--accent);
+}
+
+.card--flat {
+  padding: clamp(1.25rem, 3vw, 2rem);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  width: fit-content;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-family: "Geist Mono", ui-monospace, monospace;
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--chip, var(--text-2));
+}
+
+.chip__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: currentcolor;
+}
+
+.chip--quiet {
+  color: var(--text-3);
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* --- Sections ---------------------------------------------------------- */
+
+.lead {
+  padding-bottom: clamp(2rem, 4vw, 3rem);
+}
+
+.grid-section {
+  padding-block: clamp(2rem, 4vw, 3rem);
+}
+
+.grid-section__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.grid-section__head h2 {
+  font-size: 1.0625rem;
+  font-weight: 560;
+  letter-spacing: -0.02em;
+}
+
+.grid-section__head p {
+  font-family: "Geist Mono", ui-monospace, monospace;
+  font-size: 0.75rem;
+  color: var(--text-3);
+}
+
+.bento {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: 1rem;
+}
+
+/* --- Telemetry panel (figure) ------------------------------------------ */
+
+.panel {
+  width: 100%;
+  color: var(--text-2);
+}
+
+.panel__grid line {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.panel__path {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+
+.panel__node circle {
+  fill: var(--surface);
+  stroke: var(--text-3);
+  stroke-width: 2;
+}
+
+.panel__node line {
+  stroke: var(--text-3);
+  stroke-width: 1;
+}
+
+.panel__node--lit circle {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+
+.panel__node--lit line {
+  stroke: var(--accent);
+}
+
+.panel__label {
+  font-family: "Geist Mono", ui-monospace, monospace;
+  font-size: 13px;
+  fill: var(--text);
+}
+
+.panel__node--lit .panel__label {
+  fill: var(--accent);
+}
+
+.panel__sub {
+  font-family: "Geist Mono", ui-monospace, monospace;
+  font-size: 11px;
+  fill: var(--text-3);
+}
+
+.panel__capsule rect {
+  fill: var(--accent);
+  opacity: 0.55;
+}
+
+.panel__tick {
+  font-family: "Geist Mono", ui-monospace, monospace;
+  font-size: 11px;
+  fill: var(--text-3);
+}
+
+.panel__tick--dim {
+  opacity: 0.7;
+}
+
+.panel__axis {
+  font-family: "Geist Mono", ui-monospace, monospace;
+  font-size: 11px;
+  fill: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.panel__mark line {
+  stroke: var(--text-3);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+
+.panel__mark circle {
+  fill: var(--text-3);
+}
+
+.panel__mark--ok line,
+.panel__mark--ok circle {
+  stroke: var(--hue-cyan);
+  fill: var(--hue-cyan);
+}
+
+.panel__mark--off line,
+.panel__mark--off circle {
+  stroke: var(--hue-amber);
+  fill: var(--hue-amber);
+}
+
+.panel__column rect {
+  fill: var(--text-3);
+  opacity: 0.45;
+}
+
+.panel__column--ok rect {
+  fill: var(--hue-cyan);
+  opacity: 0.8;
+}
+
+.panel__column--off rect {
+  fill: var(--hue-amber);
+  opacity: 0.8;
+}
+
+.panel__value {
+  font-family: "Geist Mono", ui-monospace, monospace;
+  font-size: 13px;
+  fill: var(--text);
+  text-anchor: middle;
+}
+
+.panel__threshold line {
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+
+.panel__threshold text {
+  font-family: "Geist Mono", ui-monospace, monospace;
+  font-size: 11px;
+  fill: var(--accent);
+  text-anchor: end;
+}
+
+.panel__caption {
+  margin-top: 0.9rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--text-3);
+}
+
+/* --- Callout, footer --------------------------------------------------- */
+
+.callout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-block: clamp(2rem, 4vw, 3rem);
+}
+
+.callout > div {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.callout__text {
+  max-width: 48ch;
+  font-size: 1.125rem;
+  line-height: 1.5;
+  letter-spacing: -0.015em;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 1.1rem;
+  background: var(--surface);
+  background-image: var(--card-top);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  box-shadow: var(--card-shadow);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 2.5rem;
+  margin-top: 2rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.875rem;
+  color: var(--text-3);
+}
+
+.footer__links {
+  display: flex;
+  gap: 1.25rem;
+}
+
+.footer__links a:hover {
+  color: var(--text);
+}
+
+/* --- Colophon ---------------------------------------------------------- */
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1rem;
+}
+
+.stat {
+  padding: 1.25rem;
+  background: var(--surface);
+  background-image: var(--card-top);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--card-shadow);
+}
+
+.stat dt {
+  font-family: "Geist Mono", ui-monospace, monospace;
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--text-3);
+}
+
+.stat__value {
+  margin: 0.6rem 0 0.35rem;
+  font-size: 2rem;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+
+.stat__detail {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.stackbar {
+  display: flex;
+  height: 14px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+
+.stackbar__seg:nth-child(1) {
+  background: var(--accent);
+}
+
+.stackbar__seg:nth-child(2) {
+  background: var(--hue-blue);
+}
+
+.stackbar__seg:nth-child(3) {
+  background: var(--hue-cyan);
+}
+
+.stackbar__seg:nth-child(4) {
+  background: var(--hue-amber);
+}
+
+.legend {
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legend li {
+  display: grid;
+  grid-template-columns: 1rem minmax(0, 1fr) 5rem 3rem;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--line-soft);
+  font-size: 0.9375rem;
+}
+
+.legend__key {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.legend li:nth-child(1) .legend__key {
+  background: var(--accent);
+}
+
+.legend li:nth-child(2) .legend__key {
+  background: var(--hue-blue);
+}
+
+.legend li:nth-child(3) .legend__key {
+  background: var(--hue-cyan);
+}
+
+.legend li:nth-child(4) .legend__key {
+  background: var(--hue-amber);
+}
+
+.legend__value,
+.legend__share {
+  font-family: "Geist Mono", ui-monospace, monospace;
+  font-size: 0.8125rem;
+  text-align: right;
+}
+
+.legend__share {
+  color: var(--text-3);
+}
+
+.legend__source {
+  margin-top: 1rem;
+  font-family: "Geist Mono", ui-monospace, monospace;
+  font-size: 0.6875rem;
+  color: var(--text-3);
+}
+
+.spec {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: 1rem;
+}
+
+.spec > div {
+  padding: 1.1rem 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.spec dt {
+  font-family: "Geist Mono", ui-monospace, monospace;
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+}
+
+.spec dd {
+  margin: 0.45rem 0 0;
+  font-size: 0.9375rem;
+  color: var(--text-2);
+}
+
+/* --- Article ----------------------------------------------------------- */
+
+.entryB__head {
+  display: grid;
+  gap: 1rem;
+  padding-block: clamp(3rem, 7vw, 5.5rem) clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.entryB__head h1 {
+  max-width: 22ch;
+  font-size: clamp(2rem, 4.2vw, 3.25rem);
+  font-weight: 620;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.entryB__lede {
+  max-width: 56ch;
+  color: var(--text-2);
+  font-size: 1.125rem;
+}
+
+.entryB__meta {
+  display: flex;
+  gap: 1.25rem;
+  font-family: "Geist Mono", ui-monospace, monospace;
+  font-size: 0.75rem;
+  color: var(--text-3);
+}
+
+.entryB__plate {
+  padding: clamp(1.25rem, 3vw, 2rem);
+  background: var(--surface);
+  background-image: var(--card-top);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: var(--card-shadow);
+}
+
+.entryB__layout {
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 4rem);
+  padding-block: clamp(2.5rem, 5vw, 4rem);
+}
+
+.toc {
+  position: sticky;
+  top: 6rem;
+  align-self: start;
+}
+
+.toc__head {
+  font-family: "Geist Mono", ui-monospace, monospace;
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--text-3);
+}
+
+.toc ol {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0.9rem 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: toc;
+}
+
+.toc li {
+  counter-increment: toc;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--text-2);
+}
+
+.toc li::before {
+  content: counter(toc, decimal-leading-zero) "  ";
+  font-family: "Geist Mono", ui-monospace, monospace;
+  font-size: 0.75rem;
+  color: var(--text-3);
+}
+
+.toc a:hover {
+  color: var(--accent);
+}
+
+.proseB {
+  max-width: 68ch;
+  font-size: 1.0625rem;
+  line-height: 1.75;
+}
+
+.proseB > * + * {
+  margin-top: 1.4rem;
+}
+
+.proseB h2 {
+  margin-top: 3rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.proseB h3 {
+  margin-top: 2.25rem;
+  font-size: 1.1875rem;
+  font-weight: 560;
+  letter-spacing: -0.02em;
+}
+
+.proseB a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.proseB blockquote {
+  margin: 2.25rem 0;
+  padding: 1.25rem 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: 12px;
+  font-size: 1.125rem;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.proseB ul,
+.proseB ol {
+  padding-left: 1.25rem;
+}
+
+.proseB li + li {
+  margin-top: 0.4rem;
+}
+
+.proseB code {
+  font-family: "Geist Mono", ui-monospace, monospace;
+  font-size: 0.875em;
+}
+
+.proseB :not(pre) > code {
+  padding: 0.15em 0.4em;
+  background: var(--surface-2);
+  border: 1px solid var(--line-soft);
+  border-radius: 5px;
+}
+
+.proseB pre {
+  padding: 1.25rem;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.proseB table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+.proseB th,
+.proseB td {
+  padding: 0.6rem 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.proseB th {
+  font-family: "Geist Mono", ui-monospace, monospace;
+  font-size: 0.6875rem;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-3);
+  border-bottom-color: var(--line);
+}
+
+.proseB .footnotes {
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.9375rem;
+  color: var(--text-2);
+}
+
+.entryB__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-block: 2rem;
+  border-top: 1px solid var(--line);
+}
+
+.astro-code,
+.astro-code span {
+  color: var(--shiki-light);
+  font-style: var(--shiki-light-font-style);
+  font-weight: var(--shiki-light-font-weight);
+}
+
+.astro-code {
+  background-color: var(--shiki-light-bg);
+}
+
+:root[data-theme="dark"] .astro-code,
+:root[data-theme="dark"] .astro-code span {
+  color: var(--shiki-dark);
+  font-style: var(--shiki-dark-font-style);
+  font-weight: var(--shiki-dark-font-weight);
+}
+
+:root[data-theme="dark"] .astro-code {
+  background-color: var(--shiki-dark-bg);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .astro-code,
+  :root:not([data-theme="light"]) .astro-code span {
+    color: var(--shiki-dark);
+    font-style: var(--shiki-dark-font-style);
+    font-weight: var(--shiki-dark-font-weight);
+  }
+
+  :root:not([data-theme="light"]) .astro-code {
+    background-color: var(--shiki-dark-bg);
+  }
+}
+
+/* --- Narrow ------------------------------------------------------------ */
+
+@media (max-width: 60rem) {
+  .opening {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+
+  .card--lead {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .card--lead .card__plate {
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .entryB__layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+
+  .toc {
+    position: static;
+    padding: 1rem 1.25rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+  }
+
+  .legend li {
+    grid-template-columns: 1rem minmax(0, 1fr) 4.5rem;
+  }
+
+  .legend__share {
+    display: none;
+  }
+}
+
+@media (max-width: 48rem) {
+  .panel__label,
+  .panel__value {
+    font-size: 19px;
+  }
+
+  .panel__sub,
+  .panel__tick,
+  .panel__axis,
+  .panel__threshold text {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 34rem) {
+  .dock {
+    width: auto;
+    margin-inline: 1rem;
+    gap: 0.75rem;
+    justify-content: space-between;
+  }
+
+  .dock__nav {
+    gap: 0.9rem;
+    font-size: 0.8125rem;
+  }
+}

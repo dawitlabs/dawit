@@ -1,0 +1,87 @@
+---
+import { render } from "astro:content";
+
+import FigureA from "../../../../../components/studio/FigureA.astro";
+import StudioLayout from "../../../../../layouts/StudioLayout.astro";
+import { publishedArticles, readingMinutes } from "../../../../../lib/articles";
+
+const articles = await publishedArticles();
+const article = articles.find((a) => a.data.featured) ?? articles[0];
+if (!article) throw new Error("No published article to preview.");
+const { Content, headings } = await render(article);
+
+const longDate = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+const sections = headings.filter((heading) => heading.depth === 2);
+---
+
+<StudioLayout variant="a" title={`${article.data.title} — prototype A`}>
+  <header class="masthead">
+    <a class="masthead__mark" href="/studio/round-02b/a/">Dawit<span>.dev</span></a>
+    <nav class="masthead__nav" aria-label="Main">
+      <a href="/studio/round-02b/a/">Index</a>
+      <a href="/studio/round-02b/a/colophon/">Colophon</a>
+      <button type="button" data-theme-toggle aria-pressed="false">
+        <span class="visually-hidden">Switch theme</span>
+        <span aria-hidden="true" class="masthead__swatch"></span>
+      </button>
+    </nav>
+  </header>
+
+  <main id="main">
+    <article>
+      <header class="piece">
+        <p class="eyebrow">
+          <span>001</span>
+          <span>{article.data.category}</span>
+          <span>{longDate.format(article.data.publishedAt)}</span>
+          <span>{readingMinutes(article)} min</span>
+        </p>
+        <h1 class="piece__title">{article.data.title}</h1>
+        <p class="piece__lede">{article.data.description}</p>
+      </header>
+
+      <div class="piece__plate">
+        <FigureA slug={article.id} />
+      </div>
+
+      <div class="piece__layout">
+        <div class="proseA">
+          <Content />
+        </div>
+
+        <aside class="margin" aria-label="Sections">
+          <p class="margin__label">Sections</p>
+          <ol class="margin__list">
+            {sections.map((heading) => <li><a href={`#${heading.slug}`}>{heading.text}</a></li>)}
+          </ol>
+          <p class="margin__label margin__label--spaced">Filed under</p>
+          <p class="margin__tags">{article.data.tags.map((tag) => <span>{tag}</span>)}</p>
+        </aside>
+      </div>
+
+      <footer class="piece__foot">
+        <p class="piece__published">
+          Published {longDate.format(article.data.publishedAt)}
+        </p>
+        <a class="pointer__link" href="/studio/round-02b/a/">
+          <span aria-hidden="true">&larr;</span>
+          Back to the index
+        </a>
+      </footer>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <p class="foot__mark">Dawit<span>.dev</span></p>
+    <div class="foot__links">
+      <a href="/rss.xml">RSS</a>
+      <a href="/studio/round-02b/a/colophon/">Colophon</a>
+    </div>
+    <p class="foot__year">&copy; 2026</p>
+  </footer>
+</StudioLayout>

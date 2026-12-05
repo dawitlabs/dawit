@@ -1,0 +1,92 @@
+---
+import { render } from "astro:content";
+
+import FigureB from "../../../../../components/studio/FigureB.astro";
+import StudioLayout from "../../../../../layouts/StudioLayout.astro";
+import { categoryColor } from "../../../../../data/category-accent";
+import { publishedArticles, readingMinutes } from "../../../../../lib/articles";
+
+const articles = await publishedArticles();
+const article = articles.find((a) => a.data.featured) ?? articles[0];
+if (!article) throw new Error("No published article to preview.");
+const { Content, headings } = await render(article);
+
+const longDate = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+const sections = headings.filter((heading) => heading.depth === 2);
+---
+
+<StudioLayout variant="b" title={`${article.data.title} — prototype B`}>
+  <div class="field" aria-hidden="true"></div>
+
+  <header class="dock">
+    <a class="dock__mark" href="/studio/round-02b/b/">
+      <span class="dock__glyph" aria-hidden="true">dd</span>
+      dawit.dev
+    </a>
+    <nav class="dock__nav" aria-label="Main">
+      <a href="/studio/round-02b/b/">Journal</a>
+      <a href="/studio/round-02b/b/colophon/">Colophon</a>
+    </nav>
+    <button class="dock__toggle" type="button" data-theme-toggle aria-pressed="false">
+      <span class="visually-hidden">Switch theme</span>
+      <span class="dock__dot" aria-hidden="true"></span>
+    </button>
+  </header>
+
+  <main id="main">
+    <article class="entryB">
+      <header class="entryB__head">
+        <p class="chip" style={`--chip:${categoryColor(article.data.category)}`}>
+          <span class="chip__dot" aria-hidden="true"></span>
+          {article.data.category}
+        </p>
+        <h1>{article.data.title}</h1>
+        <p class="entryB__lede">{article.data.description}</p>
+        <p class="entryB__meta">
+          <span>{longDate.format(article.data.publishedAt)}</span>
+          <span>{readingMinutes(article)} min read</span>
+        </p>
+      </header>
+
+      <div class="entryB__plate">
+        <FigureB slug={article.id} />
+      </div>
+
+      <div class="entryB__layout">
+        <aside class="toc" aria-label="Sections">
+          <p class="toc__head">Sections</p>
+          <ol>
+            {sections.map((heading) => <li><a href={`#${heading.slug}`}>{heading.text}</a></li>)}
+          </ol>
+        </aside>
+
+        <div class="proseB">
+          <Content />
+        </div>
+      </div>
+
+      <footer class="entryB__foot">
+        <ul class="chips">
+          {article.data.tags.map((tag) => <li><span class="chip chip--quiet">{tag}</span></li>)}
+        </ul>
+        <a class="button" href="/studio/round-02b/b/">
+          <span aria-hidden="true">&larr;</span>
+          Back to the journal
+        </a>
+      </footer>
+    </article>
+  </main>
+
+  <footer class="footer">
+    <p>&copy; 2026 dawit.dev</p>
+    <div class="footer__links">
+      <a href="/rss.xml">RSS</a>
+      <a href="/studio/round-02b/b/colophon/">Colophon</a>
+    </div>
+  </footer>
+</StudioLayout>

@@ -1,0 +1,153 @@
+---
+/**
+ * Prototype B artwork: the same measurements drawn as a telemetry panel.
+ * Faint grid, thin strokes, mono labels, one lit value per figure.
+ */
+import { figureFor } from "../../data/article-figures";
+
+interface Props {
+  slug: string;
+}
+
+const figure = figureFor(Astro.props.slug);
+const gridLines = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+
+/* A label centred on a node at the edge of the panel would hang outside it,
+   so labels near either edge align inward instead. */
+const anchorFor = (x: number): "start" | "middle" | "end" =>
+  x < 130 ? "start" : x > 430 ? "end" : "middle";
+---
+
+{
+  figure && (
+    <figure class="panel">
+      <svg class="panel__art" viewBox="0 0 560 280" role="img" aria-label={figure.caption}>
+        <g class="panel__grid">
+          {gridLines.map((i) => (
+            <line x1={i * 56} y1="0" x2={i * 56} y2="280" />
+          ))}
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <line x1="0" y1={i * 56} x2="560" y2={i * 56} />
+          ))}
+        </g>
+
+        {figure.kind === "version-delta" && (
+          <g>
+            <polyline
+              class="panel__path"
+              points={figure.scale
+                .map((_, i) => `${40 + (i * 480) / (figure.scale.length - 1)},${196 - i * 36}`)
+                .join(" ")}
+            />
+            {figure.tracks.map((track) => {
+              const x = 40 + (track.at * 480) / (figure.scale.length - 1);
+              const y = 196 - track.at * 36;
+              return (
+                <g class={track.preferred ? "panel__node panel__node--lit" : "panel__node"}>
+                  <circle cx={x} cy={y} r="6" />
+                  <line x1={x} y1={y} x2={x} y2={track.preferred ? y - 56 : y - 40} />
+                  <text
+                    x={x}
+                    y={track.preferred ? y - 68 : y - 52}
+                    class="panel__label"
+                    text-anchor={anchorFor(x)}
+                  >
+                    {track.name}
+                  </text>
+                  <text
+                    x={x}
+                    y={track.preferred ? y - 52 : y - 36}
+                    class="panel__sub"
+                    text-anchor={anchorFor(x)}
+                  >
+                    {track.pins}
+                  </text>
+                </g>
+              );
+            })}
+            {figure.scale.map((label, i) => {
+              const x = 40 + (i * 480) / (figure.scale.length - 1);
+              return (
+                <text class="panel__tick" x={x} y="232" text-anchor={anchorFor(x)}>
+                  {label}
+                </text>
+              );
+            })}
+            <text class="panel__axis" x="40" y="262">
+              {figure.axisLabel}
+            </text>
+          </g>
+        )}
+
+        {figure.kind === "support-range" && (
+          <g>
+            {figure.tools.map((tool, row) => {
+              const y = 60 + row * 46;
+              const x1 = 40 + (tool.from - 5) * 190;
+              const x2 = 40 + (tool.to - 5) * 190;
+              return (
+                <g class="panel__capsule">
+                  <text class="panel__label" x="40" y={y - 10} text-anchor="start">
+                    {tool.name}
+                  </text>
+                  <text class="panel__sub" x="520" y={y - 10} text-anchor="end">
+                    {tool.range}
+                  </text>
+                  <rect x={x1} y={y} width={x2 - x1} height="10" rx="5" />
+                </g>
+              );
+            })}
+            {figure.markers.map((marker) => {
+              const x = 40 + (marker.at - 5) * 190;
+              return (
+                <g class={marker.supported ? "panel__mark panel__mark--ok" : "panel__mark panel__mark--off"}>
+                  <line x1={x} y1="34" x2={x} y2="212" />
+                  <circle cx={x} cy="212" r="4" />
+                  <text class="panel__tick" x={x} y="232" text-anchor={anchorFor(x)}>
+                    {marker.label}
+                  </text>
+                </g>
+              );
+            })}
+            <text class="panel__axis" x="40" y="262">
+              {figure.axisLabel}
+            </text>
+          </g>
+        )}
+
+        {figure.kind === "contrast-ratio" && (
+          <g>
+            {figure.samples.map((sample, column) => {
+              const x = 72 + column * 120;
+              const height = (sample.ratio / figure.max) * 150;
+              return (
+                <g class={sample.passes ? "panel__column panel__column--ok" : "panel__column panel__column--off"}>
+                  <rect x={x - 26} y={206 - height} width="52" height={height} rx="4" />
+                  <text class="panel__value" x={x} y={196 - height}>
+                    {sample.ratio.toFixed(2)}
+                  </text>
+                  <text class="panel__tick" x={x} y="226" text-anchor="middle">
+                    {sample.pair.split(" on ")[0]}
+                  </text>
+                  <text class="panel__tick panel__tick--dim" x={x} y="242" text-anchor="middle">
+                    on {sample.pair.split(" on ")[1]}
+                  </text>
+                </g>
+              );
+            })}
+            <g class="panel__threshold">
+              <line x1="24" y1={206 - (figure.threshold / figure.max) * 150} x2="536" y2={206 - (figure.threshold / figure.max) * 150} />
+              <text x="536" y={198 - (figure.threshold / figure.max) * 150}>
+                AA 4.5:1
+              </text>
+            </g>
+            <text class="panel__axis" x="24" y="266">
+              {figure.axisLabel}
+            </text>
+          </g>
+        )}
+      </svg>
+      <figcaption class="panel__caption">{figure.caption}</figcaption>
+    </figure>
+  )
+}

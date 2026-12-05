@@ -1,0 +1,188 @@
+---
+import StudioLayout from "../../../../../layouts/StudioLayout.astro";
+import { articleWeight, measuredAt, metrics } from "../../../../../data/site-metrics";
+import { site } from "../../../../../site";
+
+const total = articleWeight.total;
+const kb = (bytes: number): string => `${(bytes / 1000).toFixed(1)} kB`;
+const share = (bytes: number): number => (bytes / total) * 100;
+
+const W = 520;
+let offset = 0;
+const segments = articleWeight.parts.map((part) => {
+  const width = (part.bytes / total) * W;
+  const x = offset;
+  offset += width;
+  return { label: part.label, bytes: part.bytes, x, width };
+});
+
+const build = [
+  { label: "Generator", value: "Astro, static output, no server at read time" },
+  { label: "Styling", value: "Plain CSS in cascade layers, compiled by Lightning CSS" },
+  { label: "Typefaces", value: "Geist Sans and Geist Mono, self-hosted, subsetted by Unicode range" },
+  { label: "Client code", value: "One island: the theme toggle" },
+  { label: "Verification", value: "axe-core, size-limit, contrast property tests, Playwright" },
+  { label: "Delivery", value: "Prerendered HTML behind a CDN" },
+];
+---
+
+<StudioLayout
+  variant="c"
+  title="Engineering colophon — prototype C"
+  preload={["/studio/fonts/SourceSerif4-Variable.latin.woff2"]}
+>
+  <header class="head">
+    <div class="head__inner">
+      <a class="head__mark" href="/studio/round-02b/c/">dawit.dev</a>
+      <nav class="head__nav" aria-label="Main">
+        <a href="/studio/round-02b/c/">Index</a>
+        <a href="/studio/round-02b/c/colophon/" aria-current="page">Colophon</a>
+        <a href="/rss.xml">RSS</a>
+        <button type="button" data-theme-toggle aria-pressed="false">
+          <span class="visually-hidden">Switch theme</span>
+          <span aria-hidden="true">Theme</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="front">
+      <div class="rail">
+        <p class="rail__label">Measured</p>
+        <p class="rail__note">{measuredAt}</p>
+      </div>
+      <div class="front__body">
+        <h1 class="front__title">Engineering colophon</h1>
+        <p class="front__abstract">
+          A publication about performance has to be able to account for its
+          own. Every figure on this page was produced by a command in this
+          repository, and the command is named in the source column. If a
+          figure is stale the remedy is to re-run the tool, not to round the
+          number.
+        </p>
+      </div>
+    </section>
+
+    <section class="tableRow" aria-labelledby="budget-title">
+      <div class="rail">
+        <p class="rail__label" id="budget-title">Table 1</p>
+        <p class="rail__note">Budgets and measured results.</p>
+      </div>
+      <div class="tableRow__body">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Quantity</th>
+              <th scope="col">Measured</th>
+              <th scope="col">Against</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              metrics.map((metric) => (
+                <tr>
+                  <th scope="row">{metric.label}</th>
+                  <td class="num">{metric.value}</td>
+                  <td>{metric.detail}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="plateRow" aria-labelledby="weight-title">
+      <div class="rail">
+        <p class="rail__label" id="weight-title">Figure 2</p>
+        <p class="rail__note">
+          Transferred bytes for one article page, by resource type.
+        </p>
+      </div>
+      <div class="plateRow__body">
+        <figure class="plateC">
+          <svg
+            class="plateC__art"
+            viewBox="0 0 520 190"
+            role="img"
+            aria-label="Transferred bytes for one article page by resource type"
+          >
+            <text class="plateC__total" x="0" y="16">{kb(total)} transferred</text>
+            {
+              segments.map((segment, i) => (
+                <rect
+                  class={`plateC__seg plateC__seg--${i}`}
+                  x={segment.x}
+                  y="32"
+                  width={Math.max(segment.width - 2, 1)}
+                  height="22"
+                />
+              ))
+            }
+            {
+              segments.map((segment, i) => {
+                const y = 88 + i * 24;
+                return (
+                  <g class={`plateC__seg plateC__seg--${i}`}>
+                    <rect x="0" y={y - 9} width="10" height="10" />
+                    <text class="plateC__segLabel" x="20" y={y}>
+                      {segment.label}
+                    </text>
+                    <text class="plateC__segLabel" x="300" y={y} text-anchor="end">
+                      {kb(segment.bytes)}
+                    </text>
+                    <text class="plateC__segLabel" x="360" y={y} text-anchor="end">
+                      {share(segment.bytes).toFixed(0)}%
+                    </text>
+                  </g>
+                );
+              })
+            }
+          </svg>
+          <figcaption class="plateC__caption">
+            <span class="plateC__figNo">Figure 2</span>
+            Source: {articleWeight.source}
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="tableRow" aria-labelledby="build-title">
+      <div class="rail">
+        <p class="rail__label" id="build-title">Table 2</p>
+        <p class="rail__note">How the publication is produced.</p>
+      </div>
+      <div class="tableRow__body">
+        <table>
+          <tbody>
+            {
+              build.map((row) => (
+                <tr>
+                  <th scope="row">{row.label}</th>
+                  <td colspan="2">{row.value}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="note">
+      <div class="rail">
+        <p class="rail__label">Return</p>
+      </div>
+      <div class="note__body">
+        <a class="link" href="/studio/round-02b/c/">&larr; Back to the index</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="foot__inner">
+      <p>&copy; 2026 {site.name}</p>
+      <p>Set in Source Serif 4 and Geist Mono.</p>
+    </div>
+  </footer>
+</StudioLayout>

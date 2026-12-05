@@ -1,0 +1,119 @@
+---
+/** Review index for round 02B. Not linked from the site; noindex. */
+const directions = [
+  {
+    id: "a",
+    name: "Modern editorial studio",
+    note: "Full-bleed asymmetric grid, display weights to 800, one saturated ink, figures printed on a colour plane.",
+  },
+  {
+    id: "b",
+    name: "Creative engineering journal",
+    note: "Dark-first elevated surfaces, floating dock, bento of entries, each carrying a telemetry plate.",
+  },
+  {
+    id: "c",
+    name: "Computational research publication",
+    note: "Source Serif 4 on paper, wide margin rail, Distill-style entries with a numbered figure each.",
+  },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Round 02B — three visual directions</title>
+    <style is:inline>
+      body {
+        margin: 0;
+        padding: 3rem 1.5rem;
+        background: #fafafa;
+        color: #171717;
+        font: 16px/1.6 system-ui, sans-serif;
+      }
+      main {
+        max-width: 48rem;
+        margin: 0 auto;
+      }
+      h1 {
+        font-size: 1.5rem;
+        margin: 0 0 0.5rem;
+      }
+      p.lede {
+        margin: 0 0 2.5rem;
+        color: #525252;
+      }
+      section {
+        padding: 1.5rem 0;
+        border-top: 1px solid #e5e5e5;
+      }
+      h2 {
+        font-size: 1.125rem;
+        margin: 0 0 0.35rem;
+      }
+      .note {
+        margin: 0 0 1rem;
+        color: #525252;
+        font-size: 0.9375rem;
+      }
+      .links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        font-size: 0.875rem;
+      }
+      a {
+        color: #171717;
+      }
+      code {
+        color: #737373;
+        font-size: 0.8125rem;
+      }
+      @media (prefers-color-scheme: dark) {
+        body {
+          background: #101010;
+          color: #fafafa;
+        }
+        p.lede,
+        .note {
+          color: #a3a3a3;
+        }
+        section {
+          border-color: #303030;
+        }
+        a {
+          color: #fafafa;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Round 02B — three visual directions</h1>
+      <p class="lede">
+        Three separate proposals for the same real content. Nothing here is
+        wired to a public route, and no production page has changed.
+      </p>
+
+      {
+        directions.map((direction) => (
+          <section>
+            <h2>
+              {direction.id.toUpperCase()}. {direction.name}
+            </h2>
+            <p class="note">{direction.note}</p>
+            <p class="links">
+              <a href={`/studio/round-02b/${direction.id}/`}>Home</a>
+              <a href={`/studio/round-02b/${direction.id}/article/`}>Article</a>
+              <a href={`/studio/round-02b/${direction.id}/colophon/`}>Colophon</a>
+              <code>/studio/round-02b/{direction.id}/</code>
+            </p>
+          </section>
+        ))
+      }
+    </main>
+  </body>
+</html>

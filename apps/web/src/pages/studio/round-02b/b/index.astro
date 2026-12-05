@@ -1,0 +1,185 @@
+---
+import FigureB from "../../../../components/studio/FigureB.astro";
+import StudioLayout from "../../../../layouts/StudioLayout.astro";
+import { categoryColor } from "../../../../data/category-accent";
+import { articleHref, publishedArticles, readingMinutes } from "../../../../lib/articles";
+import { site } from "../../../../site";
+
+const articles = await publishedArticles();
+const lead = articles.find((a) => a.data.featured) ?? articles[0];
+const rest = articles.filter((a) => a !== lead);
+
+const shortDate = new Intl.DateTimeFormat("en-GB", {
+  day: "2-digit",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+const latest = articles[0];
+const topics = [...new Set(articles.map((a) => a.data.category))];
+const tags = [...new Set(articles.flatMap((a) => a.data.tags))];
+---
+
+<StudioLayout variant="b" title="dawit.dev — prototype B">
+  <div class="field" aria-hidden="true"></div>
+
+  <header class="dock">
+    <a class="dock__mark" href="/studio/round-02b/b/">
+      <span class="dock__glyph" aria-hidden="true">dd</span>
+      dawit.dev
+    </a>
+    <nav class="dock__nav" aria-label="Main">
+      <a href="/studio/round-02b/b/">Journal</a>
+      <a href="/studio/round-02b/b/colophon/">Colophon</a>
+    </nav>
+    <button class="dock__toggle" type="button" data-theme-toggle aria-pressed="false">
+      <span class="visually-hidden">Switch theme</span>
+      <span class="dock__dot" aria-hidden="true"></span>
+    </button>
+  </header>
+
+  <main id="main">
+    <section class="opening">
+      <div class="opening__text">
+        <p class="kicker">Engineering journal</p>
+        <h1 class="opening__title">{site.intro[0]}</h1>
+        <p class="opening__sub">{site.intro[1]}</p>
+      </div>
+
+      <aside class="readout" aria-label="Journal status">
+        <p class="readout__head">Status</p>
+        <dl class="readout__list">
+          <div>
+            <dt>Entries</dt>
+            <dd>{String(articles.length).padStart(2, "0")}</dd>
+          </div>
+          <div>
+            <dt>Latest</dt>
+            <dd>{latest ? shortDate.format(latest.data.publishedAt) : "—"}</dd>
+          </div>
+          <div>
+            <dt>Subjects</dt>
+            <dd>{topics.length}</dd>
+          </div>
+        </dl>
+        <p class="readout__foot">
+          Written in the open. Each entry carries the measurement it argues
+          from.
+        </p>
+      </aside>
+    </section>
+
+    {
+      lead && (
+        <section class="lead" aria-labelledby="lead-title">
+          <article class="card card--lead">
+            <div class="card__plate">
+              <FigureB slug={lead.id} />
+            </div>
+            <div class="card__body">
+              <p class="chip" style={`--chip:${categoryColor(lead.data.category)}`}>
+                <span class="chip__dot" aria-hidden="true" />
+                {lead.data.category}
+              </p>
+              <h2 class="card__title" id="lead-title">
+                <a href="/studio/round-02b/b/article/">{lead.data.title}</a>
+              </h2>
+              <p class="card__lede">{lead.data.description}</p>
+              <p class="card__meta">
+                <span>{shortDate.format(lead.data.publishedAt)}</span>
+                <span>{readingMinutes(lead)} min</span>
+                <a class="card__cta" href={articleHref(lead)}>
+                  Read
+                  <span aria-hidden="true">&rarr;</span>
+                </a>
+              </p>
+            </div>
+          </article>
+        </section>
+      )
+    }
+
+    <section class="grid-section" aria-labelledby="more-title">
+      <div class="grid-section__head">
+        <h2 id="more-title">More from the journal</h2>
+        <p>{articles.length} entries</p>
+      </div>
+
+      <div class="bento">
+        {
+          rest.map((article) => (
+            <article class="card">
+              <div class="card__plate card__plate--small">
+                <FigureB slug={article.id} />
+              </div>
+              <div class="card__body">
+                <p class="chip" style={`--chip:${categoryColor(article.data.category)}`}>
+                  <span class="chip__dot" aria-hidden="true" />
+                  {article.data.category}
+                </p>
+                <h3 class="card__title card__title--small">
+                  <a href="/studio/round-02b/b/article/">{article.data.title}</a>
+                </h3>
+                <p class="card__lede">{article.data.description}</p>
+                <p class="card__meta">
+                  <span>{shortDate.format(article.data.publishedAt)}</span>
+                  <span>{readingMinutes(article)} min</span>
+                </p>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="grid-section" aria-labelledby="topics-title">
+      <div class="grid-section__head">
+        <h2 id="topics-title">Subjects and tags</h2>
+        <p>{tags.length} tags</p>
+      </div>
+      <ul class="chips">
+        {
+          topics.map((topic) => (
+            <li>
+              <span class="chip chip--solid" style={`--chip:${categoryColor(topic)}`}>
+                <span class="chip__dot" aria-hidden="true" />
+                {topic}
+              </span>
+            </li>
+          ))
+        }
+        {
+          tags.map((tag) => (
+            <li>
+              <span class="chip chip--quiet">{tag}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="callout">
+      <div>
+        <p class="kicker">Colophon</p>
+        <p class="callout__text">
+          The performance numbers this site quotes about itself live on one
+          page, next to the command that produced each of them.
+        </p>
+      </div>
+      <a class="button" href="/studio/round-02b/b/colophon/">
+        Engineering colophon
+        <span aria-hidden="true">&rarr;</span>
+      </a>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>&copy; 2026 dawit.dev</p>
+    <div class="footer__links">
+      <a href="/rss.xml">RSS</a>
+      <a href={site.author.github} rel="me noopener">GitHub</a>
+      <a href="/studio/round-02b/b/colophon/">Colophon</a>
+    </div>
+  </footer>
+</StudioLayout>

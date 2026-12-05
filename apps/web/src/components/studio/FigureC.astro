@@ -1,0 +1,153 @@
+---
+/**
+ * Prototype C artwork: the same measurements as a journal plate. Hairline
+ * rules, open and filled markers, numbered caption, no fills larger than a
+ * marker. Drawn to be read next to the text, not to decorate it.
+ */
+import { figureFor } from "../../data/article-figures";
+
+interface Props {
+  slug: string;
+  number: number;
+}
+
+const { slug, number } = Astro.props;
+const figure = figureFor(slug);
+
+/* Tick labels at either end of the rule would overhang the plate. */
+const tickAnchor = (x: number): "start" | "middle" | "end" =>
+  x < 60 ? "start" : x > 460 ? "end" : "middle";
+---
+
+{
+  figure && (
+    <figure class="plateC">
+      <svg class="plateC__art" viewBox="0 0 520 220" role="img" aria-label={figure.caption}>
+        {figure.kind === "version-delta" && (
+          <g>
+            <line class="plateC__rule" x1="28" y1="150" x2="492" y2="150" />
+            {figure.scale.map((label, i) => {
+              const x = 28 + (i * 464) / (figure.scale.length - 1);
+              return (
+                <g>
+                  <line class="plateC__tick" x1={x} y1="150" x2={x} y2="158" />
+                  <text class="plateC__tickLabel" x={x} y="172" text-anchor={tickAnchor(x)}>
+                    {label}
+                  </text>
+                </g>
+              );
+            })}
+            {figure.tracks.map((track, row) => {
+              const x = 28 + (track.at * 464) / (figure.scale.length - 1);
+              const y = 52 + row * 44;
+              return (
+                <g class={track.preferred ? "plateC__series plateC__series--solid" : "plateC__series"}>
+                  <line class="plateC__stem" x1={x} y1={y} x2={x} y2="150" />
+                  <circle cx={x} cy={y} r="5" />
+                  <text class="plateC__seriesLabel" x={track.preferred ? x - 14 : x + 14} y={y + 4} text-anchor={track.preferred ? "end" : "start"}>
+                    {track.name}
+                  </text>
+                </g>
+              );
+            })}
+            <text class="plateC__axisLabel" x="28" y="200">
+              {figure.axisLabel}
+            </text>
+          </g>
+        )}
+
+        {figure.kind === "support-range" && (
+          <g>
+            <line class="plateC__rule" x1="28" y1="150" x2="492" y2="150" />
+            {figure.majors.map((major) => {
+              const x = 28 + (major - 5) * 180;
+              return (
+                <g>
+                  <line class="plateC__tick" x1={x} y1="150" x2={x} y2="158" />
+                  <text class="plateC__tickLabel" x={x} y="172" text-anchor={tickAnchor(x)}>
+                    {major}.x
+                  </text>
+                </g>
+              );
+            })}
+            {figure.tools.map((tool, row) => {
+              const y = 48 + row * 34;
+              const x1 = 28 + (tool.from - 5) * 180;
+              const x2 = 28 + (tool.to - 5) * 180;
+              return (
+                <g class="plateC__interval">
+                  <text class="plateC__seriesLabel" x={x1} y={y - 10}>
+                    {tool.name} {tool.version}
+                  </text>
+                  <line x1={x1} y1={y} x2={x2} y2={y} />
+                  <line class="plateC__cap" x1={x1} y1={y - 5} x2={x1} y2={y + 5} />
+                  <line class="plateC__cap" x1={x2} y1={y - 5} x2={x2} y2={y + 5} />
+                </g>
+              );
+            })}
+            {figure.markers.map((marker) => {
+              const x = 28 + (marker.at - 5) * 180;
+              return (
+                <g class={marker.supported ? "plateC__marker plateC__marker--in" : "plateC__marker plateC__marker--out"}>
+                  <line x1={x} y1="26" x2={x} y2="150" />
+                  <text class="plateC__markerLabel" x={x} y="18" text-anchor={x > 400 ? "end" : "middle"}>
+                    {marker.label}
+                  </text>
+                </g>
+              );
+            })}
+            <text class="plateC__axisLabel" x="28" y="200">
+              {figure.axisLabel}
+            </text>
+          </g>
+        )}
+
+        {figure.kind === "contrast-ratio" && (
+          <g>
+            <line class="plateC__rule" x1="190" y1="168" x2="500" y2="168" />
+            {[0, 1, 2, 3, 4, 5, 6, 7].map((value) => {
+              const x = 190 + (value / figure.max) * 310;
+              return (
+                <g>
+                  <line class="plateC__tick" x1={x} y1="168" x2={x} y2="175" />
+                  <text class="plateC__tickLabel" x={x} y="189">
+                    {value}
+                  </text>
+                </g>
+              );
+            })}
+            {figure.samples.map((sample, row) => {
+              const y = 28 + row * 32;
+              const x = 190 + (sample.ratio / figure.max) * 310;
+              return (
+                <g class={sample.passes ? "plateC__point plateC__point--pass" : "plateC__point plateC__point--fail"}>
+                  <text class="plateC__rowLabel" x="182" y={y + 4}>
+                    {sample.pair}
+                  </text>
+                  <line class="plateC__lead" x1="190" y1={y} x2={x} y2={y} />
+                  <circle cx={x} cy={y} r="5" />
+                  <text class="plateC__pointValue" x={x + 12} y={y + 4}>
+                    {sample.ratio.toFixed(2)}
+                  </text>
+                </g>
+              );
+            })}
+            <g class="plateC__threshold">
+              <line x1={190 + (figure.threshold / figure.max) * 310} y1="14" x2={190 + (figure.threshold / figure.max) * 310} y2="168" />
+              <text x={190 + (figure.threshold / figure.max) * 310 + 6} y="12">
+                AA 4.5:1
+              </text>
+            </g>
+            <text class="plateC__axisLabel" x="190" y="210">
+              {figure.axisLabel}
+            </text>
+          </g>
+        )}
+      </svg>
+      <figcaption class="plateC__caption">
+        <span class="plateC__figNo">Figure {number}</span>
+        {figure.caption}
+      </figcaption>
+    </figure>
+  )
+}

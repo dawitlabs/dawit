@@ -1,0 +1,154 @@
+---
+import FigureA from "../../../../components/studio/FigureA.astro";
+import StudioLayout from "../../../../layouts/StudioLayout.astro";
+import { articleHref, publishedArticles, readingMinutes } from "../../../../lib/articles";
+import { site } from "../../../../site";
+
+const articles = await publishedArticles();
+const lead = articles.find((a) => a.data.featured) ?? articles[0];
+
+const oldestFirst = articles.toSorted(
+  (a, b) => a.data.publishedAt.getTime() - b.data.publishedAt.getTime(),
+);
+const ordinalOf = new Map(oldestFirst.map((article, i) => [article.id, i + 1]));
+const pad = (n: number): string => String(n).padStart(3, "0");
+
+const shortDate = new Intl.DateTimeFormat("en-GB", {
+  day: "2-digit",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+const subjects = [...new Set(articles.map((a) => a.data.category))].map((category) => ({
+  category,
+  count: articles.filter((a) => a.data.category === category).length,
+}));
+---
+
+<StudioLayout variant="a" title="dawit.dev — prototype A">
+  <header class="masthead">
+    <a class="masthead__mark" href="/studio/round-02b/a/">
+      Dawit<span>.dev</span>
+    </a>
+    <nav class="masthead__nav" aria-label="Main">
+      <a href="/studio/round-02b/a/">Index</a>
+      <a href="/studio/round-02b/a/colophon/">Colophon</a>
+      <button type="button" data-theme-toggle aria-pressed="false">
+        <span class="visually-hidden">Switch theme</span>
+        <span aria-hidden="true" class="masthead__swatch"></span>
+      </button>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="statement">
+      <h1 class="statement__line">
+        <span>Engineering notes</span>
+        <span>on systems, performance</span>
+        <span>and architecture.</span>
+      </h1>
+      <div class="statement__aside">
+        <p>{site.intro[0]}</p>
+        <p>{site.intro[1]}</p>
+        <p class="statement__count">
+          {pad(1)}&ndash;{pad(articles.length)} &middot; {articles.length} pieces in the index
+        </p>
+      </div>
+    </section>
+
+    {
+      lead && (
+        <section class="feature" aria-labelledby="feature-title">
+          <div class="feature__text">
+            <p class="eyebrow">
+              <span>{pad(ordinalOf.get(lead.id) ?? 0)}</span>
+              <span>{lead.data.category}</span>
+              <span>{shortDate.format(lead.data.publishedAt)}</span>
+            </p>
+            <h2 class="feature__title" id="feature-title">
+              <a href={articleHref(lead)}>{lead.data.title}</a>
+            </h2>
+            <p class="feature__lede">{lead.data.description}</p>
+            <p class="feature__read">
+              <a href="/studio/round-02b/a/article/">
+                Read the piece
+                <span aria-hidden="true">&rarr;</span>
+              </a>
+              <span class="feature__time">{readingMinutes(lead)} min</span>
+            </p>
+          </div>
+          <div class="feature__plate">
+            <FigureA slug={lead.id} />
+          </div>
+        </section>
+      )
+    }
+
+    <section class="index" aria-labelledby="index-title">
+      <h2 class="section-head" id="index-title">
+        <span>The index</span>
+        <span class="section-head__rule" aria-hidden="true"></span>
+      </h2>
+
+      <ol class="index__list">
+        {
+          articles.map((article) => (
+            <li class="entry">
+              <span class="entry__no">{pad(ordinalOf.get(article.id) ?? 0)}</span>
+              <div class="entry__body">
+                <h3 class="entry__title">
+                  <a href="/studio/round-02b/a/article/">{article.data.title}</a>
+                </h3>
+                <p class="entry__lede">{article.data.description}</p>
+              </div>
+              <p class="entry__meta">
+                <span>{article.data.category}</span>
+                <span>{shortDate.format(article.data.publishedAt)}</span>
+                <span>{readingMinutes(article)} min</span>
+              </p>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <section class="subjects" aria-labelledby="subjects-title">
+      <h2 class="section-head" id="subjects-title">
+        <span>Subjects</span>
+        <span class="section-head__rule" aria-hidden="true"></span>
+      </h2>
+      <ul class="subjects__list">
+        {
+          subjects.map((subject) => (
+            <li>
+              <span class="subjects__name">{subject.category}</span>
+              <span class="subjects__count">{pad(subject.count)}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="pointer">
+      <p class="pointer__text">
+        Every performance claim this site makes is measured by a command in its
+        own repository, and the numbers live on one page.
+      </p>
+      <a class="pointer__link" href="/studio/round-02b/a/colophon/">
+        Engineering colophon
+        <span aria-hidden="true">&rarr;</span>
+      </a>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p class="foot__mark">Dawit<span>.dev</span></p>
+    <div class="foot__links">
+      <a href="/rss.xml">RSS</a>
+      <a href={site.author.github} rel="me noopener">GitHub</a>
+      <a href="/studio/round-02b/a/colophon/">Colophon</a>
+    </div>
+    <p class="foot__year">&copy; 2026</p>
+  </footer>
+</StudioLayout>

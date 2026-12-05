@@ -1,0 +1,100 @@
+---
+import { render } from "astro:content";
+
+import FigureC from "../../../../../components/studio/FigureC.astro";
+import StudioLayout from "../../../../../layouts/StudioLayout.astro";
+import { publishedArticles, readingMinutes } from "../../../../../lib/articles";
+import { site } from "../../../../../site";
+
+const articles = await publishedArticles();
+const article = articles.find((a) => a.data.featured) ?? articles[0];
+if (!article) throw new Error("No published article to preview.");
+const { Content, headings } = await render(article);
+
+const longDate = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+const sections = headings.filter((heading) => heading.depth === 2);
+---
+
+<StudioLayout
+  variant="c"
+  title={`${article.data.title} — prototype C`}
+  preload={["/studio/fonts/SourceSerif4-Variable.latin.woff2"]}
+>
+  <header class="head">
+    <div class="head__inner">
+      <a class="head__mark" href="/studio/round-02b/c/">dawit.dev</a>
+      <nav class="head__nav" aria-label="Main">
+        <a href="/studio/round-02b/c/">Index</a>
+        <a href="/studio/round-02b/c/colophon/">Colophon</a>
+        <a href="/rss.xml">RSS</a>
+        <button type="button" data-theme-toggle aria-pressed="false">
+          <span class="visually-hidden">Switch theme</span>
+          <span aria-hidden="true">Theme</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <article>
+      <section class="front">
+        <div class="rail">
+          <p class="paper__no">No. 001</p>
+          <p class="paper__date">{longDate.format(article.data.publishedAt)}</p>
+          <p class="badge">{article.data.category}</p>
+          <p class="paper__len">{readingMinutes(article)} min</p>
+        </div>
+        <div class="front__body">
+          <h1 class="front__title">{article.data.title}</h1>
+          <p class="front__byline">
+            <span>{site.author.name}</span>
+          </p>
+          <p class="front__abstract">{article.data.description}</p>
+        </div>
+      </section>
+
+      <section class="plateRow">
+        <div class="rail">
+          <p class="rail__label">Figure 1</p>
+        </div>
+        <div class="plateRow__body">
+          <FigureC slug={article.id} number={1} />
+        </div>
+      </section>
+
+      <section class="reading">
+        <div class="rail rail--sticky">
+          <p class="rail__label">Contents</p>
+          <ol class="contents">
+            {sections.map((heading) => <li><a href={`#${heading.slug}`}>{heading.text}</a></li>)}
+          </ol>
+        </div>
+        <div class="proseC">
+          <Content />
+        </div>
+      </section>
+
+      <section class="note">
+        <div class="rail">
+          <p class="rail__label">Keywords</p>
+        </div>
+        <div class="note__body">
+          <p class="paper__tags">{article.data.tags.map((tag) => <span>{tag}</span>)}</p>
+          <a class="link" href="/studio/round-02b/c/">&larr; Back to the index</a>
+        </div>
+      </section>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="foot__inner">
+      <p>&copy; 2026 {site.name}</p>
+      <p>Set in Source Serif 4 and Geist Mono.</p>
+    </div>
+  </footer>
+</StudioLayout>

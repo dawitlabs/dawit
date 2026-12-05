@@ -1,0 +1,856 @@
+/* Prototype C — computational research publication. Round 02B, not public. */
+
+:root {
+  --paper: #fffefc;
+  --ink: #18191a;
+  --ink-2: #4e5153;
+  --ink-3: #6a6e70;
+  --rule: #ddd9d2;
+  --rule-soft: #ebe7e1;
+  --key: #0e6a5f;
+  --key-soft: #e4f1ee;
+  --fail: #9a3b2c;
+  --serif: "Source Serif 4", Georgia, serif;
+  --mono: "Geist Mono", ui-monospace, monospace;
+  --sans: "Geist Studio", system-ui, sans-serif;
+  --rail: 9rem;
+  --gap: clamp(1.25rem, 3.5vw, 3rem);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0f1112;
+    --ink: #eae8e4;
+    --ink-2: #a8aaa9;
+    --ink-3: #8b8e8d;
+    --rule: #2b2e2f;
+    --rule-soft: #212425;
+    --key: #5ac8b6;
+    --key-soft: #112523;
+    --fail: #e8907f;
+  }
+}
+
+:root[data-theme="dark"] {
+  --paper: #0f1112;
+  --ink: #eae8e4;
+  --ink-2: #a8aaa9;
+  --ink-3: #8b8e8d;
+  --rule: #2b2e2f;
+  --rule-soft: #212425;
+  --key: #5ac8b6;
+  --key-soft: #112523;
+  --fail: #e8907f;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-variant-numeric: tabular-nums;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  font-size: 1.1875rem;
+  line-height: 1.62;
+  -webkit-font-smoothing: antialiased;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--key);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* --- Head and foot ----------------------------------------------------- */
+
+.head {
+  border-bottom: 3px double var(--rule);
+}
+
+.head__inner,
+.foot__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  max-width: 78rem;
+  margin-inline: auto;
+  padding: 1rem clamp(1.25rem, 4vw, 3rem);
+}
+
+.head__mark {
+  font-family: var(--serif);
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.head__nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.9rem, 2.5vw, 1.75rem);
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--ink-2);
+}
+
+.head__nav a {
+  text-decoration: none;
+}
+
+.head__nav a:hover,
+.head__nav a[aria-current="page"] {
+  color: var(--key);
+}
+
+.head__nav button {
+  min-height: 44px;
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--ink-2);
+}
+
+.head__nav button:hover {
+  color: var(--key);
+}
+
+.foot {
+  margin-top: 3rem;
+  border-top: 3px double var(--rule);
+}
+
+.foot__inner {
+  padding-block: 1.75rem 2.5rem;
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-3);
+}
+
+/* --- Row grid ---------------------------------------------------------- */
+
+.front,
+.issue,
+.subjects,
+.note,
+.tableRow,
+.plateRow,
+.reading {
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, 1fr);
+  gap: var(--gap);
+  max-width: 78rem;
+  margin-inline: auto;
+  padding: clamp(2rem, 4vw, 3rem) clamp(1.25rem, 4vw, 3rem);
+}
+
+.front {
+  padding-top: clamp(3rem, 6vw, 5rem);
+}
+
+.rail__label,
+.paper__no,
+.rail__note,
+.paper__date,
+.paper__len {
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  line-height: 1.5;
+  letter-spacing: 0.1em;
+  color: var(--ink-3);
+}
+
+.rail__label,
+.paper__no {
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--ink);
+}
+
+.rail__note {
+  margin-top: 0.6rem;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.rail--sticky {
+  position: sticky;
+  top: 2rem;
+  align-self: start;
+}
+
+.badge {
+  display: inline-block;
+  margin-top: 0.75rem;
+  padding: 0.2rem 0.45rem;
+  border: 1px solid var(--key);
+  color: var(--key);
+  font-family: var(--mono);
+  font-size: 0.625rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* --- Front matter ------------------------------------------------------ */
+
+.front__title {
+  max-width: 24ch;
+  font-size: clamp(1.85rem, 3.4vw, 2.6rem);
+  font-weight: 600;
+  line-height: 1.16;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+
+.front__abstract {
+  max-width: 62ch;
+  margin-top: 1.25rem;
+  color: var(--ink-2);
+  font-size: 1.1875rem;
+}
+
+.front__byline {
+  margin-top: 1.25rem;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  color: var(--ink-3);
+}
+
+.front__byline a {
+  color: var(--key);
+}
+
+.front__sep {
+  padding: 0 0.5rem;
+}
+
+.issue {
+  padding-block: 0 1rem;
+}
+
+.issue__note {
+  max-width: 60ch;
+  color: var(--ink-3);
+  font-size: 1rem;
+}
+
+/* --- Entries ----------------------------------------------------------- */
+
+.entries {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.paper {
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, 1fr) 24rem;
+  gap: var(--gap);
+  max-width: 78rem;
+  margin-inline: auto;
+  padding: clamp(1.75rem, 3.5vw, 2.75rem) clamp(1.25rem, 4vw, 3rem);
+  border-top: 1px solid var(--rule);
+}
+
+.entries .paper:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+
+.paper__date,
+.paper__len {
+  margin-top: 0.4rem;
+  text-transform: none;
+  letter-spacing: 0.04em;
+}
+
+.paper__len {
+  margin-top: 0.75rem;
+}
+
+.paper__title {
+  font-size: clamp(1.3rem, 2.1vw, 1.8rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.paper__title a {
+  text-decoration: none;
+}
+
+.paper__title a:hover {
+  color: var(--key);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.paper__byline {
+  margin-top: 0.5rem;
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-3);
+}
+
+.paper__abstract {
+  max-width: 58ch;
+  margin-top: 0.85rem;
+  color: var(--ink-2);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.paper__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  color: var(--ink-3);
+}
+
+.paper__plate {
+  align-self: start;
+}
+
+/* The plates are drawn at roughly their rendered size; letting one stretch
+   across a full column scales the labels past the body text. */
+.plateRow__body .plateC {
+  max-width: 34rem;
+}
+
+/* --- Plate (figure) ---------------------------------------------------- */
+
+.plateC {
+  width: 100%;
+  color: var(--ink-2);
+}
+
+.plateC__rule {
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+
+.plateC__tick {
+  stroke: var(--ink-3);
+  stroke-width: 1;
+}
+
+.plateC__stem,
+.plateC__lead {
+  stroke: var(--ink-3);
+  stroke-width: 0.75;
+  stroke-dasharray: 2 3;
+}
+
+.plateC__series circle {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.plateC__series--solid circle {
+  fill: var(--key);
+  stroke: var(--key);
+}
+
+.plateC__tickLabel,
+.plateC__seriesLabel,
+.plateC__markerLabel,
+.plateC__rowLabel,
+.plateC__pointValue,
+.plateC__axisLabel,
+.plateC__segLabel,
+.plateC__total {
+  font-family: var(--mono);
+  font-size: 14px;
+  fill: var(--ink-2);
+}
+
+.plateC__tickLabel {
+  fill: var(--ink-3);
+}
+
+.plateC__rowLabel {
+  text-anchor: end;
+}
+
+.plateC__axisLabel {
+  fill: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.plateC__total {
+  font-size: 16px;
+  fill: var(--ink);
+}
+
+.plateC__interval line {
+  stroke: var(--key);
+  stroke-width: 2;
+}
+
+.plateC__interval .plateC__cap {
+  stroke-width: 2;
+}
+
+.plateC__marker line {
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.plateC__marker--in line {
+  stroke: var(--key);
+}
+
+.plateC__marker--out line {
+  stroke: var(--fail);
+}
+
+.plateC__marker--out .plateC__markerLabel {
+  fill: var(--fail);
+}
+
+.plateC__markerLabel {
+  text-anchor: middle;
+}
+
+.plateC__point circle {
+  stroke-width: 1.5;
+}
+
+.plateC__point--pass circle {
+  fill: var(--key);
+  stroke: var(--key);
+}
+
+.plateC__point--fail circle {
+  fill: var(--paper);
+  stroke: var(--fail);
+}
+
+.plateC__point--fail .plateC__pointValue {
+  fill: var(--fail);
+}
+
+.plateC__threshold line {
+  stroke: var(--ink);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+}
+
+.plateC__threshold text {
+  font-family: var(--mono);
+  font-size: 13px;
+  fill: var(--ink);
+}
+
+.plateC__seg rect {
+  fill: var(--key);
+}
+
+.plateC__seg--1 rect {
+  opacity: 0.72;
+}
+
+.plateC__seg--2 rect {
+  opacity: 0.5;
+}
+
+.plateC__seg--3 rect {
+  opacity: 0.3;
+}
+
+.plateC__caption {
+  margin-top: 0.85rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--rule-soft);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.plateC__figNo {
+  display: block;
+  font-family: var(--mono);
+  font-size: 0.625rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--ink);
+}
+
+/* --- Tables ------------------------------------------------------------ */
+
+.subjects__body table,
+.tableRow__body table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.subjects__body th,
+.subjects__body td,
+.tableRow__body th,
+.tableRow__body td {
+  padding: 0.7rem 1rem 0.7rem 0;
+  text-align: left;
+  vertical-align: baseline;
+  border-bottom: 1px solid var(--rule-soft);
+  font-size: 1rem;
+}
+
+.subjects__body thead th,
+.tableRow__body thead th {
+  font-family: var(--mono);
+  font-size: 0.625rem;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--ink-3);
+  border-bottom: 1px solid var(--ink);
+}
+
+.subjects__body tbody th,
+.tableRow__body tbody th {
+  font-weight: 600;
+}
+
+.subjects__keywords,
+.tableRow__body td:last-child {
+  color: var(--ink-3);
+  font-size: 0.9375rem;
+}
+
+.num {
+  font-family: var(--mono);
+  font-size: 0.9375rem;
+  color: var(--key);
+}
+
+/* --- Note -------------------------------------------------------------- */
+
+.note__body p {
+  max-width: 58ch;
+  color: var(--ink-2);
+  font-size: 1.0625rem;
+}
+
+.link {
+  display: inline-block;
+  margin-top: 1rem;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  color: var(--key);
+  text-underline-offset: 0.2em;
+}
+
+/* --- Reading ----------------------------------------------------------- */
+
+.contents {
+  margin: 0.9rem 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: section;
+}
+
+.contents li {
+  counter-increment: section;
+  margin-bottom: 0.6rem;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+.contents li::before {
+  content: counter(section) ". ";
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--ink-3);
+}
+
+.contents a {
+  color: var(--ink-2);
+  text-decoration: none;
+}
+
+.contents a:hover {
+  color: var(--key);
+}
+
+.proseC {
+  max-width: 64ch;
+  counter-reset: head;
+}
+
+.proseC > * + * {
+  margin-top: 1.3rem;
+}
+
+.proseC h2 {
+  counter-increment: head;
+  margin-top: 2.75rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.proseC h2::before {
+  content: counter(head) ". ";
+  font-family: var(--mono);
+  font-size: 1rem;
+  color: var(--key);
+}
+
+.proseC h3 {
+  margin-top: 2rem;
+  font-size: 1.1875rem;
+  font-weight: 600;
+}
+
+.proseC a {
+  color: var(--key);
+  text-underline-offset: 0.18em;
+}
+
+.proseC blockquote {
+  margin: 2rem 0;
+  padding: 0 0 0 1.5rem;
+  border-left: 2px solid var(--key);
+  font-size: 1.25rem;
+  font-style: italic;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.proseC ul,
+.proseC ol {
+  padding-left: 1.3rem;
+}
+
+.proseC li + li {
+  margin-top: 0.4rem;
+}
+
+.proseC code {
+  font-family: var(--mono);
+  font-size: 0.8125em;
+}
+
+.proseC :not(pre) > code {
+  padding: 0.1em 0.3em;
+  background: var(--key-soft);
+  border-radius: 3px;
+}
+
+.proseC pre {
+  padding: 1.1rem 1.25rem;
+  overflow-x: auto;
+  border: 1px solid var(--rule);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+
+.proseC table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+.proseC th,
+.proseC td {
+  padding: 0.55rem 0.75rem 0.55rem 0;
+  text-align: left;
+  border-bottom: 1px solid var(--rule-soft);
+}
+
+.proseC th {
+  font-family: var(--mono);
+  font-size: 0.625rem;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--ink-3);
+  border-bottom-color: var(--ink);
+}
+
+.proseC .footnotes {
+  margin-top: 2.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--rule);
+  font-size: 1rem;
+  color: var(--ink-2);
+}
+
+.astro-code,
+.astro-code span {
+  color: var(--shiki-light);
+  font-style: var(--shiki-light-font-style);
+  font-weight: var(--shiki-light-font-weight);
+}
+
+.astro-code {
+  background-color: var(--shiki-light-bg);
+}
+
+:root[data-theme="dark"] .astro-code,
+:root[data-theme="dark"] .astro-code span {
+  color: var(--shiki-dark);
+  font-style: var(--shiki-dark-font-style);
+  font-weight: var(--shiki-dark-font-weight);
+}
+
+:root[data-theme="dark"] .astro-code {
+  background-color: var(--shiki-dark-bg);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .astro-code,
+  :root:not([data-theme="light"]) .astro-code span {
+    color: var(--shiki-dark);
+    font-style: var(--shiki-dark-font-style);
+    font-weight: var(--shiki-dark-font-weight);
+  }
+
+  :root:not([data-theme="light"]) .astro-code {
+    background-color: var(--shiki-dark-bg);
+  }
+}
+
+/* --- Narrow ------------------------------------------------------------ */
+
+@media (max-width: 68rem) {
+  .paper {
+    grid-template-columns: var(--rail) minmax(0, 1fr);
+  }
+
+  .paper__plate {
+    grid-column: 2;
+    margin-top: 1.5rem;
+    max-width: 30rem;
+  }
+}
+
+@media (max-width: 48rem) {
+  :root {
+    --rail: 100%;
+  }
+
+  .front,
+  .issue,
+  .subjects,
+  .note,
+  .tableRow,
+  .plateRow,
+  .reading,
+  .paper {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+
+  .rail--sticky {
+    position: static;
+  }
+
+  .rail {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.75rem 1.25rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--rule-soft);
+  }
+
+  .rail > * {
+    margin-top: 0;
+  }
+
+  .badge {
+    margin-top: 0;
+  }
+
+  .paper__plate {
+    grid-column: 1;
+  }
+
+  .contents {
+    width: 100%;
+  }
+
+  body {
+    font-size: 1.0625rem;
+  }
+
+  .proseC pre {
+    font-size: 0.75rem;
+  }
+
+  .plateC__tickLabel,
+  .plateC__seriesLabel,
+  .plateC__markerLabel,
+  .plateC__rowLabel,
+  .plateC__pointValue,
+  .plateC__axisLabel,
+  .plateC__segLabel,
+  .plateC__threshold text {
+    font-size: 18px;
+  }
+
+  .plateC__total {
+    font-size: 20px;
+  }
+
+  /* The pair labels are the longest string on any plate and sit in a fixed
+     gutter, so they stay smaller than the rest. */
+  .plateC__rowLabel {
+    font-size: 15px;
+  }
+}

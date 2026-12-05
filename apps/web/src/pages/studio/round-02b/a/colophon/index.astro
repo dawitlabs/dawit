@@ -1,0 +1,118 @@
+---
+import StudioLayout from "../../../../../layouts/StudioLayout.astro";
+import { articleWeight, measuredAt, metrics } from "../../../../../data/site-metrics";
+
+const total = articleWeight.total;
+const kb = (bytes: number): string => `${(bytes / 1000).toFixed(1)} kB`;
+---
+
+<StudioLayout variant="a" title="Engineering colophon — prototype A">
+  <header class="masthead">
+    <a class="masthead__mark" href="/studio/round-02b/a/">Dawit<span>.dev</span></a>
+    <nav class="masthead__nav" aria-label="Main">
+      <a href="/studio/round-02b/a/">Index</a>
+      <a href="/studio/round-02b/a/colophon/" aria-current="page">Colophon</a>
+      <button type="button" data-theme-toggle aria-pressed="false">
+        <span class="visually-hidden">Switch theme</span>
+        <span aria-hidden="true" class="masthead__swatch"></span>
+      </button>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="statement statement--short">
+      <h1 class="statement__line">
+        <span>How this</span>
+        <span>site is built,</span>
+        <span>and measured</span>
+      </h1>
+      <div class="statement__aside">
+        <p>
+          A publication about performance has to be able to prove its own.
+          Every figure below came from a command in this repository, and the
+          command is named next to it.
+        </p>
+        <p class="statement__count">Measured {measuredAt}</p>
+      </div>
+    </section>
+
+    <section class="ledger" aria-labelledby="ledger-title">
+      <h2 class="section-head" id="ledger-title">
+        <span>Measured</span>
+        <span class="section-head__rule" aria-hidden="true"></span>
+      </h2>
+      <dl class="ledger__list">
+        {
+          metrics.map((metric) => (
+            <div class="ledger__row">
+              <dt>{metric.label}</dt>
+              <dd class="ledger__value">{metric.value}</dd>
+              <dd class="ledger__detail">{metric.detail}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+
+    <section class="weight" aria-labelledby="weight-title">
+      <h2 class="section-head" id="weight-title">
+        <span>One article page, by the byte</span>
+        <span class="section-head__rule" aria-hidden="true"></span>
+      </h2>
+
+      <p class="weight__total">{kb(total)}<span>transferred</span></p>
+
+      <ul class="weight__bars">
+        {
+          articleWeight.parts.map((part) => (
+            <li>
+              <span class="weight__label">{part.label}</span>
+              <span class="weight__track">
+                <span class="weight__fill" style={`width:${((part.bytes / total) * 100).toFixed(1)}%`} />
+              </span>
+              <span class="weight__value">{kb(part.bytes)}</span>
+              <span class="weight__share">{((part.bytes / total) * 100).toFixed(0)}%</span>
+            </li>
+          ))
+        }
+      </ul>
+
+      <p class="weight__source">Source: {articleWeight.source}</p>
+    </section>
+
+    <section class="stack-list" aria-labelledby="stack-title">
+      <h2 class="section-head" id="stack-title">
+        <span>What it runs on</span>
+        <span class="section-head__rule" aria-hidden="true"></span>
+      </h2>
+      <dl class="stack-list__grid">
+        <div><dt>Framework</dt><dd>Astro, static output</dd></div>
+        <div><dt>Styling</dt><dd>Plain CSS, cascade layers, Lightning CSS</dd></div>
+        <div><dt>Type</dt><dd>Geist Sans and Geist Mono, self-hosted and subsetted</dd></div>
+        <div><dt>Interactive</dt><dd>One Svelte island, the theme toggle</dd></div>
+        <div><dt>Gates</dt><dd>axe-core, size-limit, contrast tests, Playwright</dd></div>
+        <div><dt>Hosting</dt><dd>Static files behind a CDN</dd></div>
+      </dl>
+    </section>
+
+    <section class="pointer">
+      <p class="pointer__text">
+        If a number here is stale, the fix is to re-run the tool and edit the
+        source file. Nothing on this page is rounded to look better.
+      </p>
+      <a class="pointer__link" href="/studio/round-02b/a/">
+        <span aria-hidden="true">&larr;</span>
+        Back to the index
+      </a>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p class="foot__mark">Dawit<span>.dev</span></p>
+    <div class="foot__links">
+      <a href="/rss.xml">RSS</a>
+      <a href="/studio/round-02b/a/">Index</a>
+    </div>
+    <p class="foot__year">&copy; 2026</p>
+  </footer>
+</StudioLayout>

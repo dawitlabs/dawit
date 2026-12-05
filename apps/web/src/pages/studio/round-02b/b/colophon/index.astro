@@ -1,0 +1,146 @@
+---
+import StudioLayout from "../../../../../layouts/StudioLayout.astro";
+import { articleWeight, measuredAt, metrics } from "../../../../../data/site-metrics";
+
+const total = articleWeight.total;
+const kb = (bytes: number): string => `${(bytes / 1000).toFixed(1)} kB`;
+const share = (bytes: number): number => (bytes / total) * 100;
+
+const build = [
+  { label: "Framework", value: "Astro, static output" },
+  { label: "Styling", value: "Plain CSS in cascade layers, compiled by Lightning CSS" },
+  { label: "Type", value: "Geist Sans and Geist Mono, self-hosted, subsetted by range" },
+  { label: "Interactive", value: "One island: the theme toggle" },
+  { label: "Gates", value: "axe-core, size-limit, contrast property tests, Playwright" },
+  { label: "Delivery", value: "Prerendered HTML behind a CDN" },
+];
+---
+
+<StudioLayout variant="b" title="Engineering colophon — prototype B">
+  <div class="field" aria-hidden="true"></div>
+
+  <header class="dock">
+    <a class="dock__mark" href="/studio/round-02b/b/">
+      <span class="dock__glyph" aria-hidden="true">dd</span>
+      dawit.dev
+    </a>
+    <nav class="dock__nav" aria-label="Main">
+      <a href="/studio/round-02b/b/">Journal</a>
+      <a href="/studio/round-02b/b/colophon/" aria-current="page">Colophon</a>
+    </nav>
+    <button class="dock__toggle" type="button" data-theme-toggle aria-pressed="false">
+      <span class="visually-hidden">Switch theme</span>
+      <span class="dock__dot" aria-hidden="true"></span>
+    </button>
+  </header>
+
+  <main id="main">
+    <section class="opening opening--narrow">
+      <div class="opening__text">
+        <p class="kicker">Colophon</p>
+        <h1 class="opening__title">What this site costs a reader, measured</h1>
+        <p class="opening__sub">
+          A publication about performance should be able to prove its own.
+          Every number below came from a command in this repository, and the
+          tool that produced it is named beside it.
+        </p>
+      </div>
+      <aside class="readout" aria-label="Measurement date">
+        <p class="readout__head">Measured</p>
+        <p class="readout__stamp">{measuredAt}</p>
+        <p class="readout__foot">
+          Re-run the tool and edit the source file. Nothing here is rounded to
+          look better than it is.
+        </p>
+      </aside>
+    </section>
+
+    <section class="grid-section" aria-labelledby="metrics-title">
+      <div class="grid-section__head">
+        <h2 id="metrics-title">Budgets and results</h2>
+        <p>4 tracked</p>
+      </div>
+      <dl class="stats">
+        {
+          metrics.map((metric) => (
+            <div class="stat">
+              <dt>{metric.label}</dt>
+              <dd class="stat__value">{metric.value}</dd>
+              <dd class="stat__detail">{metric.detail}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+
+    <section class="grid-section" aria-labelledby="weight-title">
+      <div class="grid-section__head">
+        <h2 id="weight-title">One article page, by the byte</h2>
+        <p>{kb(total)} transferred</p>
+      </div>
+
+      <div class="card card--flat">
+        <div class="stackbar">
+          {
+            articleWeight.parts.map((part) => (
+              <span
+                class="stackbar__seg"
+                style={`width:${share(part.bytes).toFixed(2)}%`}
+                title={`${part.label} ${kb(part.bytes)}`}
+              />
+            ))
+          }
+        </div>
+        <ul class="legend">
+          {
+            articleWeight.parts.map((part) => (
+              <li>
+                <span class="legend__key" aria-hidden="true" />
+                <span class="legend__label">{part.label}</span>
+                <span class="legend__value">{kb(part.bytes)}</span>
+                <span class="legend__share">{share(part.bytes).toFixed(0)}%</span>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="legend__source">{articleWeight.source}</p>
+      </div>
+    </section>
+
+    <section class="grid-section" aria-labelledby="build-title">
+      <div class="grid-section__head">
+        <h2 id="build-title">How it is built</h2>
+        <p>{build.length} choices</p>
+      </div>
+      <dl class="spec">
+        {
+          build.map((row) => (
+            <div>
+              <dt>{row.label}</dt>
+              <dd>{row.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+
+    <section class="callout">
+      <div>
+        <p class="kicker">Back</p>
+        <p class="callout__text">The journal entries are where these choices get argued.</p>
+      </div>
+      <a class="button" href="/studio/round-02b/b/">
+        <span aria-hidden="true">&larr;</span>
+        Back to the journal
+      </a>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>&copy; 2026 dawit.dev</p>
+    <div class="footer__links">
+      <a href="/rss.xml">RSS</a>
+      <a href="/studio/round-02b/b/">Journal</a>
+    </div>
+  </footer>
+</StudioLayout>

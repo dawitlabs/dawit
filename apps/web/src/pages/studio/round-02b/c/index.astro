@@ -1,0 +1,163 @@
+---
+import FigureC from "../../../../components/studio/FigureC.astro";
+import StudioLayout from "../../../../layouts/StudioLayout.astro";
+import { publishedArticles, readingMinutes } from "../../../../lib/articles";
+import { site } from "../../../../site";
+
+const articles = await publishedArticles();
+
+const oldestFirst = articles.toSorted(
+  (a, b) => a.data.publishedAt.getTime() - b.data.publishedAt.getTime(),
+);
+const ordinalOf = new Map(oldestFirst.map((article, i) => [article.id, i + 1]));
+
+const entryDate = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+const subjects = [...new Set(articles.map((a) => a.data.category))].map((category) => ({
+  category,
+  count: articles.filter((a) => a.data.category === category).length,
+  tags: [
+    ...new Set(articles.filter((a) => a.data.category === category).flatMap((a) => a.data.tags)),
+  ],
+}));
+---
+
+<StudioLayout
+  variant="c"
+  title="dawit.dev — prototype C"
+  preload={["/studio/fonts/SourceSerif4-Variable.latin.woff2"]}
+>
+  <header class="head">
+    <div class="head__inner">
+      <a class="head__mark" href="/studio/round-02b/c/">dawit.dev</a>
+      <nav class="head__nav" aria-label="Main">
+        <a href="/studio/round-02b/c/">Index</a>
+        <a href="/studio/round-02b/c/colophon/">Colophon</a>
+        <a href="/rss.xml">RSS</a>
+        <button type="button" data-theme-toggle aria-pressed="false">
+          <span class="visually-hidden">Switch theme</span>
+          <span aria-hidden="true">Theme</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="front">
+      <div class="rail">
+        <p class="rail__label">Scope</p>
+        <p class="rail__note">
+          {articles.length} pieces, each argued from a measurement that can be
+          re-run.
+        </p>
+      </div>
+      <div class="front__body">
+        <h1 class="front__title">{site.description}</h1>
+        <p class="front__abstract">{site.intro[0]} {site.intro[1]}</p>
+        <p class="front__byline">
+          <span>{site.author.name}</span>
+          <span class="front__sep" aria-hidden="true">·</span>
+          <a href={site.author.github} rel="me noopener">github.com/dawitlabs</a>
+        </p>
+      </div>
+    </section>
+
+    <section class="issue" aria-labelledby="issue-title">
+      <div class="rail">
+        <p class="rail__label" id="issue-title">Index</p>
+      </div>
+      <div class="issue__body">
+        <p class="issue__note">
+          Ordered newest first. The plate beside each entry is drawn from the
+          measurement the piece turns on.
+        </p>
+      </div>
+    </section>
+
+    <ol class="entries">
+      {
+        articles.map((article) => (
+          <li class="paper">
+            <div class="rail">
+              <p class="paper__no">
+                No. {String(ordinalOf.get(article.id) ?? 0).padStart(3, "0")}
+              </p>
+              <p class="paper__date">{entryDate.format(article.data.publishedAt)}</p>
+              <p class="badge">{article.data.category}</p>
+              <p class="paper__len">{readingMinutes(article)} min</p>
+            </div>
+
+            <div class="paper__body">
+              <h2 class="paper__title">
+                <a href="/studio/round-02b/c/article/">{article.data.title}</a>
+              </h2>
+              <p class="paper__byline">{site.author.name}</p>
+              <p class="paper__abstract">{article.data.description}</p>
+              <p class="paper__tags">
+                {article.data.tags.map((tag) => <span>{tag}</span>)}
+              </p>
+            </div>
+
+            <div class="paper__plate">
+              <FigureC slug={article.id} number={ordinalOf.get(article.id) ?? 0} />
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+
+    <section class="subjects" aria-labelledby="subjects-title">
+      <div class="rail">
+        <p class="rail__label" id="subjects-title">Subjects</p>
+      </div>
+      <div class="subjects__body">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Subject</th>
+              <th scope="col">Pieces</th>
+              <th scope="col">Keywords</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              subjects.map((subject) => (
+                <tr>
+                  <th scope="row">{subject.category}</th>
+                  <td>{String(subject.count).padStart(2, "0")}</td>
+                  <td class="subjects__keywords">{subject.tags.join(", ")}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="note" aria-labelledby="note-title">
+      <div class="rail">
+        <p class="rail__label" id="note-title">Colophon</p>
+      </div>
+      <div class="note__body">
+        <p>
+          Claims this publication makes about its own performance are kept on a
+          separate page, with the command that produced each figure named
+          beside it.
+        </p>
+        <a class="link" href="/studio/round-02b/c/colophon/">Read the engineering colophon &rarr;</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="foot__inner">
+      <p>&copy; 2026 {site.name}</p>
+      <p>Set in Source Serif 4 and Geist Mono.</p>
+    </div>
+  </footer>
+</StudioLayout>

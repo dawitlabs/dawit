@@ -1,0 +1,73 @@
+---
+/**
+ * Shell for the round 02B visual prototypes.
+ *
+ * It deliberately imports none of the site's stylesheets: each prototype is a
+ * separate visual proposal and must not inherit the composition it is meant to
+ * replace. Prototype CSS is served from `public/studio/`, so it never enters
+ * the `_astro` bundle the size budget measures.
+ */
+interface Props {
+  variant: "a" | "b" | "c";
+  title: string;
+  /** Extra fonts to preload, beyond the sans every prototype uses. */
+  preload?: readonly string[];
+}
+
+const { variant, title, preload = [] } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" data-variant={variant}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{title}</title>
+
+    <link rel="preload" href="/studio/fonts/Geist-Variable.full.woff2" as="font" type="font/woff2" crossorigin />
+    {
+      preload.map((href) => (
+        <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />
+      ))
+    }
+
+    <link rel="stylesheet" href="/studio/round-02b/fonts.css" />
+    <link rel="stylesheet" href={`/studio/round-02b/${variant}.css`} />
+
+    <script is:inline>
+      try {
+        const stored = localStorage.getItem("studio-theme");
+        if (stored === "light" || stored === "dark") {
+          document.documentElement.dataset.theme = stored;
+        }
+      } catch {
+        // Storage can throw when cookies are blocked; the media query covers it.
+      }
+    </script>
+  </head>
+
+  <body>
+    <slot />
+
+    <script is:inline>
+      document.addEventListener("click", (event) => {
+        const control = event.target instanceof Element ? event.target.closest("[data-theme-toggle]") : null;
+        if (!control) return;
+        const root = document.documentElement;
+        const dark = root.dataset.theme
+          ? root.dataset.theme === "dark"
+          : window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const next = dark ? "light" : "dark";
+        root.dataset.theme = next;
+        control.setAttribute("aria-pressed", String(next === "dark"));
+        try {
+          localStorage.setItem("studio-theme", next);
+        } catch {
+          // Nothing to persist to; the attribute still holds for this page.
+        }
+      });
+    </script>
+  </body>
+</html>

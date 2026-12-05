@@ -1,0 +1,145 @@
+---
+/**
+ * Prototype A artwork: the article's own measurement, drawn as a flat poster
+ * plate. Heavy strokes, square terminals, one accent, no gridlines.
+ */
+import { figureFor } from "../../data/article-figures";
+
+interface Props {
+  slug: string;
+}
+
+const figure = figureFor(Astro.props.slug);
+
+const W = 600;
+const scaleX = (t: number): number => 56 + t * (W - 112);
+/* Labels hang off the side of their node that has room for them, clear of
+   the node itself. */
+const anchorFor = (x: number): "start" | "end" => (x > W / 2 ? "end" : "start");
+const labelX = (x: number): number => (x > W / 2 ? x - 18 : x + 18);
+const tickAnchor = (x: number): "start" | "middle" | "end" =>
+  x < 70 ? "start" : x > 530 ? "end" : "middle";
+---
+
+{
+  figure?.kind === "version-delta" && (
+    <figure class="plate">
+      <svg class="plate__art" viewBox="0 0 600 300" role="img" aria-label={figure.caption}>
+        <rect class="plate__ground" x="0" y="0" width="600" height="300" />
+
+        {figure.tracks.map((track, row) => {
+          const x = scaleX(track.at / (figure.scale.length - 1));
+          const y = 70 + row * 74;
+          return (
+            <g class={track.preferred ? "plate__track plate__track--on" : "plate__track"}>
+              <text class="plate__name" x={labelX(x)} y={y - 26} text-anchor={anchorFor(x)}>
+                {track.name}
+              </text>
+              <text class="plate__pin" x={labelX(x)} y={y - 6} text-anchor={anchorFor(x)}>
+                {track.pins}
+              </text>
+              <line class="plate__drop" x1={x} y1={y + 12} x2={x} y2="224" />
+              <rect class="plate__node" x={x - 9} y={y - 9} width="18" height="18" />
+            </g>
+          );
+        })}
+
+        <line class="plate__axis" x1="56" y1="232" x2="544" y2="232" />
+        {figure.scale.map((label, i) => {
+          const x = scaleX(i / (figure.scale.length - 1));
+          return (
+            <g>
+              <line class="plate__tick" x1={x} y1="232" x2={x} y2="246" />
+              <text class="plate__tickLabel" x={x} y="268" text-anchor={tickAnchor(x)}>
+                {label}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+      <figcaption class="plate__caption">{figure.caption}</figcaption>
+    </figure>
+  )
+}
+
+{
+  figure?.kind === "support-range" && (
+    <figure class="plate">
+      <svg class="plate__art" viewBox="0 0 600 300" role="img" aria-label={figure.caption}>
+        <rect class="plate__ground" x="0" y="0" width="600" height="300" />
+        {figure.tools.map((tool, row) => {
+          const y = 56 + row * 56;
+          const x1 = 56 + (tool.from - 5) * 196;
+          const x2 = 56 + (tool.to - 5) * 196;
+          return (
+            <g>
+              <text class="plate__name" x="56" y={y}>
+                {tool.name} {tool.version}
+              </text>
+              <rect class="plate__span" x={x1} y={y + 10} width={x2 - x1} height="14" />
+            </g>
+          );
+        })}
+
+        <line class="plate__axis" x1="56" y1="238" x2="544" y2="238" />
+        {figure.majors.map((major) => {
+          const x = 56 + (major - 5) * 196;
+          return (
+            <g>
+              <line class="plate__tick" x1={x} y1="238" x2={x} y2="252" />
+              <text class="plate__tickLabel" x={x} y="274" text-anchor={tickAnchor(x)}>
+                {major}.x
+              </text>
+            </g>
+          );
+        })}
+
+        {figure.markers.map((marker) => {
+          const x = 56 + (marker.at - 5) * 196;
+          return (
+            <g class={marker.supported ? "plate__mark plate__mark--on" : "plate__mark"}>
+              <line x1={x} y1="34" x2={x} y2="238" />
+              <text class="plate__markLabel" x={x} y="26" text-anchor={tickAnchor(x)}>
+                {marker.label}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+      <figcaption class="plate__caption">{figure.caption}</figcaption>
+    </figure>
+  )
+}
+
+{
+  figure?.kind === "contrast-ratio" && (
+    <figure class="plate">
+      <svg class="plate__art" viewBox="0 0 600 300" role="img" aria-label={figure.caption}>
+        <rect class="plate__ground" x="0" y="0" width="600" height="300" />
+        {figure.samples.map((sample, row) => {
+          const y = 48 + row * 54;
+          const width = (sample.ratio / figure.max) * 468;
+          return (
+            <g class={sample.passes ? "plate__bar plate__bar--on" : "plate__bar"}>
+              <text class="plate__name" x="56" y={y}>
+                {sample.pair}
+              </text>
+              <rect x="56" y={y + 10} width={width} height="16" />
+              <text class="plate__value" x={56 + width + 12} y={y + 23}>
+                {sample.ratio.toFixed(2)}
+              </text>
+            </g>
+          );
+        })}
+
+        <g class="plate__threshold">
+          <line x1={56 + (figure.threshold / figure.max) * 468} y1="24" x2={56 + (figure.threshold / figure.max) * 468} y2="276" />
+          <text x={56 + (figure.threshold / figure.max) * 468} y="16">
+            AA 4.5:1
+          </text>
+        </g>
+      </svg>
+      <figcaption class="plate__caption">{figure.caption}</figcaption>
+    </figure>
+  )
+}
