@@ -1,0 +1,433 @@
+@layer components {
+  /* --- Skip link ------------------------------------------------------ */
+  .skip-link {
+    position: absolute;
+    inset-block-start: var(--space-2);
+    inset-inline-start: var(--space-2);
+    z-index: var(--z-toast);
+    padding: var(--space-3) var(--space-4);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-button);
+    box-shadow: var(--shadow-md);
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-medium);
+    text-decoration: none;
+    transform: translateY(calc(-100% - var(--space-4)));
+    transition: transform var(--duration-navigation) var(--easing-standard);
+  }
+
+  .skip-link:focus-visible {
+    transform: translateY(0);
+  }
+
+  /* --- Site header ---------------------------------------------------- */
+  .site-header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: var(--z-sticky);
+    border-block-end: 1px solid var(--color-border);
+    background-color: color-mix(in srgb, var(--color-canvas) 86%, transparent);
+    backdrop-filter: blur(10px) saturate(140%);
+  }
+
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-6);
+    min-height: 56px;
+    padding-block: var(--space-2);
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--letter-spacing-heading);
+    text-decoration: none;
+    font-size: var(--font-size-heading-sm);
+  }
+
+  .brand__name {
+    color: var(--color-fg-primary);
+  }
+
+  .brand__tld {
+    color: var(--color-fg-muted);
+  }
+
+  .site-nav {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  .site-nav__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding-inline: var(--space-3);
+    border-radius: var(--radius-button);
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-fg-secondary);
+    text-decoration: none;
+    transition:
+      background-color var(--duration-hover) var(--easing-standard),
+      color var(--duration-hover) var(--easing-standard);
+  }
+
+  .site-nav__link:hover {
+    background-color: var(--color-surface-hover);
+    color: var(--color-fg-primary);
+  }
+
+  /* Current page is marked by weight and colour, never by colour alone. */
+  .site-nav__link[aria-current="page"] {
+    color: var(--color-fg-primary);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  /* --- Icon button ---------------------------------------------------- */
+  .icon-button {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    inline-size: 36px;
+    block-size: 36px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-button);
+    color: var(--color-fg-secondary);
+    transition:
+      background-color var(--duration-hover) var(--easing-standard),
+      border-color var(--duration-hover) var(--easing-standard),
+      color var(--duration-hover) var(--easing-standard);
+  }
+
+  .icon-button:hover {
+    background-color: var(--color-surface-hover);
+    border-color: var(--color-border);
+    color: var(--color-fg-primary);
+  }
+
+  /*
+   * The 36px control sits inside a 44px hit area via a pseudo-element, so the
+   * layout stays tight while the touch target meets WCAG 2.2 target size.
+   */
+  .icon-button::after {
+    content: "";
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    translate: -50% -50%;
+    inline-size: var(--target-min);
+    block-size: var(--target-min);
+  }
+
+  .icon-button svg {
+    inline-size: 17px;
+    block-size: 17px;
+  }
+
+  /* --- Page headers --------------------------------------------------- */
+  .page-intro {
+    padding-block: var(--space-16) var(--space-12);
+  }
+
+  .page-intro__title {
+    font-size: var(--font-size-display-md);
+    line-height: var(--line-height-display);
+    letter-spacing: var(--letter-spacing-display);
+  }
+
+  .page-intro__lede {
+    margin-block-start: var(--space-4);
+    max-width: var(--measure-prose);
+    font-size: var(--font-size-body-lg);
+    color: var(--color-fg-secondary);
+  }
+
+  .section-label {
+    font-size: var(--font-size-caption);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-weight: var(--font-weight-medium);
+    color: var(--color-fg-muted);
+  }
+
+  /* --- Article list --------------------------------------------------- */
+  .article-list {
+    container: list / inline-size;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .article-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-2);
+    padding-block: var(--space-6);
+    border-block-start: 1px solid var(--color-border);
+    transition: background-color var(--duration-hover) var(--easing-standard);
+  }
+
+  /* Container query: the row gains its date column when the list itself is
+     wide enough, independent of viewport width. */
+  @container list (min-width: 34rem) {
+    .article-row {
+      grid-template-columns: 1fr auto;
+      align-items: baseline;
+      column-gap: var(--space-8);
+    }
+
+    .article-row__meta {
+      grid-row: 1;
+      grid-column: 2;
+      text-align: end;
+    }
+  }
+
+  .article-row__title {
+    font-size: var(--font-size-heading-md);
+    font-weight: var(--font-weight-medium);
+    letter-spacing: var(--letter-spacing-heading);
+  }
+
+  .article-row__link {
+    text-decoration: none;
+  }
+
+  /* Whole row is clickable without nesting interactive elements. */
+  .article-row__link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  .article-row:hover .article-row__title {
+    text-decoration: underline;
+    text-decoration-color: var(--color-border-strong);
+    text-underline-offset: 0.2em;
+  }
+
+  .article-row__description {
+    grid-column: 1;
+    max-width: var(--measure-prose);
+    color: var(--color-fg-secondary);
+    font-size: var(--font-size-small);
+  }
+
+  .article-row__meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    font-size: var(--font-size-caption);
+    letter-spacing: var(--letter-spacing-caption);
+    color: var(--color-fg-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-caption);
+    color: var(--color-fg-muted);
+  }
+
+  /* --- Article header ------------------------------------------------- */
+  .article-header {
+    padding-block: var(--space-16) var(--space-10);
+  }
+
+  .article-header__title {
+    font-size: var(--font-size-display-lg);
+    line-height: var(--line-height-display);
+    letter-spacing: var(--letter-spacing-display);
+  }
+
+  .article-header__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    margin-block-start: var(--space-6);
+    font-size: var(--font-size-caption);
+    letter-spacing: var(--letter-spacing-caption);
+    color: var(--color-fg-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .meta-dot {
+    inline-size: 3px;
+    block-size: 3px;
+    border-radius: var(--radius-full);
+    background-color: var(--color-border-strong);
+  }
+
+  /* --- Table of contents ---------------------------------------------- */
+  .toc {
+    margin-block: var(--space-10);
+    padding: var(--space-5) var(--space-6);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .toc__list {
+    margin-block-start: var(--space-3);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    font-size: var(--font-size-small);
+  }
+
+  .toc__link {
+    color: var(--color-fg-secondary);
+    text-decoration: none;
+  }
+
+  .toc__link:hover {
+    color: var(--color-fg-primary);
+  }
+
+  .toc__item--h3 {
+    padding-inline-start: var(--space-4);
+  }
+
+  /* --- Footer --------------------------------------------------------- */
+  .site-footer {
+    margin-block-start: var(--space-24);
+    border-block-start: 1px solid var(--color-border);
+    padding-block: var(--space-8) var(--space-12);
+  }
+
+  .site-footer__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    font-size: var(--font-size-caption);
+    color: var(--color-fg-muted);
+  }
+
+  .site-footer__links {
+    display: flex;
+    gap: var(--space-2);
+  }
+
+  /*
+   * Footer links are standalone controls, not inline prose links, so they
+   * carry their own target area. 22px of text in a 44px box measured as a
+   * real WCAG 2.2 target-size failure before this.
+   */
+  .site-footer a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--target-min);
+    padding-inline: var(--space-3);
+    margin-inline-start: calc(var(--space-3) * -1);
+    border-radius: var(--radius-button);
+    color: var(--color-fg-secondary);
+    text-decoration: none;
+  }
+
+  .site-footer a:hover {
+    color: var(--color-fg-primary);
+    text-decoration: underline;
+  }
+}
+
+@layer components {
+  /*
+   * Icon choice is driven by the theme attribute rather than by component
+   * state, so the server-rendered button already shows the right icon.
+   * Light theme offers the moon (the action available), dark offers the sun.
+   */
+  .theme-toggle__icon--sun {
+    display: none;
+  }
+
+  .theme-toggle__icon--moon {
+    display: block;
+  }
+
+  :root[data-theme="dark"] .theme-toggle__icon--sun {
+    display: block;
+  }
+
+  :root[data-theme="dark"] .theme-toggle__icon--moon {
+    display: none;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .theme-toggle__icon--sun {
+      display: block;
+    }
+
+    :root:not([data-theme="light"]) .theme-toggle__icon--moon {
+      display: none;
+    }
+  }
+
+  /* Cross-fade the document on theme change instead of animating properties. */
+  @media (prefers-reduced-motion: no-preference) {
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation-duration: var(--duration-theme);
+      animation-timing-function: var(--easing-standard);
+    }
+  }
+}
+
+@layer components {
+  .home-section {
+    margin-block-start: var(--space-16);
+  }
+
+  .home-section__header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
+  .home-section .section-label {
+    margin-block-end: var(--space-2);
+  }
+
+  .text-link {
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-fg-secondary);
+    text-decoration: none;
+  }
+
+  .text-link:hover {
+    color: var(--color-fg-primary);
+    text-decoration: underline;
+    text-decoration-color: var(--color-border-strong);
+    text-underline-offset: 0.2em;
+  }
+
+  /* The last row in a list needs a closing rule so the list reads as bounded. */
+  .article-list > .article-row:last-child {
+    border-block-end: 1px solid var(--color-border);
+  }
+
+  .article-footer {
+    margin-block-start: var(--space-16);
+    padding-block-start: var(--space-6);
+    border-block-start: 1px solid var(--color-border);
+  }
+
+  .article-footer .tag-row {
+    margin-block-start: var(--space-2);
+  }
+}

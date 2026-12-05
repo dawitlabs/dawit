@@ -1,0 +1,24 @@
+@layer base {
+  /*
+   * Geist, self-hosted from apps/web/public/fonts (SIL OFL 1.1, licence
+   * kept alongside the files). The sans is the variable cut, which covers
+   * 400-600 in one 68 KB file instead of three static files totalling 138 KB.
+   * The mono is the single static Regular at 50 KB, smaller than its variable
+   * cut because only one weight is used.
+   */
+  @font-face {
+    font-family: "Geist Sans";
+    src: url("/fonts/Geist-Variable.woff2") format("woff2-variations");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: "Geist Mono";
+    src: url("/fonts/GeistMono-Regular.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+}

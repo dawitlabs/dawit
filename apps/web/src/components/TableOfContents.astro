@@ -1,0 +1,24 @@
+---
+import type { MarkdownHeading } from "astro";
+
+type Props = { headings: readonly MarkdownHeading[] };
+const { headings } = Astro.props;
+
+// Only h2 and h3 belong in a contents list; deeper levels make it noise.
+const entries = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+{
+  entries.length > 1 && (
+    <nav class="toc" aria-labelledby="toc-heading">
+      <p class="section-label" id="toc-heading">Contents</p>
+      <ol class="toc__list" role="list">
+        {entries.map((heading) => (
+          <li class={`toc__item toc__item--h${heading.depth}`}>
+            <a class="toc__link" href={`#${heading.slug}`}>{heading.text}</a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  )
+}

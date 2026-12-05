@@ -1,0 +1,9 @@
+{
+  "extends": ["../../tsconfig.base.json", "astro/tsconfigs/strict"],
+  "include": [".astro/types.d.ts", "src/**/*", "scripts/**/*", "astro.config.ts"],
+  "exclude": ["dist", ".astro/cache"],
+  "compilerOptions": {
+    "types": ["astro/client"],
+    "jsx": "preserve"
+  }
+}

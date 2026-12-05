@@ -1,0 +1,68 @@
+---
+import { render } from "astro:content";
+
+import FormattedDate from "../../components/FormattedDate.astro";
+import TableOfContents from "../../components/TableOfContents.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import {
+  publishedArticles,
+  readingMinutes,
+  type Article,
+} from "../../lib/articles";
+
+export async function getStaticPaths() {
+  const articles = await publishedArticles();
+  return articles.map((article) => ({
+    params: { slug: article.id },
+    props: { article },
+  }));
+}
+
+type Props = { article: Article };
+const { article } = Astro.props;
+const { Content, headings } = await render(article);
+const { data } = article;
+---
+
+<BaseLayout
+  title={data.title}
+  description={data.description}
+  type="article"
+  publishedAt={data.publishedAt}
+  updatedAt={data.updatedAt}
+>
+  <article>
+    <header class="article-header">
+      <p class="section-label">{data.category}</p>
+      <h1 class="article-header__title">{data.title}</h1>
+      <div class="article-header__meta">
+        <FormattedDate date={data.publishedAt} />
+        <span class="meta-dot" aria-hidden="true"></span>
+        <span>{readingMinutes(article)} min read</span>
+        {
+          data.updatedAt && (
+            <>
+              <span class="meta-dot" aria-hidden="true" />
+              <span>Updated <FormattedDate date={data.updatedAt} /></span>
+            </>
+          )
+        }
+      </div>
+    </header>
+
+    <TableOfContents headings={headings} />
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    {
+      data.tags.length > 0 && (
+        <footer class="article-footer">
+          <p class="section-label">Tags</p>
+          <p class="tag-row">{data.tags.map((tag) => `#${tag}`).join("  ")}</p>
+        </footer>
+      )
+    }
+  </article>
+</BaseLayout>

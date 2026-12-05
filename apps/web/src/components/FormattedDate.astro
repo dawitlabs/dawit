@@ -1,0 +1,14 @@
+---
+type Props = { date: Date; class?: string };
+const { date, class: className } = Astro.props;
+
+// A fixed locale keeps server and client output identical and keeps the
+// rendered HTML stable across build machines.
+const formatter = new Intl.DateTimeFormat("en", {
+  year: "numeric",
+  month: "short",
+  day: "numeric",
+});
+---
+
+<time class={className} datetime={date.toISOString()}>{formatter.format(date)}</time>

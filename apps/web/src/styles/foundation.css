@@ -1,0 +1,152 @@
+@layer reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  * {
+    margin: 0;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  img,
+  picture,
+  video,
+  canvas,
+  svg {
+    display: block;
+    max-width: 100%;
+  }
+
+  input,
+  button,
+  textarea,
+  select {
+    font: inherit;
+    color: inherit;
+  }
+
+  button {
+    background: none;
+    border: none;
+    cursor: pointer;
+  }
+
+  ul[role="list"],
+  ol[role="list"] {
+    list-style: none;
+    padding: 0;
+  }
+
+  :target {
+    scroll-margin-block-start: var(--space-20);
+  }
+}
+
+@layer base {
+  html {
+    font-family: var(--font-family-sans);
+    /* Tabular numerals everywhere by default: dates and counts must not
+       shift width between values. Proportional figures are opted into. */
+    font-variant-numeric: tabular-nums;
+    background-color: var(--color-canvas);
+    color: var(--color-fg-primary);
+    accent-color: var(--color-action);
+    scrollbar-color: var(--color-border-strong) transparent;
+  }
+
+  body {
+    font-size: var(--font-size-body);
+    line-height: var(--line-height-body);
+    letter-spacing: var(--letter-spacing-body);
+    transition:
+      background-color var(--duration-theme) var(--easing-standard),
+      color var(--duration-theme) var(--easing-standard);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-heading);
+    letter-spacing: var(--letter-spacing-heading);
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  a {
+    color: inherit;
+    text-decoration-color: var(--color-border-strong);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    transition:
+      text-decoration-color var(--duration-hover) var(--easing-standard),
+      color var(--duration-hover) var(--easing-standard);
+  }
+
+  a:hover {
+    text-decoration-color: currentcolor;
+  }
+
+  /* One focus treatment for the whole product, keyboard-only. */
+  :focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  ::selection {
+    background-color: var(--color-fg-primary);
+    color: var(--color-canvas);
+  }
+
+  code,
+  kbd,
+  pre,
+  samp {
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-mono);
+    letter-spacing: var(--letter-spacing-mono);
+    font-variant-ligatures: none;
+  }
+}
+
+@layer layout {
+  .shell {
+    /* Named grid columns give every page the same editorial measure without
+       each one re-deriving padding. */
+    display: grid;
+    grid-template-columns:
+      minmax(var(--space-5), 1fr)
+      minmax(0, var(--measure-article))
+      minmax(var(--space-5), 1fr);
+  }
+
+  .shell > * {
+    grid-column: 2;
+  }
+
+  .shell > .bleed {
+    grid-column: 1 / -1;
+  }
+
+  .stack > * + * {
+    margin-block-start: var(--flow, var(--space-4));
+  }
+}

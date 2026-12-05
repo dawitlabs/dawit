@@ -1,0 +1,29 @@
+{
+  "name": "@blog/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm --filter @blog/design-tokens build && astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "typecheck": "astro check --tsconfig tsconfig.json && svelte-check --tsconfig tsconfig.json --fail-on-warnings",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "catalog:",
+    "@astrojs/rss": "catalog:",
+    "@astrojs/svelte": "catalog:",
+    "@blog/design-tokens": "workspace:*",
+    "astro": "catalog:",
+    "svelte": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@astrojs/check": "catalog:",
+    "@types/node": "catalog:",
+    "svelte-check": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

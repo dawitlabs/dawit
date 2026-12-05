@@ -1,0 +1,246 @@
+@layer components {
+  /*
+   * Long-form reading surface. Spacing is expressed as margin-block-start on
+   * each element rather than a blanket `* + *` rule, because headings need a
+   * larger space before them than after them to group with their own section.
+   */
+  .prose {
+    font-size: var(--font-size-body-lg);
+    line-height: var(--line-height-body);
+    letter-spacing: var(--letter-spacing-body);
+    color: var(--color-fg-primary);
+    hanging-punctuation: first last;
+  }
+
+  .prose > * + * {
+    margin-block-start: var(--space-6);
+  }
+
+  .prose > h2 {
+    font-size: var(--font-size-heading-lg);
+    margin-block-start: var(--space-12);
+    /* Optical alignment: the rule reads as part of the heading, not a divider. */
+    padding-block-end: var(--space-3);
+    border-block-end: 1px solid var(--color-border);
+  }
+
+  .prose > h3 {
+    font-size: var(--font-size-heading-md);
+    margin-block-start: var(--space-10);
+  }
+
+  .prose > h4 {
+    font-size: var(--font-size-heading-sm);
+    margin-block-start: var(--space-8);
+    color: var(--color-fg-secondary);
+  }
+
+  .prose > h2 + *,
+  .prose > h3 + *,
+  .prose > h4 + * {
+    margin-block-start: var(--space-4);
+  }
+
+  /* Opening paragraph carries the article into the body text. */
+  .prose > p:first-child {
+    font-size: var(--font-size-heading-md);
+    line-height: var(--line-height-tight);
+    color: var(--color-fg-secondary);
+  }
+
+  .prose :where(a) {
+    text-decoration-line: underline;
+    text-decoration-color: var(--color-border-strong);
+  }
+
+  .prose :where(strong) {
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .prose :where(ul, ol) {
+    padding-inline-start: var(--space-6);
+  }
+
+  .prose :where(li + li) {
+    margin-block-start: var(--space-2);
+  }
+
+  .prose :where(li)::marker {
+    color: var(--color-fg-muted);
+  }
+
+  .prose :where(blockquote) {
+    margin-inline: 0;
+    padding-inline-start: var(--space-5);
+    border-inline-start: 2px solid var(--color-fg-primary);
+    font-style: normal;
+    color: var(--color-fg-secondary);
+  }
+
+  .prose :where(hr) {
+    border: none;
+    border-block-start: 1px solid var(--color-border);
+    margin-block: var(--space-12);
+  }
+
+  .prose :where(figure) {
+    margin-inline: 0;
+  }
+
+  .prose :where(figcaption) {
+    margin-block-start: var(--space-3);
+    font-size: var(--font-size-caption);
+    line-height: var(--line-height-tight);
+    letter-spacing: var(--letter-spacing-caption);
+    color: var(--color-fg-muted);
+  }
+
+  /* --- Tables -------------------------------------------------------- */
+  .prose :where(table) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--font-size-small);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .prose :where(th) {
+    text-align: start;
+    font-weight: var(--font-weight-medium);
+    color: var(--color-fg-secondary);
+    font-size: var(--font-size-caption);
+    letter-spacing: var(--letter-spacing-caption);
+    text-transform: uppercase;
+  }
+
+  .prose :where(th, td) {
+    padding: var(--space-3) var(--space-4);
+    border-block-end: 1px solid var(--color-border);
+    vertical-align: baseline;
+  }
+
+  .prose :where(th:first-child, td:first-child) {
+    padding-inline-start: 0;
+  }
+
+  .prose :where(th:last-child, td:last-child) {
+    padding-inline-end: 0;
+  }
+
+  /*
+   * Markdown tables and code blocks can exceed the reading column when they
+   * contain content that cannot wrap. The rehype transform wraps tables in a
+   * focusable scroll container and gives code blocks a tabindex, so both are
+   * scrollable by keyboard rather than pointer only.
+   */
+  .prose :where(.table-scroll) {
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+
+  .prose :where(.table-scroll:focus-visible),
+  .prose :where(pre:focus-visible) {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+
+  /* --- Inline code ---------------------------------------------------- */
+  .prose :where(:not(pre) > code) {
+    padding: 0.15em 0.35em;
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+    background-color: var(--color-surface-hover);
+    /* Monospace runs large next to Geist Sans at the same nominal size. */
+    font-size: 0.875em;
+    white-space: nowrap;
+  }
+
+  /* --- Code blocks ---------------------------------------------------- */
+  .prose :where(pre) {
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-popover);
+    overflow-x: auto;
+    line-height: 1.6;
+    tab-size: 2;
+    /* Keeps a long line from widening the grid column it sits in. */
+    max-width: 100%;
+  }
+
+  .prose :where(pre) code {
+    display: block;
+    width: fit-content;
+    min-width: 100%;
+  }
+
+  /*
+   * Shiki runs with `defaultColor: false`, so it emits only CSS custom
+   * properties and sets no colour itself. Each theme is selected here, which
+   * is what lets a prerendered page switch themes with no JavaScript.
+   */
+  .astro-code,
+  .astro-code span {
+    color: var(--shiki-light);
+    font-style: var(--shiki-light-font-style);
+    font-weight: var(--shiki-light-font-weight);
+  }
+
+  .astro-code {
+    background-color: var(--shiki-light-bg);
+  }
+
+  :root[data-theme="dark"] .astro-code,
+  :root[data-theme="dark"] .astro-code span {
+    color: var(--shiki-dark);
+    font-style: var(--shiki-dark-font-style);
+    font-weight: var(--shiki-dark-font-weight);
+  }
+
+  :root[data-theme="dark"] .astro-code {
+    background-color: var(--shiki-dark-bg);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .astro-code,
+    :root:not([data-theme="light"]) .astro-code span {
+      color: var(--shiki-dark);
+      font-style: var(--shiki-dark-font-style);
+      font-weight: var(--shiki-dark-font-weight);
+    }
+
+    :root:not([data-theme="light"]) .astro-code {
+      background-color: var(--shiki-dark-bg);
+    }
+  }
+
+  /* --- Footnotes ------------------------------------------------------ */
+  .prose :where(.footnotes) {
+    margin-block-start: var(--space-16);
+    padding-block-start: var(--space-6);
+    border-block-start: 1px solid var(--color-border);
+    font-size: var(--font-size-small);
+    color: var(--color-fg-secondary);
+  }
+
+  .prose :where(.footnotes h2) {
+    font-size: var(--font-size-caption);
+    letter-spacing: var(--letter-spacing-caption);
+    text-transform: uppercase;
+    color: var(--color-fg-muted);
+    border: none;
+    padding: 0;
+  }
+
+  .prose :where(a[data-footnote-ref]) {
+    text-decoration: none;
+    font-size: 0.75em;
+    font-variant-numeric: normal;
+    vertical-align: super;
+    padding-inline: 0.15em;
+  }
+
+  /* --- Headings as anchor targets ------------------------------------- */
+  .prose :where(h2, h3, h4) {
+    scroll-margin-block-start: var(--space-20);
+  }
+}
