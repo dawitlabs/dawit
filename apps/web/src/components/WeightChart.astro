@@ -1,0 +1,59 @@
+---
+/**
+ * Monochrome technical illustration: how one article page's transferred bytes
+ * divide up. Pure SVG, no script, no colour beyond currentColor and opacity,
+ * so it reads correctly in both themes and in forced-colors mode.
+ *
+ * The numbers come from src/data/site-metrics.ts, which records when and with
+ * what they were measured.
+ */
+import { articleWeight } from "../data/site-metrics";
+
+const width = 100;
+let offset = 0;
+const segments = articleWeight.parts.map((part, index) => {
+  const span = (part.bytes / articleWeight.total) * width;
+  const segment = {
+    ...part,
+    x: offset,
+    span,
+    // Each slice is a step darker than the last, so the ordering is readable
+    // without colour and survives a greyscale print.
+    opacity: 1 - index * 0.22,
+    share: Math.round((part.bytes / articleWeight.total) * 100),
+  };
+  offset += span;
+  return segment;
+});
+const kb = (bytes: number): string => `${(bytes / 1000).toFixed(1)} kB`;
+---
+
+<figure class="weight-chart">
+  <svg
+    class="weight-chart__bar"
+    viewBox="0 0 100 6"
+    preserveAspectRatio="none"
+    role="img"
+    aria-label={`Article page transfer, ${kb(articleWeight.total)} total: ${segments
+      .map((s) => `${s.label} ${s.share} percent`)
+      .join(", ")}`}
+  >
+    {
+      segments.map((s) => (
+        <rect x={s.x} y="0" width={s.span} height="6" fill="currentColor" opacity={s.opacity} />
+      ))
+    }
+  </svg>
+
+  <figcaption class="weight-chart__legend">
+    {
+      segments.map((s) => (
+        <span class="weight-chart__item">
+          <span class="weight-chart__swatch" style={`opacity:${s.opacity}`} aria-hidden="true"></span>
+          <span class="weight-chart__label">{s.label}</span>
+          <span class="weight-chart__value">{kb(s.bytes)}</span>
+        </span>
+      ))
+    }
+  </figcaption>
+</figure>

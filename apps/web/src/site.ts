@@ -13,6 +13,15 @@ export const site = {
   /** A description of the publication, not a claim about its author. */
   description: "Engineering notes on systems, performance, architecture and the tools in between.",
   tagline: "Engineering notes on systems, performance and architecture.",
+  /**
+   * Supplied by Dawit verbatim. Not paraphrased, and not extended with
+   * employers, years of experience, qualifications or project results, none
+   * of which have been provided.
+   */
+  intro: [
+    "I'm Dawit, an AI and software engineer exploring intelligent systems, software architecture, and performance engineering.",
+    "This is where I document what I learn, investigate how technology works, and share reproducible experiments.",
+  ],
   locale: "en",
   url: import.meta.env["PUBLIC_SITE_URL"] ?? "http://localhost:4321",
   author: {

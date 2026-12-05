@@ -1,0 +1,443 @@
+@layer layout {
+  /*
+   * Homepage composition.
+   *
+   * Separation is done with hairline rules and space, not with a border
+   * around every block. Cards everywhere is what makes a page read as a
+   * dashboard; an editorial page uses rules and alignment instead.
+   *
+   * Each band is a named grid: a narrow label rail and a wide content column
+   * on desktop, collapsing to one column on small screens. The rail is what
+   * gives the page its asymmetry without any element being decorative.
+   */
+
+  .intro {
+    max-inline-size: 54ch;
+    padding-block: var(--space-16) var(--space-12);
+  }
+
+  .intro__text {
+    /* Reading size, not display size. The introduction is a sentence to be
+       read, and setting it as a hero would make it an advertisement. */
+    margin: 0;
+    font-size: var(--font-size-heading-lg);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.35;
+    letter-spacing: var(--letter-spacing-heading);
+    text-wrap: balance;
+    color: var(--color-fg-primary);
+  }
+
+  .intro__secondary {
+    margin-block: var(--space-4) 0;
+    max-inline-size: 46ch;
+    font-size: var(--font-size-body);
+    line-height: var(--line-height-body);
+    color: var(--color-fg-secondary);
+    text-wrap: pretty;
+  }
+
+  .band {
+    display: grid;
+    gap: var(--space-6) var(--space-10);
+    padding-block: var(--space-12);
+    border-block-start: var(--hairline-width) solid var(--color-border);
+  }
+
+  .band__rail {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-3);
+  }
+
+  .band__label {
+    margin: 0;
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-caption);
+    font-weight: var(--font-weight-medium);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-fg-muted);
+  }
+
+  .band__count {
+    margin: 0;
+    font-size: var(--font-size-caption);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-fg-muted);
+  }
+
+  /* --- Lead article and colophon ------------------------------------------ */
+
+  .lead__link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .lead__title {
+    margin: 0;
+    font-size: var(--font-size-display-md);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-display);
+    letter-spacing: var(--letter-spacing-display);
+    text-wrap: balance;
+    /* The underline is a background so it can grow from the left; see the
+       note in interaction.css on why text-decoration cannot do this. */
+    background-image: linear-gradient(currentcolor, currentcolor);
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 0% var(--hairline-width);
+    transition: background-size var(--duration-interaction) var(--easing-standard);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .lead__link:hover .lead__title {
+      background-size: 100% var(--hairline-width);
+    }
+  }
+
+  .lead__link:focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 4px;
+    border-radius: 2px;
+  }
+
+  .lead__description {
+    margin-block: var(--space-4) var(--space-5);
+    max-inline-size: 48ch;
+    font-size: var(--font-size-body-lg);
+    line-height: var(--line-height-body);
+    color: var(--color-fg-secondary);
+    text-wrap: pretty;
+  }
+
+  .lead__meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin: 0;
+    font-size: var(--font-size-caption);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-fg-muted);
+  }
+
+  .colophon {
+    display: grid;
+    gap: var(--space-5);
+    align-content: start;
+    container-type: inline-size;
+    container-name: colophon;
+  }
+
+  .colophon__list {
+    display: grid;
+    gap: 0;
+    margin: 0;
+  }
+
+  .colophon__row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: var(--space-2) var(--space-4);
+    padding-block: var(--space-3);
+    border-block-start: var(--hairline-width) solid var(--color-border);
+  }
+
+  .colophon__row:first-child {
+    border-block-start: 0;
+    padding-block-start: 0;
+  }
+
+  .colophon__term {
+    font-size: var(--font-size-small);
+    color: var(--color-fg-secondary);
+  }
+
+  .colophon__value {
+    margin: 0;
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-medium);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+    color: var(--color-fg-primary);
+  }
+
+  .colophon__detail {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: var(--font-size-caption);
+    line-height: var(--line-height-tight);
+    color: var(--color-fg-muted);
+  }
+
+  .colophon__footnote {
+    margin: 0;
+    font-size: var(--font-size-caption);
+    line-height: var(--line-height-tight);
+    color: var(--color-fg-muted);
+    text-wrap: pretty;
+  }
+
+  /* --- Weight chart ------------------------------------------------------- */
+
+  .weight-chart {
+    margin: 0;
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .weight-chart__bar {
+    inline-size: 100%;
+    block-size: 6px;
+    display: block;
+    color: var(--color-fg-primary);
+    border-radius: var(--radius-full);
+    overflow: hidden;
+  }
+
+  .weight-chart__legend {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1) var(--space-4);
+  }
+
+  /* Two columns only once the legend's own container can hold them without
+     breaking a value across lines. */
+  @container colophon (min-width: 22rem) {
+    .weight-chart__legend {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .weight-chart__item {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--font-size-caption);
+    color: var(--color-fg-muted);
+  }
+
+  .weight-chart__swatch {
+    inline-size: 8px;
+    block-size: 8px;
+    border-radius: 2px;
+    background-color: var(--color-fg-primary);
+  }
+
+  .weight-chart__value {
+    font-family: var(--font-family-mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-fg-secondary);
+    white-space: nowrap;
+  }
+
+  /* --- Writing index ------------------------------------------------------ */
+
+  .index {
+    display: grid;
+  }
+
+  .index__more {
+    margin: 0;
+  }
+
+  .index__more .link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--font-size-small);
+    /* The link already sits on a 44px-tall row via its padding; keeping the
+       target here rather than on an ancestor avoids a hitbox that extends
+       past what the user can see. */
+    min-block-size: var(--target-min);
+  }
+
+  @media (min-width: 60rem) {
+    .band--lead {
+      grid-template-columns: minmax(0, 1.618fr) minmax(16rem, 1fr);
+      grid-template-areas:
+        "rail  rail"
+        "lead  colophon";
+      align-items: start;
+    }
+
+    .band--lead .band__rail {
+      grid-area: rail;
+    }
+
+    .band--lead .lead {
+      grid-area: lead;
+    }
+
+    /*
+     * The colophon is separated by a rule rather than a card outline. A
+     * single hairline carries the division; a box around it would make the
+     * page read as panels.
+     */
+    .band--lead .colophon {
+      grid-area: colophon;
+      padding-inline-start: var(--space-10);
+      border-inline-start: var(--hairline-width) solid var(--color-border);
+    }
+
+    .band--index {
+      grid-template-columns: minmax(0, 1.618fr) minmax(16rem, 1fr);
+      grid-template-areas:
+        "rail  rail"
+        "index index"
+        "more  more";
+    }
+
+    .band--index .band__rail {
+      grid-area: rail;
+      justify-content: space-between;
+    }
+
+    .band--index .index {
+      grid-area: index;
+    }
+
+    .band--index .index__more {
+      grid-area: more;
+    }
+  }
+}
+
+@layer components {
+  /*
+   * Index row. The entire row is the link, so the target is the full width
+   * rather than just the title text.
+   */
+  .index-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "ordinal title title"
+      ".       meta  date";
+    align-items: baseline;
+    gap: var(--space-1) var(--space-4);
+
+    padding-block: var(--space-4);
+    /* Negative inline margin with matching padding gives the hover surface
+       room to extend past the text without the row shifting when it appears. */
+    margin-inline: calc(var(--space-3) * -1);
+    padding-inline: var(--space-3);
+    border-block-start: var(--hairline-width) solid var(--color-border);
+    border-radius: var(--radius-button);
+
+    text-decoration: none;
+    color: inherit;
+    transition: background-color var(--duration-hover-out) var(--easing-standard);
+  }
+
+  .index-row:first-child {
+    border-block-start: 0;
+  }
+
+  .index-row__ordinal {
+    grid-area: ordinal;
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-caption);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-fg-muted);
+    /* Optically aligns the numeral with the title's cap height rather than
+       its baseline, which sits noticeably low at this size difference. */
+    translate: 0 -1px;
+  }
+
+  .index-row__title {
+    grid-area: title;
+    font-size: var(--font-size-heading-md);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-tight);
+    letter-spacing: var(--letter-spacing-heading);
+    color: var(--color-fg-primary);
+    text-wrap: pretty;
+
+    background-image: linear-gradient(currentcolor, currentcolor);
+    background-repeat: no-repeat;
+    background-position: 0 calc(100% - 1px);
+    background-size: 0% var(--hairline-width);
+    transition: background-size var(--duration-interaction) var(--easing-standard);
+  }
+
+  .index-row__meta {
+    grid-area: meta;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--font-size-caption);
+    color: var(--color-fg-muted);
+  }
+
+  .index-row__dot {
+    inline-size: 2px;
+    block-size: 2px;
+    border-radius: var(--radius-full);
+    background-color: currentcolor;
+  }
+
+  .index-row__date {
+    grid-area: date;
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-caption);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-fg-muted);
+    white-space: nowrap;
+  }
+
+  /* Only once the title has room to sit beside a date without being crushed. */
+  @media (min-width: 40rem) {
+    .index-row {
+      grid-template-areas:
+        "ordinal title date"
+        ".       meta  meta";
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .index-row:hover {
+      background-color: var(--color-surface-hover);
+      transition-duration: var(--duration-hover);
+    }
+
+    .index-row:hover .index-row__title {
+      background-size: 100% var(--hairline-width);
+    }
+  }
+
+  .index-row:focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+
+  .index-row:active {
+    /* The row is large, so it compresses less than a button would: the same
+       0.97 on a full-width row reads as the whole page flexing. */
+    scale: var(--press-scale-subtle);
+    transition-duration: var(--duration-press);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .index-row:active {
+      scale: 1;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .index-row:hover {
+      background-color: Highlight;
+      color: HighlightText;
+    }
+
+    .weight-chart__bar,
+    .weight-chart__swatch {
+      forced-color-adjust: none;
+    }
+  }
+}

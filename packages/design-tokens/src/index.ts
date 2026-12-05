@@ -14,6 +14,8 @@ export {
   target,
   duration,
   easing,
+  press,
+  hairline,
   strokeWidth,
   fontSize,
   fontFamily,

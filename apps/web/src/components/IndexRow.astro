@@ -1,0 +1,31 @@
+---
+/**
+ * One row of the writing index. A numbered editorial row rather than a card:
+ * the whole row is the link target, the ordinal and date are tabular so the
+ * columns align down the page, and separation is a hairline.
+ */
+import FormattedDate from "./FormattedDate.astro";
+
+type Props = {
+  href: string;
+  ordinal: number;
+  title: string;
+  publishedAt: Date;
+  readingMinutes: number;
+  category: string;
+};
+
+const { href, ordinal, title, publishedAt, readingMinutes, category } = Astro.props;
+const number = String(ordinal).padStart(3, "0");
+---
+
+<a class="index-row" href={href}>
+  <span class="index-row__ordinal" aria-hidden="true">{number}</span>
+  <span class="index-row__title">{title}</span>
+  <span class="index-row__meta">
+    <span class="index-row__category">{category}</span>
+    <span class="index-row__dot" aria-hidden="true"></span>
+    <span class="index-row__time">{readingMinutes} min</span>
+  </span>
+  <span class="index-row__date"><FormattedDate date={publishedAt} /></span>
+</a>

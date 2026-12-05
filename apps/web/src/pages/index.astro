@@ -1,59 +1,134 @@
 ---
-import ArticleRow from "../components/ArticleRow.astro";
+import IndexRow from "../components/IndexRow.astro";
+import WeightChart from "../components/WeightChart.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { measuredAt, metrics } from "../data/site-metrics";
 import { articleHref, publishedArticles, readingMinutes } from "../lib/articles";
 import { site } from "../site";
 
 const articles = await publishedArticles();
-const featured = articles.filter((a) => a.data.featured);
-const recent = articles.filter((a) => !a.data.featured).slice(0, 10);
+const lead = articles.find((a) => a.data.featured) ?? articles[0];
+const rest = articles.filter((a) => a !== lead);
+
+/*
+ * Oldest first, so the ordinal is a stable publication number: article 001
+ * stays 001 when a new piece is published. Numbering from the newest would
+ * renumber the whole archive on every post.
+ */
+const indexed = articles.toSorted(
+  (a, b) => a.data.publishedAt.getTime() - b.data.publishedAt.getTime(),
+);
+const ordinalOf = new Map(indexed.map((article, i) => [article.id, i + 1]));
+const totalWords = articles.reduce(
+  (sum, a) => sum + (a.body ?? "").trim().split(/\s+/).filter(Boolean).length,
+  0,
+);
 ---
 
 <BaseLayout title={site.title} description={site.description}>
-  <section class="page-intro">
-    <h1 class="page-intro__title">{site.tagline}</h1>
-    <p class="page-intro__lede">{site.description}</p>
+  <!--
+    The introduction is the author's own words, two sentences, set at reading
+    size rather than as a display hero. There is no call to action because
+    there is nothing being sold.
+  -->
+  <section class="intro">
+    <h1 class="intro__text">
+      {site.intro[0]}
+    </h1>
+    <p class="intro__secondary">{site.intro[1]}</p>
   </section>
 
   {
-    featured.length > 0 && (
-      <section class="home-section">
-        <p class="section-label">Featured</p>
-        <div class="article-list">
-          {featured.map((article) => (
-            <ArticleRow
-              href={articleHref(article)}
-              title={article.data.title}
-              description={article.data.description}
-              publishedAt={article.data.publishedAt}
-              readingMinutes={readingMinutes(article)}
-              category={article.data.category}
-            />
-          ))}
+    lead && (
+      <section class="band band--lead" aria-labelledby="lead-heading">
+        <div class="band__rail">
+          <p class="band__label" id="lead-heading">Featured</p>
         </div>
+
+        <article class="lead">
+          <a class="lead__link" href={articleHref(lead)}>
+            <h2 class="lead__title">{lead.data.title}</h2>
+          </a>
+          <p class="lead__description">{lead.data.description}</p>
+          <p class="lead__meta">
+            <span>{lead.data.category}</span>
+            <span class="meta-dot" aria-hidden="true" />
+            <span>{readingMinutes(lead)} min read</span>
+          </p>
+        </article>
+
+        <!--
+          The colophon sits beside the lead article rather than below it, so
+          the page opens asymmetric. It holds measured facts about this site,
+          which is the one thing a reader of an engineering publication can
+          fairly expect it to prove about itself.
+        -->
+        <aside class="colophon" aria-labelledby="colophon-heading">
+          <p class="band__label" id="colophon-heading">This site, measured</p>
+
+          <dl class="colophon__list">
+            {
+              metrics.map((metric) => (
+                <div class="colophon__row">
+                  <dt class="colophon__term">{metric.label}</dt>
+                  <dd class="colophon__value">{metric.value}</dd>
+                  <dd class="colophon__detail">{metric.detail}</dd>
+                </div>
+              ))
+            }
+          </dl>
+
+          <WeightChart />
+
+          <p class="colophon__footnote">
+            Measured {measuredAt}. Every figure comes from a command in this
+            repository.
+          </p>
+        </aside>
       </section>
     )
   }
 
   {
-    recent.length > 0 && (
-      <section class="home-section">
-        <div class="home-section__header">
-          <p class="section-label">Recent writing</p>
-          <a class="text-link" href="/writing">All writing</a>
+    rest.length > 0 && (
+      <section class="band band--index" aria-labelledby="index-heading">
+        <div class="band__rail">
+          <p class="band__label" id="index-heading">Writing</p>
+          <p class="band__count">
+            {articles.length} pieces · {totalWords.toLocaleString("en")} words
+          </p>
         </div>
-        <div class="article-list">
-          {recent.map((article) => (
-            <ArticleRow
-              href={articleHref(article)}
-              title={article.data.title}
-              description={article.data.description}
-              publishedAt={article.data.publishedAt}
-              readingMinutes={readingMinutes(article)}
-              category={article.data.category}
-            />
-          ))}
+
+        <div class="index">
+          {
+            articles.map((article) => (
+              <IndexRow
+                href={articleHref(article)}
+                ordinal={ordinalOf.get(article.id) ?? 0}
+                title={article.data.title}
+                publishedAt={article.data.publishedAt}
+                readingMinutes={readingMinutes(article)}
+                category={article.data.category}
+              />
+            ))
+          }
         </div>
+
+        <p class="index__more">
+          <a class="link" href="/writing">
+            Full archive
+            <svg
+              class="button__icon button__icon--trailing"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              aria-hidden="true"
+            >
+              <path d="M6 3.5 10.5 8 6 12.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </a>
+        </p>
       </section>
     )
   }
