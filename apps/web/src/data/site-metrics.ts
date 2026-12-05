@@ -16,12 +16,12 @@ export const measuredAt = "2026-12-05";
 
 /** Transferred bytes for one article page, by resource type. */
 export const articleWeight = {
-  total: 85_623,
+  total: 88_995,
   parts: [
-    { label: "Fonts", bytes: 57_380 },
+    { label: "Fonts", bytes: 58_892 },
     { label: "Script", bytes: 17_130 },
-    { label: "Document", bytes: 6_812 },
-    { label: "Styles", bytes: 4_295 },
+    { label: "Document", bytes: 6_945 },
+    { label: "Styles", bytes: 6_028 },
   ],
   source: "Chromium Resource Timing, tests/e2e/performance.spec.ts",
 } as const;
@@ -34,8 +34,8 @@ export const metrics: readonly Metric[] = [
   },
   {
     label: "Font payload",
-    value: "−52%",
-    detail: "subsetted from 120 kB to 57 kB",
+    value: "−51%",
+    detail: "subsetted from 120 kB to 58 kB",
   },
   {
     label: "Accessibility",

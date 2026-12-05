@@ -7,8 +7,14 @@
   },
   {
     "name": "public article page: CSS (compressed)",
-    "path": "apps/web/dist/_astro/*.css",
+    "path": "apps/web/dist/_astro/BaseLayout.*.css",
     "limit": "30 kB",
+    "gzip": true
+  },
+  {
+    "name": "homepage: additional CSS (compressed)",
+    "path": "apps/web/dist/_astro/index.*.css",
+    "limit": "8 kB",
     "gzip": true
   }
 ]
