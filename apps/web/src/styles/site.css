@@ -31,23 +31,35 @@
     backdrop-filter: blur(10px) saturate(140%);
   }
 
+  /*
+   * The approved design puts the wordmark hard left, the navigation centred on
+   * the page rather than on the space left over, and the controls hard right.
+   * Three equal outer tracks are what keeps the centre column centred no matter
+   * how wide the wordmark gets.
+   */
   .site-header__inner {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: var(--space-6);
+    min-height: 60px;
+  }
+
+  .site-header__controls {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--space-6);
-    min-height: 56px;
-    padding-block: var(--space-2);
+    justify-content: end;
+    gap: var(--space-2);
   }
 
   .brand {
+    justify-self: start;
     display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    font-weight: var(--font-weight-semibold);
-    letter-spacing: var(--letter-spacing-heading);
+    align-items: baseline;
+    font-weight: 700;
+    letter-spacing: -0.02em;
     text-decoration: none;
-    font-size: var(--font-size-heading-sm);
+    font-size: 1.1875rem;
   }
 
   .brand__name {
@@ -61,19 +73,22 @@
   .site-nav {
     display: flex;
     align-items: center;
-    gap: var(--space-1);
+    justify-content: center;
+    gap: var(--space-2);
   }
 
   .site-nav__link {
     display: inline-flex;
     align-items: center;
-    min-height: 36px;
+    min-height: 40px;
     padding-inline: var(--space-3);
     border-radius: var(--radius-button);
     font-size: var(--font-size-small);
+    letter-spacing: -0.008em;
     font-weight: var(--font-weight-medium);
     color: var(--color-fg-secondary);
     text-decoration: none;
+    white-space: nowrap;
     transition:
       background-color var(--duration-hover) var(--easing-standard),
       color var(--duration-hover) var(--easing-standard);
@@ -88,6 +103,56 @@
   .site-nav__link[aria-current="page"] {
     color: var(--color-fg-primary);
     font-weight: var(--font-weight-semibold);
+  }
+
+  /*
+   * A section that is in the approved design but has no page yet. It is a span,
+   * not a link, so it offers no hover state and no pointer.
+   */
+  .site-nav__link--pending {
+    color: var(--color-fg-muted);
+  }
+
+  .site-header__controls .icon-button {
+    border-radius: var(--radius-full);
+    border-color: var(--color-border);
+    background-color: var(--color-surface);
+  }
+
+  .site-header__controls .icon-button:hover {
+    border-color: var(--color-border-strong);
+  }
+
+  /*
+   * Phone: four navigation items plus the wordmark and the control do not fit
+   * on one 390px row, so the navigation drops to a row of its own rather than
+   * scrolling sideways or hiding behind a menu button for four links.
+   */
+  @media (width < 700px) {
+    .site-header__inner {
+      grid-template-columns: 1fr auto;
+      row-gap: var(--space-1);
+      padding-block: var(--space-2) var(--space-1);
+      min-height: 0;
+    }
+
+    /*
+     * Below roughly 360px the four labels no longer fit on one row, so the row
+     * scrolls rather than wrapping to a third line or dropping an item. It does
+     * not scroll at any width where everything fits.
+     */
+    .site-nav {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      justify-content: start;
+      margin-inline-start: calc(-1 * var(--space-3));
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .site-nav::-webkit-scrollbar {
+      display: none;
+    }
   }
 
   /* --- Icon button ---------------------------------------------------- */

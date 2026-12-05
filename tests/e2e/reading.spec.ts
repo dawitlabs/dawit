@@ -19,8 +19,14 @@ test.describe("public reading path", () => {
       .evaluate((el) => (el.textContent ?? "").trim().split(/\s+/).length);
     expect(words).toBeGreaterThan(400);
 
-    // Navigation must still work without JS.
-    await expect(page.locator(".site-nav__link")).toHaveCount(1);
+    // Navigation must still work without JS. Every section that has a page is a
+    // real anchor; the sections in the approved design that have no page yet
+    // render as text, so no header link can 404. Building one of those sections
+    // should move it from the second count to the first.
+    const navLinks = page.locator("a.site-nav__link");
+    await expect(navLinks).toHaveCount(1);
+    await expect(navLinks.first()).toHaveAttribute("href", "/writing");
+    await expect(page.locator("span.site-nav__link")).toHaveCount(3);
     await context.close();
   });
 

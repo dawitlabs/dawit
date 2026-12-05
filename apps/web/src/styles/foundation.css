@@ -146,6 +146,24 @@
     grid-column: 1 / -1;
   }
 
+  /*
+   * The wide container: the site chrome and the homepage sit on a 1230px
+   * column, which is the measure the approved homepage reference is drawn on.
+   * Article bodies keep the narrow reading measure above.
+   */
+  .wide-shell {
+    inline-size: 100%;
+    max-inline-size: calc(76.875rem + 2 * var(--space-6));
+    margin-inline: auto;
+    padding-inline: var(--space-6);
+  }
+
+  @media (width < 700px) {
+    .wide-shell {
+      padding-inline: var(--space-5);
+    }
+  }
+
   .stack > * + * {
     margin-block-start: var(--flow, var(--space-4));
   }

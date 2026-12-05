@@ -12,7 +12,12 @@ export const site = {
   title: "dawit.dev",
   /** A description of the publication, not a claim about its author. */
   description: "Engineering notes on systems, performance, architecture and the tools in between.",
-  tagline: "Engineering notes on systems, performance and architecture.",
+  /**
+   * The homepage display headline, as approved in
+   * docs/design/references/approved-homepage.png. "AI" is in it because the
+   * author's own introduction below names him an AI and software engineer.
+   */
+  tagline: "Engineering notes on AI, systems, performance and architecture.",
   /**
    * Supplied by Dawit verbatim. Not paraphrased, and not extended with
    * employers, years of experience, qualifications or project results, none
@@ -30,11 +35,18 @@ export const site = {
   },
 } as const;
 
-export type NavItem = { readonly label: string; readonly href: string };
-
 /**
- * Only routes that exist are listed. /notes, /lab, /research, /series,
- * /about, /projects, /bookmarks, /account and /studio join this list in the
- * round that builds them, so navigation never points at a 404.
+ * A navigation entry. `href` is absent while the section is in the approved
+ * design but has no route yet: such an entry renders as plain text rather than
+ * as a link, so the navigation shown in
+ * docs/design/references/approved-homepage.png is reproduced without any item
+ * pointing at a 404. Give an entry an href in the round that builds its page.
  */
-export const nav: readonly NavItem[] = [{ label: "Writing", href: "/writing" }];
+export type NavItem = { readonly label: string; readonly href?: string };
+
+export const nav: readonly NavItem[] = [
+  { label: "Writing", href: "/writing" },
+  { label: "Experiments" },
+  { label: "Lab" },
+  { label: "Colophon" },
+];

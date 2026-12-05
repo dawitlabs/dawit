@@ -1,142 +1,154 @@
 ---
-import IndexRow from "../components/IndexRow.astro";
-import { categoryColor } from "../data/category-accent";
-import Button from "../components/Button.astro";
-import ArticleMark from "../components/ArticleMark.astro";
-import WeightChart from "../components/WeightChart.astro";
+import EntryCard from "../components/home/EntryCard.astro";
+import HeroArtwork from "../components/home/HeroArtwork.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { measuredAt, metrics } from "../data/site-metrics";
 import { articleHref, publishedArticles, readingMinutes } from "../lib/articles";
 import { site } from "../site";
+import "../styles/home.css";
 
-const articles = await publishedArticles();
-const lead = articles.find((a) => a.data.featured) ?? articles[0];
-const rest = articles.filter((a) => a !== lead);
-
-/*
- * Oldest first, so the ordinal is a stable publication number: article 001
- * stays 001 when a new piece is published. Numbering from the newest would
- * renumber the whole archive on every post.
+/**
+ * The homepage, implementing docs/design/references/approved-homepage.png.
+ *
+ * Every string is the publication's own: the headline is `site.tagline`, the
+ * standfirst is `site.intro[0]`, and each card's title, description, category
+ * and date come from the content collection, with reading time computed from
+ * the article's source text rather than written down anywhere.
  */
-const indexed = articles.toSorted(
-  (a, b) => a.data.publishedAt.getTime() - b.data.publishedAt.getTime(),
-);
-const ordinalOf = new Map(indexed.map((article, i) => [article.id, i + 1]));
-const totalWords = articles.reduce(
-  (sum, a) => sum + (a.body ?? "").trim().split(/\s+/).filter(Boolean).length,
-  0,
-);
+const articles = await publishedArticles();
+
+/** The featured article leads; the rest keep publication order. */
+const ordered = [
+  ...articles.filter((article) => article.data.featured),
+  ...articles.filter((article) => !article.data.featured),
+];
+
+/**
+ * Each article's artwork, assigned here rather than derived from a hash, so a
+ * new article gets a deliberate figure instead of an arbitrary one.
+ */
+const ARTWORK: Readonly<Record<string, "layers" | "tile" | "swatches">> = {
+  "vite-8-ships-rolldown": "layers",
+  "typescript-6-not-7": "tile",
+  "contrast-as-a-build-gate": "swatches",
+};
+
+/** Short forms for the hero artwork's result list, long enough to recognise. */
+const SEARCH_LABEL: Readonly<Record<string, string>> = {
+  "vite-8-ships-rolldown": "Vite 8 ships Rolldown",
+  "typescript-6-not-7": "TypeScript 6",
+  "contrast-as-a-build-gate": "Contrast gate",
+};
+
+const entries = ordered.map((article) => ({
+  id: article.id,
+  href: articleHref(article),
+  title: article.data.title,
+  description: article.data.description,
+  category: article.data.category,
+  date: article.data.publishedAt,
+  minutes: readingMinutes(article),
+  artwork: ARTWORK[article.id] ?? "layers",
+  searchLabel: SEARCH_LABEL[article.id] ?? article.data.title,
+}));
+
+const [lead, ...rest] = entries;
+if (lead === undefined) {
+  throw new Error("the homepage needs at least one published article to render");
+}
+
+const count = entries.length;
+const countWord = ["No", "One", "Two", "Three", "Four", "Five"][count] ?? String(count);
+const standfirst = `${countWord} ${count === 1 ? "investigation" : "investigations"}, each reproducible.`;
 ---
 
 <BaseLayout title={site.title} description={site.description}>
-  <!--
-    The introduction is the author's own words, two sentences, set at reading
-    size rather than as a display hero. There is no call to action because
-    there is nothing being sold.
-  -->
-  <section class="intro">
-    <h1 class="intro__text">
-      {site.intro[0]}
-    </h1>
-    <p class="intro__secondary">{site.intro[1]}</p>
-  </section>
+  <section class="hero bleed">
+    <div class="wide-shell hero__grid">
+      <div class="hero__copy">
+        <p class="hero__eyebrow">Engineering journal</p>
+        <h1 class="hero__title">{site.tagline}</h1>
+        <p class="hero__lede">{site.intro[0]}</p>
 
-  {
-    lead && (
-      <section class="band band--lead" aria-labelledby="lead-heading">
-        <div class="band__rail">
-          <p class="band__label" id="lead-heading">Featured</p>
-        </div>
-
-        <article class="lead">
-          <a class="lead__link" href={articleHref(lead)}>
-            <h2 class="lead__title">{lead.data.title}</h2>
-          </a>
-          <p class="lead__description">{lead.data.description}</p>
-          <p class="lead__meta">
-            <span class="lead__category" style={`color:${categoryColor(lead.data.category)}`}>
-              {lead.data.category}
-            </span>
-            <span class="meta-dot" aria-hidden="true" />
-            <span>{readingMinutes(lead)} min read</span>
-          </p>
-
-          <ArticleMark slug={lead.id} category={lead.data.category} />
-        </article>
-
-        <!--
-          The colophon sits beside the lead article rather than below it, so
-          the page opens asymmetric. It holds measured facts about this site,
-          which is the one thing a reader of an engineering publication can
-          fairly expect it to prove about itself.
-        -->
-        <aside class="colophon" aria-labelledby="colophon-heading">
-          <p class="band__label" id="colophon-heading">This site, measured</p>
-
-          <dl class="colophon__list">
-            {
-              metrics.map((metric) => (
-                <div class="colophon__row">
-                  <dt class="colophon__term">{metric.label}</dt>
-                  <dd class="colophon__value">{metric.value}</dd>
-                  <dd class="colophon__detail">{metric.detail}</dd>
-                </div>
-              ))
-            }
-          </dl>
-
-          <WeightChart />
-
-          <p class="colophon__footnote">
-            Measured {measuredAt}. Every figure comes from a command in this
-            repository.
-          </p>
-        </aside>
-      </section>
-    )
-  }
-
-  {
-    rest.length > 0 && (
-      <section class="band band--index" aria-labelledby="index-heading">
-        <div class="band__rail">
-          <p class="band__label" id="index-heading">Writing</p>
-          <p class="band__count">
-            {articles.length} pieces · {totalWords.toLocaleString("en")} words
-          </p>
-        </div>
-
-        <div class="index">
-          {
-            articles.map((article) => (
-              <IndexRow
-                href={articleHref(article)}
-                ordinal={ordinalOf.get(article.id) ?? 0}
-                title={article.data.title}
-                publishedAt={article.data.publishedAt}
-                readingMinutes={readingMinutes(article)}
-                category={article.data.category}
-              />
-            ))
-          }
-        </div>
-
-        <p class="index__more">
-          <Button variant="ghost" href="/writing">
-            Full archive
+        <div class="hero__actions">
+          <a class="pill pill--solid" href={lead.href}>
+            Read the latest
             <svg
-              class="button__icon button__icon--trailing"
               viewBox="0 0 16 16"
               fill="none"
               stroke="currentColor"
               stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
               aria-hidden="true"
             >
-              <path d="M6 3.5 10.5 8 6 12.5" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M3 8h9.5M9 4.5 12.5 8 9 11.5"></path>
             </svg>
-          </Button>
-        </p>
-      </section>
-    )
-  }
+          </a>
+          <a class="pill pill--outline" href="/writing/">Browse all writing</a>
+        </div>
+      </div>
+
+      <HeroArtwork
+        category={lead.category}
+        title={lead.title}
+        minutes={lead.minutes}
+        results={entries.map((entry) => entry.searchLabel)}
+      />
+    </div>
+  </section>
+
+  <section class="latest bleed" aria-labelledby="latest-heading">
+    <div class="wide-shell">
+      <div class="latest__head">
+        <div>
+          <h2 class="latest__heading" id="latest-heading">Latest writing</h2>
+          <p class="latest__sub">{standfirst}</p>
+        </div>
+
+        <a class="latest__all" href="/writing/">
+          All writing
+          <svg
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M3 8h9.5M9 4.5 12.5 8 9 11.5"></path>
+          </svg>
+        </a>
+      </div>
+
+      <div class="latest__grid">
+        <EntryCard
+          lead
+          href={lead.href}
+          title={lead.title}
+          description={lead.description}
+          category={lead.category}
+          date={lead.date}
+          minutes={lead.minutes}
+          artwork={lead.artwork}
+        />
+
+        <div class="latest__column">
+          {
+            rest.map((entry) => (
+              <EntryCard
+                href={entry.href}
+                title={entry.title}
+                description={entry.description}
+                category={entry.category}
+                date={entry.date}
+                minutes={entry.minutes}
+                artwork={entry.artwork}
+              />
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
 </BaseLayout>

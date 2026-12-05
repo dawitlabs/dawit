@@ -2,6 +2,9 @@
  * Entry stylesheet. Declares layer order once, then pulls in each sheet.
  * Layer order is what gives components priority over base styles, so no rule
  * in this codebase needs !important to win.
+ *
+ * Page-specific sheets are imported by the page, not from here: home.css is
+ * 4.3 kB that an article page would otherwise carry and never use.
  */
 @layer tokens, reset, base, layout, components, utilities;
 
@@ -11,4 +14,3 @@
 @import "./interaction.css";
 @import "./prose.css";
 @import "./site.css";
-@import "./home.css";

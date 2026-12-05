@@ -94,7 +94,7 @@ const structuredData = {
     <a class="skip-link" href="#main">Skip to content</a>
 
     <header class="site-header">
-      <div class="shell">
+      <div class="wide-shell">
         <div class="site-header__inner">
           <a class="brand" href="/">
             <span class="brand__name">dawit</span><span class="brand__tld"
@@ -104,23 +104,35 @@ const structuredData = {
 
           <nav class="site-nav" aria-label="Main">
             {
-              nav.map((item) => (
-                <a
-                  class="site-nav__link"
-                  href={item.href}
-                  aria-current={
-                    currentPath === item.href ||
-                    currentPath.startsWith(`${item.href}/`)
-                      ? "page"
-                      : undefined
-                  }
-                >
-                  {item.label}
-                </a>
-              ))
+              nav.map((item) =>
+                item.href === undefined ? (
+                  /* In the approved design but not built yet, so it is text
+                     rather than a link: a navigation item that 404s is worse
+                     than one that does not invite a click. */
+                  <span class="site-nav__link site-nav__link--pending">
+                    {item.label}
+                  </span>
+                ) : (
+                  <a
+                    class="site-nav__link"
+                    href={item.href}
+                    aria-current={
+                      currentPath === item.href ||
+                      currentPath.startsWith(`${item.href}/`)
+                        ? "page"
+                        : undefined
+                    }
+                  >
+                    {item.label}
+                  </a>
+                ),
+              )
             }
-            <ThemeToggle client:load />
           </nav>
+
+          <div class="site-header__controls">
+            <ThemeToggle client:load />
+          </div>
         </div>
       </div>
     </header>
@@ -130,7 +142,7 @@ const structuredData = {
     </main>
 
     <footer class="site-footer">
-      <div class="shell">
+      <div class="wide-shell">
         <div class="site-footer__inner">
           <span>&copy; {new Date().getFullYear()} {site.name}</span>
           <div class="site-footer__links">
