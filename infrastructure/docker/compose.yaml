@@ -1,0 +1,140 @@
+# Local infrastructure for dawit.dev, split into profiles.
+#
+# The full architecture cannot run at once on 2 physical cores, so nothing starts
+# by default. Each profile is the smallest set of services a round needs:
+#
+#   docker compose --profile database start
+#   docker compose --profile workflows up -d
+#
+# Image tags are pinned to versions resolved from the registry on 2026-12-05.
+# Measured compressed download sizes are in docs/research/INFRASTRUCTURE_COSTS.md.
+#
+# Credentials here are local development defaults, overridable by environment.
+# They are not used by any deployed environment and are not secrets.
+
+name: dawit-dev
+
+services:
+  postgres:
+    # Authoritative transactional store. Every other datastore in this file is
+    # a derived representation of what lives here.
+    image: postgres:18-alpine
+    profiles: ["database", "authorization", "sync", "events", "workflows", "search", "full"]
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-blog}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-blog}
+      POSTGRES_DB: ${POSTGRES_DB:-blog}
+    command:
+      # Electric requires logical replication; setting it here avoids a restart
+      # when the sync profile is first used.
+      - postgres
+      - -c
+      - wal_level=logical
+      - -c
+      - max_replication_slots=8
+      - -c
+      - max_wal_senders=8
+    ports:
+      - "${POSTGRES_PORT:-55433}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-blog} -d ${POSTGRES_DB:-blog}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  electric:
+    # Authorized partial sync to the client. Read-only against Postgres.
+    image: electricsql/electric:1.8.1
+    profiles: ["sync", "full"]
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-blog}:${POSTGRES_PASSWORD:-blog}@postgres:5432/${POSTGRES_DB:-blog}
+      ELECTRIC_INSECURE: "true"
+    ports:
+      - "${ELECTRIC_PORT:-3010}:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  nats:
+    # Persistent event distribution. JetStream is off by default in this image.
+    image: nats:2.15-alpine
+    profiles: ["events", "workflows", "full"]
+    command: ["-js", "-sd", "/data", "-m", "8222"]
+    ports:
+      - "${NATS_PORT:-4222}:4222"
+      - "${NATS_MONITOR_PORT:-8222}:8222"
+    volumes:
+      - nats-data:/data
+
+  restate:
+    # Durable execution for scheduled publishing, media processing and
+    # newsletter delivery. Holds its own journal.
+    image: restatedev/restate:1.8.1
+    profiles: ["workflows", "full"]
+    ports:
+      - "${RESTATE_INGRESS_PORT:-8080}:8080"
+      - "${RESTATE_ADMIN_PORT:-9070}:9070"
+    volumes:
+      - restate-data:/restate-data
+    depends_on:
+      nats:
+        condition: service_started
+
+  quickwit:
+    # Operational log and event search. Deliberately NOT the article index:
+    # article search is the Tantivy service, and duplicating it would create a
+    # second source of truth for the same query.
+    image: quickwit/quickwit:v0.9.3
+    profiles: ["search", "observability", "full"]
+    command: ["run"]
+    environment:
+      QW_DISABLE_TELEMETRY: "1"
+    ports:
+      - "${QUICKWIT_PORT:-7280}:7280"
+    volumes:
+      - quickwit-data:/quickwit/qwdata
+
+  openfga:
+    # Relationship-based authorization. The authoritative authorization service;
+    # SpiceDB below is a comparison experiment only.
+    image: openfga/openfga:v1.23.0
+    profiles: ["authorization", "full"]
+    command: ["run"]
+    environment:
+      OPENFGA_DATASTORE_ENGINE: postgres
+      OPENFGA_DATASTORE_URI: postgres://${POSTGRES_USER:-blog}:${POSTGRES_PASSWORD:-blog}@postgres:5432/${POSTGRES_DB:-blog}?sslmode=disable
+    ports:
+      - "${OPENFGA_HTTP_PORT:-8081}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  spicedb:
+    # Comparison experiment against OpenFGA. Only one of the two may ever be
+    # the authoritative authorization service; this profile is never deployed.
+    image: authzed/spicedb:v1.57.1
+    profiles: ["authorization-experiment"]
+    command: ["serve", "--grpc-preshared-key", "${SPICEDB_KEY:-local-development-only}"]
+    ports:
+      - "${SPICEDB_PORT:-50051}:50051"
+
+  dragonfly:
+    # Hot cache and rate limiting. Must never hold anything that is not
+    # reconstructible from Postgres.
+    image: dragonflydb/dragonfly:v1.27.1
+    profiles: ["cache", "full"]
+    ulimits:
+      memlock: -1
+    ports:
+      - "${DRAGONFLY_PORT:-6380}:6379"
+    volumes:
+      - dragonfly-data:/data
+
+volumes:
+  postgres-data:
+  nats-data:
+  restate-data:
+  quickwit-data:
+  dragonfly-data:
