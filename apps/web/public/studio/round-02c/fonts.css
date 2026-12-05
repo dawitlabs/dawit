@@ -1,0 +1,23 @@
+/*
+ * Prototype faces. Round 02C only.
+ *
+ * Geist here is the UNSUBSETTED source file, because this composition uses the
+ * 700 weight for display and production currently ships a 400-600 subset. If
+ * the direction is approved, `tooling/fonts/subset.sh` widens the production
+ * subset before any of this reaches a public route.
+ */
+@font-face {
+  font-family: "Geist Studio";
+  src: url("/studio/fonts/Geist-Variable.full.woff2") format("woff2-variations");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Geist Mono Studio";
+  src: url("/fonts/GeistMono-Regular.subset.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}

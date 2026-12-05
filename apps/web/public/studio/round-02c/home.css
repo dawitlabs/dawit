@@ -1,0 +1,992 @@
+/*
+ * Round 02C homepage prototype.
+ *
+ * Geometry and depth are taken from measurements of clerk.com at 1440px taken
+ * on 2026-12-05, not from a description of it: a 1200px grid of four 297px
+ * columns with 4px gutters inside a 1264px container, display type at 56px/64px
+ * weight 700 tracked -0.035em, UI text at 13px with tracking left at zero, and
+ * a six-layer shadow in which every layer carries the same 5% alpha while each
+ * doubles the blur of the one before it.
+ *
+ * The colour ramp is deliberately NOT Clerk's. Clerk's neutrals are cool
+ * (#F7F7F8 ground, #131316 ink); this publication's neutrals are achromatic and
+ * already defined by @blog/design-tokens, so they are restated here verbatim
+ * rather than reinvented, and the supporting hues are the OKLCH-derived accents
+ * the token package already gates for contrast.
+ */
+
+@layer tokens, base, chrome, hero, writing, motion;
+
+@layer tokens {
+  :root {
+    /* Achromatic ramp, verbatim from packages/design-tokens/src/primitives.ts. */
+    --ground: #fafafa;
+    --surface: #ffffff;
+    --surface-sunken: #f5f5f5;
+    --ink: #171717;
+    --ink-secondary: #525252;
+    --ink-muted: #737373;
+    --hairline: #e5e5e5;
+    --hairline-strong: #8f8f8f;
+
+    /* Supporting hues: text-safe accents and their non-text graphic variants. */
+    --accent-blue: #3175bc;
+    --accent-cyan: #067e93;
+    --accent-amber: #996a06;
+    --accent-blue-graphic: #5094dd;
+    --accent-cyan-graphic: #179eb7;
+    --accent-amber-graphic: #bd871c;
+
+    /*
+     * Clerk's depth model: uniform 5% alpha across six layers, each doubling
+     * the previous blur with half of it taken back as negative spread. The ink
+     * is this project's #171717 rather than Clerk's #131316.
+     */
+    --shadow-stage:
+      0 0 0 1px rgb(23 23 23 / 5%), 0 1px 1px -0.5px rgb(23 23 23 / 5%),
+      0 3px 3px -1.5px rgb(23 23 23 / 5%), 0 6px 6px -3px rgb(23 23 23 / 5%),
+      0 12px 12px -6px rgb(23 23 23 / 5%), 0 24px 24px -12px rgb(23 23 23 / 5%);
+    /* A ring rather than a border, so a hairline costs no layout box. */
+    --ring: 0 0 0 0.5px var(--hairline);
+    --shadow-card: var(--ring), 0 1px 2px rgb(0 0 0 / 6%), 0 0 2px rgb(0 0 0 / 8%);
+    --shadow-card-raised:
+      0 0 0 0.5px var(--hairline-strong), 0 2px 4px -1px rgb(0 0 0 / 8%),
+      0 8px 16px -6px rgb(0 0 0 / 10%);
+    --shadow-plane: 0 0 0 1px rgb(23 23 23 / 6%), 0 8px 16px -8px rgb(23 23 23 / 10%);
+
+    /* Restrained radii, as measured: 8px on surfaces, 6px on controls. */
+    --radius-control: 6px;
+    --radius-surface: 8px;
+    --radius-stage: 10px;
+
+    /* Type roles. Four tokens per role, every clamp interpolating 375px to 1440px. */
+    --display-size: clamp(2.125rem, 1.6409rem + 2.0657vw, 3.5rem);
+    --display-line: 1.07;
+    --display-track: -0.034em;
+    --display-weight: 700;
+
+    --section-size: clamp(1.625rem, 1.493rem + 0.5634vw, 2rem);
+    --section-line: 1.2;
+    --section-track: -0.018em;
+    --section-weight: 600;
+
+    --lead-title-size: clamp(1.375rem, 1.243rem + 0.5634vw, 1.75rem);
+    --lead-title-line: 1.22;
+    --lead-title-track: -0.016em;
+
+    --card-title-size: 1.25rem;
+    --card-title-line: 1.3;
+    --card-title-track: -0.012em;
+
+    --lede-size: clamp(1.0625rem, 1.0405rem + 0.0939vw, 1.125rem);
+    --lede-line: 1.55;
+    --lede-track: 0em;
+
+    --body-size: 1rem;
+    --body-line: 1.6;
+    --body-track: 0em;
+
+    --ui-size: 0.8125rem;
+    --ui-line: 1.54;
+    --ui-track: 0em;
+
+    --mono-size: 0.75rem;
+    --mono-line: 1.65;
+    --mono-track: 0em;
+
+    --sans: "Geist Studio", ui-sans-serif, system-ui, sans-serif;
+    --mono: "Geist Mono Studio", ui-monospace, "SFMono-Regular", monospace;
+
+    --gutter: 4px;
+    --container: 1264px;
+    --container-pad: 32px;
+
+    --ease: cubic-bezier(0.33, 1, 0.68, 1);
+    --duration-hover: 100ms;
+    --duration-nav: 150ms;
+    --duration-interaction: 200ms;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101010;
+      --surface: #171717;
+      --surface-sunken: #202020;
+      --ink: #fafafa;
+      --ink-secondary: #a3a3a3;
+      --ink-muted: #8f8f8f;
+      --hairline: #303030;
+      --hairline-strong: #737373;
+
+      --accent-blue: #3f83cb;
+      --accent-cyan: #158ca2;
+      --accent-amber: #aa7705;
+      --accent-blue-graphic: #5094dd;
+      --accent-cyan-graphic: #179eb7;
+      --accent-amber-graphic: #bd871c;
+
+      /*
+       * A cast shadow is close to invisible on a near-black ground, so dark
+       * elevation is carried by a ring plus a one-pixel top highlight, with a
+       * single deep shadow only to separate the stage from the page.
+       */
+      --shadow-stage:
+        0 0 0 1px var(--hairline), inset 0 1px 0 0 rgb(250 250 250 / 4%),
+        0 24px 48px -24px rgb(0 0 0 / 80%);
+      --ring: 0 0 0 1px var(--hairline);
+      --shadow-card: var(--ring), inset 0 1px 0 0 rgb(250 250 250 / 3%);
+      --shadow-card-raised:
+        0 0 0 1px var(--hairline-strong), inset 0 1px 0 0 rgb(250 250 250 / 6%),
+        0 12px 24px -12px rgb(0 0 0 / 60%);
+      --shadow-plane: 0 0 0 1px var(--hairline);
+    }
+  }
+
+  :root[data-theme="light"] {
+    --ground: #fafafa;
+    --surface: #ffffff;
+    --surface-sunken: #f5f5f5;
+    --ink: #171717;
+    --ink-secondary: #525252;
+    --ink-muted: #737373;
+    --hairline: #e5e5e5;
+    --hairline-strong: #8f8f8f;
+    --accent-blue: #3175bc;
+    --accent-cyan: #067e93;
+    --accent-amber: #996a06;
+    --accent-blue-graphic: #5094dd;
+    --accent-cyan-graphic: #179eb7;
+    --accent-amber-graphic: #bd871c;
+    --shadow-stage:
+      0 0 0 1px rgb(23 23 23 / 5%), 0 1px 1px -0.5px rgb(23 23 23 / 5%),
+      0 3px 3px -1.5px rgb(23 23 23 / 5%), 0 6px 6px -3px rgb(23 23 23 / 5%),
+      0 12px 12px -6px rgb(23 23 23 / 5%), 0 24px 24px -12px rgb(23 23 23 / 5%);
+    --ring: 0 0 0 0.5px var(--hairline);
+    --shadow-card: var(--ring), 0 1px 2px rgb(0 0 0 / 6%), 0 0 2px rgb(0 0 0 / 8%);
+    --shadow-card-raised:
+      0 0 0 0.5px var(--hairline-strong), 0 2px 4px -1px rgb(0 0 0 / 8%),
+      0 8px 16px -6px rgb(0 0 0 / 10%);
+    --shadow-plane: 0 0 0 1px rgb(23 23 23 / 6%), 0 8px 16px -8px rgb(23 23 23 / 10%);
+  }
+
+  :root[data-theme="dark"] {
+    --ground: #101010;
+    --surface: #171717;
+    --surface-sunken: #202020;
+    --ink: #fafafa;
+    --ink-secondary: #a3a3a3;
+    --ink-muted: #8f8f8f;
+    --hairline: #303030;
+    --hairline-strong: #737373;
+    --accent-blue: #3f83cb;
+    --accent-cyan: #158ca2;
+    --accent-amber: #aa7705;
+    --accent-blue-graphic: #5094dd;
+    --accent-cyan-graphic: #179eb7;
+    --accent-amber-graphic: #bd871c;
+    --shadow-stage:
+      0 0 0 1px var(--hairline), inset 0 1px 0 0 rgb(250 250 250 / 4%),
+      0 24px 48px -24px rgb(0 0 0 / 80%);
+    --ring: 0 0 0 1px var(--hairline);
+    --shadow-card: var(--ring), inset 0 1px 0 0 rgb(250 250 250 / 3%);
+    --shadow-card-raised:
+      0 0 0 1px var(--hairline-strong), inset 0 1px 0 0 rgb(250 250 250 / 6%),
+      0 12px 24px -12px rgb(0 0 0 / 60%);
+    --shadow-plane: 0 0 0 1px var(--hairline);
+  }
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: var(--body-size);
+    line-height: var(--body-line);
+    letter-spacing: var(--body-track);
+    font-synthesis-weight: none;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  p,
+  figure,
+  ul,
+  pre {
+    margin: 0;
+  }
+
+  .c-visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  ul {
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  .c-skip {
+    position: absolute;
+    left: 50%;
+    top: 8px;
+    translate: -50% -200%;
+    z-index: 400;
+    padding: 8px 14px;
+    border-radius: var(--radius-control);
+    background: var(--ink);
+    color: var(--ground);
+    font-size: var(--ui-size);
+    font-weight: 500;
+  }
+
+  .c-skip:focus-visible {
+    translate: -50% 0;
+    outline-color: var(--ink);
+  }
+
+  .c-shell {
+    width: 100%;
+    max-width: var(--container);
+    margin-inline: auto;
+    padding-inline: var(--container-pad);
+  }
+
+  /*
+   * The grid every section aligns to: four 297px columns with 4px gutters,
+   * which is 1200px inside the 1264px container. Below 1024px it collapses to
+   * two tracks, and to one on a phone, because a 297px track is narrower than
+   * a readable measure once the viewport stops being wide.
+   */
+  .c-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--gutter);
+  }
+
+  @media (width < 1024px) {
+    .c-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+  }
+
+  @media (width < 680px) {
+    .c-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    :root {
+      --container-pad: 20px;
+    }
+  }
+}
+
+@layer chrome {
+  /*
+   * The navigation is a rounded bar inset from the page edge with the ground
+   * visible around it, which is the treatment measured on clerk.com: an 8px
+   * radius and a half-pixel ring rather than a border.
+   */
+  .c-chrome {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    padding-block: 16px 0;
+    background: linear-gradient(var(--ground) 62%, transparent);
+  }
+
+  .c-chrome__bar {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    height: 52px;
+    padding-inline: 14px;
+    border-radius: var(--radius-surface);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+  }
+
+  .c-chrome__mark {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    padding-block: 6px;
+  }
+
+  .c-chrome__nav {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-inline-end: auto;
+  }
+
+  .c-chrome__link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    height: 32px;
+    padding-inline: 10px;
+    border-radius: var(--radius-control);
+    color: var(--ink-secondary);
+    font-size: var(--ui-size);
+    line-height: var(--ui-line);
+    letter-spacing: var(--ui-track);
+    font-weight: 500;
+    transition:
+      color var(--duration-nav) var(--ease),
+      background-color var(--duration-nav) var(--ease);
+  }
+
+  .c-chrome__link:hover {
+    color: var(--ink);
+    background: var(--surface-sunken);
+  }
+
+  .c-chrome__toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--ink-secondary);
+    cursor: pointer;
+    transition:
+      color var(--duration-nav) var(--ease),
+      background-color var(--duration-nav) var(--ease);
+  }
+
+  .c-chrome__toggle:hover {
+    color: var(--ink);
+    background: var(--surface-sunken);
+  }
+
+  .c-chrome__toggle svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  /*
+   * A 44px target is kept without a 44px box: the pseudo-element extends the
+   * hit area beyond the visual control rather than inflating the bar.
+   */
+  .c-chrome__link::after,
+  .c-chrome__toggle::after {
+    content: "";
+    position: absolute;
+    inset-block: -6px;
+    inset-inline: 0;
+  }
+
+  .c-chrome__link,
+  .c-chrome__toggle {
+    position: relative;
+  }
+}
+
+@layer hero {
+  .c-hero {
+    padding-block: clamp(48px, 1.75rem + 5vw, 104px) 0;
+  }
+
+  .c-hero__head {
+    grid-column: span 3;
+    min-width: 0;
+  }
+
+  .c-hero__title {
+    font-size: var(--display-size);
+    line-height: var(--display-line);
+    letter-spacing: var(--display-track);
+    font-weight: var(--display-weight);
+    text-wrap: balance;
+  }
+
+  .c-hero__lede {
+    max-width: 38ch;
+    margin-block-start: 20px;
+    color: var(--ink-secondary);
+    font-size: var(--lede-size);
+    line-height: var(--lede-line);
+    letter-spacing: var(--lede-track);
+    text-wrap: pretty;
+  }
+
+  /* The stage: tab strip, then a scene of three planes at different depths. */
+  .c-stage {
+    margin-block-start: clamp(40px, 2rem + 3vw, 72px);
+    border-radius: var(--radius-stage);
+    background: var(--surface);
+    box-shadow: var(--shadow-stage);
+  }
+
+  .c-stage__tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gutter);
+    padding: 6px;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .c-stage__tab {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 10px 14px;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--ink-muted);
+    font-family: inherit;
+    font-size: var(--ui-size);
+    line-height: var(--ui-line);
+    letter-spacing: var(--ui-track);
+    font-weight: 500;
+    text-align: start;
+    cursor: pointer;
+    transition:
+      color var(--duration-nav) var(--ease),
+      background-color var(--duration-nav) var(--ease),
+      box-shadow var(--duration-nav) var(--ease);
+  }
+
+  .c-stage__tab:hover {
+    color: var(--ink);
+    background: var(--surface-sunken);
+  }
+
+  .c-stage__tab[aria-selected="true"] {
+    color: var(--ink);
+    background: var(--surface-sunken);
+    box-shadow: var(--ring);
+  }
+
+  /* The dot is a second channel beside the label, never the label itself. */
+  .c-stage__dot {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentcolor;
+    opacity: 0.35;
+    transition: opacity var(--duration-nav) var(--ease);
+  }
+
+  .c-stage__tab[aria-selected="true"] .c-stage__dot {
+    background: var(--tab-accent, currentcolor);
+    opacity: 1;
+  }
+
+  .c-stage__viewport {
+    position: relative;
+    height: 560px;
+    overflow: hidden;
+    border-radius: 0 0 var(--radius-stage) var(--radius-stage);
+    background: var(--surface-sunken);
+  }
+
+  /* A faint 48px rule grid, faded out at the edges so it never tiles visibly. */
+  .c-stage__viewport::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, var(--hairline) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--hairline) 1px, transparent 1px);
+    background-size: 48px 48px;
+    opacity: 0.55;
+    mask-image: radial-gradient(ellipse 80% 70% at 50% 45%, #000 20%, transparent 78%);
+    pointer-events: none;
+  }
+
+  .c-scene {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 420px) 1fr;
+    align-items: stretch;
+    gap: 24px;
+    padding: 48px 32px 0;
+    height: 100%;
+  }
+
+  .c-scene[hidden] {
+    display: none;
+  }
+
+  .c-plane {
+    min-width: 0;
+    border-radius: var(--radius-surface) var(--radius-surface) 0 0;
+    background: var(--surface);
+    box-shadow: var(--shadow-plane);
+  }
+
+  /*
+   * Recession is scale, blur and a scrim, not opacity on the text itself, so a
+   * flanking plane keeps the same measured contrast as the centre one.
+   */
+  .c-plane--flank {
+    position: relative;
+    filter: blur(1.4px);
+    scale: 0.94;
+    transform-origin: top center;
+  }
+
+  .c-plane--flank::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(to bottom, transparent, var(--surface-sunken) 86%);
+    pointer-events: none;
+  }
+
+  .c-plane--left {
+    margin-block-start: 34px;
+    margin-inline-start: -56px;
+  }
+
+  .c-plane--right {
+    margin-block-start: 58px;
+    margin-inline-end: -56px;
+  }
+
+  .c-plane--front {
+    position: relative;
+    z-index: 1;
+    box-shadow: var(--shadow-stage);
+  }
+
+  @media (width < 680px) {
+    .c-hero__title {
+      /* `balance` evens the line lengths and leaves a one-word first line here. */
+      text-wrap: pretty;
+    }
+
+    .c-stage__tabs {
+      display: flex;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+    }
+
+    .c-stage__tab {
+      flex: none;
+      white-space: nowrap;
+    }
+  }
+
+  @media (width < 900px) {
+    .c-stage__viewport {
+      height: 420px;
+    }
+
+    .c-scene {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 24px 20px 0;
+    }
+
+    /*
+     * The phone composition is not the desktop one scaled down. The flanking
+     * planes are removed rather than shrunk, because at 390px a blurred plane
+     * behind the centre one reads as a rendering fault, and the centre plane
+     * takes the full width instead.
+     */
+    .c-plane--flank {
+      display: none;
+    }
+  }
+}
+
+/* The plate: a miniature interface used inside a plane or a writing card. */
+@layer hero {
+  .c-plate {
+    padding: 18px 20px 20px;
+  }
+
+  .c-plate__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    color: var(--ink-muted);
+    font-size: var(--mono-size);
+    line-height: var(--mono-line);
+    letter-spacing: var(--mono-track);
+    font-family: var(--mono);
+  }
+
+  .c-plate__category {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--plate-accent, var(--ink-secondary));
+    font-family: var(--sans);
+    font-size: var(--ui-size);
+    font-weight: 500;
+    letter-spacing: var(--ui-track);
+  }
+
+  .c-plate__swatch {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--plate-accent-graphic, var(--hairline-strong));
+  }
+
+  .c-plate__title {
+    margin-block-start: 10px;
+    font-size: var(--card-title-size);
+    line-height: var(--card-title-line);
+    letter-spacing: var(--card-title-track);
+    font-weight: 600;
+    text-wrap: balance;
+  }
+
+  .c-plate__prose {
+    margin-block-start: 10px;
+    color: var(--ink-secondary);
+    font-size: 0.875rem;
+    line-height: 1.6;
+    letter-spacing: 0em;
+  }
+
+  .c-plate__code {
+    margin-block-start: 14px;
+    padding: 12px 14px;
+    overflow: hidden;
+    border-radius: var(--radius-control);
+    background: var(--surface-sunken);
+    box-shadow: var(--ring);
+    color: var(--ink-secondary);
+    font-family: var(--mono);
+    font-size: var(--mono-size);
+    line-height: var(--mono-line);
+    letter-spacing: var(--mono-track);
+    white-space: pre;
+    tab-size: 2;
+    mask-image: linear-gradient(to right, #000 86%, transparent);
+  }
+
+  /* An index miniature: the writing list, as a flanking plane shows it. */
+  .c-plate__rows {
+    display: grid;
+    gap: 0;
+    margin-block-start: 12px;
+  }
+
+  .c-plate__row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding-block: 11px;
+    border-top: 1px dotted var(--hairline-strong);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    letter-spacing: 0em;
+  }
+
+  .c-plate__row span:last-child {
+    flex: none;
+    color: var(--ink-muted);
+    font-family: var(--mono);
+    font-size: var(--mono-size);
+  }
+
+  /* A contents rail: the article's own section headings. */
+  .c-plate__rail {
+    display: grid;
+    gap: 10px;
+    margin-block-start: 12px;
+    padding-inline-start: 14px;
+    border-inline-start: 1px solid var(--hairline);
+    color: var(--ink-secondary);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    letter-spacing: 0em;
+  }
+
+  .c-plate__rail li:first-child {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .c-plate__label {
+    color: var(--ink-muted);
+    font-family: var(--sans);
+    font-size: var(--ui-size);
+    font-weight: 500;
+    letter-spacing: var(--ui-track);
+  }
+}
+
+@layer writing {
+  .c-writing {
+    padding-block: clamp(72px, 3rem + 5vw, 128px) clamp(80px, 3rem + 6vw, 172px);
+  }
+
+  .c-writing__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    justify-content: space-between;
+    gap: 16px 32px;
+    padding-block-end: 32px;
+  }
+
+  .c-writing__heading {
+    font-size: var(--section-size);
+    line-height: var(--section-line);
+    letter-spacing: var(--section-track);
+    font-weight: var(--section-weight);
+  }
+
+  .c-writing__sub {
+    max-width: 46ch;
+    margin-block-start: 10px;
+    color: var(--ink-secondary);
+    font-size: var(--lede-size);
+    line-height: var(--lede-line);
+    letter-spacing: var(--lede-track);
+    text-wrap: pretty;
+  }
+
+  .c-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    color: var(--ink);
+    font-size: var(--ui-size);
+    line-height: var(--ui-line);
+    letter-spacing: var(--ui-track);
+    font-weight: 500;
+  }
+
+  .c-more svg {
+    width: 14px;
+    height: 14px;
+    transition: translate var(--duration-nav) var(--ease);
+  }
+
+  .c-more:hover svg {
+    translate: 3px 0;
+  }
+
+  .c-writing__grid {
+    align-items: stretch;
+  }
+
+  .c-entry {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    height: 100%;
+    border-radius: var(--radius-surface);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+    transition:
+      box-shadow var(--duration-interaction) var(--ease),
+      translate var(--duration-interaction) var(--ease);
+  }
+
+  .c-entry:has(a:hover),
+  .c-entry:has(a:focus-visible) {
+    translate: 0 -2px;
+    box-shadow: var(--shadow-card-raised);
+  }
+
+  .c-entry--lead {
+    grid-column: span 2;
+  }
+
+  .c-entry__stack {
+    grid-column: span 2;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gutter);
+    align-content: start;
+    min-width: 0;
+  }
+
+  .c-entry__figure {
+    min-width: 0;
+    padding: 20px 20px 0;
+  }
+
+  /* The plate's own top margin is for prose above it; in a figure there is none. */
+  .c-entry__figure .c-plate__code {
+    margin-block-start: 0;
+  }
+
+  .c-entry__body {
+    min-width: 0;
+    padding: 18px 20px 22px;
+  }
+
+  /* The lead's plate absorbs the extra height rather than leaving a gap. */
+  .c-entry--lead .c-entry__figure {
+    display: flex;
+    flex: 1;
+  }
+
+  .c-entry--lead .c-entry__figure .c-plate__code {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    margin-block-start: 0;
+  }
+
+  .c-entry--lead .c-entry__figure {
+    padding: 24px 24px 0;
+  }
+
+  .c-entry--lead .c-entry__body {
+    padding: 20px 24px 26px;
+  }
+
+  .c-entry__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    color: var(--ink-muted);
+    font-family: var(--mono);
+    font-size: var(--mono-size);
+    line-height: var(--mono-line);
+    letter-spacing: var(--mono-track);
+  }
+
+  .c-entry__title {
+    margin-block-start: 12px;
+    font-size: var(--card-title-size);
+    line-height: var(--card-title-line);
+    letter-spacing: var(--card-title-track);
+    font-weight: 600;
+    text-wrap: balance;
+  }
+
+  .c-entry--lead .c-entry__title {
+    font-size: var(--lead-title-size);
+    line-height: var(--lead-title-line);
+    letter-spacing: var(--lead-title-track);
+  }
+
+  /* The whole card is the target; the link keeps the accessible name. */
+  .c-entry__title a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .c-entry {
+    position: relative;
+  }
+
+  .c-entry__title a {
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+    transition: text-decoration-color var(--duration-nav) var(--ease);
+  }
+
+  .c-entry:has(a:hover) .c-entry__title a {
+    text-decoration-color: var(--hairline-strong);
+  }
+
+  .c-entry__description {
+    margin-block-start: 10px;
+    color: var(--ink-secondary);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    letter-spacing: 0em;
+  }
+
+  @media (width < 1024px) {
+    .c-entry--lead,
+    .c-entry__stack {
+      grid-column: span 2;
+    }
+  }
+
+  @media (width < 680px) {
+    .c-entry--lead,
+    .c-entry__stack {
+      grid-column: span 1;
+    }
+
+    .c-entry__stack {
+      gap: 16px;
+    }
+  }
+}
+
+@layer motion {
+  /*
+   * Only a tab change animates. Nothing fades in on load: an entrance
+   * animation on first paint delays the content and communicates nothing.
+   */
+  .c-scene--enter {
+    animation: c-scene-in var(--duration-interaction) var(--ease) both;
+  }
+
+  @keyframes c-scene-in {
+    from {
+      opacity: 0;
+      translate: 0 6px;
+    }
+  }
+
+  /*
+   * One media query removes motion system-wide rather than each animation
+   * remembering to guard itself.
+   */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 1ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 1ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

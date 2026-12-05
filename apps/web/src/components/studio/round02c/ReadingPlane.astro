@@ -1,0 +1,45 @@
+---
+/**
+ * The crisp centre plane of the hero stage: one real article as the reader
+ * meets it. Its content is the article's own metadata, opening and code block,
+ * so the hero demonstrates the publication rather than illustrating it.
+ *
+ * The title is a paragraph rather than a heading. It is a picture of another
+ * page's heading, not a section of this one, and marking it up as `h3` under
+ * the `h1` put a level-two gap in the document outline.
+ */
+interface Props {
+  category: string;
+  accent: string;
+  accentGraphic: string;
+  date: string;
+  minutes: number;
+  title: string;
+  opening: string;
+  code: string;
+}
+
+const { category, accent, accentGraphic, date, minutes, title, opening, code } = Astro.props;
+---
+
+<article
+  class="c-plane c-plane--front"
+  style={`--plate-accent: ${accent}; --plate-accent-graphic: ${accentGraphic};`}
+>
+  <div class="c-plate">
+    <p class="c-plate__meta">
+      <span class="c-plate__category">
+        <span class="c-plate__swatch"></span>
+        {category}
+      </span>
+      <span aria-hidden="true">·</span>
+      <span>{date}</span>
+      <span aria-hidden="true">·</span>
+      <span>{minutes} min read</span>
+    </p>
+
+    <p class="c-plate__title">{title}</p>
+    <p class="c-plate__prose">{opening}</p>
+    <pre class="c-plate__code">{code}</pre>
+  </div>
+</article>

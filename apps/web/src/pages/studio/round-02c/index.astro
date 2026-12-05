@@ -1,0 +1,265 @@
+---
+import ContentsPlane from "../../../components/studio/round02c/ContentsPlane.astro";
+import EntryCard from "../../../components/studio/round02c/EntryCard.astro";
+import IndexPlane from "../../../components/studio/round02c/IndexPlane.astro";
+import ReadingPlane from "../../../components/studio/round02c/ReadingPlane.astro";
+import { excerpts } from "../../../data/round-02c-excerpts";
+import Round02CLayout from "../../../layouts/Round02CLayout.astro";
+import { articleHref, publishedArticles, readingMinutes } from "../../../lib/articles";
+import { site } from "../../../site";
+
+const articles = await publishedArticles();
+
+/**
+ * The featured article leads; the rest keep publication order. Every string
+ * rendered below comes from the collection or from `round-02c-excerpts.ts`,
+ * both of which quote the articles themselves.
+ */
+const ordered = [
+  ...articles.filter((article) => article.data.featured),
+  ...articles.filter((article) => !article.data.featured),
+];
+
+const dateFormat = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+const entries = ordered.map((article) => {
+  const excerpt = excerpts[article.id];
+  if (excerpt === undefined) {
+    throw new Error(`round 02C has no quoted excerpt for the article "${article.id}"`);
+  }
+  return {
+    id: article.id,
+    href: articleHref(article),
+    title: article.data.title,
+    description: article.data.description,
+    category: article.data.category,
+    date: dateFormat.format(article.data.publishedAt),
+    minutes: readingMinutes(article),
+    excerpt,
+  };
+});
+
+const [lead, ...rest] = entries;
+if (lead === undefined) {
+  throw new Error("round 02C needs at least one published article to render");
+}
+
+const indexRows = entries.map((entry) => ({ title: entry.title, date: entry.date }));
+---
+
+<Round02CLayout title="Round 02C — dawit.dev homepage">
+  <a class="c-skip" href="#main">Skip to content</a>
+
+  <header class="c-chrome">
+    <div class="c-shell">
+      <div class="c-chrome__bar">
+        <a class="c-chrome__mark" href="/studio/round-02c/">{site.name}</a>
+
+        <nav class="c-chrome__nav" aria-label="Primary">
+          <a class="c-chrome__link" href="/writing/">Writing</a>
+          <a class="c-chrome__link" href="/rss.xml">RSS</a>
+        </nav>
+
+        <button class="c-chrome__toggle" type="button" data-theme-toggle aria-pressed="false">
+          <span class="c-visually-hidden">Dark theme</span>
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.5"></circle>
+            <path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="c-hero">
+      <div class="c-shell">
+        <div class="c-grid">
+          <div class="c-hero__head">
+            <h1 class="c-hero__title">{site.tagline}</h1>
+            <p class="c-hero__lede">{site.intro[0]}</p>
+          </div>
+        </div>
+
+        <div class="c-stage">
+          <div class="c-stage__tabs" role="tablist" aria-label="Recent writing">
+            {
+              entries.map((entry, index) => (
+                <button
+                  class="c-stage__tab"
+                  id={`tab-${entry.id}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={index === 0 ? "true" : "false"}
+                  aria-controls={`scene-${entry.id}`}
+                  tabindex={index === 0 ? 0 : -1}
+                  style={`--tab-accent: ${entry.excerpt.accentGraphic};`}
+                >
+                  <span class="c-stage__dot" />
+                  {entry.category}
+                </button>
+              ))
+            }
+          </div>
+
+          <div class="c-stage__viewport">
+            {
+              entries.map((entry, index) => (
+                <div
+                  class="c-scene"
+                  id={`scene-${entry.id}`}
+                  role="tabpanel"
+                  aria-labelledby={`tab-${entry.id}`}
+                  tabindex="0"
+                  hidden={index !== 0}
+                >
+                  <IndexPlane rows={indexRows} />
+                  <ReadingPlane
+                    category={entry.category}
+                    accent={entry.excerpt.accent}
+                    accentGraphic={entry.excerpt.accentGraphic}
+                    date={entry.date}
+                    minutes={entry.minutes}
+                    title={entry.title}
+                    opening={entry.excerpt.opening}
+                    code={entry.excerpt.code}
+                  />
+                  <ContentsPlane contents={entry.excerpt.contents} />
+                </div>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="c-writing" aria-labelledby="writing-heading">
+      <div class="c-shell">
+        <div class="c-writing__head">
+          <div>
+            <h2 class="c-writing__heading" id="writing-heading">Writing</h2>
+            <p class="c-writing__sub">{site.intro[1]}</p>
+          </div>
+
+          <a class="c-more" href="/writing/">
+            All writing
+            <svg
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M3.5 8h9M9 4.5 12.5 8 9 11.5"></path>
+            </svg>
+          </a>
+        </div>
+
+        <div class="c-grid c-writing__grid">
+          <EntryCard
+            lead
+            href={lead.href}
+            title={lead.title}
+            description={lead.description}
+            category={lead.category}
+            accent={lead.excerpt.accent}
+            accentGraphic={lead.excerpt.accentGraphic}
+            date={lead.date}
+            minutes={lead.minutes}
+            plate={lead.excerpt.plate}
+          />
+
+          <div class="c-entry__stack">
+            {
+              rest.map((entry) => (
+                <EntryCard
+                  href={entry.href}
+                  title={entry.title}
+                  description={entry.description}
+                  category={entry.category}
+                  accent={entry.excerpt.accent}
+                  accentGraphic={entry.excerpt.accentGraphic}
+                  date={entry.date}
+                  minutes={entry.minutes}
+                  plate={entry.excerpt.plate}
+                />
+              ))
+            }
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script is:inline>
+    (() => {
+      const root = document.documentElement;
+
+      const resolvedTheme = () =>
+        root.dataset.theme ??
+        (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+
+      const toggle = document.querySelector("[data-theme-toggle]");
+      if (toggle) {
+        toggle.setAttribute("aria-pressed", String(resolvedTheme() === "dark"));
+        toggle.addEventListener("click", () => {
+          const next = resolvedTheme() === "dark" ? "light" : "dark";
+          root.dataset.theme = next;
+          toggle.setAttribute("aria-pressed", String(next === "dark"));
+          try {
+            localStorage.setItem("studio-theme", next);
+          } catch {
+            // Nothing to persist to; the attribute still holds for this page.
+          }
+        });
+      }
+
+      const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+
+      const select = (index, moveFocus) => {
+        tabs.forEach((tab, position) => {
+          const active = position === index;
+          tab.setAttribute("aria-selected", String(active));
+          tab.tabIndex = active ? 0 : -1;
+          const panel = document.getElementById(tab.getAttribute("aria-controls"));
+          if (!panel) return;
+          panel.hidden = !active;
+          if (!active) return;
+          // Restart the entrance: toggling `hidden` alone does not replay it.
+          panel.classList.remove("c-scene--enter");
+          void panel.offsetWidth;
+          panel.classList.add("c-scene--enter");
+        });
+        if (moveFocus) tabs[index].focus();
+      };
+
+      tabs.forEach((tab, index) => {
+        tab.addEventListener("click", () => select(index, false));
+        tab.addEventListener("keydown", (event) => {
+          const step =
+            event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+          if (step !== 0) {
+            event.preventDefault();
+            select((index + step + tabs.length) % tabs.length, true);
+            return;
+          }
+          if (event.key === "Home") {
+            event.preventDefault();
+            select(0, true);
+          }
+          if (event.key === "End") {
+            event.preventDefault();
+            select(tabs.length - 1, true);
+          }
+        });
+      });
+    })();
+  </script>
+</Round02CLayout>

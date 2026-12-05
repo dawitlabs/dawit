@@ -1,0 +1,60 @@
+---
+/**
+ * One article in the writing section. The lead variant carries a taller plate
+ * and the larger title role; the rest are the same card at half the weight,
+ * which is what keeps the section from reading as three identical tiles.
+ *
+ * The plate is an excerpt from the article itself, in the project's monospace,
+ * rather than a chart drawn about the article.
+ */
+interface Props {
+  href: string;
+  title: string;
+  description: string;
+  category: string;
+  accent: string;
+  accentGraphic: string;
+  date: string;
+  minutes: number;
+  plate: string;
+  lead?: boolean;
+}
+
+const {
+  href,
+  title,
+  description,
+  category,
+  accent,
+  accentGraphic,
+  date,
+  minutes,
+  plate,
+  lead = false,
+} = Astro.props;
+---
+
+<article
+  class:list={["c-entry", { "c-entry--lead": lead }]}
+  style={`--plate-accent: ${accent}; --plate-accent-graphic: ${accentGraphic};`}
+>
+  <div class="c-entry__figure">
+    <pre class="c-plate__code">{plate}</pre>
+  </div>
+
+  <div class="c-entry__body">
+    <p class="c-entry__meta">
+      <span class="c-plate__category">
+        <span class="c-plate__swatch"></span>
+        {category}
+      </span>
+      <span aria-hidden="true">·</span>
+      <span>{date}</span>
+      <span aria-hidden="true">·</span>
+      <span>{minutes} min read</span>
+    </p>
+
+    <h3 class="c-entry__title"><a href={href}>{title}</a></h3>
+    <p class="c-entry__description">{description}</p>
+  </div>
+</article>

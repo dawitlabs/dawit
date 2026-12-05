@@ -1,0 +1,303 @@
+{
+  "overflow": [
+    {
+      "width": 320,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "bodyOverflowX": "visible",
+      "overflows": false
+    },
+    {
+      "width": 375,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "bodyOverflowX": "visible",
+      "overflows": false
+    },
+    {
+      "width": 390,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "bodyOverflowX": "visible",
+      "overflows": false
+    },
+    {
+      "width": 430,
+      "scrollWidth": 430,
+      "innerWidth": 430,
+      "bodyOverflowX": "visible",
+      "overflows": false
+    },
+    {
+      "width": 768,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "bodyOverflowX": "visible",
+      "overflows": false
+    },
+    {
+      "width": 1024,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "bodyOverflowX": "visible",
+      "overflows": false
+    },
+    {
+      "width": 1280,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "bodyOverflowX": "visible",
+      "overflows": false
+    },
+    {
+      "width": 1440,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "bodyOverflowX": "visible",
+      "overflows": false
+    },
+    {
+      "width": 1920,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "bodyOverflowX": "visible",
+      "overflows": false
+    }
+  ],
+  "axe": {
+    "desktop-1440-light": [],
+    "desktop-1440-dark": [],
+    "mobile-390-light": [],
+    "mobile-390-dark": []
+  },
+  "console": {
+    "desktop-1440-light": [],
+    "desktop-1440-dark": [],
+    "mobile-390-light": [],
+    "mobile-390-dark": []
+  },
+  "keyboard": {
+    "stops": [
+      {
+        "tag": "a",
+        "name": "Skip to content",
+        "role": null,
+        "focusVisible": true,
+        "size": "122x37"
+      },
+      {
+        "tag": "a",
+        "name": "dawit.dev",
+        "role": null,
+        "focusVisible": true,
+        "size": "70x36"
+      },
+      {
+        "tag": "a",
+        "name": "Writing",
+        "role": null,
+        "focusVisible": true,
+        "size": "65x32"
+      },
+      {
+        "tag": "a",
+        "name": "RSS",
+        "role": null,
+        "focusVisible": true,
+        "size": "47x32"
+      },
+      {
+        "tag": "button",
+        "name": "Dark theme",
+        "role": null,
+        "focusVisible": true,
+        "size": "32x32"
+      },
+      {
+        "tag": "button",
+        "name": "Build infrastructure",
+        "role": "tab",
+        "focusVisible": true,
+        "size": "393x44"
+      },
+      {
+        "tag": "div",
+        "name": "WritingVite 8 ships Rolldown, so rolldow",
+        "role": "tabpanel",
+        "focusVisible": true,
+        "size": "1200x560"
+      },
+      {
+        "tag": "a",
+        "name": "All writing",
+        "role": null,
+        "focusVisible": true,
+        "size": "83x44"
+      },
+      {
+        "tag": "a",
+        "name": "Vite 8 ships Rolldown, so rolldown-vite ",
+        "role": null,
+        "focusVisible": true,
+        "size": "440x70"
+      },
+      {
+        "tag": "a",
+        "name": "A monochrome palette needs a contrast ga",
+        "role": null,
+        "focusVisible": true,
+        "size": "320x52"
+      },
+      {
+        "tag": "a",
+        "name": "Why this repo pins TypeScript 6 while 7 ",
+        "role": null,
+        "focusVisible": true,
+        "size": "557x26"
+      },
+      {
+        "tag": "astro-dev-toolbar",
+        "name": "",
+        "role": null,
+        "focusVisible": false,
+        "size": "0x0"
+      },
+      {
+        "tag": "astro-dev-toolbar",
+        "name": "",
+        "role": null,
+        "focusVisible": false,
+        "size": "0x0"
+      },
+      {
+        "tag": "astro-dev-toolbar",
+        "name": "",
+        "role": null,
+        "focusVisible": false,
+        "size": "0x0"
+      },
+      {
+        "tag": "astro-dev-toolbar",
+        "name": "",
+        "role": null,
+        "focusVisible": false,
+        "size": "0x0"
+      }
+    ],
+    "tabSwitch": {
+      "before": "scene-vite-8-ships-rolldown",
+      "after": {
+        "panel": "scene-contrast-as-a-build-gate",
+        "selected": "Design systems",
+        "focused": "Design systems"
+      }
+    }
+  },
+  "type": {
+    "h1": {
+      "font": "\"Geist Studio\", ui-sans-serif, system-ui, sans-serif",
+      "size": "56px",
+      "weight": "700",
+      "line": "59.92px",
+      "track": "-1.904px",
+      "color": "rgb(23, 23, 23)",
+      "w": 899,
+      "h": 120
+    },
+    "lede": {
+      "font": "\"Geist Studio\", ui-sans-serif, system-ui, sans-serif",
+      "size": "18px",
+      "weight": "400",
+      "line": "27.9px",
+      "track": "normal",
+      "color": "rgb(82, 82, 82)",
+      "w": 456,
+      "h": 84
+    },
+    "sectionHead": {
+      "font": "\"Geist Studio\", ui-sans-serif, system-ui, sans-serif",
+      "size": "32px",
+      "weight": "600",
+      "line": "38.4px",
+      "track": "-0.576px",
+      "color": "rgb(23, 23, 23)",
+      "w": 552,
+      "h": 38
+    },
+    "leadTitle": {
+      "font": "\"Geist Studio\", ui-sans-serif, system-ui, sans-serif",
+      "size": "28px",
+      "weight": "600",
+      "line": "34.16px",
+      "track": "-0.448px",
+      "color": "rgb(23, 23, 23)",
+      "w": 550,
+      "h": 68
+    },
+    "cardTitle": {
+      "font": "\"Geist Studio\", ui-sans-serif, system-ui, sans-serif",
+      "size": "20px",
+      "weight": "600",
+      "line": "26px",
+      "track": "-0.24px",
+      "color": "rgb(23, 23, 23)",
+      "w": 558,
+      "h": 52
+    },
+    "navLink": {
+      "font": "\"Geist Studio\", ui-sans-serif, system-ui, sans-serif",
+      "size": "13px",
+      "weight": "500",
+      "line": "20.02px",
+      "track": "normal",
+      "color": "rgb(82, 82, 82)",
+      "w": 65,
+      "h": 32
+    },
+    "tab": {
+      "font": "\"Geist Studio\", ui-sans-serif, system-ui, sans-serif",
+      "size": "13px",
+      "weight": "500",
+      "line": "20.02px",
+      "track": "normal",
+      "color": "rgb(23, 23, 23)",
+      "w": 393,
+      "h": 44
+    },
+    "code": {
+      "font": "\"Geist Mono Studio\", ui-monospace, SFMono-Regular, monospace",
+      "size": "12px",
+      "weight": "400",
+      "line": "19.8px",
+      "track": "normal",
+      "color": "rgb(82, 82, 82)",
+      "w": 380,
+      "h": 64
+    },
+    "bar": {
+      "font": "\"Geist Studio\", ui-sans-serif, system-ui, sans-serif",
+      "size": "16px",
+      "weight": "400",
+      "line": "25.6px",
+      "track": "normal",
+      "color": "rgb(23, 23, 23)",
+      "w": 1200,
+      "h": 52
+    },
+    "stage": {
+      "font": "\"Geist Studio\", ui-sans-serif, system-ui, sans-serif",
+      "size": "16px",
+      "weight": "400",
+      "line": "25.6px",
+      "track": "normal",
+      "color": "rgb(23, 23, 23)",
+      "w": 1200,
+      "h": 617
+    },
+    "grid": {
+      "cols": "297px 297px 297px 297px",
+      "gap": "4px",
+      "w": 1200
+    }
+  }
+}

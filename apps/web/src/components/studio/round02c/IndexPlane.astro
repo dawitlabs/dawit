@@ -1,0 +1,29 @@
+---
+/**
+ * The left flanking plane: the writing index as it sits behind an open
+ * article. It is `aria-hidden` because every row it shows is also a real,
+ * focusable entry further down the page; keeping it in the accessibility tree
+ * would announce the same three articles twice.
+ */
+interface Props {
+  rows: ReadonlyArray<{ title: string; date: string }>;
+}
+
+const { rows } = Astro.props;
+---
+
+<div class="c-plane c-plane--flank c-plane--left" aria-hidden="true">
+  <div class="c-plate">
+    <p class="c-plate__label">Writing</p>
+    <ul class="c-plate__rows">
+      {
+        rows.map((row) => (
+          <li class="c-plate__row">
+            <span>{row.title}</span>
+            <span>{row.date}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</div>

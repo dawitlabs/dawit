@@ -1,0 +1,21 @@
+---
+/**
+ * The right flanking plane: the open article's own section headings. Also
+ * `aria-hidden`, because it is a decorative echo of a reading aid that belongs
+ * on the article page rather than on the homepage.
+ */
+interface Props {
+  contents: readonly string[];
+}
+
+const { contents } = Astro.props;
+---
+
+<div class="c-plane c-plane--flank c-plane--right" aria-hidden="true">
+  <div class="c-plate">
+    <p class="c-plate__label">On this page</p>
+    <ul class="c-plate__rail">
+      {contents.map((heading) => <li>{heading}</li>)}
+    </ul>
+  </div>
+</div>
