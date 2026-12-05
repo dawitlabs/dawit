@@ -1,0 +1,35 @@
+{
+  "measuredAt": "2026-12-05T11:28:35.972Z",
+  "note": "Lab measurement against a local astro preview server. Not field p75.",
+  "metrics": {
+    "url": "/writing/vite-8-ships-rolldown/",
+    "lcpMs": 184,
+    "cls": 0,
+    "fcpMs": 184,
+    "domContentLoadedMs": 81,
+    "byType": {
+      "font": {
+        "count": 2,
+        "transferBytes": 120564,
+        "decodedBytes": 119964
+      },
+      "css": {
+        "count": 1,
+        "transferBytes": 4291,
+        "decodedBytes": 18329
+      },
+      "script": {
+        "count": 4,
+        "transferBytes": 17130,
+        "decodedBytes": 38099
+      },
+      "document": {
+        "count": 1,
+        "transferBytes": 6812,
+        "decodedBytes": 25081
+      }
+    },
+    "totalTransferBytes": 148797,
+    "requestCount": 8
+  }
+}

@@ -1,0 +1,75 @@
+# Gotchas
+
+Traps found in this repository, with the evidence. Each cost real time; none should cost it twice.
+
+## Astro 7 always daemonises its dev and preview servers
+
+`astro dev` and `astro preview` re-exec themselves as detached background processes. When stdout is
+not a TTY they also switch to JSON output and append `--json` to their own argv.
+
+Verified: running `astro preview` under a pty (`script -qefc`) still produced
+`{"message":"Preview server running at ... (pid 463837)"}`, the launcher exited, and the server kept
+listening. So this is unconditional, not TTY-dependent.
+
+Three consequences, all of which bit:
+
+1. **A script that waits for a `ready in` line on stdout will hang and then leak a server.** The dev
+   benchmark did exactly this, reported `never reported ready within 60s`, and left three servers
+   listening on 4322, 4323 and 4324.
+2. **Playwright's `webServer` reports `Process from config.webServer exited early`.** Its launcher
+   exits 0 immediately while the daemon runs fine. `tooling/scripts/preview-server.sh` wraps it: it
+   starts the daemon, polls until the port serves, blocks while it keeps serving, and stops it on
+   SIGTERM.
+3. **A wrapper killed with SIGKILL cannot clean up.** `tests/global-teardown.ts` runs
+   `astro preview stop` unconditionally, which is the only place cleanup always happens.
+
+The CLI provides `stop`, `status`, `logs [--follow]`, `--background` and `--ignore-lock`. A stale lock
+file makes a fresh invocation print "already running" and exit 0, which is a second way to get a
+silent early exit.
+
+When killing a leaked server: use `astro preview stop` or `kill <pid>`. **Never `pkill -f astro`**
+from a shell whose own command line contains the pattern, because it matches itself.
+
+## `astro check` does not type-check `.svelte` files
+
+It exits 0 with `const bad: Theme = 42;` sitting in a Svelte component. `svelte-check` catches it.
+Both are needed. See `docs/adr/0007-check-svelte-separately.md`.
+
+## `markdown.rehypePlugins` is silently inert without `@astrojs/markdown-remark`
+
+Astro 7 defaults to Sätteri, which does not run unified plugins. Configuring `rehypePlugins` fails the
+build with an explicit error, which is the good case. Set `processor: unified({...})` from
+`@astrojs/markdown-remark`. See ADR 0006.
+
+## `rolldown-vite` downgrades Rolldown on Vite 8
+
+It pins `rolldown 1.0.0-beta.53`; Vite 8.4.1 ships `~1.3.4` as a direct dependency. Do not install it.
+Check whether a technology is already present transitively before adding a package for it.
+
+## The `geist` package pulls Next and React
+
+`peerDependencies: { "next": ">=13.2.0" }` plus `auto-install-peers=true` installed Next 16.5.0, React
+and React DOM for two font files. The fonts are vendored now and `auto-install-peers` is `false`.
+
+## `getEntriesByType("largest-contentful-paint")` returns nothing
+
+LCP is only delivered to a `PerformanceObserver`, and only with `buffered: true`, installed before
+navigation. Reading it with `getEntriesByType` silently yields an empty list, so a metric that looks
+measured is actually absent. Found when the performance spec reported `lcpMs: -1`.
+
+## A `<link rel="preload">` for a font reports `initiatorType: "link"`
+
+Classifying resources by `initiatorType` first put a 69 kB font in the CSS bucket and reported CSS as
+74 kB instead of 4.3 kB. Classify by file extension first. Found because the number was implausible
+against a known 4,002-byte gzipped stylesheet, which is the only reason it was caught.
+
+## A failed `cd` sends the next relative path somewhere else
+
+After `cd apps/web`, a plain `cd ..` lands in `apps/`, not the repo root, so a relative `cp` restore
+silently failed and left an injected type error in the file. Use absolute paths in restore steps, and
+verify the restore byte-for-byte rather than trusting it.
+
+## `pnpm add` rewrites `package.json` from the copy it read at startup
+
+Edits made to `package.json` while an install is running are discarded. Wait for the install's exit
+code before editing, then count what actually landed.
