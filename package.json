@@ -1,0 +1,39 @@
+{
+  "name": "@blog/root",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm --filter @blog/web dev",
+    "build": "pnpm -r --sequential build",
+    "preview": "pnpm --filter @blog/web preview",
+    "typecheck": "tsc --project tsconfig.json && pnpm -r --sequential typecheck",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "fmt": "oxfmt .",
+    "fmt:check": "oxfmt --check .",
+    "test": "pnpm -r --sequential test",
+    "test:e2e": "playwright test",
+    "knip": "knip",
+    "deps:validate": "depcruise apps packages --config .dependency-cruiser.cjs",
+    "size": "size-limit",
+    "verify": "pnpm lint && pnpm fmt:check && pnpm typecheck && pnpm build && pnpm test && pnpm size && pnpm deps:validate && pnpm knip && pnpm test:e2e"
+  },
+  "devDependencies": {
+    "@playwright/test": "catalog:",
+    "@size-limit/file": "catalog:",
+    "@types/node": "catalog:",
+    "axe-core": "catalog:",
+    "dependency-cruiser": "catalog:",
+    "knip": "catalog:",
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
+    "size-limit": "catalog:",
+    "typescript": "catalog:"
+  },
+  "engines": {
+    "node": ">=22.23.4",
+    "pnpm": ">=10.26.0"
+  },
+  "packageManager": "pnpm@10.26.0"
+}
