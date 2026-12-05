@@ -16,5 +16,11 @@
     "path": "apps/web/dist/_astro/index.*.css",
     "limit": "8 kB",
     "gzip": true
+  },
+  {
+    "name": "public article page: document including inlined scripts (compressed)",
+    "path": "apps/web/dist/writing/vite-8-ships-rolldown/index.html",
+    "limit": "11 kB",
+    "gzip": true
   }
 ]
