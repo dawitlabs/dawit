@@ -137,14 +137,35 @@
 
   /* --- Pill buttons --------------------------------------------------- */
 
+  /*
+   * The hero's two calls to action.
+   *
+   * The pill box itself never moves and never scales. Everything the reader
+   * sees is painted on two pseudo-elements behind it: `::before` is the
+   * surface, `::after` is the raised shadow. Three things follow from that.
+   *
+   * Hovering cannot flicker, because the hit area is not the thing that
+   * animates: the previous version lifted the whole control by 1px on hover,
+   * which moves the box out from under a pointer resting on its bottom edge.
+   *
+   * Depth changes by crossfading a shadow layer that already exists rather
+   * than by animating `box-shadow`, which re-rasterises a blurred region on
+   * every frame.
+   *
+   * Pressing compresses the painted surface and drops the raised layer, so
+   * the control reads as going down into the page while its target stays
+   * exactly where the finger landed.
+   */
   .pill {
+    position: relative;
+    isolation: isolate;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: var(--space-2);
     min-block-size: 48px;
     padding-inline: var(--space-6);
-    border: 1px solid transparent;
+    border: 0;
     border-radius: var(--radius-full);
     font-size: var(--font-size-heading-sm);
     line-height: 1.2;
@@ -152,51 +173,146 @@
     font-weight: var(--font-weight-semibold);
     text-decoration: none;
     white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+    transition: color var(--duration-hover-out) var(--easing-standard);
+  }
+
+  .pill::before,
+  .pill::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
     transition:
-      background-color var(--duration-hover) var(--easing-standard),
-      border-color var(--duration-hover) var(--easing-standard),
-      color var(--duration-hover) var(--easing-standard),
-      box-shadow var(--duration-hover) var(--easing-standard),
-      translate var(--duration-hover) var(--easing-standard);
+      opacity var(--duration-hover-out) var(--easing-standard),
+      background-color var(--duration-hover-out) var(--easing-standard),
+      box-shadow var(--duration-hover-out) var(--easing-standard),
+      scale var(--duration-release) var(--easing-standard);
+  }
+
+  /* The surface. */
+  .pill::before {
+    z-index: -1;
+  }
+
+  /* The raised shadow, pre-rendered and faded in rather than animated. */
+  .pill::after {
+    z-index: -2;
+    opacity: 0;
+  }
+
+  /*
+   * Release springs; the press does not. Overshoot on the way down reads as a
+   * wobble rather than as quality, so only the return gets the spring.
+   */
+  @supports (transition-timing-function: linear(0, 1)) {
+    .pill::before,
+    .pill::after {
+      transition-timing-function: var(--easing-spring-snappy);
+    }
   }
 
   .pill svg {
-    inline-size: 1em;
-    block-size: 1em;
-    transition: translate var(--duration-navigation) var(--easing-standard);
+    flex: none;
+    /* 16px on the icon scale. It was 1em, so it inherited 17px from the
+       label's font size and matched no other icon in the product. */
+    inline-size: 16px;
+    block-size: 16px;
+    /* A glyph's optical centre sits above its box centre. */
+    translate: 0 -0.5px;
+    transition: translate var(--duration-icon) var(--easing-standard);
   }
 
   .pill--solid {
-    background-color: var(--color-action);
     color: var(--color-fg-on-action);
+  }
+
+  .pill--solid::before {
+    background-color: var(--color-action);
     box-shadow: var(--shadow-md);
   }
 
-  .pill--solid:hover {
-    background-color: var(--color-action-hover);
-    translate: 0 -1px;
+  .pill--solid::after {
     box-shadow: var(--shadow-lg);
   }
 
-  .pill--solid:hover svg {
-    translate: 3px 0;
-  }
-
   .pill--outline {
-    background-color: var(--color-surface);
-    border-color: var(--color-border);
     color: var(--color-fg-primary);
-    box-shadow: var(--shadow-sm);
   }
 
-  .pill--outline:hover {
-    border-color: var(--color-border-strong);
-    translate: 0 -1px;
+  /* The hairline is an inset shadow, not a border: a border would hold the
+     box open at full size while the surface inside it compressed. */
+  .pill--outline::before {
+    background-color: var(--color-surface);
+    box-shadow:
+      inset 0 0 0 var(--hairline-width) var(--color-border),
+      var(--shadow-sm);
+  }
+
+  .pill--outline::after {
     box-shadow: var(--shadow-md);
   }
 
-  .pill:active {
-    translate: 0 0;
+  @media (hover: hover) and (pointer: fine) {
+    .pill:hover::before,
+    .pill:hover::after {
+      transition-duration: var(--duration-hover);
+    }
+
+    .pill:hover::after {
+      opacity: 1;
+    }
+
+    .pill--solid:hover::before {
+      background-color: var(--color-action-hover);
+    }
+
+    .pill--outline:hover::before {
+      box-shadow:
+        inset 0 0 0 var(--hairline-width) var(--color-border-strong),
+        var(--shadow-sm);
+    }
+
+    .pill:hover svg {
+      translate: 3px -0.5px;
+    }
+  }
+
+  /*
+   * Not gated behind the pointer query: a touch never hovers, and it is the
+   * input that most needs to be told the tap registered.
+   *
+   * The surface changes colour as well as compressing, and that is not
+   * decoration. Compression is movement, and reduced motion removes movement,
+   * so a reader on a touch device who has asked for less motion would
+   * otherwise press this button and see nothing happen at all. The colour is
+   * the feedback that survives every combination of inputs and preferences.
+   */
+  .pill:active::before,
+  .pill:active::after {
+    scale: var(--press-scale);
+    transition-duration: var(--duration-press);
+    transition-timing-function: var(--easing-exit);
+  }
+
+  .pill:active::after {
+    opacity: 0;
+  }
+
+  .pill--solid:active::before {
+    background-color: var(--color-action-hover);
+  }
+
+  .pill--outline:active::before {
+    background-color: var(--color-surface-hover);
+    box-shadow:
+      inset 0 0 0 var(--hairline-width) var(--color-border-strong),
+      var(--shadow-sm);
+  }
+
+  .pill:focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 3px;
   }
 
   /* --- Hero artwork --------------------------------------------------- */
@@ -558,22 +674,43 @@
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
-    min-block-size: 44px;
+    min-block-size: var(--target-min);
     color: var(--color-fg-primary);
     font-size: var(--font-size-small);
     letter-spacing: -0.008em;
     font-weight: var(--font-weight-semibold);
-    text-decoration: none;
+    /* Same always-declared, starts-transparent underline as the rest of the
+       standalone links, so one hover reads the same everywhere. */
+    text-decoration-line: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: var(--hairline-width);
+    text-underline-offset: 0.25em;
+    -webkit-tap-highlight-color: transparent;
+    transition: text-decoration-color var(--duration-hover-out) var(--easing-standard);
   }
 
   .latest__all svg {
-    inline-size: 1em;
-    block-size: 1em;
-    transition: translate var(--duration-navigation) var(--easing-standard);
+    flex: none;
+    inline-size: 16px;
+    block-size: 16px;
+    translate: 0 -0.5px;
+    transition: translate var(--duration-icon) var(--easing-standard);
   }
 
-  .latest__all:hover svg {
-    translate: 3px 0;
+  @media (hover: hover) and (pointer: fine) {
+    .latest__all:hover {
+      text-decoration-color: currentcolor;
+      transition-duration: var(--duration-hover);
+    }
+
+    .latest__all:hover svg {
+      translate: 3px -0.5px;
+    }
+  }
+
+  .latest__all:active {
+    text-decoration-color: currentcolor;
+    transition-duration: var(--duration-press);
   }
 
   .latest__grid {
@@ -604,10 +741,29 @@
     border: 1px solid var(--color-border);
     border-radius: var(--radius-card);
     background-color: var(--color-surface);
-    transition:
-      border-color var(--duration-interaction) var(--easing-standard),
-      box-shadow var(--duration-interaction) var(--easing-standard),
-      translate var(--duration-interaction) var(--easing-standard);
+    transition: border-color var(--duration-interaction) var(--easing-standard);
+  }
+
+  /*
+   * The card's elevation, pre-rendered at full strength and faded in.
+   *
+   * Two things changed here. The card no longer rises by 2px on hover: that
+   * moved the title and the description, which is the text the reader is in
+   * the middle of reading, and the whole point of a hover state is to confirm
+   * what is under the pointer rather than to move it. And the depth is an
+   * opacity crossfade on a layer that already exists instead of an animated
+   * `box-shadow`, because a 24px-blur shadow the size of a card is the most
+   * expensive thing on this page to re-rasterise every frame.
+   */
+  .entry::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    box-shadow: var(--shadow-lg);
+    opacity: 0;
+    transition: opacity var(--duration-interaction) var(--easing-standard);
   }
 
   .entry--lead {
@@ -621,9 +777,25 @@
 
   .entry:has(a:hover),
   .entry:has(a:focus-visible) {
-    translate: 0 -2px;
     border-color: var(--color-border-strong);
-    box-shadow: var(--shadow-lg);
+  }
+
+  .entry:has(a:hover)::before,
+  .entry:has(a:focus-visible)::before {
+    opacity: 1;
+  }
+
+  /*
+   * The artwork answers the pointer instead of the text doing it. It is
+   * decorative and carries no meaning, so it is the one thing on the card
+   * that can move without costing the reader their place.
+   */
+  .entry .figure {
+    transition: scale var(--duration-interaction) var(--easing-standard);
+  }
+
+  .entry:has(a:hover) .figure {
+    scale: 1.025;
   }
 
   .entry__body {
@@ -996,6 +1168,85 @@
   @media (width < 420px) {
     .pill {
       padding-inline: var(--space-5);
+    }
+  }
+
+  /* --- Artwork ---------------------------------------------------------- */
+
+  /*
+   * Both pieces of artwork are drawings of an interface, so they contain
+   * things that look like text and like controls and are neither. `auto`
+   * renders an I-beam over that fake text, offering a selection the reader
+   * cannot sensibly make, so the hero scene takes the arrow and both are
+   * taken out of selection.
+   */
+  .art,
+  .figure {
+    user-select: none;
+  }
+
+  .art {
+    cursor: default;
+  }
+
+  /* --- Reduced motion --------------------------------------------------- */
+
+  /*
+   * Every duration token is already 1ms under this query, so what is left to
+   * neutralise is the properties that change position. The feedback stays and
+   * the movement goes: a reader who has asked for less motion still has to be
+   * able to tell that a control took their press.
+   */
+  @media (prefers-reduced-motion: reduce) {
+    .pill:active::before,
+    .pill:active::after {
+      scale: 1;
+    }
+
+    .pill:hover svg,
+    .latest__all:hover svg {
+      translate: 0 -0.5px;
+    }
+
+    .entry:has(a:hover) .figure {
+      scale: 1;
+    }
+  }
+
+  /* --- Forced colours --------------------------------------------------- */
+
+  /*
+   * The system palette replaces ours, and a surface painted on a
+   * pseudo-element is not something forced colours can reach. Each pill
+   * restates itself as a real bordered button so it still reads as one, and
+   * the primary keeps its emphasis through the system's own accent pair
+   * rather than through a colour we chose.
+   */
+  @media (forced-colors: active) {
+    .pill {
+      border: var(--hairline-width) solid ButtonBorder;
+      forced-color-adjust: none;
+      color: ButtonText;
+      background-color: ButtonFace;
+    }
+
+    .pill--solid {
+      color: HighlightText;
+      background-color: Highlight;
+    }
+
+    .pill::before,
+    .pill::after {
+      background: none;
+      box-shadow: none;
+    }
+
+    .pill:focus-visible {
+      outline-color: Highlight;
+    }
+
+    .entry::before {
+      box-shadow: none;
     }
   }
 }
