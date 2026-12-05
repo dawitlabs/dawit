@@ -80,6 +80,7 @@ describe("geometry", () => {
   });
 
   it("uses the specified component radii", () => {
+    expect(radius.inline).toBe("4px");
     expect(radius.button).toBe("6px");
     expect(radius.input).toBe("6px");
     expect(radius.popover).toBe("8px");

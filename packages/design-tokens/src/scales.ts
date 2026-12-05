@@ -18,8 +18,16 @@ export const space = {
   32: "8rem",
 } as const;
 
+/**
+ * Radius is a role, not a size. A component picks the role that matches what
+ * it is, so two unrelated components never share a value by coincidence and a
+ * change to "what a card looks like" cannot leak into "what a button looks
+ * like". `inline` is the smallest role and exists for runs of code set inside
+ * a line of prose, which need a corner that reads at 4px of height.
+ */
 export const radius = {
   none: "0",
+  inline: "4px",
   button: "6px",
   input: "6px",
   popover: "8px",
@@ -42,8 +50,10 @@ export const duration = {
   release: "180ms",
   hover: "100ms",
   "hover-out": "160ms",
+  icon: "150ms",
   navigation: "150ms",
   interaction: "200ms",
+  confirm: "200ms",
   enter: "220ms",
   exit: "140ms",
   dialog: "300ms",
