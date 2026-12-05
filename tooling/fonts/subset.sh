@@ -74,11 +74,12 @@ echo "== sans =="
 woff2_decompress < /dev/null >/dev/null 2>&1 || true
 cp "$SRC/Geist-Variable.woff2" "$WORK/sans.woff2"
 ( cd "$WORK" && woff2_decompress sans.woff2 >/dev/null )
-# The design tokens use weights 400, 500 and 600 only, so the wght axis is
-# clamped to that range. This shrinks the gvar table, which is the single
-# largest table in the variable font, without losing any weight in use.
+# The wght axis is clamped to the range the design actually uses, which shrinks
+# gvar, the single largest table in the variable font, without losing any weight
+# in use. The approved round 02D homepage sets its display headline at 800 and
+# its card titles at 700, so the range is 400-800; it was 400-600 until then.
 python3 -I -m fontTools.varLib.instancer \
-  "$WORK/sans.ttf" wght=400:600 --output "$WORK/sans-clamped.ttf" >/dev/null
+  "$WORK/sans.ttf" wght=400:800 --output "$WORK/sans-clamped.ttf" >/dev/null
 subset "$WORK/sans-clamped.ttf" "$WORK/sans-sub.ttf" "$COMMON"
 woff2_compress "$WORK/sans-sub.ttf" >/dev/null
 mv "$WORK/sans-sub.woff2" "$OUT/Geist-Variable.subset.woff2"

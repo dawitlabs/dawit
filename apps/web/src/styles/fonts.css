@@ -5,19 +5,23 @@
    * subsets can always be re-derived: tooling/fonts/subset.sh, which documents
    * exactly which Unicode ranges are dropped and why.
    *
-   * Subsetting took the pair from 119,964 to 56,800 bytes, a 52.6% reduction,
+   * Subsetting took the pair from 119,964 to 58,292 bytes, a 51.4% reduction,
    * mostly by dropping 134 Cyrillic codepoints per face. Round 01 measured
    * fonts at 81% of an article page's transferred bytes, which is why this ran
    * before any further JavaScript work.
+   *
+   * The sans grew by 1,512 bytes in round 02D, when the wght clamp widened from
+   * 400-600 to 400-800 to carry the approved homepage's 800-weight display and
+   * 700-weight card titles. The mono is unchanged at 23,580 bytes.
    */
   @font-face {
     font-family: "Geist Sans";
     src: url("/fonts/Geist-Variable.subset.woff2") format("woff2-variations");
-    /* The wght axis is clamped to 400-600 to shrink gvar, because the design
-       tokens use exactly regular, medium and semibold. Declaring the real
-       range matters: claiming 100 900 here would make the browser synthesise
-       weights the file cannot produce. */
-    font-weight: 400 600;
+    /* The wght axis is clamped to 400-800 to shrink gvar: that is regular
+       through extrabold, which is every weight the design uses. Declaring the
+       real range matters: claiming 100 900 here would make the browser
+       synthesise weights the file cannot produce. */
+    font-weight: 400 800;
     font-style: normal;
     font-display: swap;
   }
