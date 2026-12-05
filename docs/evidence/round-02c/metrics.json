@@ -121,11 +121,11 @@
         "size": "393x44"
       },
       {
-        "tag": "div",
-        "name": "WritingVite 8 ships Rolldown, so rolldow",
-        "role": "tabpanel",
+        "tag": "a",
+        "name": "Vite 8 ships Rolldown, so rolldown-vite ",
+        "role": null,
         "focusVisible": true,
-        "size": "1200x560"
+        "size": "315x52"
       },
       {
         "tag": "a",

@@ -7,8 +7,13 @@
  * The title is a paragraph rather than a heading. It is a picture of another
  * page's heading, not a section of this one, and marking it up as `h3` under
  * the `h1` put a level-two gap in the document outline.
+ *
+ * The title is a link and the whole plane is its target. Without it the most
+ * prominent article on the page could not be opened at all: clicking the
+ * headline did nothing, and no keyboard path reached it.
  */
 interface Props {
+  href: string;
   category: string;
   accent: string;
   accentGraphic: string;
@@ -19,7 +24,8 @@ interface Props {
   code: string;
 }
 
-const { category, accent, accentGraphic, date, minutes, title, opening, code } = Astro.props;
+const { href, category, accent, accentGraphic, date, minutes, title, opening, code } =
+  Astro.props;
 ---
 
 <article
@@ -38,7 +44,7 @@ const { category, accent, accentGraphic, date, minutes, title, opening, code } =
       <span>{minutes} min read</span>
     </p>
 
-    <p class="c-plate__title">{title}</p>
+    <p class="c-plate__title"><a href={href}>{title}</a></p>
     <p class="c-plate__prose">{opening}</p>
     <pre class="c-plate__code">{code}</pre>
   </div>

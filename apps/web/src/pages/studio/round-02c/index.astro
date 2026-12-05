@@ -115,11 +115,11 @@ const indexRows = entries.map((entry) => ({ title: entry.title, date: entry.date
                   id={`scene-${entry.id}`}
                   role="tabpanel"
                   aria-labelledby={`tab-${entry.id}`}
-                  tabindex="0"
                   hidden={index !== 0}
                 >
                   <IndexPlane rows={indexRows} />
                   <ReadingPlane
+                    href={entry.href}
                     category={entry.category}
                     accent={entry.excerpt.accent}
                     accentGraphic={entry.excerpt.accentGraphic}
