@@ -110,6 +110,90 @@ function enhanceHeadings(prose: Element): void {
   }
 }
 
+/**
+ * Marks the contents entry for the section being read.
+ *
+ * The decision is "the last heading whose top has passed the reading line",
+ * not "whichever heading is intersecting". An intersection test reports
+ * nothing at all while a long section fills the viewport, which leaves the
+ * rail blank in exactly the places a reader spends longest.
+ */
+function trackReadingPosition(prose: Element, links: readonly HTMLAnchorElement[]): void {
+  const targets = links
+    .map((link) => {
+      const id = decodeURIComponent(link.hash.slice(1));
+      const heading = id ? prose.ownerDocument.getElementById(id) : null;
+      return heading ? { link, heading } : null;
+    })
+    .filter((entry): entry is { link: HTMLAnchorElement; heading: HTMLElement } => entry !== null);
+
+  if (targets.length === 0) return;
+
+  let current: HTMLAnchorElement | undefined;
+
+  const update = (): void => {
+    // A third of the way down: high enough to change before the heading
+    // leaves, low enough not to change while it is still arriving.
+    const line = window.innerHeight / 3;
+    let active = targets[0]?.link;
+    for (const { link, heading } of targets) {
+      if (heading.getBoundingClientRect().top <= line) active = link;
+    }
+    if (active === current) return;
+    current?.removeAttribute("aria-current");
+    active?.setAttribute("aria-current", "true");
+    current = active;
+  };
+
+  let queued = false;
+  const onScroll = (): void => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      update();
+    });
+  };
+
+  update();
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll, { passive: true });
+}
+
+/**
+ * Fills a rule across the top of the window as the article is read.
+ *
+ * Driven by CSS where the browser can do it on the compositor, and by this
+ * only where it cannot, so the common case costs no scroll handler at all.
+ */
+function showReadingProgress(article: Element): void {
+  if (CSS.supports("animation-timeline: view()")) return;
+
+  const bar = article.ownerDocument.querySelector<HTMLElement>(".reading-progress");
+  if (!bar) return;
+
+  let queued = false;
+  const update = (): void => {
+    const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+    const ratio = scrollable > 0 ? window.scrollY / scrollable : 0;
+    bar.style.scale = `${Math.min(1, Math.max(0, ratio))} 1`;
+  };
+
+  update();
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        update();
+      });
+    },
+    { passive: true },
+  );
+}
+
 export function enhanceArticle(): void {
   const prose = document.querySelector(".prose");
   if (prose === null) return;
@@ -117,4 +201,8 @@ export function enhanceArticle(): void {
   const status = createStatusRegion();
   enhanceCodeBlocks(prose, status);
   enhanceHeadings(prose);
+
+  // After the headings, which is what gives them the ids the contents link to.
+  trackReadingPosition(prose, [...document.querySelectorAll<HTMLAnchorElement>(".toc__link")]);
+  showReadingProgress(prose);
 }

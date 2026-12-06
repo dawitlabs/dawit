@@ -17,6 +17,12 @@ type Props = {
   image?: string | undefined;
   /** What that card shows, for a reader who cannot see it. */
   imageAlt?: string | undefined;
+  /**
+   * Keep this page out of the index while still letting it be crawled and
+   * linked. For a navigation surface that holds nothing a reader could not
+   * reach from the article itself.
+   */
+  noindex?: boolean | undefined;
 };
 
 const {
@@ -27,6 +33,7 @@ const {
   updatedAt,
   image = "/og.png",
   imageAlt,
+  noindex = false,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, site.url).href;
@@ -41,6 +48,12 @@ const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/";
  * with the docked pill instead, and Home inside it is the way back.
  */
 const isHome = currentPath === "/";
+
+/**
+ * Only an article gets the progress rule. On a page you can see the end of,
+ * a bar reporting how far down it you are answers a question nobody asked.
+ */
+const isArticle = currentPath.startsWith("/writing/") && currentPath !== "/writing";
 
 /**
  * Absolute, because the services that render a share card fetch the HTML with
@@ -161,7 +174,10 @@ const structuredData = {
 
     <!-- Derived from the origin this build was given rather than hardcoded,
          so a preview deploy keeps itself out of the index. See site.ts. -->
-    <meta name="robots" content={isIndexable ? "index, follow" : "noindex, nofollow"} />
+    <meta
+      name="robots"
+      content={isIndexable && !noindex ? "index, follow" : "noindex, nofollow"}
+    />
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -317,6 +333,14 @@ const structuredData = {
     </div>
 
     <SearchDialog />
+
+    {
+      isArticle && (
+        <div class="reading-progress-track" aria-hidden="true">
+          <span class="reading-progress" />
+        </div>
+      )
+    }
 
     <main id="main" class="shell">
       <slot />

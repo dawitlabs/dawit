@@ -832,6 +832,35 @@
   }
 
   /* --- Table of contents ---------------------------------------------- */
+  /*
+   * The article carries its own copy of the shell's columns so the contents
+   * can use the rail. The template values are the shell's, not a second
+   * opinion about the measure: the prose has to land exactly where it did.
+   */
+  .article {
+    display: grid;
+    grid-template-columns:
+      minmax(var(--space-5), 1fr)
+      minmax(0, var(--measure-article))
+      minmax(var(--space-5), 1fr);
+  }
+
+  .article-header,
+  .article__body {
+    grid-column: 2;
+    min-inline-size: 0;
+  }
+
+  /*
+   * Below the rail's width the contents stay where they were, a card above
+   * the article. The rail only earns its place once it can hold a readable
+   * line without squeezing the prose, which is why this is a width query on
+   * the whole page rather than a container query on an empty column.
+   */
+  .article__rail {
+    grid-column: 2;
+  }
+
   .toc {
     margin-block: var(--space-10);
     padding: var(--space-5) var(--space-6);
@@ -839,6 +868,69 @@
     border-radius: var(--radius-card);
     background-color: var(--color-surface);
     box-shadow: var(--shadow-sm);
+  }
+
+  @media (width >= 1180px) {
+    /*
+     * The rail moves beside the body rather than above it. Grid placement is
+     * independent of source order, so the reading order stays header,
+     * contents, body while the paint puts the contents alongside the text
+     * they index.
+     */
+    .article__rail {
+      grid-column: 1;
+      grid-row: 2;
+      /* Against the prose rather than against the viewport edge, so the
+         distance between the contents and the text they index is fixed. */
+      justify-self: end;
+      inline-size: min(100%, 15rem);
+      padding-inline-end: var(--space-8);
+    }
+
+    .article__body {
+      grid-row: 2;
+    }
+
+    .toc {
+      position: sticky;
+      /* Clears the docked nav, which is the only thing that overlaps here. */
+      inset-block-start: var(--space-20);
+      margin-block: 0;
+      padding: 0;
+      border: 0;
+      background-color: transparent;
+      box-shadow: none;
+      /* Never taller than the space it has; a long contents scrolls itself
+         rather than running under the fold with no way to reach the rest. */
+      max-block-size: calc(100vh - var(--space-28));
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    /*
+     * The rail entries hang off a rule, and the current one lights its
+     * segment. Colour is not the only signal: the weight changes with it, so
+     * the current section is still legible where hue is not available.
+     */
+    .toc__list {
+      border-inline-start: var(--hairline-width) solid var(--color-border);
+    }
+
+    .toc__link {
+      padding-inline-start: var(--space-4);
+      margin-inline-start: calc(-1 * var(--hairline-width));
+      border-inline-start: 2px solid transparent;
+      transition:
+        color var(--duration-hover-out) var(--easing-standard),
+        border-color var(--duration-hover-out) var(--easing-standard);
+    }
+
+    .toc__link[aria-current="true"] {
+      border-inline-start-color: var(--color-accent-blue);
+      color: var(--color-fg-primary);
+      font-weight: var(--font-weight-medium);
+      transition-duration: var(--duration-hover);
+    }
   }
 
   .toc__list {
@@ -879,6 +971,198 @@
 
   .toc__item--h3 {
     padding-inline-start: var(--space-4);
+  }
+
+  /* --- Tags ------------------------------------------------------------ */
+
+  /*
+   * These were plain list items styled to look exactly like the rest of the
+   * mono text, which read as links and did nothing when clicked. They are
+   * links now, to a page per tag, and they look like the thing they are.
+   */
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--target-min);
+    padding-inline: var(--space-3);
+    /*
+     * `border-strong`, not `border`. The palette splits the two precisely
+     * here: `border` is for separators and is exempt from 3:1, `border-strong`
+     * is for a boundary that identifies a control. A chip's outline is the
+     * only thing saying it is a control, and on `border` it measured 1.20:1.
+     */
+    border: var(--hairline-width) solid var(--color-border-strong);
+    border-radius: var(--radius-full);
+    color: var(--color-fg-secondary);
+    text-decoration: none;
+    transition:
+      border-color var(--duration-hover-out) var(--easing-standard),
+      color var(--duration-hover-out) var(--easing-standard);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .tag:hover {
+      border-color: var(--color-fg-muted);
+      color: var(--color-fg-primary);
+      transition-duration: var(--duration-hover);
+    }
+  }
+
+  .tag:active {
+    color: var(--color-fg-primary);
+    scale: var(--press-scale);
+    transition-duration: var(--duration-press);
+  }
+
+  /* --- What to read next ------------------------------------------------ */
+
+  /*
+   * An article used to end on its tags and then the footer, which is a dead
+   * end: a reader who finished had nothing to go to. The neighbours by date
+   * are the smallest honest answer, and they are the two the reader has not
+   * necessarily seen, unlike anything the index already showed them.
+   */
+  .article-next {
+    margin-block-start: var(--space-16);
+    border-block-start: var(--hairline-width) solid var(--color-border);
+  }
+
+  /*
+   * The shell's columns again rather than a centred max-width. Centring a box
+   * of the same measure lands 20px off the prose, because the prose is placed
+   * by the grid and a centred box is placed by its own margins.
+   */
+  .article-next {
+    display: grid;
+    grid-template-columns:
+      minmax(var(--space-5), 1fr)
+      minmax(0, var(--measure-article))
+      minmax(var(--space-5), 1fr);
+  }
+
+  .article-next__inner {
+    grid-column: 2;
+    display: grid;
+    gap: var(--space-4);
+    padding-block-start: var(--space-8);
+  }
+
+  @media (width >= 700px) {
+    .article-next__inner {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .article-next__link {
+    display: grid;
+    gap: var(--space-2);
+    align-content: start;
+    min-block-size: var(--target-min);
+    padding: var(--space-4);
+    /* A whole card that is a link: its outline is what identifies it. */
+    border: var(--hairline-width) solid var(--color-border-strong);
+    border-radius: var(--radius-card);
+    text-decoration: none;
+    transition:
+      border-color var(--duration-hover-out) var(--easing-standard),
+      background-color var(--duration-hover-out) var(--easing-standard);
+  }
+
+  /*
+   * Newer sits on the right and reads from the right, so the pair reads as a
+   * timeline rather than as two unrelated cards. With only one neighbour it
+   * keeps its side instead of sliding over, which would make the first and
+   * last articles in the archive look like different components.
+   */
+  .article-next__link--newer {
+    grid-column: -2;
+    text-align: end;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .article-next__link:hover {
+      border-color: var(--color-fg-muted);
+      background-color: var(--color-surface);
+      transition-duration: var(--duration-hover);
+    }
+  }
+
+  .article-next__label {
+    font-size: var(--font-size-caption);
+    letter-spacing: var(--letter-spacing-caption);
+    text-transform: uppercase;
+    color: var(--color-fg-muted);
+  }
+
+  .article-next__title {
+    font-size: var(--font-size-body);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-tight);
+    color: var(--color-fg-primary);
+    text-wrap: pretty;
+  }
+
+  /* --- Reading progress ------------------------------------------------ */
+
+  /*
+   * A rule across the top of an article, and nothing else: no percentage, no
+   * time remaining, no pill. The article already states its own length in the
+   * header, so the only thing left to say is how much of it is behind you.
+   *
+   * Driven by `animation-timeline: scroll()` where it exists, which keeps it
+   * off the main thread entirely; the script fills it only in browsers that
+   * have no such timeline, and does nothing at all in the ones that do.
+   */
+  .reading-progress-track {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline: 0;
+    z-index: 20;
+    block-size: 2px;
+    pointer-events: none;
+  }
+
+  .reading-progress {
+    display: block;
+    block-size: 100%;
+    background-color: var(--color-accent-blue);
+    transform-origin: left center;
+    scale: 0 1;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .reading-progress {
+      animation: reading-progress linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+
+  @keyframes reading-progress {
+    from {
+      scale: 0 1;
+    }
+
+    to {
+      scale: 1 1;
+    }
+  }
+
+  /*
+   * Reduced motion keeps the rule, because it reports a position rather than
+   * performing one, and a scroll-linked fill moves exactly as much as the
+   * reader moved. What goes is the transition on the fallback path, which is
+   * the only part that animates on its own clock.
+   */
+  @media (prefers-reduced-motion: reduce) {
+    .reading-progress {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .reading-progress {
+      background-color: Highlight;
+    }
   }
 
   /* --- Footer --------------------------------------------------------- */
