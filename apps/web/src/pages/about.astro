@@ -1,0 +1,74 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { site } from "../site";
+
+/**
+ * Two kinds of content, kept apart on purpose.
+ *
+ * The opening paragraphs are Dawit's own words, held verbatim in `site.ts`
+ * and not extended here. Everything in the colophon is a fact about this
+ * repository that can be checked against it: a version from the catalogue,
+ * a setting from the Astro config, a licence from the vendored font. Neither
+ * section invents anything about its subject.
+ */
+const colophon = [
+  {
+    term: "Built with",
+    detail:
+      "Astro 7 with static output, so a published article is plain HTML that depends on no running service. One Svelte 5 island, the theme switch, and nothing else ships as an interactive component.",
+  },
+  {
+    term: "Styled with",
+    detail:
+      "Hand-written CSS in cascade layers, compiled by Lightning CSS. Colour, spacing, type and motion are defined once in TypeScript and emitted as custom properties, and the contrast of every text role against every surface it is used on is a build gate rather than a judgement call.",
+  },
+  {
+    term: "Set in",
+    detail:
+      "Geist Sans and Geist Mono, subset and self-hosted, under the SIL Open Font License 1.1.",
+  },
+  {
+    term: "Written in",
+    detail:
+      "Markdown, rendered through unified, with syntax highlighting by Shiki that carries both themes at once so switching needs no JavaScript.",
+  },
+  {
+    term: "Checked by",
+    detail:
+      "Nine gates that all have to pass: lint, formatting, types, build, unit and property tests, size budgets, dependency boundaries, unused code, and browser tests across desktop and phone. Each one was made to fail before it was trusted.",
+  },
+] as const;
+---
+
+<BaseLayout
+  title="About"
+  description="Who writes dawit.dev, and how the site itself is built."
+>
+  <section class="page-intro">
+    <h1 class="page-intro__title">About</h1>
+  </section>
+
+  <section class="about">
+    {site.intro.map((paragraph) => <p class="about__paragraph">{paragraph}</p>)}
+
+    <p class="about__paragraph">
+      Elsewhere: <a href={site.author.github} rel="me noopener">GitHub</a> and <a
+        href="/rss.xml">RSS</a
+      >.
+    </p>
+  </section>
+
+  <section class="home-section">
+    <p class="section-label">Colophon</p>
+    <dl class="colophon">
+      {
+        colophon.map((entry) => (
+          <div class="colophon__row">
+            <dt class="colophon__term">{entry.term}</dt>
+            <dd class="colophon__detail">{entry.detail}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+</BaseLayout>

@@ -6,6 +6,7 @@ const ROUTES = [
   { path: "/", name: "home" },
   { path: "/writing", name: "writing archive" },
   { path: "/writing/vite-8-ships-rolldown/", name: "article" },
+  { path: "/about", name: "about" },
 ] as const;
 
 for (const theme of ["light", "dark"] as const) {

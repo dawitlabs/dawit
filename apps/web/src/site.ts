@@ -49,5 +49,5 @@ export type NavItem = { readonly label: string; readonly href?: string };
 export const nav: readonly NavItem[] = [
   { label: "Home", href: "/" },
   { label: "Writing", href: "/writing" },
-  { label: "About" },
+  { label: "About", href: "/about" },
 ];

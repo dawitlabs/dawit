@@ -30,6 +30,7 @@ const PAGES = [
   { path: "/", name: "home" },
   { path: "/writing", name: "writing" },
   { path: "/writing/vite-8-ships-rolldown/", name: "article" },
+  { path: "/about", name: "about" },
 ] as const;
 
 test.describe("visual evidence", () => {
@@ -37,10 +38,10 @@ test.describe("visual evidence", () => {
   // duplicate every shot at its own viewport.
   test("capture light and dark screenshots at every target width", async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== "desktop", "desktop project only");
-    // 7 widths x 2 themes x 3 pages is 42 full-page screenshots, each waiting
+    // 7 widths x 2 themes x 4 pages is 56 full-page screenshots, each waiting
     // on document.fonts.ready. That does not fit the 30s default on two cores,
     // and the work is genuinely this long rather than stuck on something.
-    test.setTimeout(300_000);
+    test.setTimeout(400_000);
     await mkdir(EVIDENCE, { recursive: true });
 
     for (const theme of ["light", "dark"] as const) {

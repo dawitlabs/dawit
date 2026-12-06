@@ -118,6 +118,10 @@ test.describe("hover", () => {
     test.skip(testInfo.project.name !== "desktop", "hover is a desktop input");
     await page.goto("/");
     const pending = page.locator("span.site-nav__link--pending").first();
+    test.skip(
+      (await page.locator("span.site-nav__link--pending").count()) === 0,
+      "every section in the header has a page, so nothing renders as text",
+    );
     const read = () =>
       pending.evaluate((el) => {
         const own = getComputedStyle(el);

@@ -24,10 +24,13 @@ test.describe("public reading path", () => {
     // link can 404. Building one should move it from the second count to the
     // first.
     const navLinks = page.locator("a.site-nav__link");
-    await expect(navLinks).toHaveCount(2);
+    await expect(navLinks).toHaveCount(3);
     await expect(navLinks.nth(0)).toHaveAttribute("href", "/");
     await expect(navLinks.nth(1)).toHaveAttribute("href", "/writing");
-    await expect(page.locator("span.site-nav__link")).toHaveCount(1);
+    await expect(navLinks.nth(2)).toHaveAttribute("href", "/about");
+    // Every section in the header has a page, so nothing renders as text. The
+    // branch that does is still exercised by the test below whenever one does.
+    await expect(page.locator("span.site-nav__link")).toHaveCount(0);
 
     // The search trigger is the one header control scripting drives, so with
     // scripting off it is not offered rather than offered and inert.
