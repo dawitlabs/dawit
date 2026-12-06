@@ -29,24 +29,25 @@ export const site = {
   ],
   locale: "en",
   url: import.meta.env["PUBLIC_SITE_URL"] ?? "http://localhost:4321",
+  /** The header wordmark. His name, which is also the site's identity. */
+  wordmark: "Dawit Worku",
   author: {
-    name: "Dawit",
+    name: "Dawit Worku",
     github: "https://github.com/dawitlabs",
   },
 } as const;
 
 /**
- * A navigation entry. `href` is absent while the section is in the approved
- * design but has no route yet: such an entry renders as plain text rather than
- * as a link, so the navigation shown in
- * docs/design/references/approved-homepage.png is reproduced without any item
- * pointing at a 404. Give an entry an href in the round that builds its page.
+ * A navigation entry. `href` is absent while the section has no route yet:
+ * such an entry renders as plain text rather than as a link, so the navigation
+ * is reproduced without any item pointing at a 404. Give an entry an href in
+ * the round that builds its page. `About` waits on Dawit's own words, which is
+ * the one thing the positioning directive forbids writing for him.
  */
 export type NavItem = { readonly label: string; readonly href?: string };
 
 export const nav: readonly NavItem[] = [
+  { label: "Home", href: "/" },
   { label: "Writing", href: "/writing" },
-  { label: "Experiments" },
-  { label: "Lab" },
-  { label: "Colophon" },
+  { label: "About" },
 ];
