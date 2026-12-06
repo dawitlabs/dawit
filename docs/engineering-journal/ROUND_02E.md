@@ -112,7 +112,10 @@ containers so a state change cannot move the text beside them.
 
 ## 4. Interaction recordings
 
-`docs/evidence/round-02e/after/recordings/`, 1280x720 webm:
+`docs/evidence/round-02e/after/recordings/`, 1280x720 webm. Not committed: the repository already
+keeps regenerable visual evidence out of history and keeps the measured JSON, and these rebuild
+with `node tooling/scripts/interaction-states.mjs docs/evidence/round-02e/after` against a running
+preview server.
 
 | File | Shows |
 | --- | --- |

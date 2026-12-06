@@ -1,0 +1,96 @@
+{
+  "measuredAt": "2026-12-05T19:36:44.155Z",
+  "cycles": 24,
+  "results": [
+    {
+      "label": "card hover x24: shadow crossfade (this round)",
+      "RecalcStyleCount": 155,
+      "RecalcStyleDuration": 0.144,
+      "LayoutCount": 0,
+      "LayoutDuration": 0,
+      "ScriptDuration": 0.0571,
+      "TaskDuration": 3.0668,
+      "frames": {
+        "count": 289,
+        "medianMs": 16.7,
+        "worstMs": 133.4,
+        "over20ms": 71
+      }
+    },
+    {
+      "label": "card hover x24: animated box-shadow + 2px lift (previous)",
+      "RecalcStyleCount": 354,
+      "RecalcStyleDuration": 0.3471,
+      "LayoutCount": 47,
+      "LayoutDuration": 0.0262,
+      "ScriptDuration": 0.0504,
+      "TaskDuration": 2.4795,
+      "frames": {
+        "count": 371,
+        "medianMs": 16.7,
+        "worstMs": 66.7,
+        "over20ms": 50
+      }
+    },
+    {
+      "label": "card hover x24: shadow crossfade, repeated last",
+      "RecalcStyleCount": 120,
+      "RecalcStyleDuration": 0.1177,
+      "LayoutCount": 0,
+      "LayoutDuration": 0,
+      "ScriptDuration": 0.0365,
+      "TaskDuration": 2.9523,
+      "frames": {
+        "count": 261,
+        "medianMs": 16.7,
+        "worstMs": 166.7,
+        "over20ms": 65
+      }
+    },
+    {
+      "label": "pill hover and press x24",
+      "RecalcStyleCount": 421,
+      "RecalcStyleDuration": 0.1057,
+      "LayoutCount": 0,
+      "LayoutDuration": 0,
+      "ScriptDuration": 0.0214,
+      "TaskDuration": 0.8214,
+      "frames": {
+        "count": 361,
+        "medianMs": 16.7,
+        "worstMs": 16.8,
+        "over20ms": 0
+      }
+    },
+    {
+      "label": "theme switch x6 (document view transition)",
+      "RecalcStyleCount": 87,
+      "RecalcStyleDuration": 0.69,
+      "LayoutCount": 29,
+      "LayoutDuration": 0.0064,
+      "ScriptDuration": 0.2477,
+      "TaskDuration": 1.5408,
+      "frames": {
+        "count": 62,
+        "medianMs": 83.3,
+        "worstMs": 316.7,
+        "over20ms": 50
+      }
+    },
+    {
+      "label": "code block scrolled end to end x12 (scroll-driven edges)",
+      "RecalcStyleCount": 12,
+      "RecalcStyleDuration": 0.0011,
+      "LayoutCount": 0,
+      "LayoutDuration": 0,
+      "ScriptDuration": 0.0038,
+      "TaskDuration": 0.0946,
+      "frames": {
+        "count": 96,
+        "medianMs": 16.7,
+        "worstMs": 16.8,
+        "over20ms": 0
+      }
+    }
+  ]
+}
