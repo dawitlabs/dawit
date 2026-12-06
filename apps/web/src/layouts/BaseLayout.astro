@@ -43,6 +43,11 @@ const structuredData = {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <!-- Layer order, pinned ahead of the first stylesheet. See docs/gotchas.md. -->
+    <style is:inline>
+      @layer tokens, reset, base, layout, components, utilities;
+    </style>
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />

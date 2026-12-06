@@ -139,3 +139,40 @@ scroll position, and that assertion was proven to fail against the shorthand for
 Also set `animation-fill-mode: both` on them. With the default `none` the animation stops applying
 at the exact ends of its range, where it is in its before or after phase, so the edge the reader
 has just scrolled away from blinks off at the extremes.
+## A page-specific stylesheet silently inverts the cascade layer order
+
+Layer order is fixed by **first appearance across the whole document**, not by
+the `@layer` statement in any one file. Two things combine to break it:
+
+1. Lightning CSS drops a `@layer a, b, c;` statement as redundant when every
+   layer block in that file already appears in that order. The built
+   `BaseLayout.css` therefore contained the six blocks and no statement.
+2. Astro links a page-specific stylesheet **before** the shared one.
+   `home.css` is nothing but `@layer components { … }`, and on the homepage it
+   is the first sheet in the document.
+
+So on the homepage the registration order became `components`, then `tokens`,
+`reset`, `base`, `layout`, `utilities`: **`components` was the lowest-priority
+layer**, and `* { margin: 0 }` in `@layer reset` beat every margin a component
+declared. Measured on the built site:
+
+| Declaration (in `@layer components`)        | `/`   | `/writing/` |
+| ------------------------------------------- | ----- | ----------- |
+| `.site-footer a { margin-inline-start: … }` | `0px` | `-12px`     |
+| `.navdock { margin-block-end: … }`          | `0px` | `48px`      |
+
+Only margins went missing, because the reset sets nothing else on `*`. Padding,
+colour and layout all worked, so the page looked almost right and the failure
+read as "that one margin is not applying".
+
+**Declare the layer order in the document, ahead of the first stylesheet**, in
+an `is:inline` style tag so nothing can bundle or drop it:
+
+```astro
+<style is:inline>
+  @layer tokens, reset, base, layout, components, utilities;
+</style>
+```
+
+`tests/e2e/cascade.spec.ts` asserts a components-layer margin survives on every
+page, and that the statement is present with `components` after `reset`.
