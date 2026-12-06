@@ -99,6 +99,11 @@ export const hairline = { width: "1px", "width-hd": "0.5px" } as const;
  * viewport without a cascade of breakpoint overrides.
  */
 export const fontSize = {
+  /* The wordmark, and nothing else. It is set in viewport units rather than on
+     the modular scale because its job is to span the measure at every width,
+     which is a proportion of the page rather than a step above the largest
+     heading. */
+  wordmark: "clamp(2.75rem, 10.5vw, 8.5rem)",
   "display-lg": "clamp(2.25rem, 1.5rem + 3vw, 3.5rem)",
   "display-md": "clamp(1.875rem, 1.4rem + 2vw, 2.5rem)",
   "heading-lg": "clamp(1.5rem, 1.3rem + 0.9vw, 1.875rem)",
@@ -119,6 +124,10 @@ export const lineHeight = {
 } as const;
 
 export const letterSpacing = {
+  /* Tracking is a function of size: the larger the type, the more the default
+     spacing reads as loose. The wordmark is set far above display sizes and
+     needs to close up further still. */
+  wordmark: "-0.04em",
   display: "-0.022em",
   heading: "-0.014em",
   body: "-0.003em",
