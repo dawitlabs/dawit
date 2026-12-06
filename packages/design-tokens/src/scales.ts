@@ -82,10 +82,23 @@ export const easing = {
 /** How far an interactive surface compresses when pressed. */
 export const press = { scale: "0.97", "scale-subtle": "0.985" } as const;
 
-export const strokeWidth = {
-  icon: "1.5",
-  iconFine: "1.25",
-} as const;
+/**
+ * One stroke, for every icon in the product.
+ *
+ * A 1.25 next to a 1.5 reads as two different weights at the same nominal
+ * size, because the eye compares the drawn marks and not the boxes they sit
+ * in. There was a second value here and nothing used it; it is gone, and
+ * `@layer base` now applies this one to every stroked glyph so a third cannot
+ * arrive by someone typing a number into an attribute.
+ */
+export const strokeWidth = { icon: "1.5" } as const;
+
+/**
+ * One icon scale, matched to the type it stands next to: 16 beside caption and
+ * small, 20 beside body, 24 beside a heading. A lone 18px is a magic number,
+ * and three of them had already appeared.
+ */
+export const iconSize = { sm: "16px", md: "20px", lg: "24px" } as const;
 
 /**
  * Hairlines are expressed as a token because the composition uses rules rather
@@ -99,11 +112,22 @@ export const hairline = { width: "1px", "width-hd": "0.5px" } as const;
  * viewport without a cascade of breakpoint overrides.
  */
 export const fontSize = {
-  /* The wordmark, and nothing else. It is set in viewport units rather than on
-     the modular scale because its job is to span the measure at every width,
-     which is a proportion of the page rather than a step above the largest
-     heading. */
-  wordmark: "clamp(2.75rem, 10.5vw, 8.5rem)",
+  /* The wordmark, and nothing else. It is set fluidly rather than on the
+     modular scale because its job is to span the measure at every width, which
+     is a proportion of the page rather than a step above the largest heading.
+
+     The middle term carries a rem offset. A bare `10.5vw` is a pure function
+     of the window, so a reader who has raised their default font size moves
+     every other word on the page and not this one; with the offset the
+     viewport figure is a slope rather than the whole value. The line is fitted
+     to the two ends the design already had, 44px at 375 and 136px at 1295, so
+     it lands exactly on both and deviates by at most 3% in between.
+
+     Its 3.09x range is wider than the 2.5x a display clamp is usually held to.
+     That bound exists to stop a heading collapsing to body size on a phone;
+     this one's floor is 44px, which is display size by any reading, so the
+     bound is not what it is for. */
+  wordmark: "clamp(2.75rem, 0.40625rem + 10vw, 8.5rem)",
   "display-lg": "clamp(2.25rem, 1.5rem + 3vw, 3.5rem)",
   "display-md": "clamp(1.875rem, 1.4rem + 2vw, 2.5rem)",
   "heading-lg": "clamp(1.5rem, 1.3rem + 0.9vw, 1.875rem)",
@@ -135,10 +159,18 @@ export const letterSpacing = {
   mono: "-0.01em",
 } as const;
 
+/**
+ * The four weights the variable face is actually asked for. `bold` and
+ * `extrabold` were missing while the display type used them, so the heaviest
+ * type on the site carried the one value nothing else could reference and a
+ * change to the display weight meant editing eight stylesheet rules.
+ */
 export const fontWeight = {
   regular: "400",
   medium: "500",
   semibold: "600",
+  bold: "700",
+  extrabold: "800",
 } as const;
 
 /** Reading measure. 68ch lands near the 680-740px the directive specifies. */

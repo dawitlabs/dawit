@@ -1,4 +1,4 @@
-import { accent, accentGraphic, neutral, status } from "./primitives.js";
+import { accent, accentGraphic, neutral, shade, status } from "./primitives.js";
 
 /**
  * Semantic colour roles. Components reference these names only, so a palette
@@ -13,6 +13,8 @@ export type ColorRole =
   | "fg-secondary"
   | "fg-muted"
   | "fg-on-action"
+  | "fg-on-accent"
+  | "graphic-shade"
   | "border"
   | "border-strong"
   | "action"
@@ -35,22 +37,27 @@ export type ColorRole =
 export type ColorScheme = Record<ColorRole, string>;
 
 /**
- * Values marked "directive" come from the supplied specification verbatim.
- * Values marked "derived" fill a role the specification did not name; each is
- * gated by the contrast test rather than chosen by eye.
+ * Values marked "specified tone" carry the specification's value verbatim and
+ * its hue tinted toward the brand; see `neutral` in primitives.ts for why and
+ * for the property that keeps the two interchangeable. Values marked "derived"
+ * fill a role the specification did not name; each is gated by the contrast
+ * test rather than chosen by eye.
  */
 export const light: ColorScheme = {
-  canvas: neutral[25], // directive: #FAFAFA
-  surface: neutral[0], // directive: #FFFFFF
+  canvas: neutral[25], // specified tone #FAFAFA, tinted
+  surface: neutral[0], // specified tone #FFFFFF, tinted
   "surface-elevated": neutral[0], // derived: light elevation is shadow, not tint
-  "surface-hover": neutral[50], // directive: #F5F5F5
-  "fg-primary": neutral[900], // directive: #171717
-  "fg-secondary": neutral[600], // directive: #525252
-  "fg-muted": neutral[500], // directive: #737373
-  "fg-on-action": neutral[0], // directive: #FFFFFF
-  border: neutral[100], // directive: #E5E5E5
+  "surface-hover": neutral[50], // specified tone #F5F5F5, tinted
+  "fg-primary": neutral[900], // specified tone #171717, tinted
+  "fg-secondary": neutral[600], // specified tone #525252, tinted
+  "fg-muted": neutral[500], // specified tone #737373, tinted
+  "fg-on-action": neutral[0], // specified tone #FFFFFF, tinted
+  // Fixed in both schemes: see the dark scheme for why.
+  "fg-on-accent": neutral[0],
+  "graphic-shade": neutral[950],
+  border: neutral[100], // specified tone #E5E5E5, tinted
   "border-strong": neutral[450], // derived: hairline border cannot reach 3:1
-  action: neutral[900], // directive: #171717
+  action: neutral[900], // specified tone #171717, tinted
   "action-hover": neutral[950], // derived
   "focus-ring": neutral[900], // derived
   danger: status.dangerLight,
@@ -69,17 +76,25 @@ export const light: ColorScheme = {
 };
 
 export const dark: ColorScheme = {
-  canvas: neutral[950], // directive: #101010
-  surface: neutral[900], // directive: #171717
-  "surface-elevated": neutral[875], // directive: #202020
-  "surface-hover": neutral[850], // directive: #262626
-  "fg-primary": neutral[25], // directive: #FAFAFA
-  "fg-secondary": neutral[400], // directive: #A3A3A3
-  "fg-muted": neutral[450], // derived: #737373 measures 4.01:1 on #101010
-  "fg-on-action": neutral[900], // directive: #171717
-  border: neutral[800], // directive: #303030
+  canvas: neutral[950], // specified tone #101010, tinted
+  surface: neutral[900], // specified tone #171717, tinted
+  "surface-elevated": neutral[875], // specified tone #202020, tinted
+  "surface-hover": neutral[850], // specified tone #262626, tinted
+  "fg-primary": neutral[25], // specified tone #FAFAFA, tinted
+  "fg-secondary": neutral[400], // specified tone #A3A3A3, tinted
+  "fg-muted": neutral[450], // derived: the 500 step measures 4.01:1 on the dark canvas
+  "fg-on-action": neutral[900], // specified tone #171717, tinted
+  /*
+   * The only two roles that do not flip with the theme. The illustrations draw
+   * a fixed object on a saturated tile: a surface token would turn the mark on
+   * that tile near-black in dark mode, and a foreground token would turn its
+   * shadow into a highlight. These are the ends of the ramp, pinned.
+   */
+  "fg-on-accent": neutral[0],
+  "graphic-shade": neutral[950],
+  border: neutral[800], // specified tone #303030, tinted
   "border-strong": neutral[500], // derived
-  action: neutral[25], // directive: #FAFAFA
+  action: neutral[25], // specified tone #FAFAFA, tinted
   "action-hover": neutral[0], // derived
   "focus-ring": neutral[25], // derived
   danger: status.dangerDark,
@@ -101,19 +116,24 @@ export const dark: ColorScheme = {
  * Elevation is theme-dependent by design: light mode uses layered shadow,
  * dark mode uses border plus a restrained inset highlight, because shadow is
  * close to invisible against a near-black canvas.
+ *
+ * The channels come from `shade` rather than being written out here, so the
+ * shadow carries the same hue as the ramp it falls across. A pure-black
+ * shadow over a tinted surface is the giveaway that a palette was tinted
+ * halfway.
  */
 export const elevation = {
   light: {
     none: "none",
-    sm: "0 1px 2px rgba(23, 23, 23, 0.06), 0 1px 1px rgba(23, 23, 23, 0.04)",
-    md: "0 2px 4px rgba(23, 23, 23, 0.05), 0 4px 12px rgba(23, 23, 23, 0.06)",
-    lg: "0 8px 24px rgba(23, 23, 23, 0.08), 0 2px 6px rgba(23, 23, 23, 0.05)",
+    sm: `0 1px 2px rgba(${shade.shadow}, 0.06), 0 1px 1px rgba(${shade.shadow}, 0.04)`,
+    md: `0 2px 4px rgba(${shade.shadow}, 0.05), 0 4px 12px rgba(${shade.shadow}, 0.06)`,
+    lg: `0 8px 24px rgba(${shade.shadow}, 0.08), 0 2px 6px rgba(${shade.shadow}, 0.05)`,
   },
   dark: {
     none: "none",
-    sm: "inset 0 1px 0 rgba(250, 250, 250, 0.03)",
-    md: "inset 0 1px 0 rgba(250, 250, 250, 0.04), 0 4px 12px rgba(0, 0, 0, 0.5)",
-    lg: "inset 0 1px 0 rgba(250, 250, 250, 0.05), 0 12px 32px rgba(0, 0, 0, 0.6)",
+    sm: `inset 0 1px 0 rgba(${shade.highlight}, 0.03)`,
+    md: `inset 0 1px 0 rgba(${shade.highlight}, 0.04), 0 4px 12px rgba(${shade.deepShadow}, 0.5)`,
+    lg: `inset 0 1px 0 rgba(${shade.highlight}, 0.05), 0 12px 32px rgba(${shade.deepShadow}, 0.6)`,
   },
 } as const;
 

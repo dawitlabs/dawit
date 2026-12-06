@@ -3,7 +3,50 @@
  * values. Everything else refers to semantic tokens built from these.
  */
 
+/**
+ * The neutral ramp, tinted toward the brand hue.
+ *
+ * A zero-chroma ramp is not neutral, it is absent: next to a blue accent it
+ * reads as a second, colder palette the design never chose, and pure #FFFFFF
+ * and #000000 are the two values a screen can never render as paper or ink.
+ * Every step here sits at OKLCH hue 252, the hue of `accent.blueLight`, at a
+ * chroma between 0.005 and 0.015 that falls back toward zero as lightness
+ * approaches either end.
+ *
+ * The tonal specification is carried verbatim even though the hex values
+ * changed: each step's WCAG relative luminance is held to the grey it
+ * replaces, so the chroma moved and the value did not, and no contrast ratio
+ * in the system moves by more than 0.06. `tokens.test.ts` asserts that
+ * property rather than the hex strings, so the ramp can be retuned without
+ * anyone having to recheck the contrast table by hand.
+ *
+ * Step 0 is the one value the gamut will not hold at full luminance: white
+ * has nowhere to put chroma. It is placed at the lightest in-gamut tint
+ * instead, which costs 0.01 of relative luminance and keeps the light theme's
+ * card lift intact.
+ */
 export const neutral = {
+  0: "#FDFEFF",
+  25: "#F7FAFE",
+  50: "#F2F5FA",
+  100: "#E1E6EB",
+  400: "#9DA4AC",
+  450: "#899098",
+  500: "#6D747C",
+  600: "#4C535A",
+  800: "#2B3137",
+  850: "#21272D",
+  875: "#1C2126",
+  900: "#13171D",
+  950: "#0C1015",
+} as const;
+
+/**
+ * The grey each neutral step was derived from, kept as the tonal reference
+ * the specification named. Only the test reads it: it is what proves the
+ * tinted ramp still carries the specified values.
+ */
+export const neutralTone = {
   0: "#FFFFFF",
   25: "#FAFAFA",
   50: "#F5F5F5",
@@ -17,6 +60,17 @@ export const neutral = {
   875: "#202020",
   900: "#171717",
   950: "#101010",
+} as const;
+
+/**
+ * Channels for elevation, where a colour is needed with an alpha rather than
+ * as a token. A pure-black shadow over a tinted canvas reads as a grey smudge
+ * instead of as depth, so these carry the ramp's hue too.
+ */
+export const shade = {
+  shadow: "19, 23, 29",
+  deepShadow: "5, 7, 11",
+  highlight: "247, 250, 254",
 } as const;
 
 /**

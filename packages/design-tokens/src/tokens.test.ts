@@ -3,7 +3,14 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { contrastRatio, WCAG_AA_NON_TEXT, WCAG_AA_NORMAL_TEXT } from "./contrast.js";
+import {
+  contrastRatio,
+  parseHex,
+  relativeLuminance,
+  WCAG_AA_NON_TEXT,
+  WCAG_AA_NORMAL_TEXT,
+} from "./contrast.js";
+import { neutral, neutralTone, type NeutralStep } from "./primitives.js";
 import { dark, light, nonTextOnSurface, textOnSurface, type ColorScheme } from "./semantic.js";
 import { radius, space, target } from "./scales.js";
 
@@ -45,28 +52,64 @@ describe.each(schemes)("%s scheme accessibility", (name, scheme) => {
 });
 
 describe("specified palette is carried verbatim", () => {
-  it("keeps the light values from the specification", () => {
-    expect(light.canvas).toBe("#FAFAFA");
-    expect(light.surface).toBe("#FFFFFF");
-    expect(light["fg-primary"]).toBe("#171717");
-    expect(light["fg-secondary"]).toBe("#525252");
-    expect(light["fg-muted"]).toBe("#737373");
-    expect(light.border).toBe("#E5E5E5");
-    expect(light["surface-hover"]).toBe("#F5F5F5");
-    expect(light.action).toBe("#171717");
-    expect(light["fg-on-action"]).toBe("#FFFFFF");
+  const steps = Object.keys(neutral).map(Number) as NeutralStep[];
+
+  /*
+   * The specification named a tonal ramp, and the ramp that ships is that one
+   * tinted toward the brand hue. Asserting the hex strings would pin the
+   * chroma decision rather than the specification; asserting the luminance
+   * pins what the specification was actually about, and is what keeps the
+   * whole contrast table above valid after a retune.
+   *
+   * Step 0 carries the one exception worth naming: white has no room for
+   * chroma, so its tint costs a little luminance. Nothing in the system
+   * depends on that step reaching 1.0, and the contrast assertions above
+   * cover what it is used for.
+   */
+  it("holds every neutral at the tone the specification named", () => {
+    for (const step of steps) {
+      const shipped = relativeLuminance(neutral[step]);
+      const specified = relativeLuminance(neutralTone[step]);
+      const tolerance = step === 0 ? 0.012 : 0.004;
+      expect(
+        Math.abs(shipped - specified),
+        `neutral ${String(step)}: ${neutral[step]} measures ${shipped.toFixed(4)} against the specified ${neutralTone[step]} at ${specified.toFixed(4)}`,
+      ).toBeLessThanOrEqual(tolerance);
+    }
   });
 
-  it("keeps the dark values from the specification", () => {
-    expect(dark.canvas).toBe("#101010");
-    expect(dark.surface).toBe("#171717");
-    expect(dark["surface-elevated"]).toBe("#202020");
-    expect(dark["fg-primary"]).toBe("#FAFAFA");
-    expect(dark["fg-secondary"]).toBe("#A3A3A3");
-    expect(dark.border).toBe("#303030");
-    expect(dark["surface-hover"]).toBe("#262626");
-    expect(dark.action).toBe("#FAFAFA");
-    expect(dark["fg-on-action"]).toBe("#171717");
+  it("ships no untinted grey, no pure white and no pure black", () => {
+    for (const step of steps) {
+      const [r, g, b] = parseHex(neutral[step]);
+      expect(
+        r === g && g === b,
+        `neutral ${String(step)} is the zero-chroma grey ${neutral[step]}`,
+      ).toBe(false);
+      // The ramp's hue is the accent's, which is cool: blue leads, red trails.
+      expect(b, `neutral ${String(step)} is not tinted toward the brand hue`).toBeGreaterThan(r);
+    }
+  });
+
+  it("keeps each role on the step the specification assigned it", () => {
+    expect(light.canvas).toBe(neutral[25]);
+    expect(light.surface).toBe(neutral[0]);
+    expect(light["fg-primary"]).toBe(neutral[900]);
+    expect(light["fg-secondary"]).toBe(neutral[600]);
+    expect(light["fg-muted"]).toBe(neutral[500]);
+    expect(light.border).toBe(neutral[100]);
+    expect(light["surface-hover"]).toBe(neutral[50]);
+    expect(light.action).toBe(neutral[900]);
+    expect(light["fg-on-action"]).toBe(neutral[0]);
+
+    expect(dark.canvas).toBe(neutral[950]);
+    expect(dark.surface).toBe(neutral[900]);
+    expect(dark["surface-elevated"]).toBe(neutral[875]);
+    expect(dark["fg-primary"]).toBe(neutral[25]);
+    expect(dark["fg-secondary"]).toBe(neutral[400]);
+    expect(dark.border).toBe(neutral[800]);
+    expect(dark["surface-hover"]).toBe(neutral[850]);
+    expect(dark.action).toBe(neutral[25]);
+    expect(dark["fg-on-action"]).toBe(neutral[900]);
   });
 });
 

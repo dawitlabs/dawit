@@ -16,6 +16,7 @@ import {
   easing,
   fontFamily,
   hairline,
+  iconSize,
   press,
   fontSize,
   fontWeight,
@@ -43,6 +44,23 @@ function shadowVars(theme: "light" | "dark"): string {
     .join("\n");
 }
 
+/**
+ * Light type on a dark ground optically blooms: the glyphs gain apparent
+ * weight, the counters close up and the lines crowd. One type specification
+ * cannot serve both themes, so the dark one loosens the body's leading by 0.05
+ * and its tracking by 0.01em.
+ *
+ * Emitted as token overrides rather than as rules on a selector, so every
+ * component that already reads `--line-height-body` is compensated without
+ * knowing the theme exists. Display and heading tracking is left alone: the
+ * tight setting there is the design's signature, and large type blooms least.
+ */
+const darkTypeCompensation = [
+  `${INDENT}--line-height-body: 1.75;`,
+  `${INDENT}--letter-spacing-body: 0.007em;`,
+  `${INDENT}--letter-spacing-caption: 0.02em;`,
+].join("\n");
+
 function scaleVars(prefix: string, record: Record<string, string>): string {
   return Object.entries(record)
     .map(([key, value]) => `${INDENT}--${prefix}-${key}: ${value};`)
@@ -61,6 +79,7 @@ function buildCss(): string {
     scaleVars("duration", duration),
     scaleVars("easing", easing),
     scaleVars("stroke-width", strokeWidth),
+    scaleVars("icon-size", iconSize),
     scaleVars("hairline", hairline),
     scaleVars("press", press),
     scaleVars("measure", measure),
@@ -89,6 +108,8 @@ ${shadowVars("light")}
 ${colorVars(dark)}
 
 ${shadowVars("dark")}
+
+${darkTypeCompensation}
   }
 
   @media (prefers-color-scheme: dark) {
@@ -96,6 +117,8 @@ ${shadowVars("dark")}
 ${colorVars(dark)}
 
 ${shadowVars("dark")}
+
+${darkTypeCompensation}
     }
   }
 
