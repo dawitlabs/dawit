@@ -6,6 +6,9 @@ import { site } from "../../site";
 const escape = (value: string): string =>
   value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
+/** Whether account email can be sent at all. Read by the sign-in surfaces. */
+export const hasMail = Boolean(RESEND_API_KEY);
+
 type AccountEmail = {
   to: string;
   subject: string;
@@ -46,7 +49,7 @@ function render(email: AccountEmail): { html: string; text: string } {
  * email that was never sent.
  */
 export async function sendAccountEmail(email: AccountEmail): Promise<void> {
-  if (!RESEND_API_KEY) {
+  if (!hasMail) {
     throw new Error("Cannot send account email: RESEND_API_KEY is not configured");
   }
 
@@ -61,10 +64,25 @@ export async function sendAccountEmail(email: AccountEmail): Promise<void> {
 
   if (result.error) {
     /*
-     * The recipient is deliberately absent from this message. It is an email
-     * address, it would land in a log aggregator, and the provider's own error
-     * is enough to diagnose a send failure.
+     * Logged as well as thrown. Better Auth returns 200 from a sign-up whose
+     * verification email failed, so without this a reader is told to check an
+     * inbox nothing was sent to and the only trace is a 500 from the resend
+     * action with an empty body. Resend names the cause, and that name is the
+     * difference between a wrong key, an unverified domain and a rejected
+     * recipient.
+     *
+     * The recipient is deliberately absent, here and in the thrown message. It
+     * is an email address and this lands in a log aggregator.
      */
+    // eslint-disable-next-line no-console -- stdout is the only log sink a Vercel function has
+    console.error(
+      JSON.stringify({
+        event: "mail.send_failed",
+        error: result.error.name,
+        message: result.error.message,
+      }),
+    );
+
     throw new Error(`Account email rejected by provider: ${result.error.message}`);
   }
 }
