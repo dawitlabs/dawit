@@ -2,10 +2,11 @@
   /**
    * The only interactive island on the public reading path.
    *
-   * Which icon shows is decided by CSS from the `data-theme` attribute and the
-   * prefers-color-scheme media query, so the prerendered markup is already
-   * correct before this component hydrates and stays correct if it never does.
-   * This script only handles the click and persists the choice.
+   * Which segment reads as current is decided by CSS from the `data-theme`
+   * attribute and the prefers-color-scheme media query, so the prerendered
+   * markup is already correct before this component hydrates and stays
+   * correct if it never does. This script only handles the click, the
+   * pressed state and persisting the choice.
    */
   type Theme = "light" | "dark";
 
@@ -37,12 +38,12 @@
     try {
       localStorage.setItem("theme", next);
     } catch {
-      // A blocked storage API must not break the toggle for this page view.
+      // A blocked storage API must not break the control for this page view.
     }
   }
 
-  function toggle(): void {
-    const next: Theme = (theme ?? resolveTheme()) === "dark" ? "light" : "dark";
+  function choose(next: Theme): void {
+    if ((theme ?? resolveTheme()) === next) return;
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
       .matches;
@@ -58,38 +59,50 @@
   }
 </script>
 
-<button
-  type="button"
-  class="icon-button theme-toggle"
-  onclick={toggle}
-  aria-label="Toggle colour theme"
-  aria-pressed={theme === null ? undefined : theme === "dark"}
->
-  <svg
-    class="theme-toggle__icon theme-toggle__icon--sun"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    stroke-width="1.5"
-    stroke-linecap="round"
-    aria-hidden="true"
-  >
-    <circle cx="12" cy="12" r="4.25" />
-    <path
-      d="M12 2.75v2M12 19.25v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2.75 12h2M19.25 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"
-    />
-  </svg>
+<div class="theme-switch" role="group" aria-label="Colour theme">
+  <span class="theme-switch__thumb" aria-hidden="true"></span>
 
-  <svg
-    class="theme-toggle__icon theme-toggle__icon--moon"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    stroke-width="1.5"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-    aria-hidden="true"
+  <button
+    type="button"
+    class="theme-switch__option theme-switch__option--light"
+    onclick={() => choose("light")}
+    aria-label="Light theme"
+    aria-pressed={theme === null ? undefined : theme === "light"}
   >
-    <path d="M20.5 14.3A8.5 8.5 0 0 1 9.7 3.5a8.5 8.5 0 1 0 10.8 10.8Z" />
-  </svg>
-</button>
+    <svg
+      class="theme-switch__icon"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linecap="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="4.25" />
+      <path
+        d="M12 2.75v2M12 19.25v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2.75 12h2M19.25 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"
+      />
+    </svg>
+  </button>
+
+  <button
+    type="button"
+    class="theme-switch__option theme-switch__option--dark"
+    onclick={() => choose("dark")}
+    aria-label="Dark theme"
+    aria-pressed={theme === null ? undefined : theme === "dark"}
+  >
+    <svg
+      class="theme-switch__icon"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M20.5 14.3A8.5 8.5 0 0 1 9.7 3.5a8.5 8.5 0 1 0 10.8 10.8Z" />
+    </svg>
+  </button>
+</div>

@@ -33,122 +33,96 @@
   }
 
   /* --- Site header ---------------------------------------------------- */
-  .site-header {
-    position: sticky;
-    inset-block-start: 0;
-    z-index: var(--z-sticky);
-    border-block-end: 1px solid var(--color-border);
-    background-color: color-mix(in srgb, var(--color-canvas) 86%, transparent);
-    backdrop-filter: blur(10px) saturate(140%);
-  }
 
   /*
-   * The approved design puts the wordmark hard left, the navigation centred on
-   * the page rather than on the space left over, and the controls hard right.
-   * Three equal outer tracks are what keeps the centre column centred no matter
-   * how wide the wordmark gets.
+   * The wordmark is the header. It is not sticky: a name set at 8.5rem has no
+   * business following the reader down the page, which is what the docked
+   * navigation below it is for.
    */
-  .site-header__inner {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: center;
-    gap: var(--space-6);
-    min-height: 60px;
-  }
-
-  .site-header__controls {
-    display: flex;
-    align-items: center;
-    justify-content: end;
-    gap: var(--space-2);
+  .site-header {
+    padding-block: var(--space-16) var(--space-10);
   }
 
   .brand {
-    position: relative;
-    justify-self: start;
-    /* Not a flex container: text-decoration does not propagate into flex
-       items, and the shared link underline has to reach both spans. */
-    display: inline-block;
+    display: block;
+    text-align: center;
+    font-size: var(--font-size-wordmark);
+    line-height: 1;
     font-weight: 700;
-    letter-spacing: -0.02em;
-    font-size: 1.1875rem;
-  }
-
-  /*
-   * The wordmark's own text box is 32px tall. Rather than pad the header out
-   * to fit a 44px box, the target is carried on a pseudo-element centred on
-   * the text, exactly as the icon button does it: the layout stays as drawn
-   * and the thing a finger has to hit is the size it should be.
-   */
-  .brand::after {
-    content: "";
-    position: absolute;
-    inset-block-start: 50%;
-    inset-inline: 0;
-    block-size: var(--target-min);
-    translate: 0 -50%;
-  }
-
-  /*
-   * --- Standalone link affordance ---------------------------------------
-   *
-   * Links that stand on their own rather than sitting in a run of prose: the
-   * wordmark, the contents list, the footer, the section links.
-   *
-   * The underline is always declared and starts transparent, so hover fades it
-   * in rather than making it appear, and nothing reflows: a text decoration
-   * has no effect on layout at any colour. These controls are boxes taller
-   * than their own text, which is why this uses `text-decoration` rather than
-   * the growing background underline a prose link can afford.
-   *
-   * `:active` is deliberately not behind the pointer query. A touch has no
-   * hover state to precede it, and it still deserves an acknowledgement.
-   */
-  .brand,
-  .text-link,
-  .toc__link,
-  .site-footer a {
-    text-decoration-line: underline;
-    text-decoration-color: transparent;
-    text-decoration-thickness: var(--hairline-width);
-    text-underline-offset: 0.25em;
+    letter-spacing: var(--letter-spacing-wordmark);
+    color: var(--color-fg-primary);
+    text-decoration: none;
+    text-wrap: balance;
     -webkit-tap-highlight-color: transparent;
-    transition:
-      text-decoration-color var(--duration-hover-out) var(--easing-standard),
-      color var(--duration-hover-out) var(--easing-standard);
+    transition: opacity var(--duration-hover-out) var(--easing-standard);
   }
 
+  /*
+   * No underline and no compression here. At this size the wordmark is the
+   * page's largest graphic element, and moving it would drag the whole layout
+   * with it; a restrained fade is the only acknowledgement that reads as
+   * deliberate rather than broken.
+   */
   @media (hover: hover) and (pointer: fine) {
-    .brand:hover,
-    .text-link:hover,
-    .toc__link:hover,
-    .site-footer a:hover {
-      text-decoration-color: currentcolor;
+    .brand:hover {
+      opacity: 0.72;
       transition-duration: var(--duration-hover);
     }
   }
 
-  .brand:active,
-  .text-link:active,
-  .toc__link:active,
-  .site-footer a:active {
-    text-decoration-color: currentcolor;
+  .brand:active {
+    opacity: 0.72;
     transition-duration: var(--duration-press);
   }
 
-  .brand__name {
-    color: var(--color-fg-primary);
+  /* --- Docked navigation ------------------------------------------------ */
+
+  /*
+   * A full-width strip holding a centred pill. `pointer-events` is handed back
+   * to the pill alone: the strip spans the viewport, and without this it would
+   * swallow clicks on everything scrolling underneath it.
+   */
+  .navdock {
+    position: sticky;
+    inset-block-start: var(--space-4);
+    z-index: var(--z-sticky);
+    display: flex;
+    justify-content: center;
+    padding-inline: var(--space-5);
+    margin-block-end: var(--space-12);
+    pointer-events: none;
   }
 
-  .brand__tld {
-    color: var(--color-fg-muted);
+  .navbar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    max-inline-size: 100%;
+    padding: var(--space-2);
+    border-radius: var(--radius-full);
+    background-color: color-mix(in srgb, var(--color-surface) 88%, transparent);
+    box-shadow:
+      inset 0 0 0 var(--hairline-width) var(--color-border),
+      var(--shadow-md);
+    backdrop-filter: blur(12px) saturate(140%);
+    pointer-events: auto;
   }
+
+  .navbar__divider {
+    flex: none;
+    inline-size: var(--hairline-width);
+    block-size: var(--space-6);
+    margin-inline: var(--space-2);
+    background-color: var(--color-border);
+  }
+
+  /* --- Navigation items ------------------------------------------------- */
 
   .site-nav {
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: var(--space-2);
+    gap: var(--space-1);
+    min-inline-size: 0;
   }
 
   .site-nav__link {
@@ -156,10 +130,9 @@
     isolation: isolate;
     display: inline-flex;
     align-items: center;
-    /* 40px before: below the 44px target the rest of the product meets. */
     min-height: var(--target-min);
-    padding-inline: var(--space-3);
-    border-radius: var(--radius-button);
+    padding-inline: var(--space-4);
+    border-radius: var(--radius-full);
     font-size: var(--font-size-small);
     letter-spacing: -0.008em;
     font-weight: var(--font-weight-medium);
@@ -222,93 +195,44 @@
     transition-timing-function: var(--easing-exit);
   }
 
-  /* Current page is marked by weight and colour, never by colour alone. */
+  /* Current page is marked by weight and a filled surface, never colour alone. */
   .site-nav__link[aria-current="page"] {
     color: var(--color-fg-primary);
     font-weight: var(--font-weight-semibold);
   }
 
+  a.site-nav__link[aria-current="page"]::before {
+    background-color: var(--color-surface-hover);
+  }
+
   /*
-   * A section that is in the approved design but has no page yet. It is a span,
-   * not a link, so it offers no hover state and no pointer.
+   * A section with no page yet. It is a span, not a link, so it offers no
+   * hover state and no pointer.
    */
   .site-nav__link--pending {
     color: var(--color-fg-muted);
   }
 
-  /*
-   * The approved design draws the header control as a circle on its own
-   * surface. Everything else about it is the shared icon button.
-   */
-  .site-header__controls .icon-button {
-    border-radius: var(--radius-full);
-  }
+  /* --- Search trigger --------------------------------------------------- */
 
-  .site-header__controls .icon-button::before {
-    background-color: var(--color-surface);
-    box-shadow: inset 0 0 0 var(--hairline-width) var(--color-border);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .site-header__controls .icon-button:hover::before {
-      box-shadow: inset 0 0 0 var(--hairline-width) var(--color-border-strong);
-    }
-  }
-
-  /*
-   * Phone: four navigation items plus the wordmark and the control do not fit
-   * on one 390px row, so the navigation drops to a row of its own rather than
-   * scrolling sideways or hiding behind a menu button for four links.
-   */
-  @media (width < 700px) {
-    .site-header__inner {
-      grid-template-columns: 1fr auto;
-      row-gap: var(--space-1);
-      padding-block: var(--space-2) var(--space-1);
-      min-height: 0;
-    }
-
-    /*
-     * Below roughly 360px the four labels no longer fit on one row, so the row
-     * scrolls rather than wrapping to a third line or dropping an item. It does
-     * not scroll at any width where everything fits.
-     */
-    .site-nav {
-      grid-column: 1 / -1;
-      grid-row: 2;
-      justify-content: start;
-      margin-inline-start: calc(-1 * var(--space-3));
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-
-    .site-nav::-webkit-scrollbar {
-      display: none;
-    }
-  }
-
-  /* --- Icon button ---------------------------------------------------- */
-  .icon-button {
+  .navbar__search {
     position: relative;
     isolation: isolate;
+    flex: none;
     display: inline-grid;
     place-items: center;
-    inline-size: 36px;
-    block-size: 36px;
+    inline-size: var(--target-min);
+    block-size: var(--target-min);
     border: 0;
-    border-radius: var(--radius-button);
+    border-radius: var(--radius-full);
+    background-color: transparent;
     color: var(--color-fg-secondary);
+    cursor: pointer;
     -webkit-tap-highlight-color: transparent;
     transition: color var(--duration-hover-out) var(--easing-standard);
   }
 
-  /*
-   * The surface is a pseudo-element so the press can compress it while the
-   * 44px hit area below stays exactly where it is. The hairline is an inset
-   * shadow rather than a border: a shadow scales with the surface, and a
-   * border would hold the box open at full size while the paint shrank.
-   */
-  .icon-button::before {
+  .navbar__search::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -317,57 +241,224 @@
     background-color: transparent;
     transition:
       background-color var(--duration-hover-out) var(--easing-standard),
-      box-shadow var(--duration-hover-out) var(--easing-standard),
       scale var(--duration-release) var(--easing-standard);
   }
 
   @supports (transition-timing-function: linear(0, 1)) {
-    .icon-button::before {
+    .navbar__search::before {
       transition-timing-function: var(--easing-spring-snappy);
     }
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .icon-button:hover {
+    .navbar__search:hover {
       color: var(--color-fg-primary);
     }
 
-    .icon-button:hover::before {
+    .navbar__search:hover::before {
       background-color: var(--color-surface-hover);
       transition-duration: var(--duration-hover);
     }
   }
 
-  .icon-button:active {
+  .navbar__search:active {
     color: var(--color-fg-primary);
     transition-duration: var(--duration-press);
   }
 
-  .icon-button:active::before {
+  .navbar__search:active::before {
     background-color: var(--color-surface-hover);
     scale: var(--press-scale);
     transition-duration: var(--duration-press);
     transition-timing-function: var(--easing-exit);
   }
 
-  /*
-   * The 36px control sits inside a 44px hit area via a pseudo-element, so the
-   * layout stays tight while the touch target meets WCAG 2.2 target size.
-   */
-  .icon-button::after {
-    content: "";
-    position: absolute;
-    inset-block-start: 50%;
-    inset-inline-start: 50%;
-    translate: -50% -50%;
-    inline-size: var(--target-min);
-    block-size: var(--target-min);
-  }
-
-  /* 18px: on the icon scale, where 17px was a by-product of the font size. */
-  .icon-button svg {
+  .navbar__search-icon {
     inline-size: 18px;
     block-size: 18px;
+  }
+
+  /* --- Theme switch ----------------------------------------------------- */
+
+  /*
+   * Two segments rather than one toggle, so the control states what the theme
+   * is rather than what pressing it would do. Which segment reads as current
+   * is decided below in CSS, from the same inputs the document itself uses,
+   * so the server-rendered markup is correct before any script runs.
+   */
+  /*
+   * The track carries no padding of its own. Each segment is a full 44px
+   * square so the two targets tile exactly, with no overlap and nothing below
+   * the size the rest of the product meets; the inset that makes it read as a
+   * thumb in a track belongs to the thumb instead.
+   */
+  .theme-switch {
+    position: relative;
+    isolation: isolate;
+    flex: none;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    border-radius: var(--radius-full);
+    background-color: var(--color-surface-hover);
+  }
+
+  .theme-switch__thumb {
+    position: absolute;
+    z-index: -1;
+    inset-block: var(--space-1);
+    inset-inline-start: var(--space-1);
+    inline-size: calc(50% - 2 * var(--space-1));
+    border-radius: var(--radius-full);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-sm);
+    transition: translate var(--duration-interaction) var(--easing-standard);
+  }
+
+  @supports (transition-timing-function: linear(0, 1)) {
+    .theme-switch__thumb {
+      transition-timing-function: var(--easing-spring-snappy);
+    }
+  }
+
+  .theme-switch__option {
+    display: inline-grid;
+    place-items: center;
+    inline-size: var(--target-min);
+    block-size: var(--target-min);
+    border: 0;
+    border-radius: var(--radius-full);
+    background-color: transparent;
+    color: var(--color-fg-muted);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: color var(--duration-hover-out) var(--easing-standard);
+  }
+
+  /*
+   * The press compresses the glyph rather than a surface. The surface here is
+   * the shared thumb, which belongs to whichever segment is current and must
+   * not jump when the other one is pressed.
+   */
+  .theme-switch__icon {
+    inline-size: 16px;
+    block-size: 16px;
+    transition: scale var(--duration-release) var(--easing-standard);
+  }
+
+  @supports (transition-timing-function: linear(0, 1)) {
+    .theme-switch__icon {
+      transition-timing-function: var(--easing-spring-snappy);
+    }
+  }
+
+  .theme-switch__option:active .theme-switch__icon {
+    scale: var(--press-scale);
+    transition-duration: var(--duration-press);
+    transition-timing-function: var(--easing-exit);
+  }
+
+  /*
+   * The thumb's resting place is the light segment, which is also what a
+   * document with no stored choice renders as. These two rules move it, and
+   * they are the same two conditions the stylesheet uses to pick the theme.
+   */
+  :root[data-theme="dark"] .theme-switch__thumb {
+    translate: calc(100% + 2 * var(--space-1)) 0;
+  }
+
+  :root[data-theme="dark"] .theme-switch__option--dark,
+  :root:not([data-theme="dark"]) .theme-switch__option--light {
+    color: var(--color-fg-primary);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .theme-switch__thumb {
+      translate: calc(100% + 2 * var(--space-1)) 0;
+    }
+
+    :root:not([data-theme="light"]) .theme-switch__option--dark {
+      color: var(--color-fg-primary);
+    }
+
+    :root:not([data-theme]) .theme-switch__option--light {
+      color: var(--color-fg-muted);
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .theme-switch__option:hover {
+      color: var(--color-fg-primary);
+      transition-duration: var(--duration-hover);
+    }
+  }
+
+  /*
+   * --- Standalone link affordance ---------------------------------------
+   *
+   * Links that stand on their own rather than sitting in a run of prose: the
+   * contents list, the footer, the section links. The wordmark is no longer
+   * among them; at its size an underline is a graphic, not an affordance.
+   *
+   * The underline is always declared and starts transparent, so hover fades it
+   * in rather than making it appear, and nothing reflows: a text decoration
+   * has no effect on layout at any colour.
+   *
+   * `:active` is deliberately not behind the pointer query. A touch has no
+   * hover state to precede it, and it still deserves an acknowledgement.
+   */
+  .text-link,
+  .toc__link,
+  .site-footer a {
+    text-decoration-line: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: var(--hairline-width);
+    text-underline-offset: 0.25em;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      text-decoration-color var(--duration-hover-out) var(--easing-standard),
+      color var(--duration-hover-out) var(--easing-standard);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .text-link:hover,
+    .toc__link:hover,
+    .site-footer a:hover {
+      text-decoration-color: currentcolor;
+      transition-duration: var(--duration-hover);
+    }
+  }
+
+  .text-link:active,
+  .toc__link:active,
+  .site-footer a:active {
+    text-decoration-color: currentcolor;
+    transition-duration: var(--duration-press);
+  }
+
+  /* --- Header on a phone ------------------------------------------------ */
+
+  @media (width < 700px) {
+    .site-header {
+      padding-block: var(--space-10) var(--space-6);
+    }
+
+    .navdock {
+      padding-inline: var(--space-4);
+      margin-block-end: var(--space-10);
+    }
+
+    .navbar {
+      gap: 0;
+      padding: var(--space-1);
+    }
+
+    .site-nav__link {
+      padding-inline: var(--space-3);
+    }
+
+    .navbar__divider {
+      margin-inline: var(--space-1);
+    }
   }
 
   /* --- Page headers --------------------------------------------------- */
@@ -657,64 +748,6 @@
 }
 
 @layer components {
-  /*
-   * Icon choice is driven by the theme attribute rather than by component
-   * state, so the server-rendered button already shows the right icon.
-   * Light theme offers the moon (the action available), dark offers the sun.
-   *
-   * Both icons are always in the layout, stacked in one grid cell and
-   * cross-faded, rather than one being `display: none`. Two reasons: the
-   * button's size can never depend on which icon is showing, and a swap that
-   * rotates one glyph out as the other rotates in reads as a single control
-   * changing state rather than as two separate images.
-   */
-  .theme-toggle__icon {
-    grid-area: 1 / 1;
-    pointer-events: none;
-    transition:
-      opacity var(--duration-icon) var(--easing-standard),
-      rotate var(--duration-icon) var(--easing-standard),
-      scale var(--duration-icon) var(--easing-standard);
-  }
-
-  .theme-toggle__icon--sun {
-    opacity: 0;
-    rotate: -75deg;
-    scale: 0.6;
-  }
-
-  .theme-toggle__icon--moon {
-    opacity: 1;
-    rotate: 0deg;
-    scale: 1;
-  }
-
-  :root[data-theme="dark"] .theme-toggle__icon--sun {
-    opacity: 1;
-    rotate: 0deg;
-    scale: 1;
-  }
-
-  :root[data-theme="dark"] .theme-toggle__icon--moon {
-    opacity: 0;
-    rotate: 75deg;
-    scale: 0.6;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) .theme-toggle__icon--sun {
-      opacity: 1;
-      rotate: 0deg;
-      scale: 1;
-    }
-
-    :root:not([data-theme="light"]) .theme-toggle__icon--moon {
-      opacity: 0;
-      rotate: 75deg;
-      scale: 0.6;
-    }
-  }
-
   /* Cross-fade the document on theme change instead of animating properties. */
   @media (prefers-reduced-motion: no-preference) {
     ::view-transition-old(root),

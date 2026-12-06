@@ -1,4 +1,5 @@
 ---
+import SearchDialog from "../components/SearchDialog.astro";
 import ThemeToggle from "../components/ThemeToggle.svelte";
 import { nav, site } from "../site";
 import "../styles/global.css";
@@ -92,6 +93,17 @@ const structuredData = {
       }
     </script>
 
+    <noscript>
+      <!-- `is:inline` keeps Astro from extracting this into the bundle, where
+           it would apply unconditionally. The search trigger opens a dialog
+           that scripting drives, so with scripting off it is not offered. -->
+      <style is:inline>
+        .navbar__search {
+          display: none;
+        }
+      </style>
+    </noscript>
+
     <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
   </head>
 
@@ -100,47 +112,74 @@ const structuredData = {
 
     <header class="site-header">
       <div class="wide-shell">
-        <div class="site-header__inner">
-          <a class="brand" href="/">
-            <span class="brand__name">dawit</span><span class="brand__tld"
-              >.dev</span
-            >
-          </a>
-
-          <nav class="site-nav" aria-label="Main">
-            {
-              nav.map((item) =>
-                item.href === undefined ? (
-                  /* In the approved design but not built yet, so it is text
-                     rather than a link: a navigation item that 404s is worse
-                     than one that does not invite a click. */
-                  <span class="site-nav__link site-nav__link--pending">
-                    {item.label}
-                  </span>
-                ) : (
-                  <a
-                    class="site-nav__link"
-                    href={item.href}
-                    aria-current={
-                      currentPath === item.href ||
-                      currentPath.startsWith(`${item.href}/`)
-                        ? "page"
-                        : undefined
-                    }
-                  >
-                    {item.label}
-                  </a>
-                ),
-              )
-            }
-          </nav>
-
-          <div class="site-header__controls">
-            <ThemeToggle client:load />
-          </div>
-        </div>
+        <a class="brand" href="/">{site.wordmark}</a>
       </div>
     </header>
+
+    {/*
+      The dock is a direct child of <body> on purpose. `position: sticky`
+      resolves against the nearest scrolling ancestor's box, so a pill docked
+      inside the header would stop sticking the moment the header ended.
+      Parented to the body it pins for the whole document.
+    */}
+    <div class="navdock">
+      <div class="navbar">
+        <nav class="site-nav" aria-label="Main">
+          {
+            nav.map((item) =>
+              item.href === undefined ? (
+                /* No route yet, so it is text rather than a link: a navigation
+                   item that 404s is worse than one that does not invite a
+                   click. */
+                <span class="site-nav__link site-nav__link--pending">
+                  {item.label}
+                </span>
+              ) : (
+                <a
+                  class="site-nav__link"
+                  href={item.href}
+                  aria-current={
+                    currentPath === item.href ||
+                    currentPath.startsWith(`${item.href}/`)
+                      ? "page"
+                      : undefined
+                  }
+                >
+                  {item.label}
+                </a>
+              ),
+            )
+          }
+        </nav>
+
+        <span class="navbar__divider" aria-hidden="true"></span>
+
+        <button
+          type="button"
+          class="navbar__search"
+          data-search-trigger
+          aria-label="Search writing"
+          aria-keyshortcuts="Control+K Meta+K"
+        >
+          <svg
+            class="navbar__search-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="6.75"></circle>
+            <path d="m16.5 16.5 4 4"></path>
+          </svg>
+        </button>
+
+        <ThemeToggle client:load />
+      </div>
+    </div>
+
+    <SearchDialog />
 
     <main id="main" class="shell">
       <slot />
@@ -157,5 +196,10 @@ const structuredData = {
         </div>
       </div>
     </footer>
+    <script>
+      import { initSearch } from "../lib/search";
+
+      initSearch();
+    </script>
   </body>
 </html>
