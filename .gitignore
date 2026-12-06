@@ -33,3 +33,5 @@ docs/evidence/**/*.webm
 
 # Vercel CLI link, machine-local.
 .vercel/
+.vercel
+.env*
