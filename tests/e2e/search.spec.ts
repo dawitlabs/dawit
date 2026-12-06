@@ -154,6 +154,37 @@ test.describe("search", () => {
     await expect(hints).toHaveCSS("display", coarse ? "none" : "flex");
   });
 
+  test("a list with more below says so at its edge", async ({ page }, testInfo) => {
+    // Same minification trap as the reading rule: the fade is a scroll-driven
+    // animation, and a folded `animation` shorthand kills it silently.
+    test.skip(testInfo.project.name !== "mobile", "one run of this is enough");
+
+    /*
+     * Deliberately short. The list is capped at the screen now, so at the
+     * project's 844px it holds every article in the fixture and never
+     * overflows; a real phone gives the page about 660px once the browser
+     * chrome is subtracted. The fade is only meaningful when there is more
+     * below, so the viewport is set to produce that rather than hoping for it.
+     */
+    await page.setViewportSize({ width: 390, height: 600 });
+    await open(page);
+    const list = page.locator(".search__results");
+    await expect(list.locator(".search__result").first()).toBeVisible();
+
+    const state = await list.evaluate((el) => ({
+      scrollable: el.scrollHeight > el.clientHeight,
+      animations: el.getAnimations().length,
+      fade: getComputedStyle(el).getPropertyValue("--search-overflow-fade"),
+    }));
+
+    expect(state.scrollable, "the fixture must overflow for this to mean anything").toBe(true);
+    expect(state.animations, "the fade must be attached to the list's scroll").toBeGreaterThan(0);
+    expect(
+      Number.parseFloat(state.fade),
+      "and must be showing at the top, where there is more below",
+    ).toBeGreaterThan(0);
+  });
+
   test("the trigger meets the target size and names itself", async ({ page }) => {
     await page.goto("/");
     const trigger = page.locator("[data-search-trigger]");

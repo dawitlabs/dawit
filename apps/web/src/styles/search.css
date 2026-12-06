@@ -285,7 +285,17 @@
         rgb(0 0 0) calc(100% - var(--search-overflow-fade)),
         transparent
       );
-      animation: search-overflow-fade linear both;
+      /*
+       * Longhands, never the `animation` shorthand. Lightning CSS folds
+       * adjacent animation declarations into it and writes the timeline in
+       * with them, and `animation-timeline` is not part of that shorthand:
+       * the browser drops the whole declaration and the animation never
+       * attaches. It is invisible in dev, which does not minify, and it is
+       * what shipped here once already.
+       */
+      animation-name: search-overflow-fade;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
       animation-timeline: scroll(self block);
     }
   }

@@ -94,6 +94,55 @@ test.describe("finding the way around an article", () => {
     ).toBe(Math.round(withRail?.width ?? -1));
   });
 
+  test("the reading rule is actually driven by the scroll", async ({ page }) => {
+    /*
+     * Asserts the animation attaches, not just that the element is there.
+     *
+     * Lightning CSS folds adjacent animation longhands into the `animation`
+     * shorthand and writes the timeline in with them. `animation-timeline` is
+     * not part of that shorthand, so the browser drops the declaration and
+     * the rule never moves. The dev server does not minify, so it worked
+     * there and shipped dead, twice. This runs against the built output,
+     * which is the only place the fold happens.
+     */
+    await page.goto(ARTICLE);
+    const attached = await page
+      .locator(".reading-progress")
+      .evaluate((el) => el.getAnimations().length);
+    expect(attached, "the rule must carry a scroll-driven animation").toBeGreaterThan(0);
+
+    /*
+     * A frame is awaited after the scroll. A scroll-driven animation is
+     * sampled by the compositor on the next frame, so reading the style in
+     * the same tick returns the value from before the scroll and reports a
+     * working rule as a dead one.
+     */
+    const scaleAt = async (fraction: number): Promise<number> =>
+      page.evaluate(async (f) => {
+        /*
+         * `behavior: "instant"`, because the site sets `scroll-behavior:
+         * smooth` and a plain `scrollTo` then animates over several hundred
+         * milliseconds. Two frames in it has moved about 2px, which reads as
+         * a progress rule that does not fill.
+         */
+        window.scrollTo({
+          top: (document.documentElement.scrollHeight - window.innerHeight) * f,
+          behavior: "instant",
+        });
+        await new Promise((resolve) => {
+          requestAnimationFrame(() => requestAnimationFrame(resolve));
+        });
+        const bar = document.querySelector(".reading-progress");
+        return bar ? Number.parseFloat(getComputedStyle(bar).scale) || 0 : 0;
+      }, fraction);
+
+    expect(await scaleAt(0), "empty at the top").toBeLessThan(0.05);
+    const middle = await scaleAt(0.5);
+    expect(middle, "part filled half way down").toBeGreaterThan(0.2);
+    expect(middle, "and not yet full").toBeLessThan(0.9);
+    expect(await scaleAt(1), "full at the foot").toBeGreaterThan(0.95);
+  });
+
   test("the contents mark the section being read", async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== "desktop", "the rail needs a desktop width");
 
