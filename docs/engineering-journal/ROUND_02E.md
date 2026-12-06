@@ -19,12 +19,12 @@ changed nothing whatsoever when tapped.
 Four more findings came out of the same pass, each confirmed against the rendered page rather than
 read off a stylesheet:
 
-| Finding | Evidence |
-| --- | --- |
-| Inline article links had no hover state | colour, decoration colour and underline offset identical at rest and hovered |
-| A navigation item with no page lit up like a link | the `<span>` took the same background and colour change as the real `<a>` |
-| `.article-row` declared a `background-color` transition no rule ever used | rest and hover both `rgba(0, 0, 0, 0)` |
-| Navigation links were 40px tall | against the 44px this product aims for |
+| Finding                                                                   | Evidence                                                                     |
+| ------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Inline article links had no hover state                                   | colour, decoration colour and underline offset identical at rest and hovered |
+| A navigation item with no page lit up like a link                         | the `<span>` took the same background and colour change as the real `<a>`    |
+| `.article-row` declared a `background-color` transition no rule ever used | rest and hover both `rgba(0, 0, 0, 0)`                                       |
+| Navigation links were 40px tall                                           | against the 44px this product aims for                                       |
 
 The inline-link bug was not a missing rule. `a:hover` is declared in `@layer base` and the prose
 link rule in `@layer components`, so the base hover rule could never reach inside an article no
@@ -117,25 +117,25 @@ keeps regenerable visual evidence out of history and keeps the measured JSON, an
 with `node tooling/scripts/interaction-states.mjs docs/evidence/round-02e/after` against a running
 preview server.
 
-| File | Shows |
-| --- | --- |
-| `hero-buttons.webm` | hover, press and release on both pills, including three rapid repeats, which is where a transition that restarts from its initial state gives itself away |
-| `cards-and-theme.webm` | card elevation with stationary text, then two theme switches |
-| `code-copy.webm` | a real copy, the confirmation, and two more clicks fired immediately after |
-| `keyboard-path.webm` | eight tab stops through the header and hero |
+| File                   | Shows                                                                                                                                                     |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `hero-buttons.webm`    | hover, press and release on both pills, including three rapid repeats, which is where a transition that restarts from its initial state gives itself away |
+| `cards-and-theme.webm` | card elevation with stationary text, then two theme switches                                                                                              |
+| `code-copy.webm`       | a real copy, the confirmation, and two more clicks fired immediately after                                                                                |
+| `keyboard-path.webm`   | eight tab stops through the header and hero                                                                                                               |
 
 ## 5. Accessibility findings
 
-| Finding | Resolution |
-| --- | --- |
-| Navigation links were 40px tall | 44px |
-| The wordmark carried a 32px target | 44px, on a pseudo-element, so the header is not padded out |
-| Contents links were 19px tall | 37px, see the limitation below |
-| A `<span>` navigation item took hover styling | hover scoped to `a.site-nav__link` |
-| The archive row's focus ring outlined the title, not the row that activates | ring moved to the row |
-| Inline article links had no hover state | fixed, with a regression test |
-| Reduced motion plus touch left the pills with no feedback | `:active` colour outside the hover query |
-| Artwork text offered an I-beam and a meaningless selection | `cursor: default`, `user-select: none` |
+| Finding                                                                     | Resolution                                                 |
+| --------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Navigation links were 40px tall                                             | 44px                                                       |
+| The wordmark carried a 32px target                                          | 44px, on a pseudo-element, so the header is not padded out |
+| Contents links were 19px tall                                               | 37px, see the limitation below                             |
+| A `<span>` navigation item took hover styling                               | hover scoped to `a.site-nav__link`                         |
+| The archive row's focus ring outlined the title, not the row that activates | ring moved to the row                                      |
+| Inline article links had no hover state                                     | fixed, with a regression test                              |
+| Reduced motion plus touch left the pills with no feedback                   | `:active` colour outside the hover query                   |
+| Artwork text offered an I-beam and a meaningless selection                  | `cursor: default`, `user-select: none`                     |
 
 The copy control announces through a polite live region rather than by icon alone, and its
 accessible name tracks its state. Forced colours are handled for the pills, the copy control and
@@ -149,20 +149,20 @@ From `tooling/scripts/interaction-profile.mjs`, Chrome DevTools Protocol counter
 per pass on the same page in the same browser. A warm-up pass is measured and discarded, and the
 new technique is measured again after the old one so the comparison cannot be an artefact of order.
 
-| Card hover, 24 cycles | Style recalculations | Layout operations |
-| --- | --- | --- |
-| Animated `box-shadow` plus 2px lift (previous) | 354 (347.1ms) | **47** (26.2ms) |
-| Shadow crossfade (this round) | 155 (144.0ms) | **0** |
-| Shadow crossfade, repeated after the previous | 120 (117.7ms) | **0** |
+| Card hover, 24 cycles                          | Style recalculations | Layout operations |
+| ---------------------------------------------- | -------------------- | ----------------- |
+| Animated `box-shadow` plus 2px lift (previous) | 354 (347.1ms)        | **47** (26.2ms)   |
+| Shadow crossfade (this round)                  | 155 (144.0ms)        | **0**             |
+| Shadow crossfade, repeated after the previous  | 120 (117.7ms)        | **0**             |
 
 Roughly 60% fewer style recalculations and no layout at all, where the previous implementation
 reflowed the page 47 times for 24 hovers.
 
-| Interaction | Recalcs | Layout | Frames over 20ms |
-| --- | --- | --- | --- |
-| Pill hover and press, 24 cycles | 421 (105.7ms) | 0 | 0 of 361 |
-| Code block scrolled end to end, 12 times | 12 (1.1ms) | 0 | 0 of 96 |
-| Theme switch, 6 times | 87 (690.0ms) | 29 | 50 of 62 |
+| Interaction                              | Recalcs       | Layout | Frames over 20ms |
+| ---------------------------------------- | ------------- | ------ | ---------------- |
+| Pill hover and press, 24 cycles          | 421 (105.7ms) | 0      | 0 of 361         |
+| Code block scrolled end to end, 12 times | 12 (1.1ms)    | 0      | 0 of 96          |
+| Theme switch, 6 times                    | 87 (690.0ms)  | 29     | 50 of 62         |
 
 The theme switch is a whole-document View Transition and was not touched this round; its cost is
 the snapshot, and it is listed so it is not mistaken for something this round introduced.
@@ -176,12 +176,12 @@ CLS stays at 0 and the request count is unchanged, from the existing performance
 
 ## 7. Bundle-size differences
 
-| Budget | Before | After | Limit |
-| --- | --- | --- | --- |
-| Article page CSS, gzip | 5.71 kB | 6.91 kB | 30 kB |
-| Homepage additional CSS, gzip | 3.52 kB | 4.06 kB | 8 kB |
-| Article page `_astro/*.js`, gzip | 15.46 kB | 15.46 kB | 100 kB |
-| Article document, gzip | not budgeted | 7.33 kB | 11 kB (new) |
+| Budget                           | Before       | After    | Limit       |
+| -------------------------------- | ------------ | -------- | ----------- |
+| Article page CSS, gzip           | 5.71 kB      | 6.91 kB  | 30 kB       |
+| Homepage additional CSS, gzip    | 3.52 kB      | 4.06 kB  | 8 kB        |
+| Article page `_astro/*.js`, gzip | 15.46 kB     | 15.46 kB | 100 kB      |
+| Article document, gzip           | not budgeted | 7.33 kB  | 11 kB (new) |
 
 **The JavaScript figure is unchanged for a misleading reason, and that is worth saying plainly.**
 Astro inlined the article enhancement script into each article document instead of emitting a file,
