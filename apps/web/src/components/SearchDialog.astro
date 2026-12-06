@@ -53,7 +53,16 @@
         data-search-close
         aria-label="Close search (Esc)"
       >
-        <kbd>Esc</kbd>
+        <svg
+          class="search__close-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path d="m6.5 6.5 11 11M17.5 6.5l-11 11"></path>
+        </svg>
       </button>
     </div>
 
@@ -61,6 +70,18 @@
     </ul>
 
     <p class="search__status" hidden></p>
+
+    {/*
+      The shortcuts the palette already answers to, written down. Hidden from
+      assistive technology because the listbox role and the button's own label
+      state the same things in the form that technology reads, and hidden from
+      touch because none of these keys exist on a phone.
+    */}
+    <footer class="search__hints" aria-hidden="true">
+      <span class="search__hint"><kbd>&#8593;</kbd><kbd>&#8595;</kbd> navigate</span>
+      <span class="search__hint"><kbd>&#8629;</kbd> open</span>
+      <span class="search__hint"><kbd>Esc</kbd> close</span>
+    </footer>
     <p class="visually-hidden search__announcer" role="status" aria-live="polite"></p>
   </div>
 </dialog>

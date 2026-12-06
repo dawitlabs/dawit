@@ -115,6 +115,45 @@ test.describe("search", () => {
     await expect(page.locator(DIALOG)).toHaveJSProperty("open", false);
   });
 
+  test("the palette's own controls meet the target size", async ({ page }) => {
+    /*
+     * The trigger was checked; the dialog it opens was not, and its close
+     * button measured 40x32. On the phone that button is the only way out of
+     * the palette besides guessing that the backdrop is tappable.
+     */
+    await open(page);
+    /*
+     * The panel opens from scale 0.97, so a box measured mid-transition is
+     * the target multiplied by whatever the scale had reached: 43.947 for a
+     * button that is 44. Waiting for the animation rather than for a guessed
+     * duration measures the control at rest.
+     */
+    await page
+      .locator(".search__panel")
+      .evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+
+    const close = page.locator(".search__close");
+    await expect(close).toHaveAttribute("aria-label", /close/i);
+    const box = await close.boundingBox();
+    expect(box?.width ?? 0, "the close button must be a full target").toBeGreaterThanOrEqual(44);
+    expect(box?.height ?? 0, "the close button must be a full target").toBeGreaterThanOrEqual(44);
+
+    await page.locator(".search__input").fill("the");
+    await expect(page.locator(".search__result").first()).toBeVisible();
+    for (const result of await page.locator(".search__result").all()) {
+      const row = await result.boundingBox();
+      expect(row?.height ?? 0, "a result row must be tappable").toBeGreaterThanOrEqual(44);
+    }
+  });
+
+  test("the keyboard hints are shown to keyboards and hidden from touch", async ({ page }) => {
+    // Printing Esc on a device with no Esc key is noise, not guidance.
+    await open(page);
+    const hints = page.locator(".search__hints");
+    const coarse = await page.evaluate(() => matchMedia("(pointer: coarse)").matches);
+    await expect(hints).toHaveCSS("display", coarse ? "none" : "flex");
+  });
+
   test("the trigger meets the target size and names itself", async ({ page }) => {
     await page.goto("/");
     const trigger = page.locator("[data-search-trigger]");

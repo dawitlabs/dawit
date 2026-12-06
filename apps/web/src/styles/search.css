@@ -1,3 +1,14 @@
+/*
+ * Registered, not just used. An unregistered custom property interpolates
+ * discretely, so the fade would jump rather than clear, and its initial value
+ * would be guaranteed-invalid rather than a length.
+ */
+@property --search-overflow-fade {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
 @layer components {
   /*
    * The search palette.
@@ -74,16 +85,32 @@
     align-items: center;
     gap: var(--space-3);
     padding-inline: var(--space-4);
-    border-block-end: var(--hairline-width) solid var(--color-border);
+    /*
+     * 2px at rest as well as on focus. The thickness never changes, so the
+     * results below cannot shift when the field takes focus, and only the
+     * colour has to carry the state.
+     */
+    border-block-end: 2px solid var(--color-border);
+    transition: border-color var(--duration-hover-out) var(--easing-standard);
   }
 
   /*
-   * The ring goes on the row, not the input. A borderless full-width input
-   * with an outline reads as a mistake, and leaving it off entirely would
-   * leave the control with no indicator but the caret.
+   * Focus thickens and colours the rule the field already sits on, rather
+   * than boxing the row.
+   *
+   * A 2px inset ring was drawn here before. The field is the panel's top
+   * band, so the ring's own corners were square inside the panel's rounded
+   * ones, and because the dialog autofocuses the input it was the first
+   * thing on screen every time the palette opened: a hard black rectangle
+   * where the design has none anywhere else.
+   *
+   * The accent carries 4.6:1 against the surface, past the 3:1 that WCAG
+   * 1.4.11 asks of a state indicator, and the band it sits under is already
+   * the boundary between the query and its answers.
    */
   .search__field:has(.search__input:focus-visible) {
-    box-shadow: inset 0 0 0 2px var(--color-focus-ring);
+    border-block-end-color: var(--color-accent-blue);
+    transition-duration: var(--duration-hover);
   }
 
   /*
@@ -129,28 +156,37 @@
     display: none;
   }
 
+  /*
+   * A full target, and an icon rather than a key name. It measured 40x32,
+   * which is under the 44px this product holds itself to, and on the phone
+   * this is the only way out of the palette other than guessing that the
+   * backdrop is tappable. `Esc` was also the wrong thing to print on a device
+   * that has no Esc key; the shortcut now lives in the hints footer, where it
+   * is shown to the pointers that can use it.
+   */
   .search__close {
     display: inline-grid;
     place-items: center;
-    min-inline-size: var(--space-10);
-    min-block-size: var(--space-8);
-    padding-inline: var(--space-2);
+    inline-size: var(--target-min);
+    block-size: var(--target-min);
     border: 0;
     border-radius: var(--radius-button);
-    background-color: var(--color-surface-hover);
+    background-color: transparent;
     color: var(--color-fg-muted);
     cursor: pointer;
-    transition: color var(--duration-hover-out) var(--easing-standard);
+    transition:
+      color var(--duration-hover-out) var(--easing-standard),
+      background-color var(--duration-hover-out) var(--easing-standard);
   }
 
-  .search__close kbd {
-    font-family: var(--font-family-mono);
-    font-size: var(--font-size-caption);
-    letter-spacing: var(--letter-spacing-mono);
+  .search__close-icon {
+    inline-size: var(--icon-size-md);
+    block-size: var(--icon-size-md);
   }
 
   @media (hover: hover) and (pointer: fine) {
     .search__close:hover {
+      background-color: var(--color-surface-hover);
       color: var(--color-fg-primary);
       transition-duration: var(--duration-hover);
     }
@@ -197,6 +233,10 @@
   }
 
   .search__result-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
     font-size: var(--font-size-heading-sm);
     font-weight: var(--font-weight-semibold);
     letter-spacing: var(--letter-spacing-heading);
@@ -223,6 +263,85 @@
     border-radius: var(--radius-inline);
     background-color: color-mix(in srgb, var(--color-accent-amber) 30%, transparent);
     color: inherit;
+  }
+
+  /*
+   * The bottom edge says whether there is more.
+   *
+   * On the phone the list ran out mid-word against a hard edge, which reads
+   * as a broken layout rather than as something to scroll. The fade is driven
+   * by the list's own scroll position, so it is there while there is more to
+   * see and gone once the last result is reached.
+   *
+   * The initial value is 0, not the fade length, on purpose: a scroll
+   * timeline whose source cannot scroll leaves the property at its initial
+   * value, and a list short enough to fit must not be dimmed at the bottom
+   * for no reason.
+   */
+  @supports (animation-timeline: scroll()) {
+    .search__results {
+      mask-image: linear-gradient(
+        to bottom,
+        rgb(0 0 0) calc(100% - var(--search-overflow-fade)),
+        transparent
+      );
+      animation: search-overflow-fade linear both;
+      animation-timeline: scroll(self block);
+    }
+  }
+
+  @keyframes search-overflow-fade {
+    0% {
+      --search-overflow-fade: var(--space-8);
+    }
+
+    88%,
+    100% {
+      --search-overflow-fade: 0px;
+    }
+  }
+
+  /* --- Keyboard hints --------------------------------------------------- */
+
+  /*
+   * Shown only where the keys exist. A palette that answers to arrows and
+   * Enter without ever saying so is a palette most people will drive with the
+   * mouse, which is the slower of the two paths it offers.
+   */
+  .search__hints {
+    display: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .search__hints {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2) var(--space-4);
+      padding: var(--space-3) var(--space-4);
+      border-block-start: var(--hairline-width) solid var(--color-border);
+      font-size: var(--font-size-caption);
+      letter-spacing: var(--letter-spacing-caption);
+      color: var(--color-fg-muted);
+    }
+  }
+
+  .search__hint {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  .search__hints kbd {
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: 1.5em;
+    padding-inline: var(--space-1);
+    border-radius: var(--radius-inline);
+    background-color: var(--color-surface-hover);
+    color: var(--color-fg-secondary);
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-caption);
+    line-height: 1.6;
   }
 
   .search__status {
@@ -335,12 +454,23 @@
   }
 
   @media (width < 700px) {
+    /*
+     * The palette opens higher and runs deeper on a phone. It used to float
+     * as a short card near the top with most of the screen left as dimmed
+     * dead space, while the list itself was capped at 22rem and clipped its
+     * third result. The cap is the screen now, not an arbitrary length.
+     */
     .search[open] {
-      padding-block-start: var(--space-10);
+      padding-block-start: var(--space-6);
+      padding-inline: var(--space-4);
     }
 
     .search__results {
-      max-block-size: min(70vh, 22rem);
+      max-block-size: min(68vh, 34rem);
+    }
+
+    .search__result {
+      padding: var(--space-3) var(--space-3) var(--space-4);
     }
   }
 }
