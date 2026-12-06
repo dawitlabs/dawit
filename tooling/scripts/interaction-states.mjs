@@ -26,7 +26,13 @@ const ARTICLE = "/writing/vite-8-ships-rolldown/";
 const TARGETS = [
   { name: "pill-primary", page: "/", target: ".pill--solid", frame: ".hero__actions" },
   { name: "pill-secondary", page: "/", target: ".pill--outline", frame: ".hero__actions" },
-  { name: "theme-toggle", page: "/", target: ".theme-toggle", frame: ".site-header__controls" },
+  {
+    name: "theme-switch",
+    page: "/",
+    target: ".theme-switch__option--dark",
+    frame: ".theme-switch",
+  },
+  { name: "search-trigger", page: "/", target: ".navbar__search", frame: ".navbar" },
   { name: "nav-link", page: "/", target: "a.site-nav__link", frame: ".site-nav" },
   { name: "card", page: "/", target: ".latest__column .entry a", frame: ".latest__column .entry" },
   { name: "all-writing", page: "/", target: ".latest__all", frame: ".latest__all" },

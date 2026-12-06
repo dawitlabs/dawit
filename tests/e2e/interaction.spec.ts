@@ -46,7 +46,7 @@ test.describe("press feedback", () => {
   const PRESSABLE = [
     { path: "/", selector: ".pill--solid", name: "hero primary pill" },
     { path: "/", selector: ".pill--outline", name: "hero secondary pill" },
-    { path: "/", selector: ".icon-button", name: "theme toggle" },
+    { path: "/", selector: ".navbar__search", name: "search trigger" },
     { path: "/", selector: "a.site-nav__link", name: "navigation link" },
     { path: ARTICLE, selector: ".code-copy", name: "code copy control" },
   ] as const;
@@ -208,7 +208,7 @@ test.describe("code copy", () => {
     expect(clipboard.trim()).toBe(expected);
 
     // The confirmation is announced, not merely drawn.
-    await expect(page.locator("[role='status']")).toHaveText("Copied");
+    await expect(page.locator(".copy-announcer")).toHaveText("Copied");
 
     // And it returns to offering the action rather than staying confirmed.
     await expect(button).toHaveAttribute("data-state", "idle", { timeout: 4000 });
@@ -276,7 +276,8 @@ test.describe("input modalities", () => {
     for (const selector of [
       ".brand",
       "a.site-nav__link",
-      ".icon-button",
+      ".navbar__search",
+      ".theme-switch__option",
       ".pill",
       ".latest__all",
     ]) {
@@ -333,23 +334,41 @@ test.describe("input modalities", () => {
     expect(unmarked, `focused with no visible indicator: ${unmarked.join(", ")}`).toEqual([]);
   });
 
-  test("the theme control swaps its icon without changing size", async ({ page }) => {
+  test("the theme switch states the theme and never resizes", async ({ page }) => {
     await page.goto("/");
-    const toggle = page.getByRole("button", { name: /toggle colour theme/i });
-    await expect(toggle).toHaveAttribute("aria-pressed", /^(true|false)$/);
+    const light = page.getByRole("button", { name: "Light theme" });
+    const dark = page.getByRole("button", { name: "Dark theme" });
 
-    const before = await toggle.boundingBox();
-    const iconsBefore = await page.locator(".theme-toggle__icon").count();
+    // Exactly one segment is pressed: the control says what the theme is
+    // rather than what pressing it would do.
+    await expect(light).toHaveAttribute("aria-pressed", /^(true|false)$/);
+    const pressedAtRest = await page.locator('.theme-switch__option[aria-pressed="true"]').count();
+    expect(pressedAtRest).toBe(1);
 
-    await toggle.click();
-    await expect(page.locator("html")).toHaveAttribute("data-theme", /^(light|dark)$/);
+    const switchBefore = await page.locator(".theme-switch").boundingBox();
+    const thumbBefore = await page.locator(".theme-switch__thumb").boundingBox();
+
+    await dark.click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     await page.waitForTimeout(400);
 
-    const after = await toggle.boundingBox();
-    // Both glyphs stay in the layout and cross-fade, so neither the control
-    // nor the header beside it can be resized by a theme change.
-    expect(await page.locator(".theme-toggle__icon").count()).toBe(iconsBefore);
-    expect(after?.width).toBeCloseTo(before?.width ?? -1, 1);
-    expect(after?.height).toBeCloseTo(before?.height ?? -1, 1);
+    await expect(dark).toHaveAttribute("aria-pressed", "true");
+    await expect(light).toHaveAttribute("aria-pressed", "false");
+
+    const switchAfter = await page.locator(".theme-switch").boundingBox();
+    const thumbAfter = await page.locator(".theme-switch__thumb").boundingBox();
+
+    // The thumb moves; the control it sits in does not change size, so the
+    // pill around it cannot be reflowed by a theme change.
+    expect(thumbAfter?.x, "the thumb should travel to the other segment").toBeGreaterThan(
+      (thumbBefore?.x ?? 0) + 10,
+    );
+    expect(switchAfter?.width).toBeCloseTo(switchBefore?.width ?? -1, 1);
+    expect(switchAfter?.height).toBeCloseTo(switchBefore?.height ?? -1, 1);
+
+    // Pressing the segment that is already current is a no-op, not a toggle.
+    await dark.click();
+    await page.waitForTimeout(200);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   });
 });

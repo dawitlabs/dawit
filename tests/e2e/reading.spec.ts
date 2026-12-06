@@ -20,13 +20,18 @@ test.describe("public reading path", () => {
     expect(words).toBeGreaterThan(400);
 
     // Navigation must still work without JS. Every section that has a page is a
-    // real anchor; the sections in the approved design that have no page yet
-    // render as text, so no header link can 404. Building one of those sections
-    // should move it from the second count to the first.
+    // real anchor; a section with no page yet renders as text, so no header
+    // link can 404. Building one should move it from the second count to the
+    // first.
     const navLinks = page.locator("a.site-nav__link");
-    await expect(navLinks).toHaveCount(1);
-    await expect(navLinks.first()).toHaveAttribute("href", "/writing");
-    await expect(page.locator("span.site-nav__link")).toHaveCount(3);
+    await expect(navLinks).toHaveCount(2);
+    await expect(navLinks.nth(0)).toHaveAttribute("href", "/");
+    await expect(navLinks.nth(1)).toHaveAttribute("href", "/writing");
+    await expect(page.locator("span.site-nav__link")).toHaveCount(1);
+
+    // The search trigger is the one header control scripting drives, so with
+    // scripting off it is not offered rather than offered and inert.
+    await expect(page.locator("[data-search-trigger]")).toBeHidden();
     await context.close();
   });
 
@@ -37,22 +42,27 @@ test.describe("public reading path", () => {
     expect(style).toContain("--shiki-dark");
   });
 
-  test("theme toggle switches, persists and is announced", async ({ page }) => {
+  test("theme switch changes the theme and persists it", async ({ page }) => {
     await page.goto("/");
-    const toggle = page.getByRole("button", { name: /toggle colour theme/i });
-    await expect(toggle).toBeVisible();
+    const dark = page.getByRole("button", { name: "Dark theme" });
+    const light = page.getByRole("button", { name: "Light theme" });
+    await expect(dark).toBeVisible();
+    await expect(light).toBeVisible();
 
-    // The button ships in the prerendered markup, so being visible is not the
+    // The segments ship in the prerendered markup, so being visible is not the
     // same as being hydrated. `aria-pressed` is absent until the island mounts,
     // which makes it the signal to wait for: a click before then lands on
     // markup with no handler attached and silently does nothing.
-    await expect(toggle).toHaveAttribute("aria-pressed", /^(true|false)$/);
+    await expect(dark).toHaveAttribute("aria-pressed", /^(true|false)$/);
 
     const before = await page.evaluate(
       () => getComputedStyle(document.documentElement).backgroundColor,
     );
 
-    await toggle.click();
+    // Pick the segment that is not already current, so the test asserts a
+    // change rather than a no-op whatever the runner's colour scheme is.
+    const startedDark = (await dark.getAttribute("aria-pressed")) === "true";
+    await (startedDark ? light : dark).click();
 
     // The attribute is written inside a View Transition callback when the
     // browser supports it, so it is not set synchronously with the click.

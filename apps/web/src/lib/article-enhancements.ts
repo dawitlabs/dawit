@@ -19,7 +19,7 @@ const DONE_GLYPH =
 
 function createStatusRegion(): HTMLElement {
   const status = document.createElement("span");
-  status.className = "visually-hidden";
+  status.className = "visually-hidden copy-announcer";
   status.setAttribute("role", "status");
   status.setAttribute("aria-live", "polite");
   document.body.append(status);
