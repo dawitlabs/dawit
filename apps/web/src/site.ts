@@ -51,3 +51,18 @@ export const nav: readonly NavItem[] = [
   { label: "Writing", href: "/writing" },
   { label: "About", href: "/about" },
 ];
+
+/**
+ * Whether this build may be indexed.
+ *
+ * Derived from the origin the build was given rather than hardcoded, because
+ * preview deploys are public URLs that nobody thinks of as public: a preview
+ * indexed alongside production splits the ranking between two copies of every
+ * article. A build with no `PUBLIC_SITE_URL` is a local or misconfigured one,
+ * and its canonical URLs would be wrong too, so it stays out of the index.
+ */
+export const isIndexable: boolean = (() => {
+  const { hostname } = new URL(site.url);
+  if (hostname === "localhost" || hostname === "127.0.0.1") return false;
+  return !hostname.endsWith(".vercel.app");
+})();

@@ -1,7 +1,9 @@
 ---
+import { dark, light } from "@blog/design-tokens";
+
 import SearchDialog from "../components/SearchDialog.astro";
 import ThemeToggle from "../components/ThemeToggle.svelte";
-import { nav, site } from "../site";
+import { isIndexable, nav, site } from "../site";
 import "../styles/global.css";
 
 type Props = {
@@ -11,6 +13,10 @@ type Props = {
   type?: "website" | "article" | undefined;
   publishedAt?: Date | undefined;
   updatedAt?: Date | undefined;
+  /** A site-root path to this page's own share card. Defaults to the site's. */
+  image?: string | undefined;
+  /** What that card shows, for a reader who cannot see it. */
+  imageAlt?: string | undefined;
 };
 
 const {
@@ -19,23 +25,114 @@ const {
   type = "website",
   publishedAt,
   updatedAt,
+  image = "/og.png",
+  imageAlt,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, site.url).href;
 const fullTitle = title === site.title ? title : `${title} | ${site.title}`;
 const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/";
 
+/**
+ * Absolute, because the services that render a share card fetch the HTML with
+ * no current document to resolve a relative path against: a relative `/og.png`
+ * works in a browser and ships a blank grey card on Slack and iMessage.
+ * Built by tooling/og/card.py from the same tokens and the same font file.
+ */
+const socialImage = new URL(image, site.url).href;
+const socialImageAlt = imageAlt ?? `${site.wordmark}. ${site.description}`;
+
+/**
+ * The author and the publication, written once and referenced by @id from
+ * everything else on the page.
+ *
+ * Google's author guidance is explicit that `author.name` carries the name and
+ * nothing else, that a person is a Person and a publication is an
+ * Organization, and that both want a URL that identifies them. Repeating the
+ * objects inline in each node would let the two copies drift; an @id reference
+ * cannot.
+ */
+const personId = new URL("/about/#author", site.url).href;
+const siteId = new URL("/#website", site.url).href;
+
+const person = {
+  "@type": "Person",
+  "@id": personId,
+  name: site.author.name,
+  url: new URL("/about/", site.url).href,
+  sameAs: [site.author.github],
+};
+
+const publication = {
+  "@type": "Organization",
+  "@id": siteId,
+  name: site.name,
+  url: new URL("/", site.url).href,
+  logo: { "@type": "ImageObject", url: new URL("/apple-touch-icon.png", site.url).href },
+};
+
+/**
+ * The trail Google renders in place of a bare URL. Only an article has one:
+ * the three top-level pages are the trail's own rungs, and a breadcrumb that
+ * points at the page it is on describes nothing.
+ */
+const breadcrumb =
+  type === "article"
+    ? {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: new URL("/", site.url).href },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: "Writing",
+            item: new URL("/writing/", site.url).href,
+          },
+          { "@type": "ListItem", position: 3, name: title },
+        ],
+      }
+    : null;
+
+const page =
+  type === "article"
+    ? {
+        "@type": "BlogPosting",
+        "@id": `${canonical}#article`,
+        headline: title,
+        description,
+        url: canonical,
+        inLanguage: site.locale,
+        isPartOf: { "@id": siteId },
+        mainEntityOfPage: { "@type": "WebPage", "@id": canonical },
+        image: [socialImage],
+        author: { "@id": personId },
+        publisher: { "@id": siteId },
+        ...(publishedAt ? { datePublished: publishedAt.toISOString() } : {}),
+        // Falls back to the publication date rather than being omitted: a
+        // crawler reading no dateModified assumes the page is as old as its
+        // last crawl, and these articles are revised in place.
+        dateModified: (updatedAt ?? publishedAt)?.toISOString(),
+      }
+    : {
+        "@type": "WebSite",
+        "@id": siteId,
+        name: site.name,
+        headline: title,
+        description,
+        url: canonical,
+        inLanguage: site.locale,
+        publisher: { "@id": siteId },
+        author: { "@id": personId },
+      };
+
+/**
+ * One graph rather than three script tags. Emitting separate blocks leaves
+ * each node to re-describe the author and the publication, which is how the
+ * same person ends up in an index three times under three identities.
+ */
 const structuredData = {
   "@context": "https://schema.org",
-  "@type": type === "article" ? "BlogPosting" : "WebSite",
-  name: fullTitle,
-  headline: title,
-  description,
-  url: canonical,
-  inLanguage: site.locale,
-  author: { "@type": "Person", name: site.author.name, url: site.author.github },
-  ...(publishedAt ? { datePublished: publishedAt.toISOString() } : {}),
-  ...(updatedAt ? { dateModified: updatedAt.toISOString() } : {}),
+  "@graph": [person, publication, page, ...(breadcrumb ? [breadcrumb] : [])],
 };
 ---
 
@@ -53,6 +150,13 @@ const structuredData = {
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
 
+    <!-- Derived from the origin this build was given rather than hardcoded,
+         so a preview deploy keeps itself out of the index. See site.ts. -->
+    <meta name="robots" content={isIndexable ? "index, follow" : "noindex, nofollow"} />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
     <link
       rel="alternate"
       type="application/rss+xml"
@@ -65,7 +169,12 @@ const structuredData = {
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:site_name" content={site.name} />
+    <meta property="og:image" content={socialImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={socialImageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={socialImage} />
 
     <!-- The variable sans carries all body and heading text, so it is the one
          font worth preloading; the mono is only needed once code appears. -->
@@ -78,7 +187,13 @@ const structuredData = {
     />
 
     <meta name="color-scheme" content="light dark" />
-    <script is:inline>
+
+    <!-- A <meta> cannot read a custom property, so the two canvas values are
+         imported from the tokens rather than written out again. These follow
+         the OS; the theme switch rewrites them when the reader overrides it. -->
+    <meta name="theme-color" content={light.canvas} media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content={dark.canvas} media="(prefers-color-scheme: dark)" />
+    <script is:inline define:vars={{ lightCanvas: light.canvas, darkCanvas: dark.canvas }}>
       // Applies a stored theme choice before first paint so the page does not
       // flash the other theme. With JavaScript off this never runs and the
       // stylesheet falls back to prefers-color-scheme, which is why the
@@ -87,6 +202,14 @@ const structuredData = {
         const stored = localStorage.getItem("theme");
         if (stored === "light" || stored === "dark") {
           document.documentElement.dataset.theme = stored;
+          // The theme-color tags above are matched on the OS setting, which a
+          // stored choice overrides. Rewriting both here rather than waiting
+          // for the island keeps the address bar from flashing the other
+          // theme on a phone.
+          const canvas = stored === "dark" ? darkCanvas : lightCanvas;
+          for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
+            meta.setAttribute("content", canvas);
+          }
         }
       } catch {
         // Storage can throw when cookies are blocked; the media query covers it.
@@ -112,7 +235,7 @@ const structuredData = {
 
     <header class="site-header">
       <div class="wide-shell">
-        <a class="brand" href="/">{site.wordmark}</a>
+        <a class="brand" href="/" translate="no">{site.wordmark}</a>
       </div>
     </header>
 
@@ -166,7 +289,6 @@ const structuredData = {
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            stroke-width="1.5"
             stroke-linecap="round"
             aria-hidden="true"
           >
@@ -188,7 +310,9 @@ const structuredData = {
     <footer class="site-footer">
       <div class="wide-shell">
         <div class="site-footer__inner">
-          <span>&copy; {new Date().getFullYear()} {site.name}</span>
+          <span>
+            &copy; {new Date().getFullYear()} <span translate="no">{site.name}</span>
+          </span>
           <div class="site-footer__links">
             <a href="/rss.xml">RSS</a>
             <a href={site.author.github} rel="me noopener">GitHub</a>

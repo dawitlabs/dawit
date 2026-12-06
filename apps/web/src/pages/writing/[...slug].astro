@@ -1,4 +1,6 @@
 ---
+import { existsSync } from "node:fs";
+
 import { categoryColor } from "../../data/category-accent";
 import { render } from "astro:content";
 
@@ -23,6 +25,22 @@ type Props = { article: Article };
 const { article } = Astro.props;
 const { Content, headings } = await render(article);
 const { data } = article;
+
+/**
+ * This article's own share card, drawn by tooling/og/card.py.
+ *
+ * Checked rather than assumed. The generator is run by hand, so the way this
+ * breaks is quiet: a new article ships, the card was never drawn, and every
+ * share of it falls back to a 404 that renders as an empty grey rectangle on
+ * Slack and iMessage. Failing the build is the only point at which anyone
+ * finds out.
+ */
+const socialImage = `/og/${article.id}.png`;
+if (!existsSync(new URL(`../../../public${socialImage}`, import.meta.url))) {
+  throw new Error(
+    `${article.id}: no share card at public${socialImage}. Run: python3 -I tooling/og/card.py`,
+  );
+}
 ---
 
 <BaseLayout
@@ -31,6 +49,8 @@ const { data } = article;
   type="article"
   publishedAt={data.publishedAt}
   updatedAt={data.updatedAt}
+  image={socialImage}
+  imageAlt={`${data.category}: ${data.title}`}
 >
   <article>
     <header class="article-header">
@@ -39,7 +59,9 @@ const { data } = article;
       <div class="article-header__meta">
         <FormattedDate date={data.publishedAt} />
         <span class="meta-dot" aria-hidden="true"></span>
-        <span>{readingMinutes(article)} min read</span>
+        {/* A non-breaking space: the figure and its unit are one token and
+            must not be split across a line. */}
+        <span>{readingMinutes(article)}&nbsp;min read</span>
         {
           data.updatedAt && (
             <>
@@ -59,9 +81,17 @@ const { data } = article;
 
     {
       data.tags.length > 0 && (
-        <footer class="article-footer">
-          <p class="section-label">Tags</p>
-          <p class="tag-row">{data.tags.map((tag) => `#${tag}`).join("  ")}</p>
+        <footer class="article-footer" aria-labelledby="tags">
+          <h2 class="section-label" id="tags">Tags</h2>
+          {/* A list, not a joined string. `.tag-row` already declared a flex
+              gap that a single text node gave it nothing to space out, so the
+              two literal spaces between tags were doing the work the design
+              had asked the gap for. */}
+          <ul class="tag-row" role="list">
+            {data.tags.map((tag) => (
+              <li>#{tag}</li>
+            ))}
+          </ul>
         </footer>
       )
     }

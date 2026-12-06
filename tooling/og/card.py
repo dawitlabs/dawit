@@ -1,0 +1,175 @@
+"""
+Renders the social preview cards under apps/web/public/.
+
+    python3 -I tooling/og/card.py
+
+One card per published article at `og/<slug>.png`, plus `og.png` for every
+other page. Google's article guidance asks for an image that represents the
+article rather than a logo or a house card, and a share of three different
+articles that returns the same picture three times tells a reader nothing about
+which one they are about to open.
+
+Every colour here is the literal value of the design token named beside it, and
+the type is the same Geist file the site serves, loaded at the weights the site
+uses. Nothing is invented: if a token changes, change it here and re-run, which
+is why this is a script in the repository rather than an image someone drew
+once. `src/pages/writing/[...slug].astro` fails the build when a card is
+missing, so a new article cannot ship without one.
+
+1200x630 is the size Slack, iMessage, LinkedIn and X all crop from.
+"""
+
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFont
+
+ROOT = Path(__file__).resolve().parents[2]
+FONT = ROOT / "apps/web/public/fonts/Geist-Variable.subset.woff2"
+ARTICLES = ROOT / "apps/web/src/content/articles"
+PUBLIC = ROOT / "apps/web/public"
+
+WIDTH, HEIGHT = 1200, 630
+PAD = 88
+
+CANVAS = "#F7FAFE"  # --color-canvas, light
+FG_PRIMARY = "#13171D"  # --color-fg-primary, light
+FG_SECONDARY = "#4C535A"  # --color-fg-secondary, light
+FG_MUTED = "#6D747C"  # --color-fg-muted, light
+BORDER = "#E1E6EB"  # --color-border, light
+ACCENT = "#3175BC"  # --color-accent-blue, light
+
+# site.wordmark, site.description and site.name, verbatim from apps/web/src/site.ts.
+WORDMARK = "Dawit Worku"
+DESCRIPTION = "Engineering notes on systems, performance, architecture and the tools in between."
+DOMAIN = "dawit.dev"
+
+
+def face(size: int, weight: float) -> ImageFont.FreeTypeFont:
+    font = ImageFont.truetype(str(FONT), size)
+    font.set_variation_by_axes([weight])
+    return font
+
+
+def tracked(
+    draw: ImageDraw.ImageDraw,
+    xy: tuple[int, int],
+    text: str,
+    font: ImageFont.FreeTypeFont,
+    fill: str,
+    track: float,
+) -> None:
+    """Draws text with letter-spacing, which Pillow has no setting for."""
+    x, y = xy
+    for character in text:
+        draw.text((x, y), character, font=font, fill=fill)
+        x += font.getlength(character) + track
+
+
+def wrap(text: str, font: ImageFont.FreeTypeFont, limit: int) -> list[str]:
+    lines: list[str] = []
+    current = ""
+    for word in text.split():
+        candidate = f"{current} {word}".strip()
+        if font.getlength(candidate) <= limit:
+            current = candidate
+            continue
+        lines.append(current)
+        current = word
+    if current:
+        lines.append(current)
+    return lines
+
+
+def frontmatter(path: Path) -> dict[str, str]:
+    """
+    Reads the scalar string fields this card needs.
+
+    Deliberately not a YAML parser: the schema these files are validated
+    against lives in content.config.ts, and a second parser here would be a
+    second opinion about what the frontmatter means.
+    """
+    text = path.read_text(encoding="utf-8")
+    if not text.startswith("---"):
+        raise SystemExit(f"{path.name}: no frontmatter")
+    block = text.split("---", 2)[1]
+    fields: dict[str, str] = {}
+    for line in block.splitlines():
+        key, sep, value = line.partition(":")
+        if not sep or line.startswith(" "):
+            continue
+        fields[key.strip()] = value.strip().strip('"')
+    return fields
+
+
+def footer(draw: ImageDraw.ImageDraw, left: str) -> None:
+    draw.line([(PAD, HEIGHT - 132), (WIDTH - PAD, HEIGHT - 132)], fill=BORDER, width=1)
+    label = face(26, 500)
+    draw.text((PAD, HEIGHT - 104), left, font=label, fill=FG_MUTED)
+    right = DOMAIN
+    draw.text((WIDTH - PAD - label.getlength(right), HEIGHT - 104), right, font=label, fill=FG_MUTED)
+
+
+def site_card(out: Path) -> None:
+    card = Image.new("RGB", (WIDTH, HEIGHT), CANVAS)
+    draw = ImageDraw.Draw(card)
+
+    # --font-size-wordmark is viewport-relative on the site; 104px is its value
+    # at the 1200px width this card is rendered at.
+    wordmark = face(104, 700)
+    # --letter-spacing-wordmark is -0.04em.
+    tracked(draw, (PAD, 196), WORDMARK, wordmark, FG_PRIMARY, -0.04 * 104)
+
+    body = face(34, 400)
+    y = 356
+    for line in wrap(DESCRIPTION, body, WIDTH - 2 * PAD - 40):
+        draw.text((PAD, y), line, font=body, fill=FG_SECONDARY)
+        y += 48
+
+    footer(draw, DOMAIN)
+    save(card, out)
+
+
+def article_card(out: Path, title: str, category: str) -> None:
+    card = Image.new("RGB", (WIDTH, HEIGHT), CANVAS)
+    draw = ImageDraw.Draw(card)
+
+    # The category sets in the same uppercase mono label the cards use on the
+    # site, at --font-size-caption scaled to this canvas.
+    label = face(24, 500)
+    tracked(draw, (PAD, PAD + 4), category.upper(), label, ACCENT, 0.13 * 24)
+
+    # Three lines of title is the most that stays legible once a feed crops the
+    # card; past that the title is trimmed rather than the type shrunk, because
+    # a card set at two different sizes stops reading as one series.
+    heading = face(62, 700)
+    lines = wrap(title, heading, WIDTH - 2 * PAD)
+    if len(lines) > 3:
+        lines = [*lines[:3]]
+        lines[2] = lines[2].rstrip(" ,.") + "…"
+
+    y = 196
+    for line in lines:
+        tracked(draw, (PAD, y), line, heading, FG_PRIMARY, -0.022 * 62)
+        y += 80
+
+    footer(draw, WORDMARK)
+    save(card, out)
+
+
+def save(card: Image.Image, out: Path) -> None:
+    out.parent.mkdir(parents=True, exist_ok=True)
+    card.save(out, format="PNG", optimize=True)
+    print(f"{out.relative_to(ROOT)}  {out.stat().st_size} bytes  {WIDTH}x{HEIGHT}")
+
+
+def main() -> None:
+    site_card(PUBLIC / "og.png")
+    for source in sorted(ARTICLES.glob("*.md")):
+        fields = frontmatter(source)
+        if fields.get("draft") == "true":
+            continue
+        article_card(PUBLIC / "og" / f"{source.stem}.png", fields["title"], fields["category"])
+
+
+if __name__ == "__main__":
+    main()

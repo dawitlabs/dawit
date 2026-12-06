@@ -1,0 +1,36 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { articleHref, publishedArticles } from "../lib/articles";
+
+/**
+ * The one page a reader never asked for, so it carries a way on rather than an
+ * apology: the archive, and the most recent article by name. Static output, so
+ * the host serves this file for any path that does not exist.
+ */
+const [latest] = await publishedArticles();
+---
+
+<BaseLayout
+  title="Page not found"
+  description="That address does not match anything on this site."
+>
+  <section class="page-intro">
+    <h1 class="page-intro__title">Page not found</h1>
+    <p class="page-intro__lede">
+      Nothing is published at that address. It may have been renamed, or the link
+      that brought you here may be incomplete.
+    </p>
+  </section>
+
+  <nav class="not-found__ways" aria-label="Where to go instead">
+    <a class="text-link not-found__way" href="/writing/">Browse the archive</a>
+    {
+      latest && (
+        <a class="text-link not-found__way" href={articleHref(latest)}>
+          Read the latest article: {latest.data.title}
+        </a>
+      )
+    }
+    <a class="text-link not-found__way" href="/">Back to the homepage</a>
+  </nav>
+</BaseLayout>
