@@ -323,6 +323,46 @@
   }
 
   /*
+   * One exception, and it is the reason the switch reads as a switch.
+   *
+   * The thumb's travel is not a colour transition arriving late; it is the
+   * control saying which segment is now current. Suppressed along with
+   * everything else it teleported across the gap in a single frame, measured
+   * at zero intermediate positions over 26 frames, so the only thing that
+   * moved during a theme change was the whole page.
+   *
+   * This covers the path where View Transitions are unavailable. Where they
+   * are, the thumb is a named transition participant and the browser morphs
+   * its box instead; see site.css. Behind the motion query in both places,
+   * because a travelling object is exactly what reduced motion asks to be
+   * spared, and the control still states the theme without it.
+   */
+  /*
+   * Two exceptions, and together they are the reason the switch reads as a
+   * switch.
+   *
+   * `revert-layer` rather than a copy of the values. The thumb's travel and
+   * the glyphs' turn are declared in @layer components beside the rest of the
+   * control; restating them here would be two more places to keep in step,
+   * and a half-restatement is worse than either. An earlier attempt declared
+   * `animation-name` alone and left `animation: none`'s zero duration in
+   * place, so the animation existed, lasted no time, and nothing moved.
+   *
+   * Behind the motion query, because a travelling object and a turning glyph
+   * are exactly what reduced motion asks to be spared, and the control still
+   * states the theme in colour and in `aria-pressed` without either.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    :root[data-theme-switching] .theme-switch__thumb {
+      transition: revert-layer;
+    }
+
+    :root[data-theme-switching] .theme-switch__icon {
+      animation: revert-layer;
+    }
+  }
+
+  /*
    * Present to assistive technology, absent from the page. Used for the live
    * region that announces the result of an action whose only visible feedback
    * is an icon changing.

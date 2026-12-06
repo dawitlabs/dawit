@@ -45,6 +45,42 @@
     }
   }
 
+  /**
+   * Marks the glyphs as having just changed hands, for as long as it takes
+   * them to say so.
+   *
+   * The attribute exists because CSS alone cannot tell a state change from a
+   * first paint. A rule that starts matching the newly current icon runs its
+   * animation the moment it matches, which is the right behaviour on a click
+   * and the wrong one on every page load, where it would spin an icon nobody
+   * pressed. `data-theme-switching` cannot stand in for it: that one is gone
+   * two frames later, which is shorter than the animation it would be timing.
+   */
+  let iconSettle: ReturnType<typeof setTimeout> | undefined;
+
+  function markIconsChanged(root: HTMLElement): void {
+    clearTimeout(iconSettle);
+    root.dataset["themeChanged"] = "";
+
+    const clear = () => {
+      clearTimeout(iconSettle);
+      delete root.dataset["themeChanged"];
+    };
+
+    /*
+     * Cleared when the animation says it has finished, not when a timer
+     * guesses. A timer set to the declared duration is always slightly too
+     * short, because the animation cannot start until the style change has
+     * been applied, so the attribute goes away mid-turn on a slow frame.
+     *
+     * The timeout is the backstop for the case where no animation runs at
+     * all: under reduced motion, or in a browser that took the View
+     * Transition path, nothing will ever fire `animationend`.
+     */
+    root.addEventListener("animationend", clear, { once: true });
+    iconSettle = setTimeout(clear, 1000);
+  }
+
   function apply(next: Theme): void {
     const root = document.documentElement;
 
@@ -57,6 +93,7 @@
     root.dataset.theme = next;
     theme = next;
     paintBrowserChrome();
+    markIconsChanged(root);
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         delete root.dataset["themeSwitching"];

@@ -934,6 +934,114 @@
       animation-duration: var(--duration-theme);
       animation-timing-function: var(--easing-standard);
     }
+
+    /*
+     * Three elements are lifted out of that cross-fade and animated in their
+     * own right.
+     *
+     * A View Transition paints snapshots over the live document, so the
+     * thumb's CSS transition ran underneath one and nobody saw it: the page
+     * dissolved from one theme to the other and the thumb was simply in a
+     * different place on the far side. Naming it hands its travel to the
+     * browser, which interpolates the old box into the new one on the
+     * compositor, so the control moves while the page changes colour.
+     *
+     * The two icons are named for a reason that has nothing to do with their
+     * own motion, which is a colour change and nothing more. A named element
+     * is extracted from the root snapshot and painted above it, so naming the
+     * thumb alone would float an opaque surface over both glyphs for the
+     * length of the transition. Naming all three restores the order, because
+     * groups paint in the order they were captured and the thumb comes first
+     * in the markup, which is the same reason it sits at z-index -1 there.
+     */
+    .theme-switch__thumb {
+      view-transition-name: theme-thumb;
+    }
+
+    .theme-switch__option--light .theme-switch__icon {
+      view-transition-name: theme-sun;
+    }
+
+    .theme-switch__option--dark .theme-switch__icon {
+      view-transition-name: theme-moon;
+    }
+
+    /*
+     * The thumb moves at the speed it moves at everywhere else. Matching the
+     * document's 450ms would be the obvious thing and the wrong one: this is a
+     * control answering a press, not the page changing, and the two reading as
+     * one gesture is what makes the press feel like it did something.
+     *
+     * Its old and new images keep the default cross-fade, which is what
+     * carries the surface colour across while the box travels underneath.
+     */
+    ::view-transition-group(theme-thumb),
+    ::view-transition-old(theme-thumb),
+    ::view-transition-new(theme-thumb) {
+      animation-duration: var(--duration-interaction);
+      animation-timing-function: var(--easing-standard);
+    }
+
+    @supports (transition-timing-function: linear(0, 1)) {
+      ::view-transition-group(theme-thumb) {
+        animation-timing-function: var(--easing-spring-snappy);
+      }
+    }
+
+    /*
+     * The glyphs turn as the thumb passes under them.
+     *
+     * A quarter turn and nothing more. The sun's rays sit every 45 degrees,
+     * so 90 lands it back on itself and reads as the object rotating rather
+     * than as a new object arriving, and the crescent is legible throughout.
+     * The pair turning the same way makes the control read as one dial being
+     * moved, which is what the press did.
+     *
+     * Faster than the thumb at 200ms and much faster than the page at 450ms,
+     * on purpose: the glyph is acknowledging the press, the thumb is settling
+     * into its new seat, and the page is the slowest thing because it is the
+     * thing nobody is waiting on.
+     */
+    ::view-transition-old(theme-sun),
+    ::view-transition-old(theme-moon) {
+      animation: theme-icon-leave var(--duration-icon) var(--easing-exit) both;
+    }
+
+    ::view-transition-new(theme-sun),
+    ::view-transition-new(theme-moon) {
+      animation: theme-icon-arrive var(--duration-icon) var(--easing-entrance) both;
+    }
+
+    /*
+     * The same motion for a browser with no View Transitions, where the
+     * glyphs are live elements rather than snapshots. One animation instead
+     * of two, because there is no old copy to animate out: the element is
+     * already wearing its new colour by the time this runs.
+     *
+     * Keyed to an attribute the component sets for the length of the
+     * animation rather than to `[data-theme]` itself. A rule keyed to the
+     * theme would start matching on first paint and spin an icon on every
+     * page load, which is motion nobody asked for.
+     */
+    :root[data-theme-changed] .theme-switch__icon {
+      animation: theme-icon-arrive var(--duration-icon) var(--easing-entrance);
+    }
+
+    @keyframes theme-icon-leave {
+      to {
+        opacity: 0;
+        rotate: 90deg;
+        scale: 0.82;
+      }
+    }
+
+    @keyframes theme-icon-arrive {
+      from {
+        opacity: 0;
+        rotate: -90deg;
+        scale: 0.82;
+      }
+    }
   }
 }
 

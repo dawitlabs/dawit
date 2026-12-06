@@ -338,6 +338,122 @@ test.describe("input modalities", () => {
     expect(unmarked, `focused with no visible indicator: ${unmarked.join(", ")}`).toEqual([]);
   });
 
+  test("the theme switch animates, and does so for longer than no time", async ({ page }) => {
+    /*
+     * The thumb's position is the only thing on the control that says which
+     * theme is current, and it is the easiest motion on the site to kill by
+     * accident: `:root[data-theme-switching] *` exists to stop every colour
+     * transition running twice under the cross-fade, and a `*` takes the
+     * thumb with it. It did, for a while, and the only symptom was that the
+     * switch stopped feeling like a switch.
+     *
+     * The assertion is the existence of a running transition rather than a
+     * count of distinct positions across sampled frames. Both are true of a
+     * working thumb, but only the first is true at any frame rate: on a busy
+     * two-core machine the 200ms travel can be two frames long, which makes a
+     * position count report a teleport that did not happen.
+     *
+     * View Transitions are stubbed out on purpose. With them the travel
+     * belongs to a `::view-transition-group` pseudo-element rather than to
+     * the element, and the suppression rule under test is what both paths
+     * have in common.
+     */
+    await page.addInitScript(() => {
+      // biome-ignore lint/performance/noDelete: removing the capability is the point.
+      delete (Document.prototype as { startViewTransition?: unknown }).startViewTransition;
+    });
+    await page.goto("/");
+    await page.waitForTimeout(300);
+
+    const result = await page.evaluate(async () => {
+      const thumb = document.querySelector(".theme-switch__thumb");
+      const dark = document.querySelector<HTMLButtonElement>(".theme-switch__option--dark");
+      if (!thumb || !dark) return null;
+
+      const start = thumb.getBoundingClientRect().x;
+      dark.click();
+      await new Promise((resolve) => requestAnimationFrame(() => resolve(null)));
+
+      const running = thumb
+        .getAnimations()
+        .filter((animation): animation is CSSTransition => animation instanceof CSSTransition)
+        .map((animation) => animation.transitionProperty);
+      const midway = thumb.getBoundingClientRect().x;
+
+      /*
+       * The glyph's duration is read as well as its name. The first attempt
+       * at exempting these from the suppression restored `animation-name`
+       * and left `animation: none`'s zero duration in place, so the icon had
+       * an animation, ran it in no time, and looked exactly like an icon
+       * with no animation at all. A test that only asked whether one existed
+       * would have passed.
+       */
+      const icon = document.querySelector(".theme-switch__option--dark .theme-switch__icon");
+      const iconAnimations = icon?.getAnimations() ?? [];
+      const iconNames = iconAnimations
+        .filter((animation): animation is CSSAnimation => animation instanceof CSSAnimation)
+        .map((animation) => animation.animationName);
+      const iconDuration = icon ? getComputedStyle(icon).animationDuration : "0s";
+
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      return {
+        start,
+        running,
+        midway,
+        iconNames,
+        iconDuration,
+        end: thumb.getBoundingClientRect().x,
+      };
+    });
+
+    expect(result, "the switch and its thumb must both be present").not.toBeNull();
+    expect(
+      result?.running ?? [],
+      "a transition on translate must survive the theme-switching suppression",
+    ).toContain("translate");
+    expect(result?.end ?? 0, "the thumb must end on the dark segment").toBeGreaterThan(
+      (result?.start ?? 0) + 10,
+    );
+    expect(
+      result?.midway ?? 0,
+      "one frame in, the thumb must not already be at its destination",
+    ).toBeLessThan(result?.end ?? 0);
+
+    expect(result?.iconNames ?? [], "the glyph must turn as the thumb arrives").toContain(
+      "theme-icon-arrive",
+    );
+    expect(
+      Number.parseFloat(result?.iconDuration ?? "0"),
+      "an animation suppressed to zero duration is not an animation",
+    ).toBeGreaterThan(0);
+  });
+
+  test("reduced motion moves the thumb without travelling it", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await page.waitForTimeout(300);
+
+    const result = await page.evaluate(async () => {
+      const thumb = document.querySelector(".theme-switch__thumb");
+      const dark = document.querySelector<HTMLButtonElement>(".theme-switch__option--dark");
+      if (!thumb || !dark) return null;
+
+      const start = thumb.getBoundingClientRect().x;
+      dark.click();
+      await new Promise((resolve) => requestAnimationFrame(() => resolve(null)));
+      const icon = document.querySelector(".theme-switch__option--dark .theme-switch__icon");
+      const running = thumb.getAnimations().length + (icon?.getAnimations().length ?? 0);
+      return { start, running, after: thumb.getBoundingClientRect().x };
+    });
+
+    // A travelling object and a turning glyph are the things reduced motion
+    // asks to be spared, and the control still states the theme without them.
+    expect(result?.running ?? -1, "nothing may animate under reduced motion").toBe(0);
+    expect(result?.after ?? 0, "the thumb must still change segment").toBeGreaterThan(
+      (result?.start ?? 0) + 10,
+    );
+  });
+
   test("the theme switch states the theme and never resizes", async ({ page }) => {
     await page.goto("/");
     const light = page.getByRole("button", { name: "Light theme" });
