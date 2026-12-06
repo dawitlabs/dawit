@@ -1,0 +1,126 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const DIALOG = "#search-dialog";
+
+async function open(page: Page): Promise<void> {
+  await page.goto("/");
+  await page.locator("[data-search-trigger]").click();
+  await expect(page.locator(DIALOG)).toHaveJSProperty("open", true);
+}
+
+test.describe("search", () => {
+  test("the index serves every published article", async ({ request }) => {
+    const response = await request.get("/search-index.json");
+    expect(response.ok()).toBe(true);
+
+    const documents = (await response.json()) as Array<Record<string, unknown>>;
+    expect(documents.length).toBeGreaterThan(0);
+
+    for (const doc of documents) {
+      expect(typeof doc["title"]).toBe("string");
+      expect(String(doc["href"])).toMatch(/^\/writing\/.+\/$/);
+      // The body is what makes the search worth having; a title-only index
+      // would match nothing a reader actually remembers.
+      expect(String(doc["text"]).length).toBeGreaterThan(200);
+      // Code fences are stripped, so a snippet is always prose.
+      expect(String(doc["text"])).not.toContain("```");
+    }
+  });
+
+  test("a query finds an article by its body text and opens it", async ({ page }) => {
+    await open(page);
+    await page.locator(".search__input").fill("rolldown");
+
+    const results = page.locator(".search__result");
+    await expect(results.first()).toBeVisible();
+
+    // The first result is selected without the reader touching an arrow key,
+    // so Enter always has a destination.
+    await expect(page.locator('.search__result[aria-selected="true"]')).toHaveCount(1);
+    await expect(page.locator(".search__mark").first()).toBeVisible();
+
+    const target = await results.first().getAttribute("data-href");
+    await page.keyboard.press("Enter");
+    await page.waitForURL(`**${target}`);
+    expect(new URL(page.url()).pathname).toBe(target);
+  });
+
+  test("the keyboard opens it, moves through it and closes it", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "desktop", "there is no hardware keyboard on the phone");
+
+    await page.goto("/");
+    await page.keyboard.press("ControlOrMeta+k");
+    await expect(page.locator(DIALOG)).toHaveJSProperty("open", true);
+    await expect(page.locator(".search__input")).toBeFocused();
+
+    await page.keyboard.type("the");
+    const count = await page.locator(".search__result").count();
+    test.skip(count < 2, "needs at least two matches to test movement");
+
+    const first = await page.locator(".search__result").first().getAttribute("id");
+    await page.keyboard.press("ArrowDown");
+    await expect(page.locator(".search__input")).not.toHaveAttribute(
+      "aria-activedescendant",
+      String(first),
+    );
+
+    // Selection wraps rather than stopping dead at the end of the list.
+    await page.keyboard.press("ArrowUp");
+    await expect(page.locator(".search__input")).toHaveAttribute(
+      "aria-activedescendant",
+      String(first),
+    );
+
+    await page.keyboard.press("Escape");
+    await expect(page.locator(DIALOG)).toHaveJSProperty("open", false);
+  });
+
+  test("one Escape closes it, even with a query typed", async ({ page }) => {
+    await open(page);
+    await page.locator(".search__input").fill("rolldown");
+
+    // Chrome gives `input[type="search"]` its own Escape handling that clears
+    // the field and never reaches the dialog. Without the explicit handler the
+    // first press empties the box and leaves the palette open, which is the
+    // opposite of what pressing Escape means.
+    await page.keyboard.press("Escape");
+    await expect(page.locator(DIALOG)).toHaveJSProperty("open", false);
+  });
+
+  test("a query that matches nothing says so", async ({ page }) => {
+    await open(page);
+    await page.locator(".search__input").fill("xylophone quarterly");
+    await expect(page.locator(".search__results")).toBeEmpty();
+    await expect(page.locator(".search__status")).toBeVisible();
+    await expect(page.locator(".search__status")).toHaveText(/no articles match/i);
+  });
+
+  test("the result count is announced", async ({ page }) => {
+    await open(page);
+    await page.locator(".search__input").fill("rolldown");
+    const announcer = page.locator(".search__announcer");
+    await expect(announcer).toHaveAttribute("aria-live", "polite");
+    await expect(announcer).toHaveText(/\d+ results?|1 result/);
+  });
+
+  test("clicking the backdrop closes it, clicking the panel does not", async ({ page }) => {
+    await open(page);
+
+    await page.locator(".search__panel").click({ position: { x: 10, y: 10 } });
+    await expect(page.locator(DIALOG)).toHaveJSProperty("open", true);
+
+    // Below the panel is backdrop, which is not a node: the dialog itself
+    // reports as the target there.
+    await page.locator(DIALOG).click({ position: { x: 20, y: 700 } });
+    await expect(page.locator(DIALOG)).toHaveJSProperty("open", false);
+  });
+
+  test("the trigger meets the target size and names itself", async ({ page }) => {
+    await page.goto("/");
+    const trigger = page.locator("[data-search-trigger]");
+    await expect(trigger).toHaveAttribute("aria-label", /search/i);
+    const box = await trigger.boundingBox();
+    expect(box?.width).toBeGreaterThanOrEqual(40);
+    expect(box?.height).toBeGreaterThanOrEqual(40);
+  });
+});

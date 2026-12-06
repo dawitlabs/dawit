@@ -139,6 +139,7 @@ scroll position, and that assertion was proven to fail against the shorthand for
 Also set `animation-fill-mode: both` on them. With the default `none` the animation stops applying
 at the exact ends of its range, where it is in its before or after phase, so the edge the reader
 has just scrolled away from blinks off at the extremes.
+
 ## A page-specific stylesheet silently inverts the cascade layer order
 
 Layer order is fixed by **first appearance across the whole document**, not by
@@ -176,3 +177,22 @@ an `is:inline` style tag so nothing can bundle or drop it:
 
 `tests/e2e/cascade.spec.ts` asserts a components-layer margin survives on every
 page, and that the statement is present with `components` after `reset`.
+
+## `input[type="search"]` swallows the first Escape inside a dialog
+
+Chrome gives a search input its own Escape handling: the first press clears the
+field and the event never reaches the `<dialog>`, so a reader pressing Escape
+to leave a search palette just empties the box and the palette stays open. The
+second press closes it.
+
+Measured in Chromium 159 against the built site, same dialog, same markup, only
+the input's `type` changed at runtime:
+
+| Input type | Press 1                   | Press 2 |
+| ---------- | ------------------------- | ------- |
+| `search`   | value cleared, still open | closes  |
+| `text`     | closes, value intact      | n/a     |
+
+`type="search"` is worth keeping for the semantics and the phone keyboard, so
+close the dialog explicitly from the input's own `keydown`.
+`tests/e2e/search.spec.ts` asserts one press is enough.

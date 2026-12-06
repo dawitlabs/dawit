@@ -1,0 +1,56 @@
+---
+/**
+ * The search palette. Rendered on every page but inert until
+ * `lib/search.ts` wires it up, which is also why the header's trigger is
+ * hidden when scripting is off: a control that cannot do its job should not
+ * be offered.
+ */
+---
+
+<dialog class="search" id="search-dialog" aria-label="Search writing">
+  <div class="search__panel">
+    <div class="search__field">
+      <svg
+        class="search__field-icon"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <circle cx="11" cy="11" r="6.75"></circle>
+        <path d="m16.5 16.5 4 4"></path>
+      </svg>
+
+      <input
+        class="search__input"
+        type="search"
+        role="combobox"
+        aria-expanded="true"
+        aria-controls="search-results"
+        aria-autocomplete="list"
+        aria-label="Search writing"
+        placeholder="Search writing"
+        autocomplete="off"
+        spellcheck="false"
+        enterkeyhint="go"
+      />
+
+      <button
+        type="button"
+        class="search__close"
+        data-search-close
+        aria-label="Close search"
+      >
+        <kbd>Esc</kbd>
+      </button>
+    </div>
+
+    <ul class="search__results" id="search-results" role="listbox" aria-label="Results">
+    </ul>
+
+    <p class="search__status" hidden></p>
+    <p class="visually-hidden search__announcer" role="status" aria-live="polite"></p>
+  </div>
+</dialog>
