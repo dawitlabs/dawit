@@ -34,6 +34,15 @@ const fullTitle = title === site.title ? title : `${title} | ${site.title}`;
 const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/";
 
 /**
+ * The wordmark is the homepage's largest graphic element and its whole
+ * opening statement. On every other page it was 239px of the site's name
+ * sitting above the thing the reader had just asked for: clicking Writing put
+ * the first article at 644px, below the fold on any laptop. Inner pages lead
+ * with the docked pill instead, and Home inside it is the way back.
+ */
+const isHome = currentPath === "/";
+
+/**
  * Absolute, because the services that render a share card fetch the HTML with
  * no current document to resolve a relative path against: a relative `/og.png`
  * works in a browser and ships a blank grey card on Slack and iMessage.
@@ -233,11 +242,17 @@ const structuredData = {
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
 
-    <header class="site-header">
-      <div class="wide-shell">
-        <a class="brand" href="/" translate="no">{site.wordmark}</a>
-      </div>
-    </header>
+    {
+      isHome && (
+        <header class="site-header">
+          <div class="wide-shell">
+            <a class="brand" href="/" translate="no">
+              {site.wordmark}
+            </a>
+          </div>
+        </header>
+      )
+    }
 
     {/*
       The dock is a direct child of <body> on purpose. `position: sticky`
@@ -245,7 +260,7 @@ const structuredData = {
       inside the header would stop sticking the moment the header ended.
       Parented to the body it pins for the whole document.
     */}
-    <div class="navdock">
+    <div class:list={["navdock", { "navdock--lead": !isHome }]}>
       <div class="navbar">
         <nav class="site-nav" aria-label="Main">
           {

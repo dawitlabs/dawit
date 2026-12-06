@@ -94,6 +94,15 @@
   }
 
   /*
+   * Margin rather than padding. The dock is sticky, so padding would travel
+   * with it and leave a band of empty page above the pill for as long as it
+   * stayed stuck; a margin only sets where it starts from.
+   */
+  .navdock--lead {
+    margin-block-start: var(--space-10);
+  }
+
+  /*
    * Wraps rather than overflows. Below about 360px the row cannot hold three
    * navigation items, a divider, a search control and a two-segment theme
    * switch at 44px each, and a flex row that cannot fit does not stop at the

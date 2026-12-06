@@ -83,6 +83,45 @@ test.describe("public reading path", () => {
     await expect(html).toHaveAttribute("data-theme", theme ?? "");
   });
 
+  test("only the homepage leads with the wordmark, and every page can still get home", async ({
+    page,
+  }) => {
+    /*
+     * The wordmark is 239px of the site's name, and it used to sit above the
+     * thing the reader had just clicked: the first article on /writing/ began
+     * at 644px, below the fold on any laptop. Inner pages lead with the pill
+     * instead, which makes the Home link inside it the only route back, so
+     * this checks the route exists rather than assuming it.
+     */
+    await page.goto("/");
+    await expect(page.locator(".brand")).toBeVisible();
+
+    for (const path of ["/writing/", "/about/", "/writing/vite-8-ships-rolldown/"]) {
+      await page.goto(path);
+      await expect(page.locator(".brand"), `${path} must not repeat the wordmark`).toHaveCount(0);
+
+      const firstHeading = await page
+        .locator("h1")
+        .first()
+        .evaluate((el) => el.getBoundingClientRect().top);
+      expect(firstHeading, `${path} must open on its own heading, not on the name`).toBeLessThan(
+        300,
+      );
+
+      const home = page.getByRole("navigation", { name: "Main" }).getByRole("link", {
+        name: "Home",
+      });
+      await expect(home, `${path} must keep a route home`).toHaveAttribute("href", "/");
+    }
+
+    await page
+      .getByRole("navigation", { name: "Main" })
+      .getByRole("link", { name: "Home" })
+      .click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator(".brand")).toBeVisible();
+  });
+
   test("current page is marked for assistive technology", async ({ page }) => {
     await page.goto("/writing");
     await expect(page.locator('.site-nav__link[aria-current="page"]')).toHaveText("Writing");
