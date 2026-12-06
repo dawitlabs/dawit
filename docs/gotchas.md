@@ -196,3 +196,35 @@ the input's `type` changed at runtime:
 `type="search"` is worth keeping for the semantics and the phone keyboard, so
 close the dialog explicitly from the input's own `keydown`.
 `tests/e2e/search.spec.ts` asserts one press is enough.
+
+## `.env` lives in `apps/web`, not the repository root
+
+Astro loads env files from its own project root and `astro:env` ignores Vite's
+`envDir`, so a root `.env` is read by nothing. The symptom is participation
+reporting itself unconfigured while the database it needs is running and
+`drizzle-kit`, which does read the root, migrates happily. `apps/web/.env` is
+where both look now, since the Drizzle config sits beside the schema.
+
+## `pnpm build` output cannot be previewed
+
+The Vercel adapter writes the Build Output API directory, which `astro preview`
+cannot serve: the browser suite fails with "preview server stopped responding"
+and nothing says the build was the reason. `tooling/scripts/preview-server.sh`
+rebuilds with `PREVIEW_ADAPTER=node` before serving, so running the suite never
+depends on which adapter built last.
+
+## Lightning CSS folds `animation-timeline` into the shorthand
+
+Adjacent animation longhands are collapsed into `animation`, and the timeline
+is written in with them. `animation-timeline` is not part of that shorthand, so
+the browser drops the whole declaration and no animation attaches. Write the
+longhands. The dev server does not minify, so this is invisible in development
+and shipped twice before it was caught.
+
+## A failed verification email does not fail the sign-up
+
+Better Auth creates the account and returns 200 whether or not the confirmation
+went out. With a wrong `RESEND_API_KEY` a reader signs up, is told to check
+their inbox, and nothing arrives; the error appears only in the server log.
+The account page carries a resend action, which is both the reader's way out
+and the only place that error is visible to anyone else.
