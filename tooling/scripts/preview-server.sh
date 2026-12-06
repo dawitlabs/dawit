@@ -17,8 +17,45 @@ cd "$APP"
 stop_daemon() { pnpm exec astro preview stop >/dev/null 2>&1 || true; }
 trap 'stop_daemon; exit 0' TERM INT
 
+# The Node server does not read .env the way the dev server does, so the
+# values are passed into its environment here. Read line by line and exported
+# rather than sourced: `source` makes the shell parse the file as a script, so
+# a value containing a space is executed, which is how fragments of a live
+# secret end up in a transcript as "command not found".
+ENV_FILE="$APP/.env"
+if [ -f "$ENV_FILE" ]; then
+  while IFS='=' read -r key value || [ -n "$key" ]; do
+    case "$key" in '' | '#'*) continue ;; esac
+    value="${value%\"}"
+    value="${value#\"}"
+    export "$key=$value"
+  done < "$ENV_FILE"
+fi
+
+# Overridden after the file is read, because these two have to name the origin
+# this server actually answers on. Better Auth refuses a sign-in whose Origin
+# is not trusted, and the trusted list is built from the site URL: with the
+# value from .env still in place every auth request failed with
+# "Invalid origin", since the file says localhost:4321 and this is 127.0.0.1.
+export PUBLIC_SITE_URL="http://127.0.0.1:$PORT"
+export BETTER_AUTH_URL="http://127.0.0.1:$PORT"
+
 stop_daemon
-pnpm exec astro preview --background --port "$PORT" --host 127.0.0.1 >/dev/null 2>&1
+
+# Built here rather than relying on whatever was built last.
+#
+# `pnpm build` produces the Vercel Build Output API directory, which
+# `astro preview` cannot serve: running the suite after an ordinary build
+# failed with "preview server stopped responding on 4322" and no indication
+# that the build was the reason. PREVIEW_ADAPTER switches astro.config to the
+# Node adapter, which preview can serve. Same Vite and Lightning CSS output,
+# different server entrypoint.
+PREVIEW_ADAPTER=node pnpm exec astro build >/dev/null 2>&1 || {
+  echo "preview build failed; rerun with: PREVIEW_ADAPTER=node pnpm --filter @blog/web exec astro build" >&2
+  exit 1
+}
+
+PREVIEW_ADAPTER=node pnpm exec astro preview --background --port "$PORT" --host 127.0.0.1 >/dev/null 2>&1
 
 for _ in $(seq 1 120); do
   if [ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 3 "http://127.0.0.1:$PORT/" || echo 000)" = "200" ]; then

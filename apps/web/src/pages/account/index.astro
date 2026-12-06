@@ -1,0 +1,91 @@
+---
+/**
+ * The reader's own account.
+ *
+ * Server rendered rather than prerendered: it is different for every reader
+ * and must never be cached, so there is nothing here a static build could
+ * produce. It is also the only page on the site that is not static, alongside
+ * the API.
+ */
+import AccountForms from "../../components/AccountForms.svelte";
+import ResendConfirmation from "../../components/ResendConfirmation.svelte";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { hasAnySignInMethod, signInMethods } from "../../lib/server/auth";
+import { isParticipationEnabled } from "../../lib/server/db";
+import { getViewer } from "../../lib/server/participation";
+import "../../styles/participation.css";
+
+export const prerender = false;
+
+const viewer = await getViewer(Astro.request);
+const available = isParticipationEnabled && hasAnySignInMethod;
+---
+
+<BaseLayout
+  title="Account"
+  description="Sign in to comment on and react to the writing here."
+  noindex={true}
+>
+  {
+    !available && (
+      <div class="account">
+        <h1 class="account__title">Accounts are not available</h1>
+        <p class="participation__note">
+          This deployment has no sign-in configured. Everything here is readable
+          without one.
+        </p>
+      </div>
+    )
+  }
+
+  {
+    available && viewer.state === "signed-in" && (
+      <div class="account">
+        <h1 class="account__title">Your account</h1>
+
+        <dl class="account__details">
+          <dt>Name</dt>
+          <dd>{viewer.user.name}</dd>
+          <dt>Email</dt>
+          <dd>
+            {viewer.user.email}
+            {viewer.user.emailVerified ? (
+              <span class="account__badge">confirmed</span>
+            ) : (
+              <span class="account__badge account__badge--warn">not confirmed</span>
+            )}
+          </dd>
+        </dl>
+
+        {!viewer.user.emailVerified && (
+          <div>
+            <p class="participation__note participation__note--warn">
+              Commenting needs a confirmed address. The link was sent when you
+              signed up.
+            </p>
+            <ResendConfirmation client:load email={viewer.user.email} />
+          </div>
+        )}
+
+        <form method="post" action="/api/auth/sign-out">
+          <button type="submit" class="comment-form__submit account__submit">
+            Sign out
+          </button>
+        </form>
+      </div>
+    )
+  }
+
+  {
+    available && viewer.state === "anonymous" && (
+      <AccountForms
+        client:load
+        methods={{
+          github: signInMethods.github,
+          google: signInMethods.google,
+          email: signInMethods.email,
+        }}
+      />
+    )
+  }
+</BaseLayout>
