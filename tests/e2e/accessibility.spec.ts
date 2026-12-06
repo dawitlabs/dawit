@@ -45,18 +45,60 @@ test("every interactive control meets the 44px target size", async ({ page }) =>
   expect(tooSmall, tooSmall.join("; ")).toEqual([]);
 });
 
-test("heading order is sequential on the article page", async ({ page }) => {
-  await page.goto("/writing/vite-8-ships-rolldown/");
-  const levels = await page
-    .locator("h1, h2, h3, h4")
-    .evaluateAll((els) => els.map((el) => Number(el.tagName[1])));
-  expect(levels[0]).toBe(1);
-  for (let i = 1; i < levels.length; i += 1) {
-    const current = levels[i] ?? 0;
-    const previous = levels[i - 1] ?? 0;
-    expect(
-      current - previous,
-      `heading jump at index ${i}: ${levels.join(",")}`,
-    ).toBeLessThanOrEqual(1);
+/*
+ * Every route, not just the article. The archive was the one that failed:
+ * each year was a paragraph styled to look like a heading, so the outline
+ * went straight from the page title to the article titles and a reader
+ * moving by heading had no way to tell one year from the next.
+ */
+for (const route of ROUTES) {
+  test(`heading order is sequential on the ${route.name}`, async ({ page }) => {
+    await page.goto(route.path);
+    const levels = await page
+      .locator("h1, h2, h3, h4")
+      .evaluateAll((els) => els.map((el) => Number(el.tagName[1])));
+    expect(levels[0]).toBe(1);
+    for (let i = 1; i < levels.length; i += 1) {
+      const current = levels[i] ?? 0;
+      const previous = levels[i - 1] ?? 0;
+      expect(
+        current - previous,
+        `heading jump at index ${i}: ${levels.join(",")}`,
+      ).toBeLessThanOrEqual(1);
+    }
+  });
+}
+
+/*
+ * WCAG 2.2 target size is about more than how big a control is: two targets
+ * that overlap leave a strip where paint order rather than the pointer decides
+ * what a tap activates. The footer links used a negative margin larger than
+ * the flex gap, which overlapped their 44px boxes by 4px.
+ */
+test("grouped controls do not overlap one another", async ({ page }) => {
+  await page.goto("/");
+
+  for (const group of [".site-footer", ".navdock"]) {
+    const boxes = await page.locator(`${group} :is(a, button)`).evaluateAll((els) =>
+      els.map((el) => {
+        const rect = el.getBoundingClientRect();
+        return { label: el.textContent?.trim() ?? "", rect };
+      }),
+    );
+    expect(boxes.length, `${group} has no controls`).toBeGreaterThan(1);
+
+    for (let i = 0; i < boxes.length; i += 1) {
+      for (let j = i + 1; j < boxes.length; j += 1) {
+        const a = boxes[i];
+        const b = boxes[j];
+        if (!a || !b) continue;
+        const overlapX = Math.min(a.rect.right, b.rect.right) - Math.max(a.rect.left, b.rect.left);
+        const overlapY = Math.min(a.rect.bottom, b.rect.bottom) - Math.max(a.rect.top, b.rect.top);
+        expect(
+          Math.min(overlapX, overlapY),
+          `${group}: "${a.label}" and "${b.label}" overlap by ${overlapX}x${overlapY}px`,
+        ).toBeLessThanOrEqual(0);
+      }
+    }
   }
 });

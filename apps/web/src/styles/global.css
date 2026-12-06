@@ -5,13 +5,18 @@
  *
  * Page-specific sheets are imported by the page, not from here: home.css is
  * 4.3 kB that an article page would otherwise carry and never use.
+ *
+ * `interaction.css` used to be here too: 398 lines of button and link
+ * primitives on every page in the product, referenced by nothing in it. The
+ * only markup that ever used those class names was the rejected round 02B
+ * prototypes, and they carry their own standalone stylesheets under
+ * `public/studio/`. It is deleted rather than moved.
  */
 @layer tokens, reset, base, layout, components, utilities;
 
 @import "@blog/design-tokens/tokens.css" layer(tokens);
 @import "./fonts.css";
 @import "./foundation.css";
-@import "./interaction.css";
 @import "./prose.css";
 @import "./search.css";
 @import "./site.css";

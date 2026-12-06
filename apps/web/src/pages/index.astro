@@ -56,16 +56,21 @@ if (lead === undefined) {
   throw new Error("the homepage needs at least one published article to render");
 }
 
+/*
+ * Digits, not words: a count is read by comparing it, and a numeral is the
+ * form that can be compared at a glance. "articles" rather than
+ * "investigations" because that is what the archive, the navigation, the feed
+ * and the search results already call these objects, and one object needs one
+ * noun.
+ */
 const count = entries.length;
-const countWord = ["No", "One", "Two", "Three", "Four", "Five"][count] ?? String(count);
-const standfirst = `${countWord} ${count === 1 ? "investigation" : "investigations"}, each reproducible.`;
+const standfirst = `${String(count)}\u00A0${count === 1 ? "article" : "articles"}, each reproducible.`;
 ---
 
-<BaseLayout title={site.title} description={site.description}>
+<BaseLayout title={site.wordmark} description={site.description}>
   <section class="hero bleed">
     <div class="wide-shell hero__grid">
       <div class="hero__copy">
-        <p class="hero__eyebrow">Engineering journal</p>
         <h1 class="hero__title">{site.tagline}</h1>
         <p class="hero__lede">{site.intro[0]}</p>
 
@@ -76,7 +81,6 @@ const standfirst = `${countWord} ${count === 1 ? "investigation" : "investigatio
               viewBox="0 0 16 16"
               fill="none"
               stroke="currentColor"
-              stroke-width="1.5"
               stroke-linecap="round"
               stroke-linejoin="round"
               aria-hidden="true"
@@ -111,7 +115,6 @@ const standfirst = `${countWord} ${count === 1 ? "investigation" : "investigatio
             viewBox="0 0 16 16"
             fill="none"
             stroke="currentColor"
-            stroke-width="1.5"
             stroke-linecap="round"
             stroke-linejoin="round"
             aria-hidden="true"

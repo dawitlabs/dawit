@@ -34,11 +34,24 @@
   /*
    * A literal rather than a token: `::backdrop` inherited from nothing until
    * Chrome 122, so a custom property resolves to its initial value on browsers
-   * inside this project's support range.
+   * inside this project's support range. The channels are the dark canvas
+   * step, tinted with the rest of the ramp rather than left as a flat grey.
    */
   .search::backdrop {
-    background-color: rgb(16 16 16 / 50%);
+    background-color: rgb(12 16 21 / 50%);
     backdrop-filter: blur(4px);
+  }
+
+  /*
+   * A reader who has asked the system for less transparency gets a scrim
+   * rather than a window: the blur goes and the wash deepens, which separates
+   * the palette from the page by value instead of by defocus.
+   */
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    .search::backdrop {
+      background-color: rgb(12 16 21 / 88%);
+      backdrop-filter: none;
+    }
   }
 
   .search__panel {
@@ -55,8 +68,9 @@
   /* --- The query field -------------------------------------------------- */
 
   .search__field {
+    position: relative;
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     gap: var(--space-3);
     padding-inline: var(--space-4);
@@ -72,15 +86,28 @@
     box-shadow: inset 0 0 0 2px var(--color-focus-ring);
   }
 
+  /*
+   * Over the input, not beside it, and transparent to the pointer: the input
+   * reaches the field's own padding edge, so the glyph and the space around it
+   * are part of the thing a click is meant to focus.
+   */
   .search__field-icon {
-    inline-size: 18px;
-    block-size: 18px;
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: var(--space-4);
+    translate: 0 -50%;
+    inline-size: var(--icon-size-md);
+    block-size: var(--icon-size-md);
     color: var(--color-fg-muted);
+    pointer-events: none;
   }
 
   .search__input {
     min-inline-size: 0;
     padding-block: var(--space-4);
+    /* Clears the glyph: the icon's own box and the 12px that used to be the
+       grid gap between the two. */
+    padding-inline-start: calc(var(--icon-size-md) + var(--space-3));
     border: 0;
     background-color: transparent;
     color: inherit;
@@ -204,6 +231,21 @@
     font-size: var(--font-size-small);
     color: var(--color-fg-muted);
     text-align: center;
+  }
+
+  /*
+   * A way out of every state that has no results in it, carried on `.text-link`
+   * so it underlines and presses like every other link on the site. All this
+   * adds is the target: 15px of type inside a 44px box, which is what makes it
+   * tappable on the phone where the dead end is most likely to be met.
+   */
+  .search__status-link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--target-min);
+    padding-inline: var(--space-2);
+    color: var(--color-fg-primary);
+    font-weight: var(--font-weight-medium);
   }
 
   /* --- Opening and closing ---------------------------------------------- */

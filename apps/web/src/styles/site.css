@@ -48,7 +48,7 @@
     text-align: center;
     font-size: var(--font-size-wordmark);
     line-height: 1;
-    font-weight: 700;
+    font-weight: var(--font-weight-bold);
     letter-spacing: var(--letter-spacing-wordmark);
     color: var(--color-fg-primary);
     text-decoration: none;
@@ -93,8 +93,18 @@
     pointer-events: none;
   }
 
+  /*
+   * Wraps rather than overflows. Below about 360px the row cannot hold three
+   * navigation items, a divider, a search control and a two-segment theme
+   * switch at 44px each, and a flex row that cannot fit does not stop at the
+   * edge: it pushes its last items straight through the ones beside them. At
+   * 390px that put the "About" target 13px on top of the search target, so a
+   * tap in that strip was resolved by paint order rather than by the pointer.
+   */
   .navbar {
     display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
     align-items: center;
     gap: var(--space-1);
     max-inline-size: 100%;
@@ -108,6 +118,35 @@
     pointer-events: auto;
   }
 
+  /*
+   * Two operating-system preferences govern a translucent surface, and reduced
+   * motion is neither of them. Under either one the pill stops being a window
+   * onto the page: the blur goes, the surface becomes opaque, and under
+   * `prefers-contrast: more` the hairline is restated at full strength so the
+   * pill still reads as a separate object against the page behind it.
+   *
+   * This is also the one place where measured contrast and rendered contrast
+   * could disagree. The contrast gate tests the navigation's text against the
+   * opaque surface token; at 88% that is only true of the composite while
+   * nothing light is scrolling underneath.
+   */
+  @media (prefers-reduced-transparency: reduce) {
+    .navbar {
+      background-color: var(--color-surface);
+      backdrop-filter: none;
+    }
+  }
+
+  @media (prefers-contrast: more) {
+    .navbar {
+      background-color: var(--color-surface);
+      backdrop-filter: none;
+      box-shadow:
+        inset 0 0 0 var(--hairline-width) var(--color-border-strong),
+        var(--shadow-md);
+    }
+  }
+
   .navbar__divider {
     flex: none;
     inline-size: var(--hairline-width);
@@ -118,11 +157,16 @@
 
   /* --- Navigation items ------------------------------------------------- */
 
+  /*
+   * No `min-inline-size: 0`. That is what let this group shrink below the
+   * width of the items inside it, and nothing here clips or scrolls, so the
+   * items simply carried on past its edge. Left at the flex default it reports
+   * its real width, and the pill above wraps instead.
+   */
   .site-nav {
     display: flex;
     align-items: center;
     gap: var(--space-1);
-    min-inline-size: 0;
   }
 
   .site-nav__link {
@@ -274,8 +318,8 @@
   }
 
   .navbar__search-icon {
-    inline-size: 18px;
-    block-size: 18px;
+    inline-size: var(--icon-size-md);
+    block-size: var(--icon-size-md);
   }
 
   /* --- Theme switch ----------------------------------------------------- */
@@ -340,8 +384,8 @@
    * not jump when the other one is pressed.
    */
   .theme-switch__icon {
-    inline-size: 16px;
-    block-size: 16px;
+    inline-size: var(--icon-size-sm);
+    block-size: var(--icon-size-sm);
     transition: scale var(--duration-release) var(--easing-standard);
   }
 
@@ -435,6 +479,29 @@
     transition-duration: var(--duration-press);
   }
 
+  /* --- Not found -------------------------------------------------------- */
+
+  /*
+   * Three ways on, stacked rather than set in a row: each one is a whole line,
+   * so the target is the width of the column and no two of them can be
+   * mistaken for each other under a thumb.
+   */
+  .not-found__ways {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-1);
+    padding-block-end: var(--space-16);
+  }
+
+  .not-found__way {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--target-min);
+    max-width: var(--measure-prose);
+    font-size: var(--font-size-body-lg);
+    color: var(--color-fg-primary);
+  }
+
   /* --- Header on a phone ------------------------------------------------ */
 
   @media (width < 700px) {
@@ -442,8 +509,10 @@
       padding-block: var(--space-10) var(--space-6);
     }
 
+    /* Tightened so the pill still fits on one row at 360px and up, which is
+       every phone this is designed for. Narrower than that, it wraps. */
     .navdock {
-      padding-inline: var(--space-4);
+      padding-inline: var(--space-2);
       margin-block-end: var(--space-10);
     }
 
@@ -453,7 +522,7 @@
     }
 
     .site-nav__link {
-      padding-inline: var(--space-3);
+      padding-inline: var(--space-2);
     }
 
     .navbar__divider {
@@ -479,8 +548,15 @@
     color: var(--color-fg-secondary);
   }
 
+  /*
+   * A label above a section. Some of these are the section's heading and are
+   * marked up as one, so the leading is declared here rather than inherited:
+   * an `h2` would otherwise take the heading line-height from @layer base and
+   * sit in a shorter box than the same label written as a paragraph.
+   */
   .section-label {
     font-size: var(--font-size-caption);
+    line-height: var(--line-height-body);
     letter-spacing: 0.06em;
     text-transform: uppercase;
     font-weight: var(--font-weight-medium);
@@ -570,6 +646,13 @@
   }
 
   /* --- Article list --------------------------------------------------- */
+
+  /*
+   * A real list, so the archive announces itself as one and its length is
+   * known before the reader walks it. The reset strips the marker from any
+   * `ul[role="list"]`; the role is what keeps the list semantics that removing
+   * the marker would otherwise take away in Safari.
+   */
   .article-list {
     container: list / inline-size;
     display: flex;
@@ -668,10 +751,17 @@
     inset: 0;
   }
 
-  .article-row:hover .article-row__title {
-    text-decoration: underline;
-    text-decoration-color: var(--color-border-strong);
-    text-underline-offset: 0.2em;
+  /*
+   * Gated on a real pointer like every other hover state here. Left ungated it
+   * was the one rule a tap could leave stuck: a phone has no pointer to move
+   * away, so the row kept its underline until the next tap landed elsewhere.
+   */
+  @media (hover: hover) and (pointer: fine) {
+    .article-row:hover .article-row__title {
+      text-decoration: underline;
+      text-decoration-color: var(--color-border-strong);
+      text-underline-offset: 0.2em;
+    }
   }
 
   .article-row__description {
@@ -695,6 +785,8 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
+    margin: 0;
+    padding: 0;
     font-family: var(--font-family-mono);
     font-size: var(--font-size-caption);
     color: var(--color-fg-muted);
@@ -806,13 +898,18 @@
    * Footer links are standalone controls, not inline prose links, so they
    * carry their own target area. 22px of text in a 44px box measured as a
    * real WCAG 2.2 target-size failure before this.
+   *
+   * They used to carry `margin-inline-start: -12px` as well, to pull the text
+   * back to where it sat before the padding was added. On a flex row that
+   * margin also ate the gap: 8px of gap less 12px of margin left the two 44px
+   * targets overlapping by 4px, so along a 4px strip it was paint order rather
+   * than the pointer that decided which link a tap landed on.
    */
   .site-footer a {
     display: inline-flex;
     align-items: center;
     min-block-size: var(--target-min);
     padding-inline: var(--space-3);
-    margin-inline-start: calc(var(--space-3) * -1);
     border-radius: var(--radius-button);
     color: var(--color-fg-secondary);
     text-decoration: none;
@@ -873,7 +970,7 @@
   }
 
   /* The last row in a list needs a closing rule so the list reads as bounded. */
-  .article-list > .article-row:last-child {
+  .article-list > li:last-child .article-row {
     border-block-end: 1px solid var(--color-border);
   }
 

@@ -20,27 +20,34 @@ const count = articles.length;
   <section class="page-intro">
     <h1 class="page-intro__title">Writing</h1>
     <p class="page-intro__lede">
-      {count} {count === 1 ? "article" : "articles"} on systems, performance and
+      {count}&nbsp;{count === 1 ? "article" : "articles"} on systems, performance and
       architecture.
     </p>
   </section>
 
   {
     years.map(([year, yearArticles]) => (
-      <section class="home-section">
-        <p class="section-label">{year}</p>
-        <div class="article-list">
+      <section class="home-section" aria-labelledby={`year-${year}`}>
+        {/* The year heads its own section, so it is the section's heading
+            rather than a paragraph that looks like one. Written as an h2
+            because the article titles below it are h3s: as a paragraph the
+            page went straight from h1 to h3 and a reader navigating by
+            heading had nothing between them. */}
+        <h2 class="section-label" id={`year-${year}`}>{year}</h2>
+        <ul class="article-list" role="list">
           {yearArticles.map((article) => (
-            <ArticleRow
-              href={articleHref(article)}
-              title={article.data.title}
-              description={article.data.description}
-              publishedAt={article.data.publishedAt}
-              readingMinutes={readingMinutes(article)}
-              category={article.data.category}
-            />
+            <li>
+              <ArticleRow
+                href={articleHref(article)}
+                title={article.data.title}
+                description={article.data.description}
+                publishedAt={article.data.publishedAt}
+                readingMinutes={readingMinutes(article)}
+                category={article.data.category}
+              />
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
     ))
   }

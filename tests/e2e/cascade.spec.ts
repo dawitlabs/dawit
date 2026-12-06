@@ -12,19 +12,34 @@ import { expect, test } from "@playwright/test";
  * pages that carry a stylesheet of their own.
  */
 test.describe("cascade layers", () => {
-  const PAGES = ["/", "/writing/", "/writing/vite-8-ships-rolldown/"] as const;
+  /*
+   * One probe per route, and each is a margin declared in @layer components
+   * against `* { margin: 0 }` in @layer reset. If the layers invert, the
+   * computed value is 0.
+   *
+   * The homepage's probe is deliberately a rule from home.css rather than from
+   * the shared sheet: a page-specific stylesheet registering the layer order
+   * first is the exact shape of the bug this file exists for, so the page that
+   * carries one has to be probed through it.
+   */
+  const PAGES = [
+    { path: "/", probe: ".hero__lede" },
+    { path: "/writing/", probe: ".page-intro__lede" },
+    { path: "/writing/vite-8-ships-rolldown/", probe: ".article-header__meta" },
+  ] as const;
 
-  for (const path of PAGES) {
+  for (const { path, probe } of PAGES) {
     test(`components beats reset on ${path}`, async ({ page }) => {
       await page.goto(path);
 
-      // A negative margin declared in @layer components against
-      // `* { margin: 0 }` in @layer reset. If the layers invert, this is 0.
-      const footerLink = await page
-        .locator(".site-footer a")
+      const margin = await page
+        .locator(probe)
         .first()
-        .evaluate((el) => getComputedStyle(el).marginInlineStart);
-      expect(footerLink, "a components-layer margin must survive the reset").toBe("-12px");
+        .evaluate((el) => getComputedStyle(el).marginBlockStart);
+      expect(
+        Number.parseFloat(margin),
+        `${probe}: a components-layer margin must survive the reset`,
+      ).toBeGreaterThan(0);
 
       const dock = await page
         .locator(".navdock")

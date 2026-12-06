@@ -1,10 +1,15 @@
 /**
- * Makes horizontally scrollable article content reachable by keyboard.
+ * Prepares rendered article content for keyboard use and for translation.
  *
  * A region that scrolls but contains nothing focusable cannot be scrolled
  * without a pointer, which fails WCAG 2.1.1. Wide tables get a focusable
  * wrapper and code blocks get a tabindex, so both can be scrolled with the
  * keyboard alone.
+ *
+ * Code is also marked `translate="no"`. Browser auto-translate otherwise
+ * rewrites identifiers and commands inside a sample, so a reader on a
+ * translated page is given code that no longer runs. The attribute inherits,
+ * so a `<pre>` covers everything inside it and only inline code needs its own.
  *
  * Written locally rather than pulled from a package: the transform is small
  * and avoids adding a dependency to the public rendering path.
@@ -25,7 +30,7 @@ function isElement(node: Node): node is Element {
   return node.type === "element" && typeof (node as Element).tagName === "string";
 }
 
-function visit(node: Node): void {
+function visit(node: Node, insideCode: boolean): void {
   const children = node.children;
   if (!children) return;
 
@@ -41,20 +46,28 @@ function visit(node: Node): void {
         children: [child],
       };
       // The table itself needs no further work; descend for nested content.
-      visit(child);
+      visit(child, insideCode);
       continue;
     }
 
     if (child.tagName === "pre") {
-      child.properties = { ...child.properties, tabindex: 0 };
+      child.properties = { ...child.properties, tabindex: 0, translate: "no" };
+      visit(child, true);
+      continue;
     }
 
-    visit(child);
+    if (child.tagName === "code" && !insideCode) {
+      child.properties = { ...child.properties, translate: "no" };
+      visit(child, true);
+      continue;
+    }
+
+    visit(child, insideCode);
   }
 }
 
 export function rehypeScrollableRegions() {
   return (tree: Node): void => {
-    visit(tree);
+    visit(tree, false);
   };
 }

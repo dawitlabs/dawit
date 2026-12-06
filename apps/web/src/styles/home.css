@@ -98,24 +98,13 @@
     margin-inline: -72px -34px;
   }
 
-  .hero__eyebrow {
-    margin-block-end: var(--space-5);
-    color: var(--color-accent-blue);
-    font-family: var(--font-family-mono);
-    font-size: 0.78125rem;
-    line-height: 1.2;
-    letter-spacing: 0.15em;
-    font-weight: var(--font-weight-medium);
-    text-transform: uppercase;
-  }
-
   .hero__title {
     /* 32px at 375, 48px at 1440. Every clamp on this page uses that range. */
     max-inline-size: 600px;
     font-size: clamp(2rem, 1.6479rem + 1.5023vw, 3rem);
     line-height: 1.06;
     letter-spacing: -0.03em;
-    font-weight: 800;
+    font-weight: var(--font-weight-extrabold);
   }
 
   .hero__lede {
@@ -216,8 +205,8 @@
     flex: none;
     /* 16px on the icon scale. It was 1em, so it inherited 17px from the
        label's font size and matched no other icon in the product. */
-    inline-size: 16px;
-    block-size: 16px;
+    inline-size: var(--icon-size-sm);
+    block-size: var(--icon-size-sm);
     /* A glyph's optical centre sits above its box centre. */
     translate: 0 -0.5px;
     transition: translate var(--duration-icon) var(--easing-standard);
@@ -364,9 +353,9 @@
   .art__panel {
     box-shadow:
       0 0 0 1px color-mix(in srgb, var(--color-fg-primary) 5%, transparent),
-      0 2px 4px -2px rgb(23 23 23 / 8%),
-      0 12px 24px -12px rgb(23 23 23 / 14%),
-      0 32px 56px -28px rgb(23 23 23 / 18%);
+      0 2px 4px -2px color-mix(in srgb, var(--color-graphic-shade) 8%, transparent),
+      0 12px 24px -12px color-mix(in srgb, var(--color-graphic-shade) 14%, transparent),
+      0 32px 56px -28px color-mix(in srgb, var(--color-graphic-shade) 18%, transparent);
   }
 
   .art__search {
@@ -524,6 +513,12 @@
     border-radius: 50%;
   }
 
+  /*
+   * The three window-control dots. Literals, and chromatic rather than
+   * neutral: they are a drawing of a specific operating system's chrome, so
+   * they are reproduced rather than re-themed, and they are the one place in
+   * the figure where the colour is the subject.
+   */
   .art__dot--1 {
     background-color: #f4695c;
   }
@@ -567,7 +562,7 @@
   .art__wordmark {
     font-size: calc(var(--u) * 3.6);
     letter-spacing: -0.02em;
-    font-weight: 700;
+    font-weight: var(--font-weight-bold);
   }
 
   .art__readtime {
@@ -599,7 +594,7 @@
     font-size: calc(var(--u) * 5.9);
     line-height: 1.16;
     letter-spacing: -0.028em;
-    font-weight: 700;
+    font-weight: var(--font-weight-bold);
   }
 
   .art__lines {
@@ -659,7 +654,7 @@
     font-size: clamp(1.625rem, 1.4489rem + 0.7512vw, 2.125rem);
     line-height: 1.1;
     letter-spacing: -0.028em;
-    font-weight: 800;
+    font-weight: var(--font-weight-extrabold);
   }
 
   .latest__sub {
@@ -691,8 +686,8 @@
 
   .latest__all svg {
     flex: none;
-    inline-size: 16px;
-    block-size: 16px;
+    inline-size: var(--icon-size-sm);
+    block-size: var(--icon-size-sm);
     translate: 0 -0.5px;
     transition: translate var(--duration-icon) var(--easing-standard);
   }
@@ -775,13 +770,26 @@
     );
   }
 
+  /*
+   * `:active` is here, and not behind the pointer query, for the input that
+   * needs it most: a touch has no hover state to precede it, so without this
+   * the only card on the homepage big enough to be the obvious thing to tap
+   * acknowledged the tap with nothing at all until the next page painted.
+   *
+   * It raises the card rather than compressing it. The press pattern used
+   * elsewhere compresses a painted surface while the hit area stays put, and
+   * this card's painted surface is its own box: scaling it would move the
+   * title and description under the finger that is already on them.
+   */
   .entry:has(a:hover),
-  .entry:has(a:focus-visible) {
+  .entry:has(a:focus-visible),
+  .entry:has(a:active) {
     border-color: var(--color-border-strong);
   }
 
   .entry:has(a:hover)::before,
-  .entry:has(a:focus-visible)::before {
+  .entry:has(a:focus-visible)::before,
+  .entry:has(a:active)::before {
     opacity: 1;
   }
 
@@ -805,7 +813,9 @@
   .entry__category {
     color: var(--entry-accent);
     font-family: var(--font-family-mono);
-    font-size: 0.71875rem;
+    /* On the scale, and above the 12px floor: 11.5px was both a value nothing
+       else in the system used and small enough to read as a rendering fault. */
+    font-size: var(--font-size-caption);
     line-height: 1.2;
     letter-spacing: 0.13em;
     font-weight: var(--font-weight-medium);
@@ -814,10 +824,10 @@
 
   .entry__title {
     margin-block-start: var(--space-2);
-    font-size: 1.1875rem;
+    font-size: var(--font-size-body-lg);
     line-height: 1.24;
     letter-spacing: -0.022em;
-    font-weight: 700;
+    font-weight: var(--font-weight-bold);
     text-wrap: pretty;
   }
 
@@ -827,7 +837,7 @@
     font-size: clamp(1.375rem, 1.2649rem + 0.4695vw, 1.6875rem);
     line-height: 1.16;
     letter-spacing: -0.028em;
-    font-weight: 800;
+    font-weight: var(--font-weight-extrabold);
   }
 
   .entry__title a {
@@ -951,7 +961,7 @@
       color-mix(in srgb, var(--color-accent-blue-graphic) 88%, var(--color-surface))
     );
     box-shadow:
-      inset 0 0 0 1px rgb(255 255 255 / 45%),
+      inset 0 0 0 1px color-mix(in srgb, var(--color-fg-on-accent) 45%, transparent),
       0 18px 30px -14px color-mix(in srgb, var(--color-accent-blue) 55%, transparent);
   }
 
@@ -1002,24 +1012,27 @@
   .plate__glyph {
     inline-size: 46%;
     block-size: 46%;
-    color: #ffffff;
-    filter: drop-shadow(0 3px 5px rgb(23 23 23 / 22%));
+    color: var(--color-fg-on-accent);
+    filter: drop-shadow(0 3px 5px color-mix(in srgb, var(--color-graphic-shade) 22%, transparent));
   }
 
   .plate--brand {
     background-image: linear-gradient(
       135deg,
       var(--color-accent-blue-graphic),
-      color-mix(in srgb, var(--color-accent-blue) 88%, #000000)
+      color-mix(in srgb, var(--color-accent-blue) 88%, var(--color-graphic-shade))
     );
   }
 
   .plate__label {
-    color: #ffffff;
-    font-size: clamp(1.125rem, 2.1vw, 1.5rem);
+    color: var(--color-fg-on-accent);
+    /* 18px at 375, 24px at 1143. The rem term is what makes the viewport
+       figure a slope rather than the whole value, so a reader who has set a
+       larger default font still moves this. */
+    font-size: clamp(1.125rem, 0.9418rem + 0.7813vw, 1.5rem);
     line-height: 1;
     letter-spacing: -0.03em;
-    font-weight: 800;
+    font-weight: var(--font-weight-extrabold);
   }
 
   /*
@@ -1033,8 +1046,13 @@
   }
 
   /*
-   * Four greys from near-black to near-white. The pale end needs its own border
+   * Four steps from near-black to near-white. The pale end needs its own border
    * or it vanishes into the card it sits on, which is the figure's whole point.
+   *
+   * These eight stops are literals rather than tokens because the figure draws
+   * the ramp, it does not use it: promoting a drawing's gradient stops into the
+   * design system would invent eight roles nothing else can ever reference.
+   * Each one is the ramp's own hue, derived the same way as `neutral`.
    */
   .swatch {
     position: absolute;
@@ -1043,35 +1061,35 @@
     border-radius: 15%;
     border: 1px solid color-mix(in srgb, var(--color-fg-primary) 12%, transparent);
     transform: translateX(var(--swatch-x)) translateZ(var(--swatch-z)) rotateY(-26deg);
-    box-shadow: 0 12px 20px -12px rgb(23 23 23 / 40%);
+    box-shadow: 0 12px 20px -12px color-mix(in srgb, var(--color-graphic-shade) 40%, transparent);
   }
 
   .swatch--1 {
     --swatch-x: -96%;
     --swatch-z: 42px;
 
-    background-image: linear-gradient(150deg, #3f3f3f, #121212);
+    background-image: linear-gradient(150deg, #3a4047, #0e1217);
   }
 
   .swatch--2 {
     --swatch-x: -32%;
     --swatch-z: 14px;
 
-    background-image: linear-gradient(150deg, #d2d2d2, #9c9c9c);
+    background-image: linear-gradient(150deg, #cdd3d9, #969da5);
   }
 
   .swatch--3 {
     --swatch-x: 32%;
     --swatch-z: -14px;
 
-    background-image: linear-gradient(150deg, #f1f1f1, #dcdcdc);
+    background-image: linear-gradient(150deg, #edf2f6, #d7dde3);
   }
 
   .swatch--4 {
     --swatch-x: 96%;
     --swatch-z: -42px;
 
-    background-image: linear-gradient(150deg, #ffffff, #f3f3f3);
+    background-image: linear-gradient(150deg, #fdfeff, #f0f3f8);
   }
 
   /* --- Responsive ----------------------------------------------------- */
@@ -1177,16 +1195,18 @@
    * Both pieces of artwork are drawings of an interface, so they contain
    * things that look like text and like controls and are neither. `auto`
    * renders an I-beam over that fake text, offering a selection the reader
-   * cannot sensibly make, so the hero scene takes the arrow and both are
-   * taken out of selection.
+   * cannot sensibly make, so both are taken out of selection.
+   *
+   * They are also taken out of hit testing. The hero scene is pulled 72px back
+   * under the copy column, where it covered the right-hand end of the headline
+   * and the pointer met a decoration instead of the text it was reaching for.
+   * A `cursor` on the scene is what used to paper over that; with the layer
+   * transparent to the pointer there is nothing left for a cursor to describe.
    */
   .art,
   .figure {
     user-select: none;
-  }
-
-  .art {
-    cursor: default;
+    pointer-events: none;
   }
 
   /* --- Reduced motion --------------------------------------------------- */

@@ -80,12 +80,34 @@
     font-weight: var(--font-weight-semibold);
   }
 
+  /*
+   * The one place synthesis is allowed back, and it is a deliberate trade.
+   *
+   * The root sets `font-synthesis: none` so nothing is ever faked by accident.
+   * Neither Geist Sans nor Geist Mono ships an italic, so under that rule
+   * `<em>` would render identically to the text around it and emphasis would
+   * leave no trace at all, which is a worse failure than an oblique: the
+   * information is simply gone. Taking the exception here, named and scoped to
+   * one element, keeps it visible in the diff rather than hidden in a default.
+   *
+   * Delete this the day a real italic is vendored.
+   */
+  .prose :where(em) {
+    font-synthesis-style: auto;
+    font-style: italic;
+  }
+
   .prose :where(ul, ol) {
     padding-inline-start: var(--space-6);
   }
 
   .prose :where(li + li) {
     margin-block-start: var(--space-2);
+  }
+
+  /* Paragraphs get this from @layer base; list items are text too. */
+  .prose :where(li) {
+    text-wrap: pretty;
   }
 
   .prose :where(li)::marker {
@@ -260,11 +282,6 @@
     font-variant-numeric: normal;
     vertical-align: super;
     padding-inline: 0.15em;
-  }
-
-  /* --- Headings as anchor targets ------------------------------------- */
-  .prose :where(h2, h3, h4) {
-    scroll-margin-block-start: var(--space-20);
   }
 }
 
@@ -529,8 +546,8 @@
    */
   .code-copy__icon {
     grid-area: 1 / 1;
-    inline-size: 16px;
-    block-size: 16px;
+    inline-size: var(--icon-size-sm);
+    block-size: var(--icon-size-sm);
     pointer-events: none;
     transition:
       opacity var(--duration-confirm) var(--easing-standard),
@@ -571,19 +588,30 @@
       color var(--duration-hover-out) var(--easing-standard);
   }
 
-  .prose :where(h2, h3, h4):hover .heading-anchor,
   .heading-anchor:focus-visible {
     opacity: 1;
+  }
+
+  /*
+   * `hover: hover` without the usual `pointer: fine` beside it. The anchor has
+   * no press state to fall back on, so a touchscreen laptop, which reports a
+   * hover and a coarse pointer, would be the one device that could neither
+   * hover it into view nor have it shown permanently.
+   */
+  @media (hover: hover) {
+    .prose :where(h2, h3, h4):hover .heading-anchor {
+      opacity: 1;
+    }
+
+    .heading-anchor:hover {
+      color: var(--color-fg-primary);
+    }
   }
 
   @media (hover: none) {
     .heading-anchor {
       opacity: 1;
     }
-  }
-
-  .heading-anchor:hover {
-    color: var(--color-fg-primary);
   }
 
   /* --- Forced colours ---------------------------------------------------- */

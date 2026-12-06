@@ -32,9 +32,37 @@
     return () => media.removeEventListener("change", onChange);
   });
 
+  /**
+   * Points the browser chrome at the theme now showing. The value is read off
+   * the document rather than written out again, so it cannot drift from the
+   * canvas token, and both tags are set because each one's media query matches
+   * the OS setting that the reader has just overridden.
+   */
+  function paintBrowserChrome(): void {
+    const canvas = getComputedStyle(document.documentElement).backgroundColor;
+    for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
+      meta.content = canvas;
+    }
+  }
+
   function apply(next: Theme): void {
-    document.documentElement.dataset.theme = next;
+    const root = document.documentElement;
+
+    // One change, animated once. Without this the document's own fade and
+    // every component's colour transition run the same swap at different
+    // speeds, and under a View Transition they run it a second time beneath
+    // the cross-fade. Restored two frames later: one for the suppression to
+    // apply, one for the new colours to paint.
+    root.dataset["themeSwitching"] = "";
+    root.dataset.theme = next;
     theme = next;
+    paintBrowserChrome();
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        delete root.dataset["themeSwitching"];
+      });
+    });
+
     try {
       localStorage.setItem("theme", next);
     } catch {
@@ -74,7 +102,6 @@
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      stroke-width="1.5"
       stroke-linecap="round"
       aria-hidden="true"
     >
@@ -97,7 +124,6 @@
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      stroke-width="1.5"
       stroke-linecap="round"
       stroke-linejoin="round"
       aria-hidden="true"

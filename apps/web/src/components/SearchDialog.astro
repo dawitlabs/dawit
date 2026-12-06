@@ -10,12 +10,14 @@
 <dialog class="search" id="search-dialog" aria-label="Search writing">
   <div class="search__panel">
     <div class="search__field">
+      {/* Laid over the input rather than placed beside it, so the 46px of
+          field the glyph occupies belongs to the input: a decoration that
+          swallows a click is a dead zone exactly where a reader aims first. */}
       <svg
         class="search__field-icon"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
-        stroke-width="1.5"
         stroke-linecap="round"
         aria-hidden="true"
       >
@@ -23,25 +25,33 @@
         <path d="m16.5 16.5 4 4"></path>
       </svg>
 
+      {/* `aria-expanded` ships false and is maintained by lib/search.ts: the
+          listbox is empty and hidden until the corpus has loaded, and a
+          combobox that claims to be open over nothing sends a screen reader
+          looking for options that are not there. */}
       <input
         class="search__input"
         type="search"
         role="combobox"
-        aria-expanded="true"
+        aria-expanded="false"
         aria-controls="search-results"
         aria-autocomplete="list"
         aria-label="Search writing"
-        placeholder="Search writing"
+        placeholder="Search writing…"
         autocomplete="off"
         spellcheck="false"
         enterkeyhint="go"
       />
 
+      {/* The visible label is the key cap, so the accessible name carries it
+          too: an `aria-label` replaces child text rather than adding to it,
+          and a voice-control user asking for "Esc" would otherwise hit
+          nothing (WCAG 2.5.3 Label in Name). */}
       <button
         type="button"
         class="search__close"
         data-search-close
-        aria-label="Close search"
+        aria-label="Close search (Esc)"
       >
         <kbd>Esc</kbd>
       </button>

@@ -15,9 +15,20 @@ import { accent, neutral } from "@blog/design-tokens";
  * accent palette rather than CSS variables. Every one is checked against the
  * code block's own background by the syntax contrast test.
  */
+/**
+ * Colour is the only axis a scope may use, and the type is what enforces it.
+ *
+ * Seven scopes asked for bold or italic, and Geist Mono ships one weight and
+ * no italic at all, so every one of them was the browser faking the face: the
+ * 400 outlines doubled a hair apart, and the roman sheared a few degrees.
+ * Neither reads as broken, which is why it survived three rounds. With
+ * `font-synthesis: none` on the root those requests would now draw nothing at
+ * all, so they are gone, and `fontStyle` is gone from the type with them: a
+ * theme cannot ask for a face this project has not loaded.
+ */
 type ThemeSetting = {
   scope: string[];
-  settings: { foreground?: string; fontStyle?: string };
+  settings: { foreground?: string };
 };
 
 /** The shape Shiki's ThemeRegistrationRaw requires: mutable throughout. */
@@ -42,11 +53,11 @@ function settings(p: Palette): ThemeSetting[] {
   return [
     {
       scope: ["comment", "punctuation.definition.comment"],
-      settings: { foreground: p.soft, fontStyle: "italic" },
+      settings: { foreground: p.soft },
     },
     {
       scope: ["keyword", "storage.type", "storage.modifier", "keyword.control"],
-      settings: { foreground: p.structure, fontStyle: "bold" },
+      settings: { foreground: p.structure },
     },
     {
       scope: ["string", "string.quoted", "constant.character"],
@@ -62,21 +73,21 @@ function settings(p: Palette): ThemeSetting[] {
     },
     {
       scope: ["entity.name.type", "entity.name.class", "support.type", "support.class"],
-      settings: { foreground: p.call, fontStyle: "italic" },
+      settings: { foreground: p.call },
     },
     {
       scope: ["variable", "variable.other", "meta.definition.variable"],
       settings: { foreground: p.normal },
     },
-    { scope: ["variable.parameter"], settings: { foreground: p.normal, fontStyle: "italic" } },
+    { scope: ["variable.parameter"], settings: { foreground: p.normal } },
     { scope: ["punctuation", "meta.brace", "keyword.operator"], settings: { foreground: p.soft } },
-    { scope: ["entity.name.tag"], settings: { foreground: p.structure, fontStyle: "bold" } },
+    { scope: ["entity.name.tag"], settings: { foreground: p.structure } },
     {
       scope: ["entity.other.attribute-name"],
-      settings: { foreground: p.call, fontStyle: "italic" },
+      settings: { foreground: p.call },
     },
     { scope: ["markup.inserted"], settings: { foreground: p.data } },
-    { scope: ["markup.deleted"], settings: { foreground: p.magnitude, fontStyle: "italic" } },
+    { scope: ["markup.deleted"], settings: { foreground: p.magnitude } },
   ];
 }
 

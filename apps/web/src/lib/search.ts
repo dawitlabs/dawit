@@ -27,6 +27,16 @@ const PREFIX_BONUS = 1.5;
 const SNIPPET_RADIUS = 90;
 const MAX_RESULTS = 8;
 
+/**
+ * How long the index may take to arrive before the reader is told it is on its
+ * way. Under this, a spinner is a flash of noise over a dialog that is about to
+ * fill; over it, silence reads as a dialog that has not worked.
+ */
+const LOADING_NOTICE_DELAY_MS = 200;
+
+/** Where a reader is sent when the palette has nothing to offer them. */
+const ARCHIVE_HREF = "/writing/";
+
 const dateFormatter = new Intl.DateTimeFormat("en", {
   year: "numeric",
   month: "short",
@@ -147,9 +157,32 @@ export function initSearch(): void {
     ...list.querySelectorAll<HTMLLIElement>(".search__result"),
   ];
 
-  const setStatus = (message: string | null): void => {
-    status.textContent = message ?? "";
-    status.hidden = message === null;
+  /**
+   * Every state with no results in it ends in a way out. A dead end in a modal
+   * leaves the reader to work out for themselves that the archive exists.
+   */
+  const setStatus = (message: string | null, action?: { text: string; href: string }): void => {
+    if (message === null) {
+      status.replaceChildren();
+      status.hidden = true;
+      return;
+    }
+
+    status.replaceChildren(message);
+    if (action) {
+      const link = element("a", "text-link search__status-link", action.text);
+      link.href = action.href;
+      status.append(" ", link);
+    }
+    status.hidden = false;
+  };
+
+  /**
+   * The combobox is only expanded when there is something to expand into. The
+   * markup ships `false` and this is the only thing that changes it.
+   */
+  const setExpanded = (expanded: boolean): void => {
+    input.setAttribute("aria-expanded", String(expanded));
   };
 
   const setActive = (next: number): void => {
@@ -175,10 +208,15 @@ export function initSearch(): void {
     list.replaceChildren(...hits.map((hit, index) => renderHit(hit, tokens, index)));
 
     if (hits.length === 0) {
-      setStatus(input.value.trim() === "" ? "Nothing published yet." : "No articles match that.");
+      setStatus(input.value.trim() === "" ? "Nothing published yet." : "No articles match that.", {
+        text: "Browse the archive",
+        href: ARCHIVE_HREF,
+      });
     } else {
       setStatus(null);
     }
+
+    setExpanded(hits.length > 0);
 
     announcer.textContent = hits.length === 1 ? "1 result" : `${String(hits.length)} results`;
     setActive(0);
@@ -186,7 +224,15 @@ export function initSearch(): void {
 
   const load = async (): Promise<void> => {
     fetching = true;
-    setStatus("Loading…");
+
+    // The notice is scheduled rather than shown. The index is a few kilobytes
+    // from the same origin, so on most opens it arrives inside the delay and
+    // the reader never sees a loading state at all; announcing one every time
+    // would make a fast dialog look slow.
+    const notice = window.setTimeout(() => {
+      setStatus("Loading…");
+    }, LOADING_NOTICE_DELAY_MS);
+
     try {
       const response = await fetch("/search-index.json");
       if (!response.ok) throw new Error(`index responded ${String(response.status)}`);
@@ -195,8 +241,9 @@ export function initSearch(): void {
     } catch {
       // Leaving `fetching` false lets the next open try again rather than
       // leaving the reader with a dialog that can never recover.
-      setStatus("Search is unavailable. Every article is listed at /writing.");
+      setStatus("Search is unavailable.", { text: "Browse the archive", href: ARCHIVE_HREF });
     } finally {
+      window.clearTimeout(notice);
       fetching = false;
     }
   };
@@ -206,6 +253,7 @@ export function initSearch(): void {
     dialog.showModal();
     input.value = "";
     list.replaceChildren();
+    setExpanded(false);
     if (documents) render();
     else if (!fetching) void load();
     input.focus();
@@ -271,6 +319,12 @@ export function initSearch(): void {
   // ancestor: the backdrop is not a node.
   dialog.addEventListener("click", (event) => {
     if (event.target === dialog) dialog.close();
+  });
+
+  // Esc, the close button and the backdrop all end here, so the combobox stops
+  // claiming an open listbox however the palette was dismissed.
+  dialog.addEventListener("close", () => {
+    setExpanded(false);
   });
 
   dialog.querySelector("[data-search-close]")?.addEventListener("click", () => {

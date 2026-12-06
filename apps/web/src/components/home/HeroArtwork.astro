@@ -32,7 +32,7 @@ const { category, title, minutes, results } = Astro.props;
 
     <div class="art__panel art__search">
       <div class="art__field">
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor">
           <circle cx="7.2" cy="7.2" r="4.4"></circle>
           <path d="m10.6 10.6 2.6 2.6" stroke-linecap="round"></path>
         </svg>
@@ -71,8 +71,8 @@ const { category, title, minutes, results } = Astro.props;
         <div class="art__pagetop">
           <span class="art__wordmark">dawit.dev</span>
           <span class="art__readtime">
-            {`${minutes} min read`}
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+            {`${minutes}\u00A0min read`}
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor">
               <path d="M4 2.6h8v11l-4-3-4 3z" stroke-linejoin="round"></path>
             </svg>
           </span>
