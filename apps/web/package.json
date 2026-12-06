@@ -11,11 +11,17 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
+    "@animxyz/core": "catalog:",
     "@astrojs/markdown-remark": "catalog:",
     "@astrojs/rss": "catalog:",
     "@astrojs/svelte": "catalog:",
     "@blog/design-tokens": "workspace:*",
+    "animate.css": "catalog:",
     "astro": "catalog:",
+    "gsap": "catalog:",
+    "lenis": "catalog:",
+    "magic.css": "catalog:",
+    "popmotion": "catalog:",
     "svelte": "catalog:",
     "zod": "catalog:"
   },

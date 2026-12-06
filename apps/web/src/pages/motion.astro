@@ -1,0 +1,504 @@
+---
+import {
+  ANIMATE_CSS,
+  ANIMXYZ_RECIPES,
+  CODROPS_BUTTONS,
+  CODROPS_TRANSITIONS,
+  MAGIC_CSS,
+} from "../data/motion-catalog";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+/* The demos are built out of the homepage's own cards and pills, so the sheet
+   that defines them is a dependency of this page too. */
+import "../styles/home.css";
+
+import "animate.css";
+import "magic.css/dist/magic.min.css";
+import "@animxyz/core/dist/animxyz.css";
+import "lenis/dist/lenis.css";
+import "../styles/vendor/codrops-buttons.css";
+import "../styles/vendor/codrops-icons.css";
+import "../styles/vendor/codrops-transitions.css";
+import "../styles/motion-lab.css";
+
+/**
+ * Every motion library, running, on one page.
+ *
+ * Nothing here is a reimplementation. Each library is installed from npm at the
+ * version in the catalog, imported through its own entry point, and driven the
+ * way its own documentation drives it, so what shows on screen is the library
+ * rather than my impression of it.
+ *
+ * The transfer figures sit next to the demos on purpose. These are the numbers
+ * that decide which of them ship, and a demo that hides its cost is an advert.
+ */
+
+type Library = {
+  readonly id: string;
+  readonly name: string;
+  readonly version: string;
+  readonly kind: "CSS" | "JS";
+  readonly gzip: string;
+  readonly summary: string;
+};
+
+const LIBRARIES: readonly Library[] = [
+  {
+    id: "lenis",
+    name: "Lenis",
+    version: "1.3.30",
+    kind: "JS",
+    gzip: "6.6 kB",
+    summary: "Replaces the browser's scroll with an interpolated one.",
+  },
+  {
+    id: "gsap",
+    name: "GSAP",
+    version: "3.15.1",
+    kind: "JS",
+    gzip: "46.5 kB",
+    summary: "A timeline engine. ScrollTrigger, which ties one to scroll, is 18.0 kB of that.",
+  },
+  {
+    id: "popmotion",
+    name: "Popmotion",
+    version: "11.0.5",
+    kind: "JS",
+    gzip: "6.8 kB",
+    summary: "Springs and tweens driven by physics rather than by a curve.",
+  },
+  {
+    id: "animate-css",
+    name: "animate.css",
+    version: "4.1.1",
+    kind: "CSS",
+    gzip: "5.3 kB",
+    summary: "97 named keyframe animations, applied by class.",
+  },
+  {
+    id: "magic-css",
+    name: "magic.css",
+    version: "1.4.8",
+    kind: "CSS",
+    gzip: "2.6 kB",
+    summary: "65 named animations, more theatrical than animate.css.",
+  },
+  {
+    id: "animxyz",
+    name: "AnimXYZ",
+    version: "0.6.7",
+    kind: "CSS",
+    gzip: "12.4 kB",
+    summary: "Composes an animation from utilities instead of naming finished ones.",
+  },
+  {
+    id: "codrops-buttons",
+    name: "Codrops button hovers",
+    version: "vendored",
+    kind: "CSS",
+    gzip: "4.4 kB",
+    summary: "19 button hover effects, carried from the published stylesheet.",
+  },
+  {
+    id: "codrops-icons",
+    name: "Codrops icon hovers",
+    version: "vendored",
+    kind: "CSS",
+    gzip: "2.1 kB",
+    summary: "Nine icon hover effects, over this site's own SVG icons.",
+  },
+  {
+    id: "codrops-transitions",
+    name: "Codrops page transitions",
+    version: "vendored",
+    kind: "CSS",
+    gzip: "3.5 kB",
+    summary: "67 paired page transitions, driven here by vanilla class swapping.",
+  },
+];
+
+/*
+ * These effects were drawn for a page of saturated full-bleed sections: the
+ * stylesheet gives `.hi-icon` a white glyph on `rgba(255,255,255,.1)`, which on
+ * this canvas is white on white and shows nothing at all. Each row therefore
+ * gets the coloured ground the effects were designed against, from this site's
+ * own graphic accents. The effects themselves are untouched.
+ */
+const ICON_TILES = ["blue", "cyan", "green", "amber", "orange"] as const;
+
+const ICONS = [
+  { label: "Search", path: "M7 1.5a5.5 5.5 0 1 0 3.5 9.75L14.5 15M12.5 7a5.5 5.5 0 0 0-5.5-5.5" },
+  {
+    label: "Link",
+    path: "M6.5 9.5 9.5 6.5M6 4l1.5-1.5a3.5 3.5 0 0 1 5 5L11 9M10 12l-1.5 1.5a3.5 3.5 0 0 1-5-5L5 7",
+  },
+  { label: "Copy", path: "M5.5 5.5h7v7h-7zM3.5 10.5h-1v-8h8v1" },
+  { label: "Feed", path: "M3 13h.01M3 8.5a4.5 4.5 0 0 1 4.5 4.5M3 4a9 9 0 0 1 9 9" },
+  { label: "Tag", path: "M2 2h5.5l6.5 6.5L8 14.5 1.5 8V2.5zM4.75 4.75h.01" },
+  { label: "Clock", path: "M8 4v4l2.5 1.5M14.5 8a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0" },
+];
+---
+
+<BaseLayout
+  title="Motion lab"
+  description="Every motion library installed in this repository, running, with what each one costs."
+>
+  <div class="bleed">
+    <div class="wide-shell lab">
+    <header class="lab__head">
+      <p class="section-label">Internal</p>
+      <h1 class="lab__title">Motion lab</h1>
+      <p class="lab__lede">
+        Nine motion libraries, installed from npm and running below. Each is wired the way its own
+        documentation wires it. The figure beside each name is what it adds to a page in transfer,
+        gzipped, measured from the installed package rather than quoted from a README.
+      </p>
+      <p class="lab__note">
+        None of this is on the published site yet. Every figure below is measured, not estimated:
+        each library gzipped on its own, and this page's built bundles at 25.8 kB of CSS and 56.7 kB
+        of JS, which is less than the column adds up to because they compress together. The
+        published pages are unchanged, at 4.1 kB and 2.0 kB, against budgets of 8 kB and 100 kB.
+        A subset of this ships, not the list.
+      </p>
+    </header>
+
+    <section class="lab__section" aria-labelledby="inventory">
+      <h2 class="lab__heading" id="inventory">What is installed</h2>
+      <table class="lab__table">
+        <thead>
+          <tr>
+            <th scope="col">Library</th>
+            <th scope="col">Version</th>
+            <th scope="col">Kind</th>
+            <th scope="col">Transfer</th>
+            <th scope="col">What it does</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            LIBRARIES.map((library) => (
+              <tr>
+                <th scope="row">
+                  <a href={`#${library.id}`}>{library.name}</a>
+                </th>
+                <td>{library.version}</td>
+                <td>{library.kind}</td>
+                <td class="lab__figure">{library.gzip}</td>
+                <td>{library.summary}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </section>
+
+    <section class="lab__section" id="lenis" aria-labelledby="lenis-heading">
+      <h2 class="lab__heading" id="lenis-heading">Lenis</h2>
+      <p class="lab__copy">
+        Running on this page right now. It intercepts the wheel, keeps its own scroll position and
+        interpolates towards the target each frame, which is why a flick keeps gliding after your
+        finger stops. It is the one library here you judge by scrolling rather than by looking, so
+        turn it off and scroll the same stretch again.
+      </p>
+      <div class="lab__controls">
+        <button class="pill pill--outline" type="button" data-lenis-toggle aria-pressed="true">
+          Toggle smooth scroll
+        </button>
+        <p class="lab__state">Currently <strong data-lenis-state>on</strong></p>
+      </div>
+      <p class="lab__caveat">
+        It takes the scroll away from the browser, so it also takes away what the browser does with
+        it: scroll anchoring, find-in-page scrolling, and the reader's own pointer settings. Off
+        under <code>prefers-reduced-motion</code>.
+      </p>
+    </section>
+
+    <section class="lab__section" id="gsap" aria-labelledby="gsap-heading">
+      <h2 class="lab__heading" id="gsap-heading">GSAP</h2>
+      <p class="lab__copy">
+        Three things at once: a stagger triggered by scroll position, a bar scrubbed by it, and a
+        timeline you can replay. The first two are ScrollTrigger; the third is the core engine
+        sequencing three tweens over the same six elements without any of them fighting.
+      </p>
+
+      <div class="lab__stage">
+        <div class="lab__cards" data-gsap-stagger>
+          {
+            ["Build infrastructure", "Type systems", "Design systems", "Performance"].map(
+              (label) => (
+                <article class="entry">
+                  <div class="entry__body">
+                    <p class="entry__category">{label}</p>
+                    <h3 class="entry__title">Staggered on scroll</h3>
+                    <p class="entry__description">Each card enters 90ms after the one before it.</p>
+                  </div>
+                </article>
+              ),
+            )
+          }
+        </div>
+      </div>
+
+      <div class="lab__scrub"><span class="lab__scrub-fill" data-gsap-scrub></span></div>
+      <p class="lab__caption">Scrubbed against scroll position, not played on a timer.</p>
+
+      <div class="lab__stage lab__stage--center">
+        <div class="lab__timeline" data-gsap-timeline>
+          <span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+      <div class="lab__controls">
+        <button class="pill pill--outline" type="button" data-gsap-replay>Replay timeline</button>
+      </div>
+    </section>
+
+    <section class="lab__section" id="popmotion" aria-labelledby="popmotion-heading">
+      <h2 class="lab__heading" id="popmotion-heading">Popmotion</h2>
+      <p class="lab__copy">
+        Not keyframes. The press below is a tween and the release is a spring at stiffness 420,
+        damping 14, so the card overshoots and settles by physics. Press and release it quickly
+        several times: a spring carries the velocity it already had, which a cubic-bezier cannot do.
+      </p>
+      <div class="lab__stage lab__stage--center">
+        <article class="entry lab__press" data-popmotion-card>
+          <div class="entry__body">
+            <p class="entry__category">Spring</p>
+            <h3 class="entry__title">Press me</h3>
+            <p class="entry__description">Tween in, spring out.</p>
+          </div>
+        </article>
+      </div>
+
+      <div class="lab__controls">
+        <button class="pill pill--outline" type="button" data-popmotion-play>Count up</button>
+        <p class="lab__state">
+          <strong class="lab__counter" data-popmotion-counter>0</strong> reads
+        </p>
+        <button class="pill pill--outline" type="button" data-popmotion-nudge>Nudge the dot</button>
+      </div>
+      <div class="lab__track"><span class="lab__dot" data-popmotion-spring></span></div>
+      <p class="lab__caveat">
+        Popmotion is in maintenance. Its author folded the work into Motion (motion.dev); this is
+        the last line of the original package.
+      </p>
+    </section>
+
+    <section class="lab__section" id="animate-css" aria-labelledby="animate-css-heading">
+      <h2 class="lab__heading" id="animate-css-heading">animate.css</h2>
+      <p class="lab__copy">
+        All {ANIMATE_CSS.length} animations the package ships, on a real card. Pick one and play it.
+        Most of the weight is in the long tail, which is the argument for the library and against it
+        in one list.
+      </p>
+      <div class="lab__controls" data-css-library data-prefix="animate__animated animate__">
+        <label class="lab__field">
+          <span>Animation</span>
+          <select>{ANIMATE_CSS.map((name) => <option value={name}>{name}</option>)}</select>
+        </label>
+        <button class="pill pill--outline" type="button" data-play>Play</button>
+        <div class="lab__stage lab__stage--center">
+          <article class="entry" data-target>
+            <div class="entry__body">
+              <p class="entry__category">animate.css</p>
+              <h3 class="entry__title">A real card</h3>
+              <p class="entry__description">The same markup the homepage uses.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="lab__section" id="magic-css" aria-labelledby="magic-css-heading">
+      <h2 class="lab__heading" id="magic-css-heading">magic.css</h2>
+      <p class="lab__copy">
+        {MAGIC_CSS.length} animations, and a different temperament: where animate.css fades and slides,
+        this one tears, folds and implodes. Worth seeing before deciding it is the same library at
+        half the size.
+      </p>
+      <div class="lab__controls" data-css-library data-prefix="magictime ">
+        <label class="lab__field">
+          <span>Animation</span>
+          <select>{MAGIC_CSS.map((name) => <option value={name}>{name}</option>)}</select>
+        </label>
+        <button class="pill pill--outline" type="button" data-play>Play</button>
+        <div class="lab__stage lab__stage--center">
+          <article class="entry" data-target>
+            <div class="entry__body">
+              <p class="entry__category">magic.css</p>
+              <h3 class="entry__title">A real card</h3>
+              <p class="entry__description">The same markup the homepage uses.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="lab__section" id="animxyz" aria-labelledby="animxyz-heading">
+      <h2 class="lab__heading" id="animxyz-heading">AnimXYZ</h2>
+      <p class="lab__copy">
+        The odd one out. It does not name animations, it composes them from independent utilities
+        written into one attribute, so <code>fade up stagger</code> is three decisions rather than one
+        name. The cost is that it animates on entry, so replaying means replacing the nodes.
+      </p>
+      <div class="lab__controls" data-animxyz>
+        <label class="lab__field">
+          <span>Recipe</span>
+          <select>
+            {
+              ANIMXYZ_RECIPES.map((recipe) => (
+                <option value={recipe.xyz}>
+                  {recipe.label} ({recipe.xyz})
+                </option>
+              ))
+            }
+          </select>
+        </label>
+        <button class="pill pill--outline" type="button" data-play>Play</button>
+        <div class="lab__stage">
+          {/* Spread, because `xyz` is AnimXYZ's own attribute and not one Astro
+              knows about: written literally it fails the type check. */}
+          <div class="lab__cards xyz-in" {...{ xyz: "fade up stagger" }} data-xyz-stage>
+            {
+              ["One", "Two", "Three", "Four"].map((label) => (
+                <article class="entry xyz-nested">
+                  <div class="entry__body">
+                    <p class="entry__category">AnimXYZ</p>
+                    <h3 class="entry__title">{label}</h3>
+                  </div>
+                </article>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="lab__section" id="codrops-buttons" aria-labelledby="codrops-buttons-heading">
+      <h2 class="lab__heading" id="codrops-buttons-heading">Codrops button hovers</h2>
+      <p class="lab__copy">
+        All {CODROPS_BUTTONS.length} effects from the published stylesheet, each with the markup its
+        own CSS needs: most target a child span, six need two nested ones, two need a duplicated
+        marquee track, one needs a background element. Hover every one.
+      </p>
+      <div class="lab__buttons">
+        {
+          CODROPS_BUTTONS.map(({ name, label, shape }) => (
+            <div class="lab__button-cell">
+              <button class={`button button--${name}`} type="button">
+                {shape === "bare" && label}
+                {shape === "span" && <span>{label}</span>}
+                {shape === "double" && (
+                  <span>
+                    <span>{label}</span>
+                  </span>
+                )}
+                {shape === "bg" && (
+                  <>
+                    <div class="button__bg" />
+                    <span>{label}</span>
+                  </>
+                )}
+                {shape === "marquee" && (
+                  <>
+                    <span>{label}</span>
+                    <div class="marquee" aria-hidden="true">
+                      <div class="marquee__inner">
+                        <span>{label}</span>
+                        <span>{label}</span>
+                        <span>{label}</span>
+                        <span>{label}</span>
+                      </div>
+                    </div>
+                  </>
+                )}
+              </button>
+              <p class="lab__button-name">{name}</p>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="lab__section" id="codrops-icons" aria-labelledby="codrops-icons-heading">
+      <h2 class="lab__heading" id="codrops-icons-heading">Codrops icon hovers</h2>
+      <p class="lab__copy">
+        Nine ring and fill effects, running over this site's own SVG icons rather than the icon font
+        the original shipped. Each row is one effect across six icons.
+      </p>
+      {
+        [1, 2, 3, 4, 5, 6, 7, 8, 9].map((effect, index) => (
+          <div class="lab__icon-row">
+            <p class="lab__icon-label">effect-{effect}</p>
+            <div
+              class={`hi-icon-wrap hi-icon-effect-${effect} hi-icon-effect-${effect}a`}
+              style={`--tile: var(--color-accent-${ICON_TILES[index % ICON_TILES.length]}-graphic)`}
+            >
+              {ICONS.map((icon) => (
+                <span class="hi-icon">
+                  <svg
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d={icon.path} />
+                  </svg>
+                  <span class="visually-hidden">{icon.label}</span>
+                </span>
+              ))}
+            </div>
+          </div>
+        ))
+      }
+    </section>
+
+    <section
+      class="lab__section"
+      id="codrops-transitions"
+      aria-labelledby="codrops-transitions-heading"
+    >
+      <h2 class="lab__heading" id="codrops-transitions-heading">Codrops page transitions</h2>
+      <p class="lab__copy">
+        {CODROPS_TRANSITIONS.length} transitions, each an outgoing animation paired with an incoming
+        one. The pairings are read out of the original repository's own controller; that controller
+        was jQuery and Modernizr, so the swap below is about thirty lines of vanilla JS against their
+        stylesheet.
+      </p>
+      <div class="lab__controls">
+        <label class="lab__field">
+          <span>Transition</span>
+          <select data-pt-select>
+            {
+              CODROPS_TRANSITIONS.map((transition) => (
+                <option value={transition.id}>
+                  {transition.id}. {transition.out.replace("pt-page-", "")} to{" "}
+                  {transition.in.replace("pt-page-", "").replace(" pt-page-ontop", "")}
+                </option>
+              ))
+            }
+          </select>
+        </label>
+        <button class="pill pill--solid" type="button" data-pt-play>Run it</button>
+      </div>
+      <div class="lab__pt" data-pt-stage>
+        <div class="pt-page pt-page-current lab__pt-page lab__pt-page--a">
+          <p class="lab__pt-eyebrow">Page one</p>
+          <h3>Vite 8 ships Rolldown</h3>
+        </div>
+        <div class="pt-page lab__pt-page lab__pt-page--b">
+          <p class="lab__pt-eyebrow">Page two</p>
+          <h3>Contrast as a build gate</h3>
+        </div>
+      </div>
+      </section>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import { initMotionLab } from "../lib/motion-lab";
+
+  initMotionLab();
+</script>

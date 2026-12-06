@@ -1,0 +1,339 @@
+/*
+ * Layout for /motion/ only.
+ *
+ * Deliberately thin. The page exists to show nine third-party libraries as they
+ * actually are, so anything here that restyled them would be the one thing on
+ * screen you could not trust. This file positions demos and labels them; the
+ * motion is all theirs.
+ */
+
+@layer components {
+  .lab {
+    padding-block-end: var(--space-24);
+  }
+
+  .lab__head {
+    max-inline-size: 62ch;
+    margin-block-end: var(--space-16);
+  }
+
+  .lab__title {
+    margin-block-start: var(--space-3);
+    font-size: var(--font-size-display-md);
+    letter-spacing: var(--letter-spacing-display);
+  }
+
+  .lab__lede {
+    margin-block-start: var(--space-5);
+    font-size: var(--font-size-body-lg);
+    color: var(--color-fg-secondary);
+  }
+
+  .lab__note {
+    margin-block-start: var(--space-4);
+    padding-inline-start: var(--space-4);
+    border-inline-start: 2px solid var(--color-accent-amber-graphic);
+    color: var(--color-fg-secondary);
+  }
+
+  .lab__section {
+    padding-block: var(--space-12);
+    border-block-start: 1px solid var(--color-border);
+  }
+
+  .lab__heading {
+    font-size: var(--font-size-heading-lg);
+  }
+
+  .lab__copy,
+  .lab__caveat,
+  .lab__caption {
+    max-inline-size: 70ch;
+    margin-block-start: var(--space-4);
+    color: var(--color-fg-secondary);
+  }
+
+  .lab__caveat,
+  .lab__caption {
+    font-size: var(--font-size-caption);
+    letter-spacing: var(--letter-spacing-caption);
+    color: var(--color-fg-muted);
+  }
+
+  /* --- Inventory table --------------------------------------------------- */
+
+  .lab__table {
+    inline-size: 100%;
+    margin-block-start: var(--space-6);
+    border-collapse: collapse;
+    /* Fixed, so a long summary cannot widen the columns that carry the numbers
+       and make two rows' figures impossible to compare down the column. */
+    table-layout: fixed;
+    font-size: var(--font-size-small);
+  }
+
+  .lab__table th,
+  .lab__table td {
+    padding: var(--space-3) var(--space-3) var(--space-3) 0;
+    border-block-end: 1px solid var(--color-border);
+    text-align: start;
+    vertical-align: baseline;
+  }
+
+  .lab__table thead th {
+    font-size: var(--font-size-caption);
+    letter-spacing: var(--letter-spacing-caption);
+    text-transform: uppercase;
+    color: var(--color-fg-muted);
+  }
+
+  .lab__table tbody th {
+    inline-size: 20%;
+    font-weight: var(--font-weight-medium);
+  }
+
+  .lab__figure {
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (width < 700px) {
+    .lab__table thead th:nth-child(3),
+    .lab__table tbody td:nth-child(3),
+    .lab__table thead th:nth-child(5),
+    .lab__table tbody td:nth-child(5) {
+      display: none;
+    }
+  }
+
+  /* --- Demo stages ------------------------------------------------------- */
+
+  .lab__stage {
+    margin-block-start: var(--space-6);
+    padding: var(--space-8);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background-color: var(--color-surface);
+    /*
+     * The stage clips, because several of these libraries throw their subject
+     * off the edge of its box on purpose. Without this, `bombRightOut` scrolls
+     * the whole page sideways.
+     */
+    overflow: clip;
+  }
+
+  .lab__stage--center {
+    display: grid;
+    place-items: center;
+    min-block-size: 16rem;
+  }
+
+  .lab__cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: var(--space-4);
+  }
+
+  .lab__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--space-4);
+    margin-block-start: var(--space-6);
+  }
+
+  .lab__controls .lab__stage {
+    flex-basis: 100%;
+  }
+
+  .lab__field {
+    display: grid;
+    gap: var(--space-2);
+    font-size: var(--font-size-caption);
+    letter-spacing: var(--letter-spacing-caption);
+    color: var(--color-fg-muted);
+  }
+
+  .lab__field select {
+    min-inline-size: 18rem;
+    max-inline-size: 100%;
+    min-block-size: var(--target-min);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-input);
+    background-color: var(--color-surface);
+    color: var(--color-fg-primary);
+    /* 16px or larger, or iOS Safari zooms the page when it takes focus. */
+    font-size: var(--font-size-body);
+  }
+
+  .lab__state {
+    color: var(--color-fg-secondary);
+  }
+
+  .lab__counter {
+    font-variant-numeric: tabular-nums;
+    font-size: var(--font-size-body-lg);
+  }
+
+  .lab__press {
+    cursor: pointer;
+    inline-size: min(22rem, 100%);
+    /* The spring writes `transform` every frame; without this the browser is
+       free to re-rasterise the card's text on each one. */
+    will-change: transform;
+    touch-action: manipulation;
+    user-select: none;
+  }
+
+  .lab__scrub {
+    block-size: 4px;
+    margin-block-start: var(--space-8);
+    border-radius: var(--radius-full);
+    background-color: var(--color-border);
+    overflow: clip;
+  }
+
+  .lab__scrub-fill {
+    display: block;
+    block-size: 100%;
+    border-radius: inherit;
+    background-color: var(--color-accent-blue-graphic);
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+
+  .lab__timeline {
+    display: flex;
+    gap: var(--space-3);
+  }
+
+  .lab__timeline span {
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    border-radius: var(--radius-input);
+    background-color: var(--color-accent-blue-graphic);
+  }
+
+  .lab__track {
+    position: relative;
+    block-size: var(--space-10);
+    margin-block-start: var(--space-4);
+  }
+
+  .lab__dot {
+    position: absolute;
+    inset-block-start: 0;
+    inline-size: var(--space-10);
+    block-size: var(--space-10);
+    border-radius: var(--radius-full);
+    background-color: var(--color-accent-orange-graphic);
+  }
+
+  /* --- Codrops buttons --------------------------------------------------- */
+
+  .lab__buttons {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: var(--space-8) var(--space-4);
+    margin-block-start: var(--space-8);
+    padding: var(--space-8) var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background-color: var(--color-surface);
+  }
+
+  .lab__button-cell {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-3);
+    /* Each effect gets its own containing block, so one that positions a
+       pseudo-element against `inset: 0` cannot reach across its neighbours. */
+    position: relative;
+    isolation: isolate;
+  }
+
+  .lab__button-name,
+  .lab__icon-label {
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-caption);
+    color: var(--color-fg-muted);
+  }
+
+  /* --- Codrops icons ----------------------------------------------------- */
+
+  .lab__icon-row {
+    margin-block-start: var(--space-6);
+  }
+
+  .lab__icon-row .hi-icon-wrap {
+    margin-block-start: var(--space-2);
+    border-radius: var(--radius-card);
+    background-color: var(--tile);
+  }
+
+  .lab__icon-row .hi-icon svg {
+    inline-size: var(--icon-size-lg);
+    block-size: var(--icon-size-lg);
+    /* The original centred an icon-font glyph with line-height; an SVG needs
+       to be placed in the circle rather than typeset into it. */
+    position: absolute;
+    inset: 50% auto auto 50%;
+    translate: -50% -50%;
+  }
+
+  /* --- Codrops page transitions ------------------------------------------ */
+
+  .lab__pt {
+    position: relative;
+    block-size: 18rem;
+    margin-block-start: var(--space-6);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    overflow: clip;
+    perspective: 1200px;
+  }
+
+  .lab__pt .pt-page {
+    position: absolute;
+    inset: 0;
+    display: none;
+    place-content: center;
+    padding: var(--space-8);
+  }
+
+  .lab__pt .pt-page-current,
+  .lab__pt .pt-page.pt-page-current {
+    display: grid;
+  }
+
+  /* An animating page is on screen whether or not it is the current one. */
+  .lab__pt .pt-page[class*="pt-page-move"],
+  .lab__pt .pt-page[class*="pt-page-fade"],
+  .lab__pt .pt-page[class*="pt-page-scale"],
+  .lab__pt .pt-page[class*="pt-page-rotate"],
+  .lab__pt .pt-page[class*="pt-page-flip"] {
+    display: grid;
+  }
+
+  .lab__pt-page--a {
+    background-color: var(--color-accent-blue-graphic);
+    color: var(--color-fg-on-accent);
+  }
+
+  .lab__pt-page--b {
+    background-color: var(--color-accent-green-graphic);
+    color: var(--color-fg-on-accent);
+  }
+
+  .lab__pt-eyebrow {
+    font-size: var(--font-size-caption);
+    letter-spacing: var(--letter-spacing-caption);
+    text-transform: uppercase;
+    opacity: 0.8;
+  }
+
+  .lab__pt-page h3 {
+    margin-block-start: var(--space-2);
+    font-size: var(--font-size-heading-lg);
+  }
+}
