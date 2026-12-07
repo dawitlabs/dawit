@@ -140,7 +140,7 @@ export type WriteGate = { allowed: true; user: Participant } | { allowed: false;
  */
 export async function authorizeWrite(
   request: Request,
-  options: { articleSlug: string; checkRateLimit?: boolean },
+  options: { articleSlug: string; checkRateLimit?: boolean; requireVerified?: boolean },
 ): Promise<WriteGate> {
   if (!isParticipationEnabled) {
     return {
@@ -165,7 +165,22 @@ export async function authorizeWrite(
     };
   }
 
-  if (!viewer.user.emailVerified && !(await isVerifiedInDatabase(viewer.user.id))) {
+  /*
+   * Confirmation is required to publish, not to keep a private note.
+   *
+   * A comment and a reaction total are visible to other people, so an
+   * unconfirmed address there is an unidentified voice in a public thread.
+   * Saving an article and reaching its end are facts about one reader, shown
+   * only to that reader, so demanding an inbox round trip first would gate a
+   * private bookmark behind a public-speech check.
+   */
+  const requireVerified = options.requireVerified ?? true;
+
+  if (
+    requireVerified &&
+    !viewer.user.emailVerified &&
+    !(await isVerifiedInDatabase(viewer.user.id))
+  ) {
     return {
       allowed: false,
       denial: {

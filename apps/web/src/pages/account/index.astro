@@ -7,11 +7,15 @@
  * produce. It is also the only page on the site that is not static, alongside
  * the API.
  */
+import { getCollection } from "astro:content";
+
 import AccountForms from "../../components/AccountForms.svelte";
 import ResendConfirmation from "../../components/ResendConfirmation.svelte";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { hasAnySignInMethod, signInMethods } from "../../lib/server/auth";
 import { isParticipationEnabled } from "../../lib/server/db";
+import { listRead, listSaved } from "../../lib/server/library";
+import { getNotifyOnReply } from "../../lib/server/notifications";
 import { getViewer } from "../../lib/server/participation";
 import "../../styles/participation.css";
 
@@ -19,6 +23,28 @@ export const prerender = false;
 
 const viewer = await getViewer(Astro.request);
 const available = isParticipationEnabled && hasAnySignInMethod;
+
+/*
+ * Titles come from the content collection, not from a column. A saved row
+ * holds a slug, and the article it points at is a Markdown file whose title
+ * can change; reading it here means a renamed article shows its current title
+ * instead of whatever it was called when somebody saved it.
+ */
+const articles = available ? await getCollection("articles") : [];
+const titleOf = (slug: string): string =>
+  articles.find((article) => article.id === slug)?.data.title ?? slug;
+
+const userId = viewer.state === "signed-in" ? viewer.user.id : null;
+
+const [saved, read, notifyOnReply] = userId
+  ? await Promise.all([listSaved(userId), listRead(userId), getNotifyOnReply(userId)])
+  : [[], [], true];
+
+const dateFormat = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+});
 ---
 
 <BaseLayout
@@ -40,7 +66,7 @@ const available = isParticipationEnabled && hasAnySignInMethod;
 
   {
     available && viewer.state === "signed-in" && (
-      <div class="account">
+      <div class="account account--wide">
         <h1 class="account__title">Your account</h1>
 
         <dl class="account__details">
@@ -66,6 +92,76 @@ const available = isParticipationEnabled && hasAnySignInMethod;
             <ResendConfirmation client:load email={viewer.user.email} />
           </div>
         )}
+
+        <section class="account__section" id="saved" aria-labelledby="saved-heading">
+          <h2 class="account__section-title" id="saved-heading">Saved</h2>
+          {saved.length === 0 ? (
+            <p class="participation__note">
+              Nothing saved yet. Use <strong>Save for later</strong> at the foot
+              of an article.
+            </p>
+          ) : (
+            <ul class="account__list">
+              {saved.map((entry) => (
+                <li class="account__list-item">
+                  <a class="account__list-link" href={`/writing/${entry.articleSlug}/`}>
+                    {titleOf(entry.articleSlug)}
+                  </a>
+                  <form method="post" action="/api/library" class="account__inline-form">
+                    <input type="hidden" name="action" value="save" />
+                    <input type="hidden" name="article" value={entry.articleSlug} />
+                    <input type="hidden" name="saved" value="false" />
+                    <button type="submit" class="account__list-action">Remove</button>
+                  </form>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section class="account__section" aria-labelledby="read-heading">
+          <h2 class="account__section-title" id="read-heading">Read</h2>
+          {read.length === 0 ? (
+            <p class="participation__note">
+              Nothing finished yet. An article is marked read when you reach the
+              end of it.
+            </p>
+          ) : (
+            <ul class="account__list">
+              {read.map((entry) => (
+                <li class="account__list-item">
+                  <a class="account__list-link" href={`/writing/${entry.articleSlug}/`}>
+                    {titleOf(entry.articleSlug)}
+                  </a>
+                  <time class="account__list-meta" datetime={entry.at.toISOString()}>
+                    {dateFormat.format(entry.at)}
+                  </time>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section
+          class="account__section"
+          id="notifications"
+          aria-labelledby="notifications-heading"
+        >
+          <h2 class="account__section-title" id="notifications-heading">
+            Email
+          </h2>
+          <form method="post" action="/api/preferences" class="account__pref">
+            <label class="account__pref-label">
+              <input
+                type="checkbox"
+                name="notifyOnReply"
+                checked={notifyOnReply}
+              />
+              <span>Email me when somebody replies to my comment</span>
+            </label>
+            <button type="submit" class="account__list-action">Save setting</button>
+          </form>
+        </section>
 
         <form method="post" action="/api/auth/sign-out">
           <button type="submit" class="comment-form__submit account__submit">

@@ -38,9 +38,30 @@ export async function signUp(
   const email = uniqueEmail(label);
   const name = `Test ${label}`;
 
-  const response = await request.post("/api/auth/sign-up/email", {
+  /*
+   * Backs off on 429 rather than failing.
+   *
+   * Better Auth rate limits its own sign-up route by IP, and every account in
+   * this suite comes from one. Two spec files times two projects is twelve
+   * registrations inside the window, so the later ones were refused and the
+   * run reported a broken gate when what it had actually hit was a working
+   * limiter. Waiting is the honest fix: loosening the production limit so the
+   * tests fit would weaken the real thing to suit the harness.
+   */
+  let response = await request.post("/api/auth/sign-up/email", {
     data: { email, name, password: "a-sufficiently-long-test-passphrase" },
   });
+
+  for (let attempt = 0; response.status() === 429 && attempt < 5; attempt += 1) {
+    const retryAfter = Number(response.headers()["retry-after"] ?? "0");
+    const waitMs = (Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : 12) * 1000;
+    await new Promise((resolve) => setTimeout(resolve, waitMs));
+
+    response = await request.post("/api/auth/sign-up/email", {
+      data: { email, name, password: "a-sufficiently-long-test-passphrase" },
+    });
+  }
+
   if (!response.ok()) {
     throw new Error(`sign-up failed: ${response.status()} ${await response.text()}`);
   }

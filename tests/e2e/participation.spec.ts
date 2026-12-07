@@ -27,6 +27,13 @@ let unconfirmed: Account;
 
 test.beforeAll(async ({ playwright, baseURL }) => {
   /*
+   * Room for the sign-up backoff. Better Auth refuses the later registrations
+   * in a run with 429, and the harness waits rather than failing, which can
+   * take longer than the thirty seconds a hook gets by default.
+   */
+  test.setTimeout(120_000);
+
+  /*
    * The Origin header is set explicitly. Better Auth refuses a request that
    * carries none with "Missing or null Origin", which is its CSRF check doing
    * its job: a standalone request context sends no Origin, and a sign-up that
@@ -170,7 +177,7 @@ test.describe("who may do what", () => {
     expect(own.status(), "but its author may remove it").toBe(200);
   });
 
-  test("a comment cannot bring markup with it", async ({ request, page }) => {
+  test("a comment cannot bring markup with it", async ({ request, page, baseURL }) => {
     const hostile = [
       "<script>window.__owned = true</script>",
       '<img src=x onerror="window.__owned = true">',
@@ -189,6 +196,19 @@ test.describe("who may do what", () => {
     expect(comment.bodyHtml).not.toContain("onerror");
     expect(comment.bodyHtml).not.toContain("javascript:");
     expect(comment.bodyHtml, "while ordinary markdown survives").toContain("<code>");
+
+    /*
+     * The page is signed in before it is opened. A signed-out reader is now
+     * served the comment count and none of the bodies, so without this the
+     * sanitised markup under test is never rendered and the assertion below
+     * passes for the wrong reason.
+     */
+    if (!baseURL) throw new Error("baseURL must be set by playwright.config");
+
+    const [cookieName, ...cookieValue] = confirmed.cookie.split("=");
+    await page.context().addCookies([
+      { name: cookieName ?? "", value: cookieValue.join("="), url: baseURL },
+    ]);
 
     // And nothing runs once it is on the page.
     await page.goto(PATH);

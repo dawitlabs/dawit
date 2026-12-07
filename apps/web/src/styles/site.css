@@ -1395,3 +1395,203 @@
     margin-block-start: var(--space-2);
   }
 }
+
+@layer components {
+  /*
+   * The account slot at the end of the nav pill.
+   *
+   * Sized to --target-min like the search and theme controls, so the pill's
+   * height is set by one shared value rather than by whichever child happens
+   * to be tallest.
+   */
+  .navaccount {
+    position: relative;
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+  }
+
+  .navaccount__signin {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    block-size: var(--target-min);
+    padding-inline: var(--space-3);
+    border-radius: var(--radius-full);
+    color: var(--color-fg-secondary);
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-medium);
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      color var(--duration-hover-out) var(--easing-standard),
+      background-color var(--duration-hover-out) var(--easing-standard);
+  }
+
+  .navaccount__signin-icon {
+    display: none;
+    inline-size: var(--icon-size-md);
+    block-size: var(--icon-size-md);
+  }
+
+  .navaccount__trigger {
+    display: inline-grid;
+    place-items: center;
+    inline-size: var(--target-min);
+    block-size: var(--target-min);
+    border: 0;
+    border-radius: var(--radius-full);
+    background-color: transparent;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .navaccount__signin:hover {
+      background-color: var(--color-surface-hover);
+      color: var(--color-fg-primary);
+      transition-duration: var(--duration-hover);
+    }
+  }
+
+  .navaccount__trigger:active {
+    scale: var(--press-scale);
+    transition-duration: var(--duration-press);
+  }
+
+  .navaccount__avatar {
+    inline-size: var(--icon-size-lg);
+    block-size: var(--icon-size-lg);
+    border-radius: var(--radius-full);
+    object-fit: cover;
+  }
+
+  .navaccount__avatar--letter {
+    display: grid;
+    place-items: center;
+    border: var(--hairline-width) solid var(--color-border);
+    background-color: var(--color-surface);
+    color: var(--color-fg-secondary);
+    font-size: var(--font-size-caption);
+    font-weight: var(--font-weight-medium);
+    line-height: 1;
+  }
+
+  .navaccount__menu {
+    position: absolute;
+    inset-block-start: calc(100% + var(--space-2));
+    inset-inline-end: 0;
+    z-index: 1;
+    display: grid;
+    gap: var(--space-1);
+    min-inline-size: 11rem;
+    padding: var(--space-2);
+    border: var(--hairline-width) solid var(--color-border);
+    border-radius: var(--radius-popover);
+    background-color: var(--color-canvas);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .navaccount__name {
+    margin: 0;
+    padding: var(--space-1) var(--space-2) var(--space-2);
+    border-block-end: var(--hairline-width) solid var(--color-border);
+    color: var(--color-fg-muted);
+    font-size: var(--font-size-caption);
+    overflow-wrap: anywhere;
+  }
+
+  .navaccount__item {
+    display: block;
+    padding: var(--space-2);
+    border-radius: var(--radius-inline);
+    color: var(--color-fg-secondary);
+    font-size: var(--font-size-small);
+    text-align: start;
+    text-decoration: none;
+    transition: background-color var(--duration-hover-out) var(--easing-standard);
+  }
+
+  .navaccount__item--button {
+    inline-size: 100%;
+    border: 0;
+    background-color: transparent;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .navaccount__item:hover {
+      background-color: var(--color-surface-hover);
+      color: var(--color-fg-primary);
+      transition-duration: var(--duration-hover);
+    }
+  }
+}
+
+@layer components {
+  /*
+   * Phone widths: the pill was already at its limit.
+   *
+   * Measured before this slot existed, the bar needed 319px of a 329px line at
+   * a 360px viewport, so anything added to it wraps to a second row. These
+   * three reclaim the 50-odd pixels the account control costs: the separator
+   * before it, the trigger's width, and four pixels either side of each nav
+   * link. The trigger keeps its full height, so the tap target stays 36x44 and
+   * clears the 24x24 WCAG 2.2 minimum with room to spare.
+   */
+  @media (width < 480px) {
+    /*
+     * Both separators, not just the account one. At 375 the bar was still
+     * eight pixels over a single line with one of them left in, and a hairline
+     * is the cheapest thing in the pill to lose: the controls stay legible as
+     * separate targets without it.
+     */
+    .navbar__divider {
+      display: none;
+    }
+
+    .navaccount__trigger {
+      inline-size: 2.25rem;
+    }
+
+    .navaccount__signin {
+      inline-size: 2.25rem;
+      padding-inline: 0;
+    }
+
+    .navaccount__signin-label {
+      display: none;
+    }
+
+    .navaccount__signin-icon {
+      display: block;
+    }
+
+    .site-nav__link {
+      padding-inline: var(--space-1);
+    }
+
+    /*
+     * Four pixels off each icon button's width, keeping full height. Three of
+     * them sit in the bar (search and the two theme options), so this is the
+     * twelve pixels that put 375 on one line with room rather than exactly on
+     * the boundary. 40x44 is still well clear of the 24x24 WCAG 2.2 minimum.
+     */
+    .navbar__search,
+    .theme-switch__option {
+      inline-size: 2.5rem;
+    }
+  }
+
+  /*
+   * Below 400px the bar is still a hair over one line, so the dock gives back
+   * four pixels either side. Scoped this tight because wider phones already
+   * fit and do not need the pill any closer to the edge of the screen.
+   */
+  @media (width < 400px) {
+    .navdock {
+      padding-inline: var(--space-1);
+    }
+  }
+}

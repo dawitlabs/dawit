@@ -1,8 +1,11 @@
 ---
 import { dark, light } from "@blog/design-tokens";
 
+import HeaderAccount from "../components/HeaderAccount.svelte";
 import SearchDialog from "../components/SearchDialog.astro";
 import ThemeToggle from "../components/ThemeToggle.svelte";
+import { hasAnySignInMethod } from "../lib/server/auth";
+import { isParticipationEnabled } from "../lib/server/db";
 import { isIndexable, nav, site } from "../site";
 import "../styles/global.css";
 
@@ -156,6 +159,8 @@ const structuredData = {
   "@context": "https://schema.org",
   "@graph": [person, publication, page, ...(breadcrumb ? [breadcrumb] : [])],
 };
+
+const accountsEnabled = isParticipationEnabled && hasAnySignInMethod;
 ---
 
 <!doctype html>
@@ -329,6 +334,21 @@ const structuredData = {
         </button>
 
         <ThemeToggle client:load />
+
+        {
+          /* Only when there is something to sign in to. A "Sign in" in the
+             header of a deployment with no database and no provider is the
+             same lie as a comment box that cannot post. */
+          accountsEnabled && (
+            <>
+              <span
+                class="navbar__divider navbar__divider--account"
+                aria-hidden="true"
+              />
+              <HeaderAccount client:load />
+            </>
+          )
+        }
       </div>
     </div>
 

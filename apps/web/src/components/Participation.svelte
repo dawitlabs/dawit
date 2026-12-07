@@ -30,6 +30,10 @@
 
   const canParticipate = $derived(user !== null && user.emailVerified);
 
+  let saved = $state(false);
+  let savePending = $state(false);
+  let saveError = $state(false);
+
   $effect(() => {
     void (async () => {
       try {
@@ -38,8 +42,72 @@
       } catch {
         phase = "failed";
       }
+
+      if (!user) return;
+
+      /*
+       * This component is `client:visible` and sits below the whole article,
+       * so it hydrating is itself the evidence that the reader reached the
+       * end. That makes the read marker free: no scroll listener, no
+       * threshold to tune, and nothing running for a reader who bounced off
+       * the first paragraph.
+       */
+      await Promise.all([loadSaved(), markRead()]);
     })();
   });
+
+  async function loadSaved(): Promise<void> {
+    try {
+      const response = await fetch("/api/library");
+      if (!response.ok) return;
+      const body = (await response.json()) as { saved: { articleSlug: string }[] };
+      saved = body.saved.some((entry) => entry.articleSlug === articleSlug);
+    } catch {
+      /*
+       * Left as not-saved. The button is a convenience, so a failed read of
+       * the library should not take the rest of the section down with it; the
+       * next load corrects the state.
+       */
+    }
+  }
+
+  async function markRead(): Promise<void> {
+    try {
+      await fetch("/api/library", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action: "read", article: articleSlug }),
+      });
+    } catch {
+      // Reading history is not worth telling a reader about when it fails.
+    }
+  }
+
+  async function toggleSaved(): Promise<void> {
+    if (!user) {
+      explainSignIn();
+      return;
+    }
+
+    const next = !saved;
+    savePending = true;
+    saveError = false;
+
+    try {
+      const response = await fetch("/api/library", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action: "save", article: articleSlug, saved: next }),
+      });
+      if (!response.ok) throw new Error(String(response.status));
+      const body = (await response.json()) as { saved: boolean };
+      saved = body.saved;
+    } catch {
+      saveError = true;
+    } finally {
+      savePending = false;
+    }
+  }
 
   /**
    * Called when a signed out reader presses something that needs an account.
@@ -71,7 +139,7 @@
   }
 </script>
 
-<section class="participation" aria-labelledby="participation-heading">
+<section class="participation" id="participation" aria-labelledby="participation-heading">
   <h2 class="participation__heading" id="participation-heading">Join in</h2>
 
   {#if phase === "loading"}
@@ -96,7 +164,26 @@
       {/if}
     {/if}
 
-    <Reactions {articleSlug} {canParticipate} onDenied={explainSignIn} />
+    <div class="participation__controls">
+      <Reactions {articleSlug} {canParticipate} onDenied={explainSignIn} />
+
+      <button
+        type="button"
+        class="save-button"
+        class:save-button--on={saved}
+        onclick={() => void toggleSaved()}
+        disabled={savePending}
+        aria-pressed={user ? saved : undefined}
+      >
+        {savePending ? "Saving…" : saved ? "Saved" : "Save for later"}
+      </button>
+    </div>
+
+    {#if saveError}
+      <p class="participation__note participation__note--warn" role="alert">
+        That did not save. Try again in a moment.
+      </p>
+    {/if}
 
     {#if !user}
       <div

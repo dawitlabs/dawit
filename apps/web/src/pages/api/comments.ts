@@ -1,7 +1,8 @@
 import type { APIRoute } from "astro";
 import { z } from "zod";
 
-import { createComment, deleteOwnComment, listComments } from "../../lib/server/comments";
+import { countComments, createComment, deleteOwnComment, listComments } from "../../lib/server/comments";
+import { notifyReply } from "../../lib/server/notifications";
 import { authorizeWrite, getViewer } from "../../lib/server/participation";
 
 export const prerender = false;
@@ -40,15 +41,27 @@ export const GET: APIRoute = async ({ request, url }) => {
   if (!parsed.success) return json({ error: "Unknown article." }, 400);
 
   /*
-   * Reading the thread needs no account. The viewer is resolved only to mark
-   * which comments are the reader's own, so the UI can offer a delete on
-   * those and not on anyone else's.
+   * The thread is for account holders; its size is for everyone.
+   *
+   * A signed-out reader gets the count and nothing else, so the page can say
+   * how much conversation is there without reproducing it. The bodies are not
+   * fetched at all rather than fetched and hidden, because markup withheld by
+   * a component is markup that shipped: it is in the response, and View
+   * Source is all it takes to read what the gate claimed to be holding back.
    */
   const viewer = await getViewer(request);
-  const viewerId = viewer.state === "signed-in" ? viewer.user.id : null;
+
+  if (viewer.state === "anonymous") {
+    return json({ locked: true, total: await countComments(parsed.data) }, 200, {
+      "cache-control": "private, no-store",
+    });
+  }
+
+  const viewerId = viewer.user.id;
+  const comments = await listComments(parsed.data, viewerId);
 
   return json(
-    { comments: await listComments(parsed.data, viewerId) },
+    { locked: false, comments, total: comments.length },
     200,
     /*
      * Never shared. The response embeds whether each comment belongs to the
@@ -96,6 +109,22 @@ export const POST: APIRoute = async ({ request }) => {
         ? "Replies only go three deep. Reply to the comment above it instead."
         : "That comment could not be saved.";
     return json({ error: message, reason: result.error }, status);
+  }
+
+  /*
+   * Awaited, not fired and forgotten. A serverless function stops executing
+   * when the response is returned, so a promise left running here is a
+   * notification that sometimes sends and sometimes does not, depending on how
+   * fast the platform reclaims the instance. `notifyReply` never throws, so
+   * this cannot turn a stored comment into an error the reader sees.
+   */
+  if (parsed.data.parentId) {
+    await notifyReply({
+      parentId: parsed.data.parentId,
+      replierName: gate.user.name,
+      replierId: gate.user.id,
+      articleSlug: parsed.data.articleSlug,
+    });
   }
 
   return json({ comment: result.comment }, 201);
