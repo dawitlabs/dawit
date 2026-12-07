@@ -1,0 +1,80 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { site } from "../site";
+
+/*
+ * Deliberately short, and deliberately missing a governing-law clause.
+ * Naming a jurisdiction is a legal choice with consequences and is not
+ * something to infer; it belongs here once Dawit decides it.
+ */
+const updated = "7 December 2026";
+---
+
+<BaseLayout
+  title="Terms"
+  description="The terms for using dawit.dev, commenting on it, and reusing what is written here."
+>
+  <section class="page-intro">
+    <h1 class="page-intro__title">Terms</h1>
+    <p class="page-intro__lede">
+      A personal site written by one person. These are the few things worth stating
+      plainly.
+    </p>
+  </section>
+
+  <div class="prose">
+    <h2>Reading</h2>
+    <p>
+      Read anything here, link to it, and quote it. No account, no permission and no
+      payment is needed, and nothing is held back from people who have not signed in.
+    </p>
+
+    <h2>Using what is written here</h2>
+    <p>
+      The articles are {site.author.name}'s work and his copyright. Quote them with a
+      link, which is the ordinary courtesy; republishing one whole needs a yes first.
+    </p>
+    <p>
+      The code in them is there to be used. Copy it into your own work without asking and
+      without attribution. It carries no warranty, so read it before you run it.
+    </p>
+
+    <h2>Your account</h2>
+    <p>
+      Use an email address you can actually receive, keep your password to yourself, and
+      do not sign up as somebody else. One account per person.
+    </p>
+
+    <h2>Comments</h2>
+    <p>
+      Comments are for saying something about the article. What is not welcome:
+      advertising, abuse, anything illegal, anything that is not yours to post, and
+      automated submissions.
+    </p>
+    <p>
+      You keep the copyright in what you write, and by posting it you allow it to be
+      shown on the article and kept there. Comments can be removed without notice if they
+      break the above, which includes removing the account that posted them. Everything
+      written here is one person's opinion, including the comments, and the comments are
+      not endorsed by being left up.
+    </p>
+
+    <h2>No guarantees</h2>
+    <p>
+      The site is provided as it is. It may be offline, an article may be wrong or out of
+      date, and signing in may stop working. Nothing here is professional advice, and
+      acting on it is your own decision.
+    </p>
+
+    <h2>Changes</h2>
+    <p>
+      These terms can change. The date below is the only record of when. Last updated {
+        updated
+      }.
+    </p>
+    <p>
+      Anything unclear: <a href={`mailto:${site.author.contact}`}>{site.author.contact}</a
+      >.
+    </p>
+  </div>
+</BaseLayout>

@@ -34,6 +34,12 @@ export const site = {
   author: {
     name: "Dawit Worku",
     github: "https://github.com/dawitlabs",
+    /*
+     * The address the privacy notice and terms give readers, and the same one
+     * registered with Google as this app's user support contact. Held here so
+     * both pages and the consent screen cannot drift apart.
+     */
+    contact: "dawit.dev.gg@gmail.com",
   },
 } as const;
 

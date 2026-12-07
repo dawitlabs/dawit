@@ -1,0 +1,151 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { site } from "../site";
+
+/**
+ * Every claim here is checkable against this repository.
+ *
+ * The tables of stored fields are the columns in
+ * `lib/server/db/schema.ts`, the processors are the services the code
+ * actually calls, and the absences (no analytics, no tracking, no
+ * third-party scripts) are facts about what is not in the bundle. Nothing is
+ * promised that the code does not do: account deletion is described as an
+ * email request because there is no route for it yet.
+ */
+const updated = "7 December 2026";
+---
+
+<BaseLayout
+  title="Privacy"
+  description="What dawit.dev stores, who else can see it, and how to have it removed."
+>
+  <section class="page-intro">
+    <h1 class="page-intro__title">Privacy</h1>
+    <p class="page-intro__lede">
+      Reading this site is anonymous. Signing in is not, and this page says exactly what
+      changes when you do.
+    </p>
+  </section>
+
+  <div class="prose">
+    <h2>Reading</h2>
+    <p>
+      Nothing is collected when you read. There is no analytics, no tracking pixel, no
+      advertising and no third-party script on any article. No account is needed to read
+      anything, and none of the writing is withheld from people who have not signed in.
+    </p>
+    <p>
+      Your light or dark preference is kept in your own browser, under the key
+      <code>theme</code> in local storage. It is never sent to the server, so it is a
+      setting rather than a record about you.
+    </p>
+    <p>
+      The server that serves the pages keeps ordinary request logs, as every web server
+      does. Those are handled by Vercel, who host this site, and are not combined with
+      anything else here or used to build a profile.
+    </p>
+
+    <h2>Signing in</h2>
+    <p>
+      An account exists so that a comment has an author and a reaction is counted once.
+      It is the only reason any of this is stored.
+    </p>
+    <p>If you sign in with Google or GitHub, the site receives and keeps:</p>
+    <ul>
+      <li>Your name and email address, as that provider reports them</li>
+      <li>The URL of your profile picture, which is loaded from the provider, not copied here</li>
+      <li>
+        The access and refresh tokens that provider issues, so you stay signed in without
+        granting access again
+      </li>
+    </ul>
+    <p>
+      Only your name, email address and picture are asked for. Nothing else in your Google
+      or GitHub account is requested or readable.
+    </p>
+    <p>If you sign up with an email address and a password instead, the site keeps:</p>
+    <ul>
+      <li>The email address you gave, and whether you have confirmed it</li>
+      <li>The name you chose, which is the name shown on your comments</li>
+      <li>A hash of your password, never the password</li>
+    </ul>
+    <p>
+      A new password is checked against the Have I Been Pwned breach database before it is
+      accepted. That check sends the first five characters of a hash of the password and
+      receives back every known breached hash starting with those five, so the comparison
+      happens here. Your password, your email address and your identity are not sent, and
+      the service cannot work out which password was checked.
+    </p>
+
+    <h2>Taking part</h2>
+    <p>When you comment or react, the site stores:</p>
+    <ul>
+      <li>The text of your comment, both as you wrote it and as rendered HTML</li>
+      <li>Which article it belongs to, and which comment it replies to</li>
+      <li>Which articles you reacted to, and with which reaction</li>
+      <li>When each of those happened</li>
+    </ul>
+    <p>
+      Comments are public. Your name and picture appear beside them, and anyone reading
+      the article can see them whether or not they have an account. Reactions are not
+      public individually: only the totals are shown, and no one is told who pressed what.
+    </p>
+    <p>
+      A session cookie keeps you signed in between pages. It is the only cookie this site
+      sets, it is marked so that other sites cannot read it, and it is not used to follow
+      you anywhere.
+    </p>
+
+    <h2>Who else can see it</h2>
+    <p>
+      Four services, each because the site needs them to work, and none of them for
+      advertising:
+    </p>
+    <ul>
+      <li><strong>Vercel</strong> hosts the site and handles the requests that reach it.</li>
+      <li><strong>Neon</strong> runs the database, so everything above is stored there.</li>
+      <li>
+        <strong>Resend</strong> sends the two emails this site can send: confirm your
+        address, and reset your password. They receive the address the email goes to.
+      </li>
+      <li>
+        <strong>Google</strong> or <strong>GitHub</strong>, if you chose one of them to
+        sign in with. They learn that you signed in here.
+      </li>
+    </ul>
+    <p>
+      Nothing is sold, rented or shared with anyone else, and nothing here is used to
+      target advertising or to build a profile of you.
+    </p>
+
+    <h2>How long it is kept</h2>
+    <p>
+      Your account and what you wrote are kept until you ask for them to be removed.
+      Sessions expire on their own. A comment you delete is emptied of its text
+      immediately and the row is kept only so that replies to it do not disappear with it.
+    </p>
+
+    <h2>What you can ask for</h2>
+    <p>
+      You can have a copy of everything held about you, have it corrected, or have it
+      deleted. You can delete any comment you wrote yourself from the article it is on.
+    </p>
+    <p>
+      Deleting the whole account has no button yet. Email <a
+        href={`mailto:${site.author.contact}`}>{site.author.contact}</a
+      > from the address on the account and it will be removed, along with the comments and
+      reactions attached to it.
+    </p>
+
+    <h2>Changes</h2>
+    <p>
+      If what this site stores changes, this page changes with it in the same release.
+      Last updated {updated}.
+    </p>
+    <p>
+      Questions about any of it: <a href={`mailto:${site.author.contact}`}
+        >{site.author.contact}</a
+      >.
+    </p>
+  </div>
+</BaseLayout>
