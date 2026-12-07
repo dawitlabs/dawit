@@ -30,29 +30,6 @@ catalog:
   "magic.css": "1.4.8"
   "@animxyz/core": "0.6.7"
 
-  # --- Data, identity and delivery ---
-  # Resolved from the npm registry on 2026-12-06.
-  # `pg` rather than the Neon serverless driver: the same driver then runs
-  # against local Postgres in development and Neon in production, so a
-  # connection bug cannot hide in the difference between the two.
-  "better-auth": "1.7.29"
-  "drizzle-orm": "0.45.4"
-  "drizzle-kit": "0.31.11"
-  pg: "8.23.1"
-  "@types/pg": "8.23.1"
-  "@astrojs/vercel": "12.0.0"
-  # Preview and the browser suite only. `astro preview` cannot serve the
-  # Build Output API directory the Vercel adapter writes, so without this
-  # there is no way to run the tests against a real build.
-  "@astrojs/node": "11.1.15"
-  # For `attachDatabasePool`, which drains the pool when Vercel suspends a
-  # Fluid Compute instance. A no-op anywhere else, so it is safe locally.
-  "@vercel/functions": "3.12.1"
-  resend: "6.42.0"
-  # Mandatory from the moment input stops being first-party, per
-  # docs/specifications/PRODUCT_REQUIREMENTS.md.
-  "rehype-sanitize": "6.0.0"
-
   # --- Build and language infrastructure ---
   # TypeScript is pinned to the 6.x line on purpose: @astrojs/svelte and
   # @astrojs/check both declare `typescript: ^5.0.0 || ^6.0.0`, so 7.0.2

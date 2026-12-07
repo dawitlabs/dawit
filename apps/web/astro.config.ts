@@ -1,8 +1,6 @@
 import { unified } from "@astrojs/markdown-remark";
 import svelte from "@astrojs/svelte";
-import node from "@astrojs/node";
-import vercel from "@astrojs/vercel";
-import { defineConfig, envField } from "astro/config";
+import { defineConfig } from "astro/config";
 
 import { syntaxDark, syntaxLight } from "./src/shiki-theme.js";
 import { rehypeScrollableRegions } from "./src/rehype/scrollable-regions.js";
@@ -13,60 +11,12 @@ const version = (major: number, minor = 0): number => (major << 16) | (minor << 
 export default defineConfig({
   site: process.env["PUBLIC_SITE_URL"] ?? "http://localhost:4321",
 
-  /*
-   * Still static. Every page a reader reads is prerendered, so an article is
-   * plain HTML that depends on no running service and survives the database
-   * being down. The adapter exists for the handful of routes that opt out
-   * with `export const prerender = false`: the auth handler and the
-   * participation API. Moving the whole site to server rendering to gain a
-   * comment box would trade the thing the site is for.
-   */
+  // The public reading path is prerendered: a cached article is plain HTML and
+  // depends on no running service. Round 03 adds a server adapter for the
+  // studio and API without moving the public path off static output.
   output: "static",
 
-  /*
-   * Vercel in production, Node for `astro preview`.
-   *
-   * The Vercel adapter writes the Build Output API directory, which
-   * `astro preview` cannot serve, so with it in place there is no way to run
-   * the browser suite against a real build: the whole suite failed with
-   * "preview server stopped responding". The pages, styles and client
-   * JavaScript are produced by the same Vite and Lightning CSS pipeline
-   * either way, so the suite still tests the minified output that the dev
-   * server does not produce, which is where the folded `animation` shorthand
-   * went undetected twice. Only the server entrypoint differs.
-   */
-  adapter: process.env["PREVIEW_ADAPTER"] === "node" ? node({ mode: "standalone" }) : vercel(),
-
   integrations: [svelte()],
-
-  /*
-   * Typed and validated at startup rather than read from `process.env` at the
-   * point of use. Every one of these is optional, because the reading path has
-   * to build and deploy without any of them: a missing `DATABASE_URL` turns
-   * participation off and renders no comment UI at all, rather than failing
-   * the build or shipping a form that posts nowhere.
-   */
-  env: {
-    schema: {
-      PUBLIC_SITE_URL: envField.string({ context: "client", access: "public", optional: true }),
-      DATABASE_URL: envField.string({ context: "server", access: "secret", optional: true }),
-      BETTER_AUTH_SECRET: envField.string({ context: "server", access: "secret", optional: true }),
-      BETTER_AUTH_URL: envField.string({ context: "server", access: "secret", optional: true }),
-      GITHUB_CLIENT_ID: envField.string({ context: "server", access: "secret", optional: true }),
-      GITHUB_CLIENT_SECRET: envField.string({
-        context: "server",
-        access: "secret",
-        optional: true,
-      }),
-      GOOGLE_CLIENT_ID: envField.string({ context: "server", access: "secret", optional: true }),
-      GOOGLE_CLIENT_SECRET: envField.string({
-        context: "server",
-        access: "secret",
-        optional: true,
-      }),
-      RESEND_API_KEY: envField.string({ context: "server", access: "secret", optional: true }),
-    },
-  },
 
   build: {
     // Small stylesheets are inlined to remove a round trip on first paint;

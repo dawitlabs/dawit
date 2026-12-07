@@ -17,24 +17,17 @@
     "knip": "knip",
     "deps:validate": "depcruise apps packages --config .dependency-cruiser.cjs",
     "size": "size-limit",
-    "verify": "pnpm lint && pnpm fmt:check && pnpm typecheck && pnpm build && pnpm test && pnpm size && pnpm deps:validate && pnpm knip && pnpm test:e2e",
-    "db:generate": "pnpm --filter @blog/web db:generate",
-    "db:migrate": "pnpm --filter @blog/web db:migrate",
-    "db:studio": "pnpm --filter @blog/web db:studio",
-    "db:up": "docker compose up -d",
-    "db:down": "docker compose down"
+    "verify": "pnpm lint && pnpm fmt:check && pnpm typecheck && pnpm build && pnpm test && pnpm size && pnpm deps:validate && pnpm knip && pnpm test:e2e"
   },
   "devDependencies": {
     "@playwright/test": "catalog:",
     "@size-limit/file": "catalog:",
     "@types/node": "catalog:",
-    "@types/pg": "catalog:",
     "axe-core": "catalog:",
     "dependency-cruiser": "catalog:",
     "knip": "catalog:",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
-    "pg": "catalog:",
     "size-limit": "catalog:",
     "typescript": "catalog:"
   },

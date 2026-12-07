@@ -1,13 +1,12 @@
 ---
+import { existsSync } from "node:fs";
 
 import { categoryColor } from "../../data/category-accent";
 import { render } from "astro:content";
 
 import FormattedDate from "../../components/FormattedDate.astro";
 import TableOfContents from "../../components/TableOfContents.astro";
-import "../../styles/participation.css";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import Participation from "../../components/Participation.astro";
 import {
   articleHref,
   publishedArticles,
@@ -49,17 +48,9 @@ const { data } = article;
  * share of it falls back to a 404 that renders as an empty grey rectangle on
  * Slack and iMessage. Failing the build is the only point at which anyone
  * finds out.
- *
- * Resolved by `import.meta.glob`, which Vite evaluates against the source tree
- * at transform time and compiles to a plain object. An `existsSync` on a path
- * built from `import.meta.url` did the same job until this page was bundled by
- * an adapter: the module then lives under .vercel/output, so the relative path
- * pointed at a directory that does not exist and every article failed the
- * check it was passing the day before.
  */
-const shareCards = import.meta.glob("../../../public/og/*.png");
 const socialImage = `/og/${article.id}.png`;
-if (!(`../../../public${socialImage}` in shareCards)) {
+if (!existsSync(new URL(`../../../public${socialImage}`, import.meta.url))) {
   throw new Error(
     `${article.id}: no share card at public${socialImage}. Run: python3 -I tooling/og/card.py`,
   );
@@ -143,7 +134,6 @@ if (!(`../../../public${socialImage}` in shareCards)) {
           </footer>
         )
       }
-      <Participation articleSlug={article.id} />
     </div>
   </article>
 

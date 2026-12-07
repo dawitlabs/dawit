@@ -40,14 +40,7 @@ module.exports = {
   ],
   options: {
     doNotFollow: { path: "node_modules" },
-    /*
-     * `.vercel` joins the list for the same reason `dist` is on it: it is
-     * build output, not source. The adapter writes bundled vendor chunks
-     * there, and cruising them reported ten circular-dependency errors inside
-     * Better Auth's own bundle, which is neither this project's code nor
-     * anything it can act on.
-     */
-    exclude: { path: "(node_modules|dist|\\.astro|\\.vercel|coverage|build)" },
+    exclude: { path: "(node_modules|dist|\\.astro|coverage|build)" },
     tsPreCompilationDeps: true,
     tsConfig: { fileName: "tsconfig.base.json" },
     enhancedResolveOptions: {

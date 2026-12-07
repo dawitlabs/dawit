@@ -1,40 +1,37 @@
 [
   {
     "name": "public pages: JS, every chunk the build emits (compressed)",
-    "path": [
-      "apps/web/.vercel/output/static/_astro/*.js",
-      "!apps/web/.vercel/output/static/_astro/motion.*.js"
-    ],
+    "path": ["apps/web/dist/_astro/*.js", "!apps/web/dist/_astro/motion.*.js"],
     "limit": "100 kB",
     "gzip": true
   },
   {
     "name": "public article page: CSS (compressed)",
-    "path": "apps/web/.vercel/output/static/_astro/BaseLayout.*.css",
+    "path": "apps/web/dist/_astro/BaseLayout.*.css",
     "limit": "30 kB",
     "gzip": true
   },
   {
     "name": "homepage: additional CSS (compressed)",
-    "path": "apps/web/.vercel/output/static/_astro/home.*.css",
+    "path": "apps/web/dist/_astro/home.*.css",
     "limit": "8 kB",
     "gzip": true
   },
   {
     "name": "public article page: document including inlined scripts (compressed)",
-    "path": "apps/web/.vercel/output/static/writing/vite-8-ships-rolldown/index.html",
+    "path": "apps/web/dist/writing/vite-8-ships-rolldown/index.html",
     "limit": "11 kB",
     "gzip": true
   },
   {
     "name": "motion lab: CSS, every library at once (compressed)",
-    "path": "apps/web/.vercel/output/static/_astro/motion.*.css",
+    "path": "apps/web/dist/_astro/motion.*.css",
     "limit": "30 kB",
     "gzip": true
   },
   {
     "name": "motion lab: JS, every library at once (compressed)",
-    "path": "apps/web/.vercel/output/static/_astro/motion.*.js",
+    "path": "apps/web/dist/_astro/motion.*.js",
     "limit": "60 kB",
     "gzip": true
   }
