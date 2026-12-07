@@ -77,3 +77,10 @@ the caller's own session; it was not made because it changes security configurat
 is clean or better than before, and the gates pass except the pre-existing formatting files. What
 stands between this and production: Dawit seeing it on a real device, a decision on the article's
 94, and the auth rate-limit change (or acceptance of it). Deploying needs his authorisation.
+
+## Follow-up, same day
+
+`295925a`, shipped at Dawit's "prod": the article's mobile score fixed (PageSpeed Insights on
+production: 100 in all four categories, LCP 1.1 s, TBT 0 ms) and `/get-session` given its own
+limit of 120 a minute (35 live reads in a row all return 200). The browser suite passed 173 of 173.
+The "Remaining weaknesses" entries for the article's 94 and the flaky rate-limit test are closed.
