@@ -50,73 +50,8 @@
     margin-block-start: var(--space-5);
   }
 
-  /* The editor's letter: the author's own words, set as a pull quote. */
-  .letter__grid {
-    display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    gap: clamp(var(--space-6), 3vw, var(--space-12));
-    margin-block-start: var(--space-6);
-  }
-
-  .letter__quote {
-    font-size: var(--type-display-size);
-    line-height: var(--type-display-line);
-    letter-spacing: var(--type-display-track);
-    font-weight: var(--type-display-weight);
-    text-wrap: balance;
-  }
-
-  .letter__quote::before {
-    content: "\201C";
-    color: var(--color-accent-blue);
-  }
-
-  .letter__quote::after {
-    content: "\201D";
-    color: var(--color-accent-blue);
-  }
-
-  .letter__body {
-    display: grid;
-    gap: var(--space-4);
-    align-content: start;
-    color: var(--color-fg-secondary);
-  }
-
-  .letter__body a {
-    color: var(--color-fg-primary);
-  }
-
-  .letter__signature {
-    color: var(--color-fg-primary);
-    font-size: var(--type-heading-size);
-    font-weight: var(--font-weight-semibold);
-    letter-spacing: var(--type-heading-track);
-  }
-
-  /* The masthead box: how the publication is made, in five columns. */
-  .masthead-box {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: var(--space-6);
-    margin-block-start: var(--space-6);
-  }
-
-  .masthead-box dt {
-    font-size: var(--type-ui-size);
-    font-weight: var(--font-weight-semibold);
-  }
-
-  .masthead-box dd {
-    margin-block-start: var(--space-2);
-    color: var(--color-fg-muted);
-    font-size: var(--type-caption-size);
-    line-height: 1.55;
-  }
-
   @media (width < 900px) {
-    .feature,
-    .letter__grid {
+    .feature {
       grid-template-columns: minmax(0, 1fr);
     }
 
@@ -124,14 +59,6 @@
       order: -1;
     }
 
-    .masthead-box {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
   }
 
-  @media (width < 480px) {
-    .masthead-box {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
 }

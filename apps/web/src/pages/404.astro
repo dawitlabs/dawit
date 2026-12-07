@@ -1,36 +1,49 @@
 ---
+import Icon from "../components/Icon.svelte";
+import CoverObject from "../components/CoverObject.astro";
+import Headline from "../components/Headline.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { articleHref, publishedArticles } from "../lib/articles";
+import { glyphCover } from "../lib/covers";
 
 /**
  * The one page a reader never asked for, so it carries a way on rather than an
- * apology: the archive, and the most recent article by name. Static output, so
- * the host serves this file for any path that does not exist.
+ * apology: search, the archive, and the most recent article by name. Static
+ * output, so the host serves this file for any path that does not exist.
  */
 const [latest] = await publishedArticles();
 ---
 
-<BaseLayout
-  title="Page not found"
-  description="That address does not match anything on this site."
->
-  <section class="page-intro">
-    <h1 class="page-intro__title">Page not found</h1>
-    <p class="page-intro__lede">
-      Nothing is published at that address. It may have been renamed, or the link
-      that brought you here may be incomplete.
-    </p>
-  </section>
-
-  <nav class="not-found__ways" aria-label="Where to go instead">
-    <a class="text-link not-found__way" href="/writing/">Browse the archive</a>
-    {
-      latest && (
-        <a class="text-link not-found__way" href={articleHref(latest)}>
-          Read the latest article: {latest.data.title}
-        </a>
-      )
-    }
-    <a class="text-link not-found__way" href="/">Back to the homepage</a>
-  </nav>
+<BaseLayout title="Page not found" description="That address does not match anything on this site.">
+  <div class="bleed wide-shell not-found">
+    <div>
+      <header class="page-intro">
+        <p class="kicker">Error 404</p>
+        <h1 class="page-intro__title">Page not found</h1>
+        <p class="page-intro__lede">
+          Nothing is published at that address. It may have been renamed, or the link that brought
+          you here may be incomplete.
+        </p>
+      </header>
+      <nav class="not-found__ways" aria-label="Where to go instead">
+        <button type="button" class="not-found__way" data-search-trigger>
+          <span class="read-link__icon" aria-hidden="true"><Icon name="search" /></span>
+          Search the writing
+        </button>
+        <a class="not-found__way" href="/writing/">Browse the archive</a>
+        <a class="not-found__way" href="/">Front page</a>
+      </nav>
+      {
+        latest && (
+          <p class="not-found__latest">
+            Or read the latest:{" "}
+            <a href={articleHref(latest)}>
+              <Headline text={latest.data.title} />
+            </a>
+          </p>
+        )
+      }
+    </div>
+    <CoverObject cover={glyphCover("404", "The status code 404")} callouts={false} />
+  </div>
 </BaseLayout>

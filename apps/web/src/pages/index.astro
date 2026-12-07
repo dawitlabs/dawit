@@ -1,5 +1,5 @@
 ---
-import ArrowIcon from "~icons/lucide/arrow-right";
+import Icon from "../components/Icon.svelte";
 import ArticleIndex from "../components/ArticleIndex.astro";
 import CoverObject from "../components/CoverObject.astro";
 import Headline from "../components/Headline.astro";
@@ -46,7 +46,7 @@ const count = articles.length;
           <span>{readingMinutes(lead)} min read</span>
         </p>
         <a class="read-link" href={articleHref(lead)}>
-          Read the article <span class="read-link__icon" aria-hidden="true"><ArrowIcon /></span>
+          Read the article <span class="read-link__icon" aria-hidden="true"><Icon name="arrow-right" /></span>
         </a>
       </div>
       <CoverObject cover={coverFor(lead, leadNumber)} name={`cover-${lead.id}`} />
@@ -55,7 +55,7 @@ const count = articles.length;
     <section class="home__section" aria-labelledby="index-title">
       <div class="section-head">
         <h2 id="index-title">The index</h2>
-        <p>{count} {count === 1 ? "piece" : "pieces"}, newest first</p>
+        <p>{count} {count === 1 ? "article" : "articles"}, newest first</p>
       </div>
       <ArticleIndex articles={articles} all={articles} markNewest nameTitles skipName={lead.id} />
     </section>

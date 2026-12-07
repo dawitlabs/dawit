@@ -1,54 +1,38 @@
 ---
-import ArticleRow from "../../components/ArticleRow.astro";
+import ArticleIndex from "../../components/ArticleIndex.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import {
-  articleHref,
-  groupByYear,
-  publishedArticles,
-  readingMinutes,
-} from "../../lib/articles";
+import { groupByYear, publishedArticles } from "../../lib/articles";
 
 const articles = await publishedArticles();
 const years = groupByYear(articles);
 const count = articles.length;
 ---
 
-<BaseLayout
-  title="Writing"
-  description="Complete archive of technical writing on dawit.dev."
->
-  <section class="page-intro">
-    <h1 class="page-intro__title">Writing</h1>
-    <p class="page-intro__lede">
-      {count}&nbsp;{count === 1 ? "article" : "articles"} on systems, performance and
-      architecture.
-    </p>
-  </section>
+<BaseLayout title="Writing" description="Complete archive of technical writing on dawit.dev.">
+  <div class="bleed wide-shell">
+    <header class="page-intro">
+      <p class="kicker">The index</p>
+      <h1 class="page-intro__title">Writing</h1>
+      <p class="page-intro__lede">
+        {count}&nbsp;{count === 1 ? "article" : "articles"} on systems, performance and architecture,
+        newest first. Follow by <a href="/rss.xml">RSS</a>.
+      </p>
+    </header>
 
-  {
-    years.map(([year, yearArticles]) => (
-      <section class="home-section" aria-labelledby={`year-${year}`}>
-        {/* The year heads its own section, so it is the section's heading
-            rather than a paragraph that looks like one. Written as an h2
-            because the article titles below it are h3s: as a paragraph the
-            page went straight from h1 to h3 and a reader navigating by
-            heading had nothing between them. */}
-        <h2 class="section-label" id={`year-${year}`}>{year}</h2>
-        <ul class="article-list" role="list" data-reveal>
-          {yearArticles.map((article) => (
-            <li>
-              <ArticleRow
-                href={articleHref(article)}
-                title={article.data.title}
-                description={article.data.description}
-                publishedAt={article.data.publishedAt}
-                readingMinutes={readingMinutes(article)}
-                category={article.data.category}
-              />
-            </li>
-          ))}
-        </ul>
-      </section>
-    ))
-  }
+    {
+      years.map(([year, yearArticles]) => (
+        <section class="archive-year" aria-labelledby={`year-${year}`}>
+          {/* The year heads its own section as an h2, so a reader navigating by
+              heading goes h1, year, then the article titles as h3s. */}
+          <div class="section-head">
+            <h2 id={`year-${year}`}>{year}</h2>
+            <p>
+              {yearArticles.length}&nbsp;{yearArticles.length === 1 ? "article" : "articles"}
+            </p>
+          </div>
+          <ArticleIndex articles={yearArticles} all={articles} markNewest nameTitles />
+        </section>
+      ))
+    }
+  </div>
 </BaseLayout>

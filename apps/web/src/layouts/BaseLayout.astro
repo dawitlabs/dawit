@@ -4,7 +4,7 @@ import { dark, light } from "@blog/design-tokens";
 import HeaderAccount from "../components/HeaderAccount.svelte";
 import SearchDialog from "../components/SearchDialog.astro";
 import TabBar from "../components/TabBar.svelte";
-import SearchIcon from "~icons/lucide/search";
+import Icon from "../components/Icon.svelte";
 import ThemeToggle from "../components/ThemeToggle.svelte";
 import { hasAnySignInMethod } from "../lib/server/auth";
 import { isParticipationEnabled } from "../lib/server/db";
@@ -297,7 +297,7 @@ const accountsEnabled = isParticipationEnabled && hasAnySignInMethod;
           data-search-trigger
           aria-keyshortcuts="Control+K Meta+K"
         >
-          <span class="searchbox__icon" aria-hidden="true"><SearchIcon /></span>
+          <span class="searchbox__icon" aria-hidden="true"><Icon name="search" /></span>
           <span class="searchbox__label">Search the writing</span>
           <kbd class="searchbox__kbd" aria-hidden="true">⌘K</kbd>
         </button>

@@ -83,7 +83,7 @@
   .reactions__skeleton {
     inline-size: 9rem;
     block-size: var(--target-min);
-    border-radius: var(--radius-full);
+    border-radius: var(--radius-button);
     background-color: var(--color-surface);
   }
 
@@ -114,7 +114,7 @@
     inset: 0;
     z-index: -1;
     border: var(--hairline-width) solid var(--color-border-strong);
-    border-radius: var(--radius-full);
+    border-radius: var(--radius-button);
     background-color: transparent;
     transition:
       background-color var(--duration-hover-out) var(--easing-standard),
@@ -170,11 +170,9 @@
   /* --- Sign in -------------------------------------------------------- */
 
   .signin {
-    padding: var(--space-5);
+    padding-block: var(--space-5) var(--space-2);
     margin-block-end: var(--space-8);
-    border: var(--hairline-width) solid var(--color-border);
-    border-radius: var(--radius-card);
-    background-color: var(--color-surface);
+    border-block-start: var(--hairline-width) solid var(--color-border-strong);
   }
 
   /*
@@ -733,7 +731,7 @@
   .account__badge {
     padding: var(--space-1) var(--space-2);
     border: var(--hairline-width) solid var(--color-border-strong);
-    border-radius: var(--radius-full);
+    border-radius: var(--radius-inline);
     font-size: var(--font-size-caption);
     color: var(--color-fg-secondary);
   }
@@ -1016,7 +1014,7 @@
     align-items: center;
     gap: var(--space-1);
     padding: 2px var(--space-2);
-    border-radius: var(--radius-full);
+    border-radius: var(--radius-inline);
     background-color: var(--color-surface-hover);
     color: var(--color-success);
     font-size: var(--font-size-caption);

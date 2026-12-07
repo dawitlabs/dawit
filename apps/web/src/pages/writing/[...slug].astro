@@ -1,9 +1,13 @@
 ---
 
-import { categoryColor } from "../../data/category-accent";
 import { render } from "astro:content";
 
+import CoverObject from "../../components/CoverObject.astro";
 import FormattedDate from "../../components/FormattedDate.astro";
+import Headline from "../../components/Headline.astro";
+import { coverFor } from "../../lib/covers";
+import { site } from "../../site";
+import "../../styles/article.css";
 import TableOfContents from "../../components/TableOfContents.astro";
 import "../../styles/participation.css";
 import BaseLayout from "../../layouts/BaseLayout.astro";
@@ -38,6 +42,9 @@ type Props = {
   older: Article | undefined;
 };
 const { article, newer, older } = Astro.props;
+const all = await publishedArticles();
+const number = all.length - all.findIndex((entry) => entry.id === article.id);
+const others = all.filter((entry) => entry.id !== article.id).slice(0, 3);
 const { Content, headings } = await render(article);
 const { data } = article;
 
@@ -75,103 +82,129 @@ if (!(`../../../public${socialImage}` in shareCards)) {
   image={socialImage}
   imageAlt={`${data.category}: ${data.title}`}
 >
-  {/*
-    The article spans the shell and lays out its own copy of the shell's
-    columns, so the contents can sit in the rail the grid already reserves
-    and the prose keeps exactly the measure it had.
-  */}
   <article class="article bleed">
     {/*
-      Header, then contents, then body, as three children of the same grid.
-      The header is not inside the body because source order is the order a
-      screen reader and the Tab key follow: with the contents first the card
-      sat above the title on a phone, which put a list of a page's sections
-      before the page had said what it was.
+      Header, then contents, then body, in source order. Source order is the
+      order a screen reader and the Tab key follow: the page says what it is
+      before it lists its sections.
     */}
-    <header class="article-header">
-        <p class="section-label" style={`color:${categoryColor(data.category)}`}>
-          {data.category}
-        </p>
-        <h1 class="article-header__title">{data.title}</h1>
-        <div class="article-header__meta">
-          <FormattedDate date={data.publishedAt} />
-          <span class="meta-dot" aria-hidden="true"></span>
-          {/* A non-breaking space: the figure and its unit are one token and
-              must not be split across a line. */}
+    <header class="wide-shell article-cover">
+      <div class="article-cover__text">
+        <p class="kicker">{data.category}</p>
+        <h1 class="article-cover__title" style={`view-transition-name: title-${article.id}`}>
+          <Headline text={data.title} />
+        </h1>
+        <p class="standfirst">{data.description}</p>
+        <p class="byline">
+          <span>By <b>{site.author.name}</b></span>
+          <FormattedDate date={data.publishedAt} format="long" />
+          {/* A non-breaking space: the figure and its unit are one token. */}
           <span>{readingMinutes(article)}&nbsp;min read</span>
           {
             data.updatedAt && (
-              <>
-                <span class="meta-dot" aria-hidden="true" />
-                <span>
-                  Updated <FormattedDate date={data.updatedAt} />
-                </span>
-              </>
+              <span>
+                Updated <FormattedDate date={data.updatedAt} />
+              </span>
             )
           }
-        </div>
+        </p>
+      </div>
+      <CoverObject cover={coverFor(article, number)} name={`cover-${article.id}`} />
     </header>
 
-    <div class="article__rail">
-      <TableOfContents headings={headings} />
-    </div>
-
-    <div class="article__body">
-      <div class="prose">
-        <Content />
+    <div class="wide-shell article-layout">
+      <div class="article-layout__rail">
+        <TableOfContents headings={headings} />
       </div>
 
-      {
-        data.tags.length > 0 && (
-          <footer class="article-footer" aria-labelledby="tags">
-            <h2 class="section-label" id="tags">
-              Tags
-            </h2>
-            {/* A list, not a joined string. `.tag-row` already declared a flex
-                gap that a single text node gave it nothing to space out, so the
-                two literal spaces between tags were doing the work the design
-                had asked the gap for. */}
-            <ul class="tag-row" role="list">
-              {data.tags.map((tag) => (
-                <li>
-                  <a class="tag" href={`/tags/${tag}/`}>
-                    #{tag}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </footer>
-        )
-      }
-      <Participation articleSlug={article.id} />
+      <div class="article-layout__body">
+        <div class="prose">
+          <Content />
+        </div>
+
+        {
+          data.tags.length > 0 && (
+            <footer class="article-tags" aria-labelledby="tags">
+              <h2 class="article-tags__label" id="tags">
+                Filed under
+              </h2>
+              <ul class="tag-row" role="list">
+                {data.tags.map((tag) => (
+                  <li>
+                    <a class="tag" href={`/tags/${tag}/`}>
+                      {tag}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </footer>
+          )
+        }
+
+        {
+          (newer ?? older) && (
+            <nav class="article-next" aria-label="Older and newer writing">
+              {older && (
+                <a class="article-next__link" href={articleHref(older)} rel="prev">
+                  <span class="article-next__label">Older</span>
+                  <span class="article-next__title">
+                    <Headline text={older.data.title} />
+                  </span>
+                </a>
+              )}
+              {newer && (
+                <a class="article-next__link article-next__link--newer" href={articleHref(newer)} rel="next">
+                  <span class="article-next__label">Newer</span>
+                  <span class="article-next__title">
+                    <Headline text={newer.data.title} />
+                  </span>
+                </a>
+              )}
+            </nav>
+          )
+        }
+
+        <Participation articleSlug={article.id} />
+      </div>
+
+      <aside class="article-aside" aria-label="About this piece">
+        <dl class="article-aside__facts">
+          <div>
+            <dt>Subject</dt>
+            <dd>{data.category}</dd>
+          </div>
+          <div>
+            <dt>Published</dt>
+            <dd><FormattedDate date={data.publishedAt} /></dd>
+          </div>
+          <div>
+            <dt>Reading time</dt>
+            <dd>{readingMinutes(article)}&nbsp;min</dd>
+          </div>
+          <div>
+            <dt>Number</dt>
+            <dd>{String(number).padStart(2, "0")} of {all.length}</dd>
+          </div>
+        </dl>
+        {
+          others.length > 0 && (
+            <nav class="article-aside__more" aria-label="More writing">
+              <p class="article-aside__heading">More writing</p>
+              <ul role="list">
+                {others.map((entry) => (
+                  <li>
+                    <a href={articleHref(entry)}>
+                      <Headline text={entry.data.title} />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )
+        }
+      </aside>
     </div>
   </article>
-
-  {
-    (newer ?? older) && (
-      <nav class="article-next bleed" aria-label="More writing">
-        <div class="article-next__inner">
-          {older && (
-            <a class="article-next__link" href={articleHref(older)} rel="prev">
-              <span class="article-next__label">Older</span>
-              <span class="article-next__title">{older.data.title}</span>
-            </a>
-          )}
-          {newer && (
-            <a
-              class="article-next__link article-next__link--newer"
-              href={articleHref(newer)}
-              rel="next"
-            >
-              <span class="article-next__label">Newer</span>
-              <span class="article-next__title">{newer.data.title}</span>
-            </a>
-          )}
-        </div>
-      </nav>
-    )
-  }
-
 </BaseLayout>
 
 <script>

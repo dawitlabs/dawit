@@ -94,7 +94,8 @@ function settings(p: Palette): ThemeSetting[] {
 export const syntaxLight: SyntaxTheme = {
   name: "syntax-light",
   type: "light",
-  colors: { "editor.background": neutral[0], "editor.foreground": neutral[900] },
+  // The code plate: tinted stock, a step darker than the page (B refined).
+  colors: { "editor.background": neutral[50], "editor.foreground": neutral[900] },
   settings: settings({
     strong: neutral[900],
     normal: neutral[800],
@@ -109,7 +110,7 @@ export const syntaxLight: SyntaxTheme = {
 export const syntaxDark: SyntaxTheme = {
   name: "syntax-dark",
   type: "dark",
-  colors: { "editor.background": neutral[900], "editor.foreground": neutral[25] },
+  colors: { "editor.background": neutral[850], "editor.foreground": neutral[25] },
   settings: settings({
     strong: neutral[25],
     normal: neutral[100],

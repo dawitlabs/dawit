@@ -37,10 +37,13 @@ const LOADING_NOTICE_DELAY_MS = 200;
 /** Where a reader is sent when the palette has nothing to offer them. */
 const ARCHIVE_HREF = "/writing/";
 
-const dateFormatter = new Intl.DateTimeFormat("en", {
+/* UTC, like every server-rendered date: in the reader's own zone a morning
+   publication date reads as the previous day west of about UTC-9. */
+const dateFormatter = new Intl.DateTimeFormat("en-GB", {
   year: "numeric",
   month: "short",
   day: "numeric",
+  timeZone: "UTC",
 });
 
 function tokenise(query: string): string[] {
