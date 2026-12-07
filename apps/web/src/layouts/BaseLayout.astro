@@ -3,6 +3,7 @@ import { dark, light } from "@blog/design-tokens";
 
 import HeaderAccount from "../components/HeaderAccount.svelte";
 import SearchDialog from "../components/SearchDialog.astro";
+import TabBar from "../components/TabBar.svelte";
 import ThemeToggle from "../components/ThemeToggle.svelte";
 import { hasAnySignInMethod } from "../lib/server/auth";
 import { isParticipationEnabled } from "../lib/server/db";
@@ -351,6 +352,8 @@ const accountsEnabled = isParticipationEnabled && hasAnySignInMethod;
         }
       </div>
     </div>
+
+    <TabBar currentPath={currentPath} />
 
     <SearchDialog />
 

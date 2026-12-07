@@ -1540,58 +1540,88 @@
    * link. The trigger keeps its full height, so the tap target stays 36x44 and
    * clears the 24x24 WCAG 2.2 minimum with room to spare.
    */
-  @media (width < 480px) {
-    /*
-     * Both separators, not just the account one. At 375 the bar was still
-     * eight pixels over a single line with one of them left in, and a hairline
-     * is the cheapest thing in the pill to lose: the controls stay legible as
-     * separate targets without it.
-     */
+  /*
+   * Phones get the primary navigation as a bottom bar instead of a shrunken
+   * pill. The previous approach cut icons to 2.5rem, deleted both hairlines
+   * and squeezed link padding to `space-1` to force one line; every target is
+   * full size here because the bar is no longer competing for that line.
+   */
+  /* Phone-only surface: the desktop pill already carries all of this. */
+  .tabbar {
+    display: none;
+  }
+
+  @media (width < 640px) {
+    .site-nav,
+    .navbar__search,
     .navbar__divider {
       display: none;
     }
 
-    .navaccount__trigger {
-      inline-size: 2.25rem;
+    /* The bar is fixed, so the document needs its height back at the end or
+       the last line of the footer sits underneath it. */
+    body {
+      padding-block-end: calc(var(--target-min) + var(--space-12));
     }
 
-    .navaccount__signin {
-      inline-size: 2.25rem;
-      padding-inline: 0;
+    .tabbar {
+      position: fixed;
+      inset-inline: 0;
+      inset-block-end: 0;
+      z-index: var(--z-sticky);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--space-1);
+      padding: var(--space-2);
+      /* Clears the home indicator on a notched phone without padding the rest. */
+      padding-block-end: max(var(--space-2), env(safe-area-inset-bottom));
+      border-block-start: var(--hairline-width) solid var(--color-border);
+      background-color: var(--color-surface);
     }
 
-    .navaccount__signin-label {
-      display: none;
+    .tabbar__tab {
+      display: grid;
+      align-content: center;
+      justify-items: center;
+      gap: var(--space-1);
+      min-block-size: var(--target-min);
+      padding-block: var(--space-2);
+      border: 0;
+      border-radius: var(--radius-popover);
+      background: none;
+      color: var(--color-fg-muted);
+      font-family: inherit;
+      font-size: var(--font-size-caption);
+      letter-spacing: var(--letter-spacing-caption);
+      text-decoration: none;
+      cursor: pointer;
+      transition: color var(--duration-hover-out) var(--easing-standard);
     }
 
-    .navaccount__signin-icon {
-      display: block;
+    .tabbar__icon {
+      display: grid;
+      place-items: center;
+      font-size: 1.375rem;
     }
 
-    .site-nav__link {
-      padding-inline: var(--space-1);
+    .tabbar__icon svg {
+      stroke-width: 1.75;
     }
 
-    /*
-     * Four pixels off each icon button's width, keeping full height. Three of
-     * them sit in the bar (search and the two theme options), so this is the
-     * twelve pixels that put 375 on one line with room rather than exactly on
-     * the boundary. 40x44 is still well clear of the 24x24 WCAG 2.2 minimum.
-     */
-    .navbar__search,
-    .theme-switch__option {
-      inline-size: 2.5rem;
+    .tabbar__tab[aria-current="page"] {
+      color: var(--color-fg-primary);
+      font-weight: var(--font-weight-medium);
     }
-  }
 
-  /*
-   * Below 400px the bar is still a hair over one line, so the dock gives back
-   * four pixels either side. Scoped this tight because wider phones already
-   * fit and do not need the pill any closer to the edge of the screen.
-   */
-  @media (width < 400px) {
-    .navdock {
-      padding-inline: var(--space-1);
+    /* Weight carries the current tab as well as colour, so the state does not
+       rest on hue alone. */
+    .tabbar__tab[aria-current="page"] .tabbar__icon svg {
+      stroke-width: 2.25;
+    }
+
+    .tabbar__tab:active {
+      background-color: var(--color-surface-hover);
+      transition-duration: var(--duration-press);
     }
   }
 }
