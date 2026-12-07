@@ -292,6 +292,11 @@
   }
 
   /* The callouts' text: the figure's values, legible at any width. */
+  /* Aligned to the ground line's ends, so the values read as the figure's own. */
+  .cover__legend {
+    padding-inline: 6%;
+  }
+
   .cover__legend ol {
     display: grid;
     gap: var(--space-2);

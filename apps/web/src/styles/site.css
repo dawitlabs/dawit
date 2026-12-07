@@ -35,7 +35,9 @@
 
   .nameplate {
     display: grid;
+    align-content: center;
     justify-self: start;
+    min-block-size: var(--target-min);
     line-height: 1;
     text-decoration: none;
   }
@@ -984,13 +986,37 @@
     display: none;
   }
 
+  /*
+   * Between 640 and 900 px (a tablet held upright) the masthead keeps every
+   * route: Writing and About stay, and search folds to an icon. The bottom
+   * bar takes over only below 640.
+   */
   @media (width < 900px) {
     .masthead__row {
-      grid-template-columns: minmax(0, 1fr) auto;
+      display: flex;
     }
 
-    .searchbox,
-    .site-nav {
+    .nameplate {
+      margin-inline-end: auto;
+    }
+
+    .searchbox {
+      min-inline-size: var(--target-min);
+      justify-content: center;
+      padding-inline: 0;
+    }
+
+    /* Hidden from sight only: it is still the button's accessible name. */
+    .searchbox__label {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .searchbox__kbd {
       display: none;
     }
 
@@ -1018,8 +1044,11 @@
    * name, the theme switch and the account control.
    */
   @media (width < 640px) {
-    /* Signed in or out, the account lives in the tab bar on a phone. Signed
-       out the control is a bare link with no wrapper, so both are named. */
+    /* Signed in or out, the account lives in the tab bar on a phone, and so do
+       search and the links. Signed out the account control is a bare link
+       with no wrapper, so both forms are named. */
+    .searchbox,
+    .site-nav,
     .masthead__end .navaccount,
     .masthead__end .navaccount__signin {
       display: none;
