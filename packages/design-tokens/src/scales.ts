@@ -127,7 +127,7 @@ export const fontSize = {
      That bound exists to stop a heading collapsing to body size on a phone;
      this one's floor is 44px, which is display size by any reading, so the
      bound is not what it is for. */
-  wordmark: "clamp(2.75rem, 0.40625rem + 10vw, 8.5rem)",
+  wordmark: "clamp(2.125rem, -0.62224rem + 11.2707vw, 8.5rem)",
   "display-lg": "clamp(2.25rem, 1.5rem + 3vw, 3.5rem)",
   "display-md": "clamp(1.875rem, 1.4rem + 2vw, 2.5rem)",
   "heading-lg": "clamp(1.5rem, 1.3rem + 0.9vw, 1.875rem)",
