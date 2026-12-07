@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction A, Sheet: home</title>
+<link rel="stylesheet" href="direction.css">
+<script src="../shared/content.js"></script>
+<script src="../shared/icons.js"></script>
+<script src="drawings.js"></script>
+</head>
+<body data-page="index">
+<nav class="rail" aria-label="Sheets"></nav>
+<main class="sheet">
+  <span class="reg reg--tl" aria-hidden="true"></span><span class="reg reg--tr" aria-hidden="true"></span>
+  <div class="mobile-top"></div>
+  <div class="sheet-head mono"><span><b>Sheet A-00</b> · Index</span><span>3 sheets · 5 Dec 2026</span></div>
+
+  <section class="grid" aria-labelledby="statement">
+    <p class="statement-dim mono" aria-hidden="true">8 columns</p>
+    <h1 class="statement" id="statement"></h1>
+    <div class="intro" id="intro"></div>
+  </section>
+
+  <section class="grid featured" aria-labelledby="featured-title" id="featured"></section>
+
+  <div class="section-head"><h2>Writing</h2><span class="mono" id="count"></span></div>
+  <section class="grid index">
+    <ol class="schedule" id="schedule"></ol>
+    <aside class="preview" aria-hidden="true">
+      <div class="preview__label mono"><span id="preview-no"></span><span>Preview</span></div>
+      <div id="preview-drawing"></div>
+    </aside>
+  </section>
+
+  <div class="section-head" id="about"><h2>About</h2><span class="mono">Sheet A-02</span></div>
+  <section class="spec" style="margin-top:2rem">
+    <div class="spec__intro" id="spec-intro"></div>
+    <dl id="colophon"></dl>
+  </section>
+
+  <footer><dl class="foot"></dl></footer>
+</main>
+<nav class="tabs" aria-label="Sheets"></nav>
+<script src="chrome.js"></script>
+<script>
+  const S = SITE, A = ARTICLES;
+  const ordered = A; // newest first, as published
+  const no = (a) => String(A.length - A.indexOf(a)).padStart(2, "0");
+
+  document.getElementById("statement").textContent = S.tagline;
+  document.getElementById("intro").innerHTML = S.intro.map((p) => `<p>${p}</p>`).join("") +
+    `<p>Elsewhere: <a href="${S.github}">GitHub</a>, <a href="#">RSS</a>.</p>`;
+
+  const f = A.find((a) => a.featured);
+  document.getElementById("featured").innerHTML = `
+    <div class="featured__meta">
+      <span class="mono" style="color:var(--ink-3)">Sheet ${no(f)} · ${f.category}</span>
+      <h2 id="featured-title">${f.title}</h2>
+      <p>${f.description}</p>
+      <a class="open" href="article.html">Open the sheet ${icon("arrow-up-right", 16)}</a>
+    </div>
+    <figure class="featured__drawing">
+      ${drawing(f.slug, { label: "Isometric drawing: three stacked plates, Vite on Rolldown on Oxc, with the rolldown-vite plate pulled out" })}
+      ${parts(f.slug)}
+      <figcaption class="caption mono"><span>Fig. ${no(f)}: the opt-in plate sits outside the stack, and it is older</span><span>${f.minutes} min · ${f.short}</span></figcaption>
+    </figure>`;
+
+  document.getElementById("count").textContent = `${A.length} sheets`;
+  document.getElementById("schedule").innerHTML = ordered.map((a) => `
+    <li class="row" data-slug="${a.slug}">
+      <a href="article.html">
+        <span class="no mono">${no(a)}</span>
+        <h3>${a.title}</h3>
+        <span class="when mono">${a.short}</span>
+        <p>${a.description}</p>
+      </a>
+    </li>`).join("");
+
+  const previewDrawing = document.getElementById("preview-drawing");
+  const previewNo = document.getElementById("preview-no");
+  const show = (a) => {
+    previewNo.textContent = `Sheet ${no(a)} · ${a.category}`;
+    previewDrawing.innerHTML = drawing(a.slug, { label: "" }) + parts(a.slug);
+    fitDrawings(previewDrawing);
+    drawOn(previewDrawing.querySelector("svg"));
+  };
+  for (const row of document.querySelectorAll(".row")) {
+    const a = A.find((x) => x.slug === row.dataset.slug);
+    row.addEventListener("pointerenter", () => show(a));
+    row.querySelector("a").addEventListener("focus", () => show(a));
+  }
+  show(ordered[0]);
+
+  document.getElementById("spec-intro").innerHTML = S.intro.map((p) => `<p>${p}</p>`).join("");
+  document.getElementById("colophon").innerHTML = COLOPHON.map(([t, d]) => `<div><dt class="mono">${t}</dt><dd>${d}</dd></div>`).join("");
+
+  document.fonts.ready.then(() => fitDrawings());
+  fitDrawings();
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { drawOn(e.target); io.unobserve(e.target); } }), { threshold: 0.3 });
+  document.querySelectorAll(".featured svg.drawing").forEach((s) => io.observe(s));
+</script>
+</body>
+</html>

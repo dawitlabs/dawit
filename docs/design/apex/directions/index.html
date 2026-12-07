@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APEX: three directions</title>
+<style>
+  @import url("shared/fonts.css");
+  :root { --bg: #f4f3ef; --ink: #1b1b1d; --mute: #5f5f66; --line: #1b1b1d22; color-scheme: light; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--bg); color: var(--ink); font: 15px/1.55 "Geist", system-ui, sans-serif; padding: 40px clamp(16px, 4vw, 56px) 80px; }
+  h1 { font-size: 34px; letter-spacing: -0.03em; font-weight: 650; }
+  .lede { color: var(--mute); max-width: 72ch; margin-top: 8px; }
+  .dir { margin-top: 56px; border-top: 2px solid var(--ink); padding-top: 18px; }
+  .dir header { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: baseline; }
+  .dir h2 { font-size: 26px; letter-spacing: -0.025em; font-weight: 650; }
+  .dir h2 span { color: var(--mute); font-weight: 450; }
+  .open a { margin-left: 14px; font-weight: 550; text-decoration: underline; text-underline-offset: 3px; }
+  .idea { max-width: 80ch; margin-top: 6px; }
+  .spec { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 24px; margin-top: 16px; font-size: 13.5px; }
+  .spec dt { font-weight: 600; } .spec dd { color: var(--mute); }
+  .shots { display: grid; grid-template-columns: 3fr 3fr 1fr 1fr; gap: 12px; margin-top: 20px; align-items: start; }
+  .shots figure { background: #fff; border: 1px solid var(--line); }
+  .shots img { display: block; width: 100%; height: auto; }
+  .shots figcaption { font: 12px "Geist Mono", monospace; color: var(--mute); padding: 6px 8px; border-top: 1px solid var(--line); }
+  .shots .tall { max-height: 820px; overflow: hidden; }
+  table { border-collapse: collapse; margin-top: 18px; width: 100%; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-weight: 600; }
+  #scores:empty::after { content: "Scores are filled in after measurement and the independent review."; color: var(--mute); }
+</style>
+</head>
+<body>
+  <h1>APEX: three directions for dawit.dev</h1>
+  <p class="lede">Each direction renders the same real content: the three published articles, the author's own intro and the colophon. Screenshots are full-page captures from Chromium. Open a direction to try its interactions, which a screenshot cannot show.</p>
+  <section id="scores">
+    <h2 style="font-size:20px;margin-top:28px;letter-spacing:-0.02em">Scores</h2>
+    <table>
+      <tr><th></th><th>Independent reviewer (100-pt scorecard, blind labels)</th><th>Builder (weighted to the brief's criteria, written first)</th><th>Measured, every page, both themes, 320-1920 px</th></tr>
+      <tr><td>B Issue</td><td><b>74</b>, strongest: best reading page; cobalt 3D art breaks the monochrome brief; issue framing assumes a monthly cadence; navy dark mode</td><td>88</td><td>0 axe, no overflow, focus 100%</td></tr>
+      <tr><td>A Sheet</td><td>70: most authored identity; the sidebar narrows the column and clips code; drawings cost per piece</td><td>78</td><td>0 axe, no overflow, focus 100%</td></tr>
+      <tr><td>C Bench</td><td>67: lightest build; 88-98 character lines; the art says nothing about the piece</td><td>75</td><td>0 axe, no overflow, focus 100%</td></tr>
+      <tr><td>B refined</td><td>built after the review, from its prescription</td><td>not scored by me, to avoid grading my own synthesis</td><td>0 axe, no overflow, focus 100%</td></tr>
+    </table>
+  </section>
+  <div id="dirs"></div>
+<script>
+  const DIRS = [
+    { id: "b2", name: "Issue, refined", label: "Recommended · B refined",
+      idea: "B's editorial structure and reading page (the independent reviewer's pick for the core job), with the artwork redrawn the way the reviewer prescribed: the key number as a monochrome ink object with drafted callouts carrying the article's real values, the accent only on the value that matters. From C: a back-catalogue index, an always-visible search field and a warm-black dark mode. Adds a skip link, phone contents, tags and previous/next.",
+      spec: [["Palette", "Uncoated stock and warm black; one restrained ultramarine for small values only. Dark is warm black, not navy."], ["Type", "Geist 720 headlines, 19px reading text at 1.7, one family."], ["Layout", "Masthead with search, featured spread, the index, editor's letter, masthead box."], ["Artwork", "Ink face over a tonal extrusion, drafted ground line, numbered balloons and a legend of real values."], ["Risk", "Pieces without a headline number need a fallback object (A's plates are the planned answer)."]] },
+    { id: "a", name: "Sheet", label: "A · Swiss Engineering",
+      idea: "The publication as a drawing set. Every page is a sheet with a title block; navigation is the drawing list; each article is an isometric drawing of its idea as an object, with dimension lines and leaders.",
+      spec: [["Palette", "Drafting vellum and graphite. Non-photo blue for construction lines only, never text."], ["Type", "Geist 560-600 display, tight tracking; Geist Mono for dimensions and title blocks."], ["Layout", "Visible 12-column grid, fixed sheet-index rail, asymmetric 4/8 splits, square corners."], ["Motion", "Drawings draw themselves on once; rail marker slides; index hover swaps the preview drawing."], ["Risk", "Austere, close to a rejected round; drawings are bespoke per article."]] },
+    { id: "b", name: "Issue", label: "B · Digital Editorial",
+      idea: "An engineering magazine printed in one spot ink. Each cover is a real 3D object: the one number the piece turns on, extruded in CSS 3D and turning toward the pointer.",
+      spec: [["Palette", "Uncoated warm stock and warm black, one riso ultramarine. Dark is a deep ink-blue night edition."], ["Type", "Geist 720 headlines, 19px reading text at 1.7, large lede paragraph; no second face."], ["Layout", "Masthead with double rule, cover spread, contents spread with weighted pieces, editor's letter, masthead box."], ["Motion", "Cover object springs toward the pointer and settles; underline indicators; ink wipe on the primary link."], ["Risk", "Extruded type must be precise or it reads as WordArt; glyph per article is an editorial call."]] },
+    { id: "c", name: "Bench", label: "C · Experimental Laboratory",
+      idea: "The site as a working instrument. A status line frames every page, ⌘K is the front door, and each article is an experiment with a live 1-bit dithered specimen whose light follows the pointer.",
+      spec: [["Palette", "Darkroom black first, safelight amber for live state only. Light mode is a lab notebook on graph paper."], ["Type", "Geist Mono for every label and control; Geist 480-520 for headlines and reading."], ["Layout", "Status line, experiment log beside a specimen bench, procedure rail on articles."], ["Motion", "Specimen relights with the pointer; log selection swaps the bench; instant palette."], ["Risk", "Most JavaScript per page; mono chrome can tip into a hacker cliché; canvas art needs care for accessibility."]] },
+  ];
+  const shot = (d, page, theme, w) => `../evidence/curated/directions/${d}-${page}-${theme}-${w}.webp`;
+  document.getElementById("dirs").innerHTML = DIRS.map((d) => `
+    <section class="dir">
+      <header><h2>${d.label} <span>"${d.name}"</span></h2>
+        <p class="open">Open: <a href="${d.id}/home.html">home</a><a href="${d.id}/article.html">article</a><a href="${d.id}/home.html?theme=dark">home, dark</a></p></header>
+      <p class="idea">${d.idea}</p>
+      <dl class="spec">${d.spec.map(([t, v]) => `<div><dt>${t}</dt><dd>${v}</dd></div>`).join("")}</dl>
+      <div class="shots">
+        <figure class="tall"><img loading="lazy" src="${shot(d.id, "home", "light", 1440)}" alt="${d.label} home, light, 1440"><figcaption>home · light · 1440</figcaption></figure>
+        <figure class="tall"><img loading="lazy" src="${shot(d.id, "home", "dark", 1440)}" alt="${d.label} home, dark, 1440"><figcaption>home · dark · 1440</figcaption></figure>
+        <figure class="tall"><img loading="lazy" src="${shot(d.id, "home", "light", 390)}" alt="${d.label} home, light, 390"><figcaption>390 light</figcaption></figure>
+        <figure class="tall"><img loading="lazy" src="${shot(d.id, "home", "dark", 390)}" alt="${d.label} home, dark, 390"><figcaption>390 dark</figcaption></figure>
+        <figure class="tall"><img loading="lazy" src="${shot(d.id, "article", "light", 1440)}" alt="${d.label} article, light, 1440"><figcaption>article · light · 1440</figcaption></figure>
+        <figure class="tall"><img loading="lazy" src="${shot(d.id, "article", "dark", 1440)}" alt="${d.label} article, dark, 1440"><figcaption>article · dark · 1440</figcaption></figure>
+        <figure class="tall"><img loading="lazy" src="${shot(d.id, "article", "light", 390)}" alt="${d.label} article, light, 390"><figcaption>390 light</figcaption></figure>
+        <figure class="tall"><img loading="lazy" src="${shot(d.id, "article", "dark", 390)}" alt="${d.label} article, dark, 390"><figcaption>390 dark</figcaption></figure>
+      </div>
+    </section>`).join("");
+</script>
+</body>
+</html>

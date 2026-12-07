@@ -1,0 +1,135 @@
+{
+  "url": "http://localhost:4321/writing/",
+  "htmlBytes": null,
+  "measuredAt": "2026-12-07T13:58:07.683Z",
+  "widths": {
+    "320": {
+      "horizontalOverflow": false,
+      "scrollWidth": 305,
+      "innerWidth": 320,
+      "offenders": [],
+      "consoleErrors": 1
+    },
+    "375": {
+      "horizontalOverflow": false,
+      "scrollWidth": 360,
+      "innerWidth": 375,
+      "offenders": [],
+      "consoleErrors": 1
+    },
+    "390": {
+      "horizontalOverflow": false,
+      "scrollWidth": 375,
+      "innerWidth": 390,
+      "offenders": [],
+      "consoleErrors": 1
+    },
+    "430": {
+      "horizontalOverflow": false,
+      "scrollWidth": 415,
+      "innerWidth": 430,
+      "offenders": [],
+      "consoleErrors": 1
+    },
+    "768": {
+      "horizontalOverflow": false,
+      "scrollWidth": 753,
+      "innerWidth": 768,
+      "offenders": [],
+      "consoleErrors": 1
+    },
+    "1024": {
+      "horizontalOverflow": false,
+      "scrollWidth": 1009,
+      "innerWidth": 1024,
+      "offenders": [],
+      "consoleErrors": 1
+    },
+    "1440": {
+      "horizontalOverflow": false,
+      "scrollWidth": 1425,
+      "innerWidth": 1440,
+      "offenders": [],
+      "consoleErrors": 1
+    },
+    "1920": {
+      "horizontalOverflow": false,
+      "scrollWidth": 1905,
+      "innerWidth": 1920,
+      "offenders": [],
+      "consoleErrors": 1
+    }
+  },
+  "axeDesktop": {
+    "violations": 0,
+    "nodesByImpact": {},
+    "rules": []
+  },
+  "perf": {
+    "lcpMs": 416,
+    "cls": 0,
+    "domNodes": 187,
+    "animationsRunning": 0,
+    "loadMs": 1834,
+    "externalRequests": 16,
+    "externalBytes": 237351,
+    "scripts": [
+      "http://localhost:4321/_astro/page.BsuiZEAU.js",
+      "http://localhost:4321/_astro/BaseLayout.astro_astro_type_script_index_0_lang.B6bMtDNf.js",
+      "http://localhost:4321/_astro/ThemeToggle.CiSybZ8p.js",
+      "http://localhost:4321/_astro/client.yxChidKj.js",
+      "http://localhost:4321/_astro/HeaderAccount.CtTT1NhA.js",
+      "http://localhost:4321/_astro/TabBar.xRFB7-RQ.js",
+      "http://localhost:4321/_astro/disclose-version.DT3TPXN9.js",
+      "http://localhost:4321/_astro/circle-user.C6L3eZXx.js",
+      "http://localhost:4321/_astro/auth-client.BZk9RHC4.js",
+      "http://localhost:4321/_astro/client.e9UQidfa.js"
+    ]
+  },
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+  ],
+  "keyboard": {
+    "tabStops": 16,
+    "withVisibleIndicator": 16,
+    "firstStops": [
+      {
+        "tag": "a",
+        "name": "Skip to content",
+        "focusIndicator": true
+      },
+      {
+        "tag": "a",
+        "name": "Dawit WorkuEngineering notes",
+        "focusIndicator": true
+      },
+      {
+        "tag": "button",
+        "name": "Search the writing⌘K",
+        "focusIndicator": true
+      },
+      {
+        "tag": "a",
+        "name": "Writing",
+        "focusIndicator": true
+      },
+      {
+        "tag": "a",
+        "name": "About",
+        "focusIndicator": true
+      },
+      {
+        "tag": "button",
+        "name": "Light theme",
+        "focusIndicator": true
+      }
+    ]
+  },
+  "axeMobile": {
+    "violations": 0,
+    "rules": []
+  },
+  "reducedMotion": {
+    "animationsRunning": 0
+  }
+}

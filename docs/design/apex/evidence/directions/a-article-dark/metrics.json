@@ -1,0 +1,160 @@
+{
+  "url": "file:///home/dave/Projects/blog/docs/design/apex/directions/a/article.html?theme=dark",
+  "htmlBytes": null,
+  "measuredAt": "2026-12-07T12:00:41.033Z",
+  "widths": {
+    "320": {
+      "horizontalOverflow": false,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "offenders": [
+        "code",
+        "code",
+        "span.s",
+        "span.s",
+        "span.s"
+      ],
+      "consoleErrors": 0
+    },
+    "375": {
+      "horizontalOverflow": false,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "offenders": [
+        "code",
+        "code",
+        "code",
+        "span.s",
+        "span.s"
+      ],
+      "consoleErrors": 0
+    },
+    "390": {
+      "horizontalOverflow": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "offenders": [
+        "code",
+        "code",
+        "code",
+        "span.s",
+        "span.s"
+      ],
+      "consoleErrors": 0
+    },
+    "430": {
+      "horizontalOverflow": false,
+      "scrollWidth": 430,
+      "innerWidth": 430,
+      "offenders": [
+        "code",
+        "code",
+        "span.s",
+        "span.s",
+        "span.f"
+      ],
+      "consoleErrors": 0
+    },
+    "768": {
+      "horizontalOverflow": false,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "offenders": [],
+      "consoleErrors": 0
+    },
+    "1024": {
+      "horizontalOverflow": false,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "offenders": [
+        "code",
+        "span.s",
+        "span.f",
+        "span.n",
+        "code"
+      ],
+      "consoleErrors": 0
+    },
+    "1440": {
+      "horizontalOverflow": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "offenders": [],
+      "consoleErrors": 0
+    },
+    "1920": {
+      "horizontalOverflow": false,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "offenders": [],
+      "consoleErrors": 0
+    }
+  },
+  "axeDesktop": {
+    "violations": 0,
+    "nodesByImpact": {},
+    "rules": []
+  },
+  "perf": {
+    "lcpMs": 568,
+    "cls": 0.5236,
+    "domNodes": 274,
+    "animationsRunning": 25,
+    "loadMs": 1847,
+    "externalRequests": 0,
+    "externalBytes": 0,
+    "scripts": [
+      "file:///home/dave/Projects/blog/docs/design/apex/directions/shared/content.js",
+      "file:///home/dave/Projects/blog/docs/design/apex/directions/shared/icons.js",
+      "file:///home/dave/Projects/blog/docs/design/apex/directions/a/drawings.js",
+      "file:///home/dave/Projects/blog/docs/design/apex/directions/a/chrome.js"
+    ]
+  },
+  "consoleErrors": [
+    "Access to XMLHttpRequest at 'file:///home/dave/Projects/blog/docs/design/apex/directions/a/direction.css' from origin 'null' has been blocked by CORS policy: Cross origin requests are only supported for protocol schemes: chrome, chrome-experimental-site-token-provider, chrome-extension, chrome-untru",
+    "Failed to load resource: net::ERR_FAILED"
+  ],
+  "keyboard": {
+    "tabStops": 20,
+    "withVisibleIndicator": 20,
+    "firstStops": [
+      {
+        "tag": "a",
+        "name": "Dawit Worku",
+        "focusIndicator": true
+      },
+      {
+        "tag": "a",
+        "name": "A-00Index",
+        "focusIndicator": true
+      },
+      {
+        "tag": "a",
+        "name": "A-01Writing",
+        "focusIndicator": true
+      },
+      {
+        "tag": "a",
+        "name": "A-02About",
+        "focusIndicator": true
+      },
+      {
+        "tag": "button",
+        "name": "Search ⌘K",
+        "focusIndicator": true
+      },
+      {
+        "tag": "button",
+        "name": "Theme",
+        "focusIndicator": true
+      }
+    ]
+  },
+  "axeMobile": {
+    "violations": 0,
+    "rules": []
+  },
+  "reducedMotion": {
+    "animationsRunning": 0
+  }
+}

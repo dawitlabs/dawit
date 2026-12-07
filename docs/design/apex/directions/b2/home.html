@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction B refined: home</title>
+<link rel="stylesheet" href="direction.css">
+<script src="../shared/content.js"></script>
+<script src="../shared/icons.js"></script>
+<script src="objects.js"></script>
+</head>
+<body data-page="home">
+<header class="masthead wrap"></header>
+<main class="wrap" id="main">
+  <section class="cover" id="cover" aria-labelledby="cover-title"></section>
+
+  <div class="section-label"><h2>The index</h2><span id="index-count"></span></div>
+  <ol class="index" id="index"></ol>
+
+  <div class="section-label" id="letter"><h2>From the editor</h2></div>
+  <section class="letter" id="letter-body"></section>
+
+  <div class="section-label"><h2>Masthead</h2><span>How this publication is made</span></div>
+  <dl class="staff" id="staff"></dl>
+</main>
+<footer class="foot wrap"></footer>
+<nav class="tabs" aria-label="Main"></nav>
+<script src="chrome.js"></script>
+<script>
+  const nbh = (t) => t.replace(/(\w)-(\w)/g, "$1\u2011$2");
+  const S = SITE, A = ARTICLES;
+  const f = A.find((a) => a.featured);
+  const no = (a) => String(A.length - A.indexOf(a)).padStart(2, "0");
+  document.getElementById("cover").innerHTML = `
+    <div>
+      <span class="kicker">Featured · ${f.category}</span>
+      <h1 id="cover-title">${nbh(f.title)}</h1>
+      <p class="standfirst">${f.description}</p>
+      <p class="byline"><span>By <b>${S.wordmark}</b></span><span>${f.dateLabel}</span><span>${f.minutes} min read</span></p>
+      <a class="read" href="article.html">Read the article ${icon("arrow-right", 17)}</a>
+    </div>
+    ${object(f.slug, { depth: 30, rx: 12, ry: -26 })}`;
+  document.getElementById("index-count").textContent = `${A.length} pieces, newest first`;
+  document.getElementById("index").innerHTML = A.map((a, i) => `
+    <li><a href="article.html">
+      <span class="no">${no(a)}</span>
+      <span><h3>${nbh(a.title)}${i === 0 ? '<span class="new">newest</span>' : ""}</h3><p>${a.description}</p></span>
+      <span class="cat">${a.category}</span>
+      <span class="date">${a.short}</span>
+      <span class="min">${a.minutes} min</span>
+    </a></li>`).join("");
+  document.getElementById("letter-body").innerHTML = `
+    <blockquote>${S.intro[1]}</blockquote>
+    <div class="letter__body"><p>${S.intro[0]}</p><p class="signature">${S.wordmark}</p><p>Follow by <a href="#" style="text-decoration:underline;text-underline-offset:.2em">RSS</a>, or on <a href="${S.github}" style="text-decoration:underline;text-underline-offset:.2em">GitHub</a>.</p></div>`;
+  document.getElementById("staff").innerHTML = COLOPHON.map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join("");
+  layoutObjects();
+  tilt(document.querySelector(".cover .obj"));
+</script>
+</body>
+</html>

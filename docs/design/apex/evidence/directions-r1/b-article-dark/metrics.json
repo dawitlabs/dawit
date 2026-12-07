@@ -1,0 +1,166 @@
+{
+  "url": "file:///home/dave/Projects/blog/docs/design/apex/directions/b/article.html?theme=dark",
+  "htmlBytes": null,
+  "measuredAt": "2026-12-07T11:46:16.581Z",
+  "widths": {
+    "320": {
+      "horizontalOverflow": true,
+      "scrollWidth": 422,
+      "innerWidth": 320,
+      "offenders": [
+        "div.obj__stage",
+        "span.obj__glyph",
+        "small",
+        "span.obj__glyph",
+        "small"
+      ],
+      "consoleErrors": 0
+    },
+    "375": {
+      "horizontalOverflow": true,
+      "scrollWidth": 420,
+      "innerWidth": 375,
+      "offenders": [
+        "div.obj__stage",
+        "span.obj__glyph",
+        "small",
+        "span.obj__glyph",
+        "small"
+      ],
+      "consoleErrors": 0
+    },
+    "390": {
+      "horizontalOverflow": true,
+      "scrollWidth": 419,
+      "innerWidth": 390,
+      "offenders": [
+        "div.obj__stage",
+        "span.obj__glyph",
+        "small",
+        "span.obj__glyph",
+        "small"
+      ],
+      "consoleErrors": 0
+    },
+    "430": {
+      "horizontalOverflow": false,
+      "scrollWidth": 430,
+      "innerWidth": 430,
+      "offenders": [
+        "span.obj__glyph",
+        "small",
+        "span.obj__glyph",
+        "small",
+        "span.obj__glyph"
+      ],
+      "consoleErrors": 0
+    },
+    "768": {
+      "horizontalOverflow": false,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "offenders": [],
+      "consoleErrors": 0
+    },
+    "1024": {
+      "horizontalOverflow": true,
+      "scrollWidth": 1090,
+      "innerWidth": 1024,
+      "offenders": [
+        "div.obj__stage",
+        "span.obj__glyph",
+        "small",
+        "span.obj__glyph",
+        "small"
+      ],
+      "consoleErrors": 0
+    },
+    "1440": {
+      "horizontalOverflow": true,
+      "scrollWidth": 1442,
+      "innerWidth": 1440,
+      "offenders": [
+        "span.obj__glyph",
+        "small",
+        "span.obj__glyph",
+        "small",
+        "span.obj__glyph"
+      ],
+      "consoleErrors": 0
+    },
+    "1920": {
+      "horizontalOverflow": false,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "offenders": [],
+      "consoleErrors": 0
+    }
+  },
+  "axeDesktop": {
+    "violations": 0,
+    "nodesByImpact": {},
+    "rules": []
+  },
+  "perf": {
+    "lcpMs": 512,
+    "cls": 0,
+    "domNodes": 258,
+    "animationsRunning": 0,
+    "loadMs": 1631,
+    "externalRequests": 0,
+    "externalBytes": 0,
+    "scripts": [
+      "file:///home/dave/Projects/blog/docs/design/apex/directions/shared/icons.js",
+      "file:///home/dave/Projects/blog/docs/design/apex/directions/shared/content.js",
+      "file:///home/dave/Projects/blog/docs/design/apex/directions/b/chrome.js",
+      "file:///home/dave/Projects/blog/docs/design/apex/directions/b/objects.js"
+    ]
+  },
+  "consoleErrors": [
+    "Access to XMLHttpRequest at 'file:///home/dave/Projects/blog/docs/design/apex/directions/b/direction.css' from origin 'null' has been blocked by CORS policy: Cross origin requests are only supported for protocol schemes: chrome, chrome-experimental-site-token-provider, chrome-extension, chrome-untru",
+    "Failed to load resource: net::ERR_FAILED"
+  ],
+  "keyboard": {
+    "tabStops": 21,
+    "withVisibleIndicator": 21,
+    "firstStops": [
+      {
+        "tag": "a",
+        "name": "Dawit WorkuEngineering notes",
+        "focusIndicator": true
+      },
+      {
+        "tag": "a",
+        "name": "Writing",
+        "focusIndicator": true
+      },
+      {
+        "tag": "a",
+        "name": "About",
+        "focusIndicator": true
+      },
+      {
+        "tag": "button",
+        "name": "Search ⌘K",
+        "focusIndicator": true
+      },
+      {
+        "tag": "button",
+        "name": "Switch theme",
+        "focusIndicator": true
+      },
+      {
+        "tag": "a",
+        "name": "Sign in",
+        "focusIndicator": true
+      }
+    ]
+  },
+  "axeMobile": {
+    "violations": 0,
+    "rules": []
+  },
+  "reducedMotion": {
+    "animationsRunning": 0
+  }
+}

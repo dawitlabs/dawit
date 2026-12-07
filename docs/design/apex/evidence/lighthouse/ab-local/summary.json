@@ -1,0 +1,213 @@
+{
+  "method": "Lighthouse 12.6.0, local astro preview (node adapter, uncompressed), before = a0bfe39 in a worktree on :4323, after = feat/apex on :4321, 3 rounds alternating before/after, median per page and preset. SEO reads 66 for both because local builds are noindex.",
+  "results": [
+    {
+      "page": "/",
+      "preset": "mobile",
+      "before": {
+        "perf": 88,
+        "lcpMs": 3362,
+        "tbtMs": 71,
+        "runs": [
+          92,
+          88,
+          87
+        ]
+      },
+      "after": {
+        "perf": 96,
+        "lcpMs": 2385,
+        "tbtMs": 41,
+        "a11yMin": 100,
+        "bpMin": 100,
+        "runs": [
+          96,
+          97,
+          95
+        ]
+      }
+    },
+    {
+      "page": "/",
+      "preset": "desktop",
+      "before": {
+        "perf": 100,
+        "lcpMs": 594,
+        "tbtMs": 48,
+        "runs": [
+          100,
+          99,
+          100
+        ]
+      },
+      "after": {
+        "perf": 100,
+        "lcpMs": 663,
+        "tbtMs": 35,
+        "a11yMin": 100,
+        "bpMin": 100,
+        "runs": [
+          100,
+          54,
+          100
+        ]
+      }
+    },
+    {
+      "page": "/writing/",
+      "preset": "mobile",
+      "before": {
+        "perf": 91,
+        "lcpMs": 3065,
+        "tbtMs": 29,
+        "runs": [
+          90,
+          91,
+          91
+        ]
+      },
+      "after": {
+        "perf": 97,
+        "lcpMs": 2269,
+        "tbtMs": 51,
+        "a11yMin": 100,
+        "bpMin": 100,
+        "runs": [
+          95,
+          97,
+          98
+        ]
+      }
+    },
+    {
+      "page": "/writing/",
+      "preset": "desktop",
+      "before": {
+        "perf": 100,
+        "lcpMs": 670,
+        "tbtMs": 0,
+        "runs": [
+          100,
+          100,
+          100
+        ]
+      },
+      "after": {
+        "perf": 100,
+        "lcpMs": 540,
+        "tbtMs": 0,
+        "a11yMin": 100,
+        "bpMin": 100,
+        "runs": [
+          100,
+          100,
+          100
+        ]
+      }
+    },
+    {
+      "page": "article",
+      "preset": "mobile",
+      "before": {
+        "perf": 94,
+        "lcpMs": 2796,
+        "tbtMs": 2,
+        "runs": [
+          89,
+          94,
+          94
+        ]
+      },
+      "after": {
+        "perf": 94,
+        "lcpMs": 2720,
+        "tbtMs": 107,
+        "a11yMin": 100,
+        "bpMin": 100,
+        "runs": [
+          94,
+          89,
+          94
+        ]
+      }
+    },
+    {
+      "page": "article",
+      "preset": "desktop",
+      "before": {
+        "perf": 100,
+        "lcpMs": 715,
+        "tbtMs": 0,
+        "runs": [
+          100,
+          100,
+          99
+        ]
+      },
+      "after": {
+        "perf": 100,
+        "lcpMs": 626,
+        "tbtMs": 0,
+        "a11yMin": 100,
+        "bpMin": 100,
+        "runs": [
+          100,
+          100,
+          100
+        ]
+      }
+    },
+    {
+      "page": "/about",
+      "preset": "mobile",
+      "before": {
+        "perf": 92,
+        "lcpMs": 3055,
+        "tbtMs": 26,
+        "runs": [
+          92,
+          92,
+          86
+        ]
+      },
+      "after": {
+        "perf": 97,
+        "lcpMs": 2419,
+        "tbtMs": 34,
+        "a11yMin": 100,
+        "bpMin": 100,
+        "runs": [
+          98,
+          77,
+          97
+        ]
+      }
+    },
+    {
+      "page": "/about",
+      "preset": "desktop",
+      "before": {
+        "perf": 100,
+        "lcpMs": 642,
+        "tbtMs": 0,
+        "runs": [
+          100,
+          100,
+          100
+        ]
+      },
+      "after": {
+        "perf": 100,
+        "lcpMs": 583,
+        "tbtMs": 0,
+        "a11yMin": 100,
+        "bpMin": 100,
+        "runs": [
+          100,
+          100,
+          100
+        ]
+      }
+    }
+  ]
+}
