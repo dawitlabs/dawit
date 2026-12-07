@@ -142,12 +142,16 @@ function createAuth() {
     advanced: {
       cookiePrefix: "blog",
       /*
-       * Cross-site requests never need to carry this cookie: every write goes
-       * to this origin's own API from this origin's own pages. `lax` would
-       * still send it on a top-level navigation from elsewhere, which is the
-       * shape a CSRF attempt takes.
+       * `lax`, not `strict`. An OAuth callback is a top-level navigation from
+       * the provider's origin, so a strict cookie is withheld on exactly the
+       * request that has to carry the state and PKCE values back. Strict made
+       * every social sign-in fail with `state_mismatch` and created no user.
+       *
+       * Lax is still closed to the shape a CSRF attempt takes: it is withheld
+       * from cross-site POST, which is what every write here is, and the
+       * Origin check in `trustedOrigins` runs besides.
        */
-      defaultCookieAttributes: { sameSite: "strict", secure: site.url.startsWith("https://") },
+      defaultCookieAttributes: { sameSite: "lax", secure: site.url.startsWith("https://") },
     },
 
     trustedOrigins: [site.url],
