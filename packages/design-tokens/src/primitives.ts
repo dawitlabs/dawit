@@ -1,76 +1,71 @@
 /**
  * The only file in the design system permitted to contain literal colour
  * values. Everything else refers to semantic tokens built from these.
+ *
+ * The palette is APEX "B refined" (chosen 2026-12-07): uncoated paper and
+ * warm-black ink, one ultramarine accent, and ink-and-tone objects. Every value
+ * below was derived by `tooling/apex/derive-palette.mjs`, which walks OKLCH
+ * lightness and checks each contrast floor, rather than picked by eye.
  */
 
 /**
- * The neutral ramp, tinted toward the brand hue.
+ * The neutral ramp, tinted warm (OKLCH hue 70).
  *
- * A zero-chroma ramp is not neutral, it is absent: next to a blue accent it
- * reads as a second, colder palette the design never chose, and pure #FFFFFF
- * and #000000 are the two values a screen can never render as paper or ink.
- * Every step here sits at OKLCH hue 252, the hue of `accent.blueLight`, at a
- * chroma between 0.005 and 0.015 that falls back toward zero as lightness
- * approaches either end.
+ * A zero-chroma ramp is not neutral, it is absent: it reads as screen grey,
+ * and the brief asks for paper and ink. Chroma sits at 0.004-0.012 and falls
+ * back toward zero at both ends, so the lightest step reads as stock rather
+ * than cream and the darkest as warm black rather than brown.
  *
- * The tonal specification is carried verbatim even though the hex values
- * changed: each step's WCAG relative luminance is held to the grey it
- * replaces, so the chroma moved and the value did not, and no contrast ratio
- * in the system moves by more than 0.06. `tokens.test.ts` asserts that
- * property rather than the hex strings, so the ramp can be retuned without
- * anyone having to recheck the contrast table by hand.
- *
- * Step 0 is the one value the gamut will not hold at full luminance: white
- * has nowhere to put chroma. It is placed at the lightest in-gamut tint
- * instead, which costs 0.01 of relative luminance and keeps the light theme's
- * card lift intact.
+ * Each step's WCAG relative luminance is held to the grey in `neutralTone`,
+ * so the tint moves hue and never value. `tokens.test.ts` asserts that
+ * property rather than the hex strings, which is what lets the ramp be
+ * retuned without rechecking the contrast table by hand.
  */
 export const neutral = {
-  0: "#FDFEFF",
-  25: "#F7FAFE",
-  50: "#F2F5FA",
-  100: "#E1E6EB",
-  400: "#9DA4AC",
-  450: "#899098",
-  500: "#6D747C",
-  600: "#4C535A",
-  800: "#2B3137",
-  850: "#21272D",
-  875: "#1C2126",
-  900: "#13171D",
-  950: "#0C1015",
+  0: "#FEFBF9",
+  25: "#F8F5F2",
+  50: "#F0EDEA",
+  100: "#E2DFDB",
+  400: "#C1BDB8",
+  450: "#8B857F",
+  500: "#68625C",
+  600: "#443F39",
+  800: "#292622",
+  850: "#1D1A16",
+  875: "#1A1713",
+  900: "#161310",
+  950: "#0E0C09",
 } as const;
 
 /**
- * The grey each neutral step was derived from, kept as the tonal reference
- * the specification named. Only the test reads it: it is what proves the
- * tinted ramp still carries the specified values.
+ * The zero-chroma grey at each step's luminance: the tonal reference the
+ * ramp is tested against. Only the test reads it.
  */
 export const neutralTone = {
-  0: "#FFFFFF",
-  25: "#FAFAFA",
-  50: "#F5F5F5",
-  100: "#E5E5E5",
-  400: "#A3A3A3",
-  450: "#8F8F8F",
-  500: "#737373",
-  600: "#525252",
-  800: "#303030",
-  850: "#262626",
-  875: "#202020",
-  900: "#171717",
-  950: "#101010",
+  0: "#FBFBFB",
+  25: "#F5F5F5",
+  50: "#EDEDED",
+  100: "#DFDFDF",
+  400: "#BEBEBE",
+  450: "#868686",
+  500: "#636363",
+  600: "#404040",
+  800: "#262626",
+  850: "#1A1A1A",
+  875: "#171717",
+  900: "#131313",
+  950: "#0C0C0C",
 } as const;
 
 /**
  * Channels for elevation, where a colour is needed with an alpha rather than
- * as a token. A pure-black shadow over a tinted canvas reads as a grey smudge
- * instead of as depth, so these carry the ramp's hue too.
+ * as a token. They carry the ramp's warm hue: a pure-black shadow over warm
+ * paper reads as a grey smudge instead of as depth.
  */
 export const shade = {
-  shadow: "19, 23, 29",
-  deepShadow: "5, 7, 11",
-  highlight: "247, 250, 254",
+  shadow: "22, 19, 16",
+  deepShadow: "14, 12, 9",
+  highlight: "254, 251, 249",
 } as const;
 
 /**
@@ -88,42 +83,56 @@ export const status = {
 } as const;
 
 /**
- * Supporting hues. The interface foundation stays neutral; these carry
- * content: technical illustrations, data series, category marks, syntax and
- * tints. No purple, and chroma is capped at 0.13 in OKLCH so they read as
- * technical rather than saturated.
+ * Supporting hues.
  *
- * Each value was derived by walking lightness in OKLCH until the colour just
- * cleared its contrast floor at the highest chroma still inside sRGB, rather
- * than being picked by eye. `accent` clears 4.5:1 against both canvas and
- * surface and is the only set allowed behind text. `accentGraphic` clears
- * 3:1, the floor for non-text, and is for fills, strokes and series marks.
- * The contrast test re-derives both and fails if either drifts.
+ * Blue is the one accent the interface uses: riso ultramarine in light
+ * (7.3:1 on paper) and periwinkle in dark. It marks the value a piece turns
+ * on, links, focus and the current section, and nothing decorative.
+ *
+ * Cyan, green, amber and orange are for syntax highlighting only. Each was
+ * derived at capped chroma to clear 4.6:1 on the canvas, the surface and the
+ * code plate (`surface-hover`), because the plate is where they are drawn.
+ * `accentGraphic` clears 3:1 for non-text marks.
  */
 export const accent = {
-  blueLight: "#3175BC",
-  blueDark: "#3F83CB",
-  cyanLight: "#067E93",
-  cyanDark: "#158CA2",
-  greenLight: "#0D844C",
-  greenDark: "#269258",
-  amberLight: "#996A06",
-  amberDark: "#AA7705",
-  orangeLight: "#B25A27",
-  orangeDark: "#C16836",
+  blueLight: "#2144C2",
+  blueDark: "#96B6FE",
+  cyanLight: "#077588",
+  cyanDark: "#1D90A6",
+  greenLight: "#2E784D",
+  greenDark: "#499265",
+  amberLight: "#906106",
+  amberDark: "#AC7B2E",
+  orangeLight: "#A5542C",
+  orangeDark: "#C26E46",
 } as const;
 
 export const accentGraphic = {
-  blueLight: "#5094DD",
-  blueDark: "#2066AC",
-  cyanLight: "#179EB7",
-  cyanDark: "#0A6E80",
-  greenLight: "#3CA368",
-  greenDark: "#037441",
-  amberLight: "#BD871C",
-  amberDark: "#855C01",
-  orangeLight: "#D37947",
-  orangeDark: "#A14B14",
+  blueLight: "#5885FE",
+  blueDark: "#3059D8",
+  cyanLight: "#2B98AF",
+  cyanDark: "#066E80",
+  greenLight: "#529A6E",
+  greenDark: "#267147",
+  amberLight: "#B48236",
+  amberDark: "#885B02",
+  orangeLight: "#CB754E",
+  orangeDark: "#9D4D24",
+} as const;
+
+/**
+ * The cover objects: an ink face over a tonal extrusion. In light the face is
+ * ink and the extrusion fades toward paper; in dark the face is paper and the
+ * extrusion falls into the ground. Decoration, so no contrast floor applies,
+ * but the face is the text ink in both themes.
+ */
+export const object = {
+  faceLight: "#161310",
+  nearLight: "#6C6864",
+  farLight: "#CECAC5",
+  faceDark: "#F8F5F2",
+  nearDark: "#66625E",
+  farDark: "#211F1C",
 } as const;
 
 export type AccentHue = "blue" | "cyan" | "green" | "amber" | "orange";

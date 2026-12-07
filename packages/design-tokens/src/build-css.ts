@@ -27,6 +27,7 @@ import {
   space,
   strokeWidth,
   target,
+  typeRole,
   zIndex,
 } from "./scales.js";
 
@@ -59,7 +60,16 @@ const darkTypeCompensation = [
   `${INDENT}--line-height-body: 1.75;`,
   `${INDENT}--letter-spacing-body: 0.007em;`,
   `${INDENT}--letter-spacing-caption: 0.02em;`,
+  `${INDENT}--type-reading-line: 1.75;`,
+  `${INDENT}--type-reading-track: 0.004em;`,
 ].join("\n");
+
+/** Type roles flatten to `--type-<role>-size|line|track|weight`, always emitted together. */
+function typeRoleVars(): string {
+  return Object.entries(typeRole)
+    .flatMap(([role, props]) => Object.entries(props).map(([prop, value]) => `${INDENT}--type-${role}-${prop}: ${value};`))
+    .join("\n");
+}
 
 function scaleVars(prefix: string, record: Record<string, string>): string {
   return Object.entries(record)
@@ -85,6 +95,7 @@ function buildCss(): string {
     scaleVars("measure", measure),
     scaleVars("target", target),
     scaleVars("z", zIndex),
+    typeRoleVars(),
   ].join("\n");
 
   return `/*

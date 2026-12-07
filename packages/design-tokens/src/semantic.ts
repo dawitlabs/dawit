@@ -1,4 +1,4 @@
-import { accent, accentGraphic, neutral, shade, status } from "./primitives.js";
+import { accent, accentGraphic, neutral, object, shade, status } from "./primitives.js";
 
 /**
  * Semantic colour roles. Components reference these names only, so a palette
@@ -32,34 +32,41 @@ export type ColorRole =
   | "accent-cyan-graphic"
   | "accent-green-graphic"
   | "accent-amber-graphic"
-  | "accent-orange-graphic";
+  | "accent-orange-graphic"
+  | "object-face"
+  | "object-near"
+  | "object-far";
 
 export type ColorScheme = Record<ColorRole, string>;
 
 /**
- * Values marked "specified tone" carry the specification's value verbatim and
- * its hue tinted toward the brand; see `neutral` in primitives.ts for why and
- * for the property that keeps the two interchangeable. Values marked "derived"
- * fill a role the specification did not name; each is gated by the contrast
- * test rather than chosen by eye.
+ * Role assignments for APEX "B refined". Light is uncoated paper and warm-black
+ * ink; dark is warm black and paper-white type. Surfaces in light are tinted
+ * stock rather than lifted cards: `surface-hover` is the code plate, a shade
+ * darker than the page, the way a printed plate sits on paper. `surface` stays
+ * the lightest step for the few things that genuinely float, the search
+ * dialog and the account menu.
+ *
+ * The focus ring takes the accent in both themes, so the one colour the
+ * interface uses also marks where the keyboard is.
  */
 export const light: ColorScheme = {
-  canvas: neutral[25], // specified tone #FAFAFA, tinted
-  surface: neutral[0], // specified tone #FFFFFF, tinted
-  "surface-elevated": neutral[0], // derived: light elevation is shadow, not tint
-  "surface-hover": neutral[50], // specified tone #F5F5F5, tinted
-  "fg-primary": neutral[900], // specified tone #171717, tinted
-  "fg-secondary": neutral[600], // specified tone #525252, tinted
-  "fg-muted": neutral[500], // specified tone #737373, tinted
-  "fg-on-action": neutral[0], // specified tone #FFFFFF, tinted
+  canvas: neutral[25], // paper
+  surface: neutral[0], // floating: dialogs and menus
+  "surface-elevated": neutral[0], // light elevation is shadow, not tint
+  "surface-hover": neutral[50], // the code plate and hover wash
+  "fg-primary": neutral[900], // ink
+  "fg-secondary": neutral[600],
+  "fg-muted": neutral[500],
+  "fg-on-action": neutral[0],
   // Fixed in both schemes: see the dark scheme for why.
   "fg-on-accent": neutral[0],
   "graphic-shade": neutral[950],
-  border: neutral[100], // specified tone #E5E5E5, tinted
-  "border-strong": neutral[450], // derived: hairline border cannot reach 3:1
-  action: neutral[900], // specified tone #171717, tinted
-  "action-hover": neutral[950], // derived
-  "focus-ring": neutral[900], // derived
+  border: neutral[100], // hairline, decorative
+  "border-strong": neutral[450], // control boundaries, gated at 3:1
+  action: neutral[900],
+  "action-hover": neutral[950],
+  "focus-ring": accent.blueLight,
   danger: status.dangerLight,
   warning: status.warningLight,
   success: status.successLight,
@@ -73,30 +80,31 @@ export const light: ColorScheme = {
   "accent-green-graphic": accentGraphic.greenLight,
   "accent-amber-graphic": accentGraphic.amberLight,
   "accent-orange-graphic": accentGraphic.orangeLight,
+  "object-face": object.faceLight,
+  "object-near": object.nearLight,
+  "object-far": object.farLight,
 };
 
 export const dark: ColorScheme = {
-  canvas: neutral[950], // specified tone #101010, tinted
-  surface: neutral[900], // specified tone #171717, tinted
-  "surface-elevated": neutral[875], // specified tone #202020, tinted
-  "surface-hover": neutral[850], // specified tone #262626, tinted
-  "fg-primary": neutral[25], // specified tone #FAFAFA, tinted
-  "fg-secondary": neutral[400], // specified tone #A3A3A3, tinted
-  "fg-muted": neutral[450], // derived: the 500 step measures 4.01:1 on the dark canvas
-  "fg-on-action": neutral[900], // specified tone #171717, tinted
+  canvas: neutral[950], // warm black
+  surface: neutral[900],
+  "surface-elevated": neutral[875],
+  "surface-hover": neutral[850], // the code plate and hover wash
+  "fg-primary": neutral[25], // paper-white type
+  "fg-secondary": neutral[400],
+  "fg-muted": neutral[450],
+  "fg-on-action": neutral[900],
   /*
-   * The only two roles that do not flip with the theme. The illustrations draw
-   * a fixed object on a saturated tile: a surface token would turn the mark on
-   * that tile near-black in dark mode, and a foreground token would turn its
-   * shadow into a highlight. These are the ends of the ramp, pinned.
+   * The only two roles that do not flip with the theme: a mark drawn on a
+   * fixed tile must not invert with the page around it.
    */
   "fg-on-accent": neutral[0],
   "graphic-shade": neutral[950],
-  border: neutral[800], // specified tone #303030, tinted
-  "border-strong": neutral[500], // derived
-  action: neutral[25], // specified tone #FAFAFA, tinted
-  "action-hover": neutral[0], // derived
-  "focus-ring": neutral[25], // derived
+  border: neutral[800],
+  "border-strong": neutral[500],
+  action: neutral[25],
+  "action-hover": neutral[0],
+  "focus-ring": accent.blueDark,
   danger: status.dangerDark,
   warning: status.warningDark,
   success: status.successDark,
@@ -110,6 +118,9 @@ export const dark: ColorScheme = {
   "accent-green-graphic": accentGraphic.greenDark,
   "accent-amber-graphic": accentGraphic.amberDark,
   "accent-orange-graphic": accentGraphic.orangeDark,
+  "object-face": object.faceDark,
+  "object-near": object.nearDark,
+  "object-far": object.farDark,
 };
 
 /**
@@ -149,6 +160,7 @@ export const textOnSurface: ReadonlyArray<{
   { text: "fg-secondary", on: "surface" },
   { text: "fg-muted", on: "canvas" },
   { text: "fg-muted", on: "surface" },
+  { text: "fg-muted", on: "surface-hover" },
   { text: "fg-on-action", on: "action" },
   { text: "danger", on: "canvas" },
   { text: "warning", on: "canvas" },
@@ -163,6 +175,16 @@ export const textOnSurface: ReadonlyArray<{
   { text: "accent-amber", on: "surface" },
   { text: "accent-orange", on: "canvas" },
   { text: "accent-orange", on: "surface" },
+  /*
+   * The code plate. Syntax colours are drawn here, not on the canvas, and a
+   * gate that only checked the canvas missed a 4.34:1 number colour during the
+   * direction study.
+   */
+  { text: "accent-blue", on: "surface-hover" },
+  { text: "accent-cyan", on: "surface-hover" },
+  { text: "accent-green", on: "surface-hover" },
+  { text: "accent-amber", on: "surface-hover" },
+  { text: "accent-orange", on: "surface-hover" },
 ];
 
 /** Non-text roles that must clear 3:1 where they carry meaning. */
