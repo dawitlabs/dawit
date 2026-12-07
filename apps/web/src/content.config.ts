@@ -7,6 +7,9 @@ import { z } from "zod";
  * can treat article metadata as known-good.
  */
 
+/** Characters a cover glyph may use (see `cover.glyph`). */
+const GLYPH = /^[\p{L}\p{N}.,:/%+×−-]+$/u;
+
 /** A point on the cover frame, as fractions of its width and height. */
 const point = z.tuple([z.number().min(0).max(1), z.number().min(0).max(1)]);
 
@@ -17,10 +20,14 @@ const point = z.tuple([z.number().min(0).max(1), z.number().min(0).max(1)]);
  * no headline number omits this and gets its ordinal instead.
  */
 const cover = z.object({
-  /** The face of the object, such as "8" or "4.5". */
-  glyph: z.string().min(1).max(6),
+  /**
+   * The face of the object, such as "8" or "4.5". Letters, digits and a few
+   * marks only: the value is written into a CSS string, so a quote or a
+   * backslash would break out of it.
+   */
+  glyph: z.string().regex(GLYPH).max(6),
   /** A trailing part set smaller, such as the ":1" of a ratio. */
-  small: z.string().min(1).max(4).optional(),
+  small: z.string().regex(GLYPH).max(4).optional(),
   /** A value drawn in outline behind the face, such as the version not taken. */
   ghost: z.string().min(1).max(4).optional(),
   /** What the object shows, for a reader who cannot see it. */

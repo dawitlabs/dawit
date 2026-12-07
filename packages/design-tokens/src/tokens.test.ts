@@ -139,7 +139,12 @@ describe("geometry", () => {
     for (const [role, { size }] of Object.entries(typeRole)) {
       const match = /^clamp\(([\d.]+)rem, ([\d.-]+)rem \+ ([\d.]+)vw, ([\d.]+)rem\)$/.exec(size);
       if (!match) continue;
-      const [min, intercept, slope, max] = match.slice(1).map(Number) as [number, number, number, number];
+      const [min, intercept, slope, max] = match.slice(1).map(Number) as [
+        number,
+        number,
+        number,
+        number,
+      ];
       const at = (viewport: number): number => intercept * 16 + (slope / 100) * viewport;
       expect(at(375), `${role} at 375px`).toBeCloseTo(min * 16, 1);
       expect(at(1440), `${role} at 1440px`).toBeCloseTo(max * 16, 1);

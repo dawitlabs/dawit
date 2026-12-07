@@ -17,7 +17,8 @@ export const colophon = [
   },
   {
     term: "Set in",
-    detail: "Geist Sans and Geist Mono, subset and self-hosted, under the SIL Open Font License 1.1.",
+    detail:
+      "Geist Sans and Geist Mono, subset and self-hosted, under the SIL Open Font License 1.1.",
   },
   {
     term: "Written in",

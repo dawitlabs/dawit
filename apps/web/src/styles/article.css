@@ -2,13 +2,13 @@
  * The article page. Page-specific, like home.css: nothing else loads it.
  */
 @layer components {
-  /* --- Cover header: text on six columns, the object on six ------------ */
   .article-cover {
     display: grid;
     grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
     gap: clamp(var(--space-6), 3vw, var(--space-12));
     align-items: center;
-    padding-block: clamp(var(--space-10), 5vw, var(--space-16)) clamp(var(--space-6), 3vw, var(--space-10));
+    padding-block: clamp(var(--space-10), 5vw, var(--space-16))
+      clamp(var(--space-6), 3vw, var(--space-10));
   }
 
   .article-cover__text {
@@ -25,7 +25,6 @@
     text-wrap: balance;
   }
 
-  /* --- Three columns: contents, the measure, the facts ----------------- */
   .article-layout {
     display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(0, 7fr) minmax(0, 3fr);
@@ -40,7 +39,6 @@
     min-inline-size: 0;
   }
 
-  /* --- Contents -------------------------------------------------------- */
   .toc {
     position: sticky;
     inset-block-start: var(--space-6);
@@ -89,7 +87,6 @@
     }
   }
 
-  /* --- After the prose ------------------------------------------------- */
   .article-tags {
     display: flex;
     flex-wrap: wrap;
@@ -171,7 +168,6 @@
     }
   }
 
-  /* --- The facts beside the measure ------------------------------------ */
   .article-aside {
     position: sticky;
     inset-block-start: var(--space-6);
@@ -215,7 +211,6 @@
     }
   }
 
-  /* --- Narrow screens: one column, contents kept above the body -------- */
   @media (width < 1024px) {
     .article-layout {
       grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);

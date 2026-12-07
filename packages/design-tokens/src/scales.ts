@@ -198,13 +198,48 @@ export const fontFamily = {
  * breakpoint moves; each clamp lands exactly on its two ends.
  */
 export const typeRole = {
-  cover: { size: "clamp(2.5rem, 1.7077rem + 3.3803vw, 4.75rem)", line: "0.98", track: "-0.045em", weight: "720" },
-  title: { size: "clamp(2.25rem, 1.5458rem + 3.0047vw, 4.25rem)", line: "1", track: "-0.045em", weight: "720" },
-  display: { size: "clamp(1.75rem, 1.3451rem + 1.7277vw, 2.9rem)", line: "1.08", track: "-0.038em", weight: "640" },
-  quote: { size: "clamp(1.6rem, 1.3183rem + 1.2019vw, 2.4rem)", line: "1.12", track: "-0.035em", weight: "660" },
-  section: { size: "clamp(1.5rem, 1.368rem + 0.5634vw, 1.875rem)", line: "1.12", track: "-0.032em", weight: "680" },
-  heading: { size: "clamp(1.25rem, 1.162rem + 0.3756vw, 1.5rem)", line: "1.2", track: "-0.025em", weight: "650" },
-  standfirst: { size: "clamp(1.15rem, 1.0444rem + 0.4507vw, 1.45rem)", line: "1.45", track: "-0.008em", weight: "400" },
+  cover: {
+    size: "clamp(2.5rem, 1.7077rem + 3.3803vw, 4.75rem)",
+    line: "0.98",
+    track: "-0.045em",
+    weight: "720",
+  },
+  title: {
+    size: "clamp(2.25rem, 1.5458rem + 3.0047vw, 4.25rem)",
+    line: "1",
+    track: "-0.045em",
+    weight: "720",
+  },
+  display: {
+    size: "clamp(1.75rem, 1.3451rem + 1.7277vw, 2.9rem)",
+    line: "1.08",
+    track: "-0.038em",
+    weight: "640",
+  },
+  quote: {
+    size: "clamp(1.6rem, 1.3183rem + 1.2019vw, 2.4rem)",
+    line: "1.12",
+    track: "-0.035em",
+    weight: "660",
+  },
+  section: {
+    size: "clamp(1.5rem, 1.368rem + 0.5634vw, 1.875rem)",
+    line: "1.12",
+    track: "-0.032em",
+    weight: "680",
+  },
+  heading: {
+    size: "clamp(1.25rem, 1.162rem + 0.3756vw, 1.5rem)",
+    line: "1.2",
+    track: "-0.025em",
+    weight: "650",
+  },
+  standfirst: {
+    size: "clamp(1.15rem, 1.0444rem + 0.4507vw, 1.45rem)",
+    line: "1.45",
+    track: "-0.008em",
+    weight: "400",
+  },
   lede: { size: "1.375rem", line: "1.5", track: "-0.012em", weight: "400" },
   reading: { size: "1.1875rem", line: "1.7", track: "-0.003em", weight: "400" },
   body: { size: "1.0625rem", line: "1.6", track: "-0.003em", weight: "400" },

@@ -11,7 +11,7 @@ const entries = headings.filter((h) => h.depth === 2 || h.depth === 3);
 {
   entries.length > 1 && (
     <nav class="toc" aria-labelledby="toc-heading">
-      <p class="section-label" id="toc-heading">In this piece</p>
+      <p class="section-label" id="toc-heading">In this article</p>
       <ol class="toc__list" role="list">
         {entries.map((heading) => (
           <li class={`toc__item toc__item--h${heading.depth}`}>

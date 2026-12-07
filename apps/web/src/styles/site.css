@@ -3,7 +3,6 @@
  * Values come from tokens only; a role (`--type-*`) is always applied whole.
  */
 @layer components {
-  /* --- Skip link ------------------------------------------------------- */
   .skip-link {
     position: absolute;
     inset-inline-start: var(--space-4);
@@ -22,7 +21,6 @@
     translate: 0 0;
   }
 
-  /* --- Masthead -------------------------------------------------------- */
   .masthead {
     padding-block-start: var(--space-5);
   }
@@ -69,7 +67,6 @@
     gap: var(--space-1);
   }
 
-  /* --- Search field (a button that opens the palette) ------------------ */
   .searchbox {
     display: inline-flex;
     align-items: center;
@@ -121,7 +118,6 @@
     transition-duration: var(--duration-press);
   }
 
-  /* --- Navigation ------------------------------------------------------ */
   .site-nav {
     display: flex;
     gap: var(--space-1);
@@ -173,7 +169,6 @@
     cursor: default;
   }
 
-  /* --- Theme switch ---------------------------------------------------- */
   .theme-switch {
     position: relative;
     isolation: isolate;
@@ -244,7 +239,6 @@
     }
   }
 
-  /* --- Account control ------------------------------------------------- */
   .navaccount {
     position: relative;
   }
@@ -345,7 +339,6 @@
     color: var(--color-fg-primary);
   }
 
-  /* --- Shared page parts ----------------------------------------------- */
   .kicker {
     display: inline-flex;
     align-items: center;
@@ -457,7 +450,6 @@
     translate: 0 1px;
   }
 
-  /* --- The index: the back catalogue, newest first ---------------------- */
   .index {
     border-block-start: var(--hairline-width) solid var(--color-fg-primary);
   }
@@ -534,7 +526,6 @@
     outline-offset: 4px;
   }
 
-  /* --- Page intro (writing, about, tags, legal) ------------------------ */
   .page-intro {
     display: grid;
     gap: var(--space-4);
@@ -680,7 +671,6 @@
     margin-block-start: var(--space-6);
   }
 
-  /* --- Not found ------------------------------------------------------- */
   .not-found {
     display: grid;
     grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
@@ -715,7 +705,6 @@
     }
   }
 
-  /* --- Reading progress (articles) ------------------------------------- */
   .reading-progress-track {
     position: fixed;
     inset-block-start: 0;
@@ -746,7 +735,6 @@
     }
   }
 
-  /* --- Footer ---------------------------------------------------------- */
   .site-footer {
     margin-block-start: var(--space-24);
   }
@@ -784,12 +772,10 @@
     }
   }
 
-  /* --- Phone tab bar --------------------------------------------------- */
   .tabbar {
     display: none;
   }
 
-  /* --- Narrow screens -------------------------------------------------- */
   @media (width < 900px) {
     .masthead__row {
       grid-template-columns: minmax(0, 1fr) auto;

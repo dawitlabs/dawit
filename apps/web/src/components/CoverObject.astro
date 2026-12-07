@@ -1,49 +1,52 @@
 ---
 /**
- * The cover object: a piece's key number as an ink object with drafted
+ * The cover object: an article's key number as an ink object with drafted
  * callouts. Server-rendered with no JavaScript. The callout lines are an SVG
  * in percentage space and the balloons are positioned HTML, so nothing has to
- * measure the frame at runtime; `lib/cover-tilt.ts` only adds the pointer turn.
+ * measure the frame at runtime. On the front page `lib/cover-tilt.ts` adds the
+ * pointer turn; everywhere else a hover state in cover.css does, with no script.
  */
 import type { Cover } from "../lib/covers";
 
 type Props = {
   cover: Cover;
   size?: "lead" | "piece";
-  depth?: number;
   callouts?: boolean;
   /** A `view-transition-name`, so the object carries across to its article. */
   name?: string;
 };
 
-const { cover, size = "lead", depth = 26, callouts = true, name } = Astro.props;
-const layers = Array.from({ length: depth }, (_, k) => depth - k);
+const { cover, size = "lead", callouts = true, name } = Astro.props;
 const notes = callouts ? cover.callouts : [];
-const pct = (n: number): string => `${(n * 100).toFixed(2)}%`;
-const leader = (at: readonly [number, number], to: readonly [number, number]): string => {
-  const dir = to[0] >= at[0] ? 1 : -1;
-  const x = (n: number): string => (n * 100).toFixed(2);
-  return `${x(at[0])},${x(at[1])} ${x(to[0] - dir * 0.05)},${x(to[1])} ${x(to[0] - dir * 0.018)},${x(to[1])}`;
-};
+
+/*
+ * The extrusion is 26 empty spans. cover.css gives each its depth from its
+ * position and draws the glyph from `--glyph`, so a layer is 13 bytes that
+ * gzip folds to nearly nothing. A full copy of the glyph per layer, each with
+ * its own inline style, was the largest new cost in the article document. The
+ * content schema limits the glyph's characters, because it lands in a string.
+ */
+const glyphVars = `--glyph:"${cover.glyph}"${cover.small ? `;--small:"${cover.small}"` : ""}`;
 const frameStyle = `--ratio:${cover.ratio}${name ? `;view-transition-name:${name}` : ""}`;
+
+function coord(n: number): string {
+  return (n * 100).toFixed(2);
+}
+
+function leader(at: readonly [number, number], to: readonly [number, number]): string {
+  const dir = to[0] >= at[0] ? 1 : -1;
+  return `${coord(at[0])},${coord(at[1])} ${coord(to[0] - dir * 0.05)},${coord(to[1])} ${coord(to[0] - dir * 0.018)},${coord(to[1])}`;
+}
 ---
 
 <figure class:list={["cover", `cover--${size}`]}>
   <div class="cover__frame" role="img" aria-label={cover.label} style={frameStyle} data-cover-tilt>
     <div class="cover__stage">
       {cover.ghost && <span class="cover__glyph cover__ghost" aria-hidden="true">{cover.ghost}</span>}
-      {
-        layers.map((i) => (
-          <span class="cover__glyph cover__layer" style={`--i:${i};--t:${(i / depth).toFixed(3)}`} aria-hidden="true">
-            {cover.glyph}
-            {cover.small && <small>{cover.small}</small>}
-          </span>
-        ))
-      }
-      <span class="cover__glyph cover__face" aria-hidden="true">
-        {cover.glyph}
-        {cover.small && <small>{cover.small}</small>}
+      <span class="cover__glyph cover__layers" style={glyphVars} aria-hidden="true">
+        {Array.from({ length: 26 }, () => <span />)}
       </span>
+      <span class="cover__glyph cover__face" aria-hidden="true">{cover.glyph}{cover.small && <small>{cover.small}</small>}</span>
     </div>
     <span class="cover__ground" aria-hidden="true"></span>
     {
@@ -56,10 +59,10 @@ const frameStyle = `--ratio:${cover.ratio}${name ? `;view-transition-name:${name
     {
       notes.map((note, index) => (
         <>
-          <span class="cover__dot" style={`--x:${pct(note.at[0])};--y:${pct(note.at[1])}`} aria-hidden="true" />
+          <span class="cover__dot" style={`--x:${coord(note.at[0])}%;--y:${coord(note.at[1])}%`} aria-hidden="true" />
           <span
             class:list={["cover__balloon", { "cover__balloon--hot": note.hot }]}
-            style={`--x:${pct(note.to[0])};--y:${pct(note.to[1])}`}
+            style={`--x:${coord(note.to[0])}%;--y:${coord(note.to[1])}%`}
             aria-hidden="true"
           >
             {index + 1}
@@ -79,7 +82,7 @@ const frameStyle = `--ratio:${cover.ratio}${name ? `;view-transition-name:${name
               </span>
               <span>
                 <code>{note.text}</code>{" "}
-                <span class:list={{ "cover__hot": note.hot }}>{note.detail}</span>
+                <span class:list={{ cover__hot: note.hot }}>{note.detail}</span>
               </span>
             </li>
           ))}
@@ -88,7 +91,3 @@ const frameStyle = `--ratio:${cover.ratio}${name ? `;view-transition-name:${name
     )
   }
 </figure>
-
-<script>
-  import "../lib/cover-tilt";
-</script>

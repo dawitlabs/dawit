@@ -12,7 +12,8 @@
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     gap: clamp(var(--space-6), 3vw, var(--space-12));
     align-items: center;
-    padding-block: clamp(var(--space-10), 6vw, var(--space-20)) clamp(var(--space-8), 5vw, var(--space-16));
+    padding-block: clamp(var(--space-10), 6vw, var(--space-20))
+      clamp(var(--space-8), 5vw, var(--space-16));
   }
 
   .feature__text {
@@ -58,7 +59,5 @@
     .feature .cover {
       order: -1;
     }
-
   }
-
 }

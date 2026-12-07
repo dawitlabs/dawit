@@ -60,12 +60,141 @@
     letter-spacing: -0.02em;
   }
 
-  .cover__layer {
+  .cover__layers {
     position: absolute;
     inset: 0;
-    color: color-mix(in oklch, var(--color-object-near), var(--color-object-far) calc(var(--t) * 100%));
+    transform-style: preserve-3d;
+  }
+
+  .cover__layers > span {
+    position: absolute;
+    inset: 0;
+    color: color-mix(
+      in oklch,
+      var(--color-object-near),
+      var(--color-object-far) calc(var(--i) / 26 * 100%)
+    );
     /* Depth in em, so a small object gets a proportionally shallow extrusion. */
     transform: translateZ(calc(var(--i) * -0.0065em));
+  }
+
+  .cover__layers > span::before {
+    content: var(--glyph);
+  }
+
+  .cover__layers > span::after {
+    content: var(--small, "");
+    font-size: 0.42em;
+    letter-spacing: -0.02em;
+  }
+
+  /*
+   * Each layer's depth from its position, deepest first in source order, so
+   * the markup carries no per-layer value. Written out because CSS has no
+   * loop, and sibling-index() is Chromium-only.
+   */
+  .cover__layers > :nth-child(1) {
+    --i: 26;
+  }
+
+  .cover__layers > :nth-child(2) {
+    --i: 25;
+  }
+
+  .cover__layers > :nth-child(3) {
+    --i: 24;
+  }
+
+  .cover__layers > :nth-child(4) {
+    --i: 23;
+  }
+
+  .cover__layers > :nth-child(5) {
+    --i: 22;
+  }
+
+  .cover__layers > :nth-child(6) {
+    --i: 21;
+  }
+
+  .cover__layers > :nth-child(7) {
+    --i: 20;
+  }
+
+  .cover__layers > :nth-child(8) {
+    --i: 19;
+  }
+
+  .cover__layers > :nth-child(9) {
+    --i: 18;
+  }
+
+  .cover__layers > :nth-child(10) {
+    --i: 17;
+  }
+
+  .cover__layers > :nth-child(11) {
+    --i: 16;
+  }
+
+  .cover__layers > :nth-child(12) {
+    --i: 15;
+  }
+
+  .cover__layers > :nth-child(13) {
+    --i: 14;
+  }
+
+  .cover__layers > :nth-child(14) {
+    --i: 13;
+  }
+
+  .cover__layers > :nth-child(15) {
+    --i: 12;
+  }
+
+  .cover__layers > :nth-child(16) {
+    --i: 11;
+  }
+
+  .cover__layers > :nth-child(17) {
+    --i: 10;
+  }
+
+  .cover__layers > :nth-child(18) {
+    --i: 9;
+  }
+
+  .cover__layers > :nth-child(19) {
+    --i: 8;
+  }
+
+  .cover__layers > :nth-child(20) {
+    --i: 7;
+  }
+
+  .cover__layers > :nth-child(21) {
+    --i: 6;
+  }
+
+  .cover__layers > :nth-child(22) {
+    --i: 5;
+  }
+
+  .cover__layers > :nth-child(23) {
+    --i: 4;
+  }
+
+  .cover__layers > :nth-child(24) {
+    --i: 3;
+  }
+
+  .cover__layers > :nth-child(25) {
+    --i: 2;
+  }
+
+  .cover__layers > :nth-child(26) {
+    --i: 1;
   }
 
   .cover__face {
@@ -186,6 +315,18 @@
 
   .cover__hot {
     color: var(--color-accent-blue);
+  }
+
+  /*
+   * Hover turns the object toward the reader and the spring brings it back.
+   * The front page goes further and follows the pointer (lib/cover-tilt.ts);
+   * its inline values win over these while it does.
+   */
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .cover__frame:hover .cover__stage {
+      --cover-ry: -14deg;
+      --cover-rx: 6deg;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

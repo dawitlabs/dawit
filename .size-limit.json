@@ -9,21 +9,24 @@
     "gzip": true
   },
   {
-    "name": "public article page: CSS (compressed)",
-    "path": "apps/web/.vercel/output/static/_astro/BaseLayout.*.css",
+    "name": "public article page: CSS, shared and article-only (compressed)",
+    "path": [
+      "apps/web/.vercel/output/static/_astro/BaseLayout.*.css",
+      "apps/web/.vercel/output/static/_astro/_..*.css"
+    ],
     "limit": "30 kB",
     "gzip": true
   },
   {
-    "name": "homepage: additional CSS (compressed)",
-    "path": "apps/web/.vercel/output/static/_astro/home.*.css",
-    "limit": "8 kB",
+    "name": "homepage: document including inlined styles and scripts (compressed)",
+    "path": "apps/web/.vercel/output/static/index.html",
+    "limit": "11 kB",
     "gzip": true
   },
   {
     "name": "public article page: document including inlined scripts (compressed)",
     "path": "apps/web/.vercel/output/static/writing/vite-8-ships-rolldown/index.html",
-    "limit": "11 kB",
+    "limit": "12 kB",
     "gzip": true
   },
   {

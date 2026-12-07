@@ -3,10 +3,7 @@
  * it leaves. An enhancement only: the object is complete without it, and it is
  * skipped entirely for touch, coarse pointers and reduced motion.
  */
-const fine = window.matchMedia("(hover: hover) and (pointer: fine)");
-const still = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-function bind(frame: HTMLElement): void {
+function bind(frame: HTMLElement, fine: MediaQueryList, still: MediaQueryList): void {
   const stage = frame.querySelector<HTMLElement>(".cover__stage");
   if (!stage) return;
   let pending = 0;
@@ -32,4 +29,10 @@ function bind(frame: HTMLElement): void {
   });
 }
 
-for (const frame of document.querySelectorAll<HTMLElement>("[data-cover-tilt]")) bind(frame);
+export function initCoverTilt(): void {
+  const fine = window.matchMedia("(hover: hover) and (pointer: fine)");
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+  for (const frame of document.querySelectorAll<HTMLElement>("[data-cover-tilt]")) {
+    bind(frame, fine, still);
+  }
+}

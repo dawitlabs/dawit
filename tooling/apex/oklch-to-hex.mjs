@@ -17,7 +17,17 @@ const gamma = (x) => (x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.05
 for (const arg of process.argv.slice(2)) {
   const lin = toLinear(arg.trim().split(/\s+/).map(Number));
   const clamped = lin.some((v) => v < -1e-4 || v > 1 + 1e-4);
-  const hex = lin.map((v) => Math.round(Math.min(1, Math.max(0, gamma(Math.min(1, Math.max(0, v))))) * 255).toString(16).padStart(2, "0")).join("");
-  const Y = lin.map((v) => Math.min(1, Math.max(0, v))).reduce((acc, v, i) => acc + v * [0.2126, 0.7152, 0.0722][i], 0);
-  console.log(`oklch(${arg}) -> #${hex.toUpperCase()}  Y=${Y.toFixed(4)}${clamped ? "  CLAMPED (outside sRGB)" : ""}`);
+  const hex = lin
+    .map((v) =>
+      Math.round(Math.min(1, Math.max(0, gamma(Math.min(1, Math.max(0, v))))) * 255)
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("");
+  const Y = lin
+    .map((v) => Math.min(1, Math.max(0, v)))
+    .reduce((acc, v, i) => acc + v * [0.2126, 0.7152, 0.0722][i], 0);
+  console.log(
+    `oklch(${arg}) -> #${hex.toUpperCase()}  Y=${Y.toFixed(4)}${clamped ? "  CLAMPED (outside sRGB)" : ""}`,
+  );
 }

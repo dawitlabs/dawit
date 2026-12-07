@@ -167,20 +167,9 @@ if (!(`../../../public${socialImage}` in shareCards)) {
         <Participation articleSlug={article.id} />
       </div>
 
-      <aside class="article-aside" aria-label="About this piece">
+      {/* Only what the byline does not already say. */}
+      <aside class="article-aside" aria-label="About this article">
         <dl class="article-aside__facts">
-          <div>
-            <dt>Subject</dt>
-            <dd>{data.category}</dd>
-          </div>
-          <div>
-            <dt>Published</dt>
-            <dd><FormattedDate date={data.publishedAt} /></dd>
-          </div>
-          <div>
-            <dt>Reading time</dt>
-            <dd>{readingMinutes(article)}&nbsp;min</dd>
-          </div>
           <div>
             <dt>Number</dt>
             <dd>{String(number).padStart(2, "0")} of {all.length}</dd>

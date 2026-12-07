@@ -3,7 +3,7 @@ import type { CollectionEntry } from "astro:content";
 type Article = CollectionEntry<"articles">;
 type CoverData = NonNullable<Article["data"]["cover"]>;
 
-export type Callout = CoverData["callouts"][number];
+type Callout = CoverData["callouts"][number];
 
 export type Cover = {
   glyph: string;
@@ -22,7 +22,13 @@ export type Cover = {
  * smaller object; underestimating overruns the frame, which the first table,
  * estimated rather than measured, did by 0.03em a digit on the 404 page.
  */
-const ADVANCE: Readonly<Record<string, number>> = { ".": 0.188, ",": 0.2, ":": 0.255, "/": 0.42, "-": 0.42 };
+const ADVANCE: Readonly<Record<string, number>> = {
+  ".": 0.188,
+  ",": 0.2,
+  ":": 0.255,
+  "/": 0.42,
+  "-": 0.42,
+};
 const DIGIT = 0.588;
 const OTHER = 0.64;
 /** `small` is set at 0.42em with -0.02em tracking: a touch wider per character than scaling suggests. */
@@ -45,7 +51,9 @@ function width(text: string): number {
 export function coverFor(article: Article, ordinal: number): Cover {
   const data = article.data.cover;
   if (!data) return glyphCover(String(ordinal).padStart(2, "0"), `Article number ${ordinal}`);
-  const face = width(data.glyph) + (data.small ? width(data.small) * SMALL_SCALE + data.small.length * SMALL_TRACK_GAIN : 0);
+  const face =
+    width(data.glyph) +
+    (data.small ? width(data.small) * SMALL_SCALE + data.small.length * SMALL_TRACK_GAIN : 0);
   const ghost = data.ghost ? width(data.ghost) * (1 + GHOST_SHIFT) : 0;
   const ratio = Math.max(face, ghost) + MARGIN;
   return {

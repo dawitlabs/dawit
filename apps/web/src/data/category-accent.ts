@@ -24,8 +24,3 @@ export function categoryColor(category: string): string {
   const hue = categoryHue(category);
   return hue === null ? "var(--color-fg-muted)" : `var(--color-accent-${hue})`;
 }
-
-export function categoryGraphicColor(category: string): string {
-  const hue = categoryHue(category);
-  return hue === null ? "var(--color-border-strong)" : `var(--color-accent-${hue}-graphic)`;
-}

@@ -67,7 +67,9 @@ const darkTypeCompensation = [
 /** Type roles flatten to `--type-<role>-size|line|track|weight`, always emitted together. */
 function typeRoleVars(): string {
   return Object.entries(typeRole)
-    .flatMap(([role, props]) => Object.entries(props).map(([prop, value]) => `${INDENT}--type-${role}-${prop}: ${value};`))
+    .flatMap(([role, props]) =>
+      Object.entries(props).map(([prop, value]) => `${INDENT}--type-${role}-${prop}: ${value};`),
+    )
     .join("\n");
 }
 

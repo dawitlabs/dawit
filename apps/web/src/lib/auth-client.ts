@@ -41,7 +41,6 @@ export function loadSession(): Promise<SessionUser | null> {
   return pending;
 }
 
-
 async function fetchSession(): Promise<SessionUser | null> {
   const { data } = await authClient.getSession();
   if (!data?.user) return null;
