@@ -272,6 +272,17 @@
     grid-column: 2;
   }
 
+  /*
+   * Astro gives a hydrated island's wrapper `display: contents`, so the
+   * element that actually becomes a grid item is the component's own root,
+   * one level deeper than `.shell > *` can reach. Without this an island
+   * placed straight into the shell is auto-placed into the left gutter
+   * track: measured at x 0, width 259 on a 1265px shell.
+   */
+  .shell > astro-island > * {
+    grid-column: 2;
+  }
+
   .shell > .bleed {
     grid-column: 1 / -1;
   }
