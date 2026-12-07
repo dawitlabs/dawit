@@ -17,6 +17,8 @@ export type SessionUser = {
   emailVerified: boolean;
 };
 
+let pending: Promise<SessionUser | null> | null = null;
+
 /**
  * Who the reader is, or null.
  *
@@ -24,7 +26,23 @@ export type SessionUser = {
  * comment box: being unable to tell is the same as not being signed in, and
  * throwing here would take the readable part of the page down with it.
  */
-export async function loadSession(): Promise<SessionUser | null> {
+export function loadSession(): Promise<SessionUser | null> {
+  /*
+   * One request per page, shared. The header, the phone tab bar and the
+   * comments each ask, and three independent calls meant three serverless
+   * invocations per article view and a faster route into the auth rate
+   * limit. Signing in or out reloads the page, so this cannot go stale.
+   * A rejected request is released so a later caller can try again.
+   */
+  pending ??= fetchSession().catch((error: unknown) => {
+    pending = null;
+    throw error;
+  });
+  return pending;
+}
+
+
+async function fetchSession(): Promise<SessionUser | null> {
   const { data } = await authClient.getSession();
   if (!data?.user) return null;
   return {
