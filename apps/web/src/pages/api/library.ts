@@ -1,0 +1,108 @@
+import type { APIRoute } from "astro";
+import { z } from "zod";
+
+import { listRead, listSaved, markRead, setSaved } from "../../lib/server/library";
+import { authorizeWrite, getViewer } from "../../lib/server/participation";
+
+export const prerender = false;
+
+const json = (body: unknown, status = 200, headers: Record<string, string> = {}): Response =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json", ...headers },
+  });
+
+const slug = z.string().min(1).max(200);
+
+const payload = z.discriminatedUnion("action", [
+  z.object({ action: z.literal("save"), article: slug, saved: z.boolean() }),
+  z.object({ action: z.literal("read"), article: slug }),
+]);
+
+/**
+ * One reader's own lists.
+ *
+ * There is no parameter for whose library to read: it is always the session's.
+ * A `userId` in the query string would be an invitation to ask for somebody
+ * else's reading history, which is exactly the kind of ownership check that
+ * only holds if the identity is never accepted from the client.
+ */
+export const GET: APIRoute = async ({ request }) => {
+  const viewer = await getViewer(request);
+  if (viewer.state === "anonymous") {
+    return json({ error: "Sign in to see your library." }, 401);
+  }
+
+  const [saved, read] = await Promise.all([listSaved(viewer.user.id), listRead(viewer.user.id)]);
+
+  return json({ saved, read }, 200, { "cache-control": "private, no-store" });
+};
+
+/**
+ * Reads the body as JSON or as a form submission.
+ *
+ * The article page sends JSON from a fetch; the account page sends a real
+ * form, so that removing a saved article works with JavaScript off. Returning
+ * a redirect for the form case is what makes that true: a JSON body would land
+ * the reader on a page of braces.
+ */
+async function readBody(
+  request: Request,
+): Promise<{ data: unknown; isForm: boolean }> {
+  const type = request.headers.get("content-type") ?? "";
+
+  if (type.includes("application/json")) {
+    return { data: await request.json().catch(() => null), isForm: false };
+  }
+
+  const form = await request.formData().catch(() => null);
+  if (!form) return { data: null, isForm: true };
+
+  return {
+    data: {
+      action: form.get("action"),
+      article: form.get("article"),
+      saved: form.get("saved") === "true",
+    },
+    isForm: true,
+  };
+}
+
+export const POST: APIRoute = async ({ request }) => {
+  const { data, isForm } = await readBody(request);
+  const parsed = payload.safeParse(data);
+  if (!parsed.success) return json({ error: "Bad request." }, 400);
+
+  /*
+   * `requireVerified: false`: both of these are private to the reader, so the
+   * confirmation step that guards public writing would gate a bookmark behind
+   * an inbox round trip. The article check and the sign-in check still apply.
+   */
+  const gate = await authorizeWrite(request, {
+    articleSlug: parsed.data.article,
+    requireVerified: false,
+  });
+
+  if (!gate.allowed) {
+    return json({ error: gate.denial.message, reason: gate.denial.reason }, gate.denial.status);
+  }
+
+  if (parsed.data.action === "read") {
+    await markRead(gate.user.id, parsed.data.article);
+    return json({ read: true });
+  }
+
+  const saved = await setSaved({
+    userId: gate.user.id,
+    articleSlug: parsed.data.article,
+    saved: parsed.data.saved,
+  });
+
+  /*
+   * 303 rather than 302: the follow-up must be a GET. A 302 lets the browser
+   * repeat the POST on the new URL, which would re-run the write.
+   */
+  if (isForm) return new Response(null, { status: 303, headers: { location: "/account/#saved" } });
+
+  return json({ saved });
+};

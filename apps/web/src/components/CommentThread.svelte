@@ -29,6 +29,14 @@
   const MAX_LENGTH = 4000;
 
   let comments = $state<Comment[] | null>(null);
+  let locked = $state(false);
+
+  /*
+   * The server's count, not `comments.length`. A signed-out reader is sent the
+   * size of the thread without its contents, so the array is empty and the
+   * heading would say nought while the panel beneath it said three.
+   */
+  let total = $state(0);
   let loadError = $state(false);
   let draft = $state("");
   let replyTo = $state<Comment | null>(null);
@@ -52,8 +60,24 @@
     try {
       const response = await fetch(`/api/comments?article=${encodeURIComponent(articleSlug)}`);
       if (!response.ok) throw new Error(String(response.status));
-      const body = (await response.json()) as { comments: Comment[] };
-      comments = body.comments;
+      /*
+       * Two shapes, because a signed-out reader is sent a count and no bodies.
+       * The server decides which: asking for the thread and being given its
+       * size is the gate working, not a degraded response to paper over.
+       */
+      const body = (await response.json()) as
+        | { locked: true; total: number }
+        | { locked: false; comments: Comment[]; total: number };
+
+      if (body.locked) {
+        locked = true;
+        total = body.total;
+        comments = [];
+      } else {
+        locked = false;
+        comments = body.comments;
+        total = body.total;
+      }
       loadError = false;
     } catch {
       loadError = true;
@@ -102,6 +126,7 @@
 
       if (payload?.comment) {
         comments = [...(comments ?? []), payload.comment];
+        total += 1;
         draft = "";
         replyTo = null;
       }
@@ -121,6 +146,7 @@
       });
       if (!response.ok) throw new Error(String(response.status));
       comments = (comments ?? []).filter((row) => row.id !== comment.id);
+      total = Math.max(0, total - 1);
     } catch {
       submitError = "That could not be deleted.";
     }
@@ -129,7 +155,7 @@
 
 <div class="comments">
   <h3 class="comments__heading">
-    Comments{#if comments}<span class="comments__count">&nbsp;({comments.length})</span>{/if}
+    Comments{#if comments}<span class="comments__count">&nbsp;({total})</span>{/if}
   </h3>
 
   {#if loadError}
@@ -145,6 +171,24 @@
       {#each [0, 1] as row (row)}
         <span class="comments__skeleton" aria-hidden="true"></span>
       {/each}
+    </div>
+  {:else if locked}
+    <div class="comments__locked">
+      <p class="comments__locked-count">
+        {total === 0
+          ? "No comments yet."
+          : total === 1
+            ? "1 comment"
+            : `${total} comments`}
+      </p>
+      <p class="comments__locked-note">
+        {total === 0
+          ? "Sign in to start the conversation."
+          : "Sign in to read the conversation and add to it."}
+      </p>
+      <button type="button" class="comments__locked-action" onclick={onDenied}>
+        Sign in to read
+      </button>
     </div>
   {:else if comments.length === 0}
     <p class="participation__note">

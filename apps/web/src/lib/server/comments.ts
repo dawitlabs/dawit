@@ -1,5 +1,5 @@
 import { createMarkdownProcessor } from "@astrojs/markdown-remark";
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, asc, count, eq, inArray } from "drizzle-orm";
 import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 
 import { getDatabase } from "./db";
@@ -131,6 +131,25 @@ export async function listComments(
     author: { id: row.authorId, name: row.authorName, image: row.authorImage },
     isMine: viewerId !== null && row.authorId === viewerId,
   }));
+}
+
+/**
+ * How many visible comments an article has.
+ *
+ * Separate from `listComments` because a signed-out reader is shown the size
+ * of the conversation and not its contents, and the cheapest honest answer to
+ * "how many" is a count in the index rather than a page of rows thrown away.
+ */
+export async function countComments(articleSlug: string): Promise<number> {
+  const db = getDatabase();
+  if (!db) return 0;
+
+  const [row] = await db
+    .select({ total: count() })
+    .from(comment)
+    .where(and(eq(comment.articleSlug, articleSlug), eq(comment.status, "visible")));
+
+  return row?.total ?? 0;
 }
 
 export type CreateResult =

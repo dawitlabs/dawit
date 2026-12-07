@@ -540,7 +540,22 @@
     display: grid;
     gap: var(--space-5);
     max-inline-size: 26rem;
+    /*
+     * Centred. The measure is deliberately narrow, which reads as a column
+     * when it is centred in the shell and as a mistake when it is pinned to
+     * the left of one.
+     */
+    margin-inline: auto;
     padding-block: var(--space-12);
+  }
+
+  /*
+   * The signed-in page is lists rather than a form, and a list of article
+   * titles wrapping to three lines inside a form's measure is the narrow
+   * column working against its contents.
+   */
+  .account--wide {
+    max-inline-size: 36rem;
   }
 
   .account__title {
@@ -667,4 +682,201 @@
     justify-items: start;
     margin-block-end: var(--space-5);
   }
+}
+
+/*
+ * The reaction row and the save control sit on one line, wrapping to two on a
+ * narrow screen rather than shrinking: a tap target that gets smaller to fit
+ * is the one failure mode --target-min exists to prevent.
+ */
+.participation__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.save-button {
+  flex: none;
+  min-block-size: var(--target-min);
+  padding-inline: var(--space-4);
+  border: var(--hairline-width) solid var(--color-border);
+  border-radius: var(--radius-button);
+  background-color: var(--color-surface);
+  color: var(--color-fg-secondary);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-hover-out) var(--easing-standard),
+    border-color var(--duration-hover-out) var(--easing-standard),
+    color var(--duration-hover-out) var(--easing-standard);
+}
+
+/*
+ * The saved state reads as saved without relying on colour: the label itself
+ * changes from "Save for later" to "Saved", and aria-pressed carries it to a
+ * screen reader. The border is the visual reinforcement, not the signal.
+ */
+.save-button--on {
+  border-color: var(--color-border-strong);
+  background-color: var(--color-surface-hover);
+  color: var(--color-fg-primary);
+}
+
+.save-button:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .save-button:not(:disabled):hover {
+    border-color: var(--color-border-strong);
+    color: var(--color-fg-primary);
+    transition-duration: var(--duration-hover);
+  }
+}
+
+.save-button:not(:disabled):active {
+  scale: var(--press-scale-subtle);
+  transition-duration: var(--duration-press);
+}
+
+.comments__locked {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  border: var(--hairline-width) solid var(--color-border);
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface);
+}
+
+.comments__locked-count {
+  margin: 0;
+  color: var(--color-fg-primary);
+  font-size: var(--font-size-heading-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.comments__locked-note {
+  margin: 0;
+  color: var(--color-fg-secondary);
+  font-size: var(--font-size-small);
+}
+
+.comments__locked-action {
+  min-block-size: var(--target-min);
+  margin-block-start: var(--space-1);
+  padding-inline: var(--space-4);
+  border: 0;
+  border-radius: var(--radius-button);
+  background-color: var(--color-action);
+  color: var(--color-fg-on-action);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  transition: background-color var(--duration-hover-out) var(--easing-standard);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .comments__locked-action:hover {
+    background-color: var(--color-action-hover);
+    transition-duration: var(--duration-hover);
+  }
+}
+
+.comments__locked-action:active {
+  scale: var(--press-scale-subtle);
+  transition-duration: var(--duration-press);
+}
+
+.account__section {
+  display: grid;
+  gap: var(--space-3);
+  margin-block-start: var(--space-8);
+}
+
+.account__section-title {
+  margin: 0;
+  color: var(--color-fg-primary);
+  font-size: var(--font-size-heading-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.account__list {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.account__list-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+  border-block-end: var(--hairline-width) solid var(--color-border);
+}
+
+.account__list-link {
+  color: var(--color-fg-primary);
+  font-size: var(--font-size-body);
+  text-decoration: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .account__list-link:hover {
+    text-decoration: underline;
+  }
+}
+
+.account__list-meta {
+  color: var(--color-fg-muted);
+  font-size: var(--font-size-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.account__inline-form {
+  margin: 0;
+}
+
+.account__list-action {
+  min-block-size: var(--target-min);
+  padding-inline: var(--space-3);
+  border: var(--hairline-width) solid var(--color-border);
+  border-radius: var(--radius-button);
+  background-color: transparent;
+  color: var(--color-fg-secondary);
+  font-size: var(--font-size-caption);
+  cursor: pointer;
+  transition:
+    border-color var(--duration-hover-out) var(--easing-standard),
+    color var(--duration-hover-out) var(--easing-standard);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .account__list-action:hover {
+    border-color: var(--color-border-strong);
+    color: var(--color-fg-primary);
+    transition-duration: var(--duration-hover);
+  }
+}
+
+.account__pref {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+}
+
+.account__pref-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-fg-secondary);
+  font-size: var(--font-size-small);
+  cursor: pointer;
 }
