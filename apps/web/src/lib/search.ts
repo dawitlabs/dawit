@@ -136,8 +136,7 @@ function renderHit(hit: Hit, tokens: readonly string[], index: number): HTMLLIEl
 
 export function initSearch(): void {
   const dialog = document.querySelector<HTMLDialogElement>("#search-dialog");
-  const trigger = document.querySelector<HTMLButtonElement>("[data-search-trigger]");
-  if (!dialog || !trigger) return;
+  if (!dialog) return;
 
   const input = dialog.querySelector<HTMLInputElement>(".search__input");
   const list = dialog.querySelector<HTMLUListElement>(".search__results");
@@ -266,7 +265,16 @@ export function initSearch(): void {
     window.location.assign(href);
   };
 
-  trigger.addEventListener("click", open);
+  /*
+   * Delegated rather than bound per element. There is a trigger in the nav
+   * pill and another in the phone tab bar, and the tab bar hydrates after
+   * this runs, so any listener attached up front would miss it. Matching on
+   * the way up also means a trigger added later needs no registration.
+   */
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+    if (target instanceof Element && target.closest("[data-search-trigger]")) open();
+  });
 
   input.addEventListener("input", () => {
     if (documents) render();
