@@ -1,4 +1,4 @@
-import { RESEND_API_KEY } from "astro:env/server";
+import { MAIL_FROM_ADDRESS, RESEND_API_KEY } from "astro:env/server";
 import { Resend } from "resend";
 
 import { site } from "../../site";
@@ -6,8 +6,14 @@ import { site } from "../../site";
 const escape = (value: string): string =>
   value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-/** Whether account email can be sent at all. Read by the sign-in surfaces. */
-export const hasMail = Boolean(RESEND_API_KEY);
+/**
+ * Whether account email can be sent at all. Read by the sign-in surfaces.
+ *
+ * Both values, not just the key. A key with no sender cannot send, so treating
+ * the key alone as "mail works" advertises email sign-in that fails at the
+ * first message.
+ */
+export const hasMail = Boolean(RESEND_API_KEY && MAIL_FROM_ADDRESS);
 
 type AccountEmail = {
   to: string;
@@ -17,7 +23,15 @@ type AccountEmail = {
   action: { label: string; url: string };
 };
 
-const FROM = `${site.name} <noreply@${new URL(site.url).hostname}>`;
+/*
+ * Stated, not derived. This was `noreply@<hostname of site.url>`, which is
+ * wrong in both directions: locally the site URL is http://localhost:4321, so
+ * the sender came out as `noreply@localhost` and every send was refused, and
+ * in production it names whichever domain the site is served from whether or
+ * not that domain is a verified sending identity. The sending identity and the
+ * address people read the site at are two separate facts.
+ */
+const FROM = `${site.name} <${MAIL_FROM_ADDRESS}>`;
 
 /**
  * Plain HTML and a plain text part, built here rather than through a template
@@ -50,7 +64,9 @@ function render(email: AccountEmail): { html: string; text: string } {
  */
 export async function sendAccountEmail(email: AccountEmail): Promise<void> {
   if (!hasMail) {
-    throw new Error("Cannot send account email: RESEND_API_KEY is not configured");
+    throw new Error(
+      "Cannot send account email: RESEND_API_KEY and MAIL_FROM_ADDRESS must both be set",
+    );
   }
 
   const { html, text } = render(email);
