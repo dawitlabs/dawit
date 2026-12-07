@@ -65,6 +65,7 @@ export default defineConfig({
         optional: true,
       }),
       RESEND_API_KEY: envField.string({ context: "server", access: "secret", optional: true }),
+      MAIL_FROM_ADDRESS: envField.string({ context: "server", access: "public", optional: true }),
     },
   },
 
