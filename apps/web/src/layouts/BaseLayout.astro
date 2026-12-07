@@ -355,6 +355,12 @@ const accountsEnabled = isParticipationEnabled && hasAnySignInMethod;
 
     <TabBar currentPath={currentPath} />
 
+    <script>
+      import { initMotion } from "../lib/motion";
+
+      initMotion();
+    </script>
+
     <SearchDialog />
 
     {

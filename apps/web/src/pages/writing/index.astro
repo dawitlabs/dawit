@@ -34,7 +34,7 @@ const count = articles.length;
             page went straight from h1 to h3 and a reader navigating by
             heading had nothing between them. */}
         <h2 class="section-label" id={`year-${year}`}>{year}</h2>
-        <ul class="article-list" role="list">
+        <ul class="article-list" role="list" data-reveal>
           {yearArticles.map((article) => (
             <li>
               <ArticleRow
