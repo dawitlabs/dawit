@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * The only interactive island on the public reading path.
+   * The theme switch in the masthead.
    *
    * Which segment reads as current is decided by CSS from the `data-theme`
    * attribute and the prefers-color-scheme media query, so the prerendered
@@ -8,6 +8,9 @@
    * correct if it never does. This script only handles the click, the
    * pressed state and persisting the choice.
    */
+  import SunIcon from "~icons/lucide/sun";
+  import MoonIcon from "~icons/lucide/moon";
+
   type Theme = "light" | "dark";
 
   let theme = $state<Theme | null>(null);
@@ -134,19 +137,7 @@
     aria-label="Light theme"
     aria-pressed={theme === null ? undefined : theme === "light"}
   >
-    <svg
-      class="theme-switch__icon"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-linecap="round"
-      aria-hidden="true"
-    >
-      <circle cx="12" cy="12" r="4.25" />
-      <path
-        d="M12 2.75v2M12 19.25v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2.75 12h2M19.25 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"
-      />
-    </svg>
+    <span class="theme-switch__icon" aria-hidden="true"><SunIcon /></span>
   </button>
 
   <button
@@ -156,16 +147,6 @@
     aria-label="Dark theme"
     aria-pressed={theme === null ? undefined : theme === "dark"}
   >
-    <svg
-      class="theme-switch__icon"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M20.5 14.3A8.5 8.5 0 0 1 9.7 3.5a8.5 8.5 0 1 0 10.8 10.8Z" />
-    </svg>
+    <span class="theme-switch__icon" aria-hidden="true"><MoonIcon /></span>
   </button>
 </div>

@@ -1,157 +1,94 @@
 ---
-import EntryCard from "../components/home/EntryCard.astro";
-import HeroArtwork from "../components/home/HeroArtwork.astro";
+import ArrowIcon from "~icons/lucide/arrow-right";
+import ArticleIndex from "../components/ArticleIndex.astro";
+import CoverObject from "../components/CoverObject.astro";
+import Headline from "../components/Headline.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { articleHref, publishedArticles, readingMinutes } from "../lib/articles";
+import { colophon } from "../lib/colophon";
+import { coverFor } from "../lib/covers";
 import { site } from "../site";
 import "../styles/home.css";
 
 /**
- * The homepage, implementing docs/design/references/approved-homepage.png.
+ * The front page: one piece leads with its cover object, then the whole back
+ * catalogue, the editor's letter and the masthead box. Every string is the
+ * publication's own: titles, descriptions and dates from the collection, the
+ * letter from `site.intro`, the masthead box from `lib/colophon.ts`.
  *
- * Every string is the publication's own: the headline is `site.tagline`, the
- * standfirst is `site.intro[0]`, and each card's title, description, category
- * and date come from the content collection, with reading time computed from
- * the article's source text rather than written down anywhere.
+ * The lead is the piece marked `featured`, or the newest when none is. It is
+ * labelled for what it is, "Featured" or "Latest", never "cover story" or an
+ * issue number: the site publishes when there is something to say, and
+ * framing that assumes a monthly cadence would read as staged.
  */
 const articles = await publishedArticles();
-
-/** The featured article leads; the rest keep publication order. */
-const ordered = [
-  ...articles.filter((article) => article.data.featured),
-  ...articles.filter((article) => !article.data.featured),
-];
-
-/**
- * Each article's artwork, assigned here rather than derived from a hash, so a
- * new article gets a deliberate figure instead of an arbitrary one.
- */
-const ARTWORK: Readonly<Record<string, "layers" | "tile" | "swatches">> = {
-  "vite-8-ships-rolldown": "layers",
-  "typescript-6-not-7": "tile",
-  "contrast-as-a-build-gate": "swatches",
-};
-
-/** Short forms for the hero artwork's result list, long enough to recognise. */
-const SEARCH_LABEL: Readonly<Record<string, string>> = {
-  "vite-8-ships-rolldown": "Vite 8 ships Rolldown",
-  "typescript-6-not-7": "TypeScript 6",
-  "contrast-as-a-build-gate": "Contrast gate",
-};
-
-const entries = ordered.map((article) => ({
-  id: article.id,
-  href: articleHref(article),
-  title: article.data.title,
-  description: article.data.description,
-  category: article.data.category,
-  date: article.data.publishedAt,
-  minutes: readingMinutes(article),
-  artwork: ARTWORK[article.id] ?? "layers",
-  searchLabel: SEARCH_LABEL[article.id] ?? article.data.title,
-}));
-
-const [lead, ...rest] = entries;
+const lead = articles.find((article) => article.data.featured) ?? articles[0];
 if (lead === undefined) {
-  throw new Error("the homepage needs at least one published article to render");
+  throw new Error("the front page needs at least one published piece to render");
 }
-
-/*
- * Digits, not words: a count is read by comparing it, and a numeral is the
- * form that can be compared at a glance. "articles" rather than
- * "investigations" because that is what the archive, the navigation, the feed
- * and the search results already call these objects, and one object needs one
- * noun.
- */
-const count = entries.length;
-const standfirst = `${String(count)}\u00A0${count === 1 ? "article" : "articles"}, each reproducible.`;
+const leadNumber = articles.length - articles.indexOf(lead);
+const date = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const count = articles.length;
 ---
 
 <BaseLayout title={site.wordmark} description={site.description}>
-  <section class="hero bleed">
-    <div class="wide-shell hero__grid">
-      <div class="hero__copy">
-        <h1 class="hero__title">{site.tagline}</h1>
-        <p class="hero__lede">{site.intro[0]}</p>
-
-        <div class="hero__actions">
-          <a class="pill pill--solid" href={lead.href}>
-            Read the latest
-            <svg
-              viewBox="0 0 16 16"
-              fill="none"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M3 8h9.5M9 4.5 12.5 8 9 11.5"></path>
-            </svg>
-          </a>
-          <a class="pill pill--outline" href="/writing/">Browse all writing</a>
-        </div>
-      </div>
-
-      <HeroArtwork
-        category={lead.category}
-        title={lead.title}
-        minutes={lead.minutes}
-        results={entries.map((entry) => entry.searchLabel)}
-      />
-    </div>
-  </section>
-
-  <section class="latest bleed" aria-labelledby="latest-heading">
-    <div class="wide-shell">
-      <div class="latest__head">
-        <div>
-          <h2 class="latest__heading" id="latest-heading">Latest writing</h2>
-          <p class="latest__sub">{standfirst}</p>
-        </div>
-
-        <a class="latest__all" href="/writing/">
-          All writing
-          <svg
-            viewBox="0 0 16 16"
-            fill="none"
-            stroke="currentColor"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M3 8h9.5M9 4.5 12.5 8 9 11.5"></path>
-          </svg>
+  <div class="bleed wide-shell home">
+    <section class="feature" aria-labelledby="feature-title">
+      <div class="feature__text">
+        <p class="kicker">{lead.data.featured ? "Featured" : "Latest"} · {lead.data.category}</p>
+        <h2 class="feature__title" id="feature-title" style={`view-transition-name: title-${lead.id}`}>
+          <a href={articleHref(lead)}><Headline text={lead.data.title} /></a>
+        </h2>
+        <p class="standfirst">{lead.data.description}</p>
+        <p class="byline">
+          <span>By <b>{site.author.name}</b></span>
+          <time datetime={lead.data.publishedAt.toISOString()}>{date.format(lead.data.publishedAt)}</time>
+          <span>{readingMinutes(lead)} min read</span>
+        </p>
+        <a class="read-link" href={articleHref(lead)}>
+          Read the article <span class="read-link__icon" aria-hidden="true"><ArrowIcon /></span>
         </a>
       </div>
+      <CoverObject cover={coverFor(lead, leadNumber)} name={`cover-${lead.id}`} />
+    </section>
 
-      <div class="latest__grid" data-reveal>
-        <EntryCard
-          lead
-          href={lead.href}
-          title={lead.title}
-          description={lead.description}
-          category={lead.category}
-          date={lead.date}
-          minutes={lead.minutes}
-          artwork={lead.artwork}
-        />
+    <section class="home__section" aria-labelledby="index-title">
+      <div class="section-head">
+        <h2 id="index-title">The index</h2>
+        <p>{count} {count === 1 ? "piece" : "pieces"}, newest first</p>
+      </div>
+      <ArticleIndex articles={articles} all={articles} markNewest nameTitles skipName={lead.id} />
+    </section>
 
-        <div class="latest__column">
-          {
-            rest.map((entry) => (
-              <EntryCard
-                href={entry.href}
-                title={entry.title}
-                description={entry.description}
-                category={entry.category}
-                date={entry.date}
-                minutes={entry.minutes}
-                artwork={entry.artwork}
-              />
-            ))
-          }
+    <section class="home__section letter" aria-labelledby="letter-title">
+      <div class="section-head">
+        <h2 id="letter-title">From the editor</h2>
+      </div>
+      <div class="letter__grid">
+        <p class="letter__quote">{site.intro[1]}</p>
+        <div class="letter__body">
+          <p>{site.intro[0]}</p>
+          <p class="letter__signature">{site.author.name}</p>
+          <p>Follow by <a href="/rss.xml">RSS</a>, or on <a href={site.author.github} rel="me noopener">GitHub</a>.</p>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
+
+    <section class="home__section" aria-labelledby="masthead-title">
+      <div class="section-head">
+        <h2 id="masthead-title">Masthead</h2>
+        <p>How this publication is made</p>
+      </div>
+      <dl class="masthead-box">
+        {
+          colophon.map((entry) => (
+            <div>
+              <dt>{entry.term}</dt>
+              <dd>{entry.detail}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+  </div>
 </BaseLayout>

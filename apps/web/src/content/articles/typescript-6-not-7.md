@@ -4,6 +4,20 @@ description: "The newest TypeScript is a native rewrite with a different version
 publishedAt: 2026-12-05T10:00:00Z
 category: "Tooling"
 tags: ["typescript", "astro", "svelte", "dependencies"]
+cover:
+  glyph: "6"
+  ghost: "7"
+  label: "A solid 6 in front of an outlined 7: the repository stays on TypeScript 6 while 7 is the latest release"
+  callouts:
+    - at: [0.36, 0.3]
+      to: [0.06, 0.1]
+      text: "typescript 6.0.3"
+      detail: "pinned"
+    - at: [0.72, 0.32]
+      to: [0.95, 0.1]
+      text: "typescript 7.0.2"
+      detail: "latest; peer ranges stop at ^6.0.0"
+      hot: true
 ---
 
 `npm view typescript version` returns `7.0.2`. This repository pins `6.0.3`. That gap is deliberate, and the reasoning is worth writing down because "use the latest" is the default instinct and it is wrong here.

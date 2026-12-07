@@ -1,0 +1,94 @@
+---
+/**
+ * The cover object: a piece's key number as an ink object with drafted
+ * callouts. Server-rendered with no JavaScript. The callout lines are an SVG
+ * in percentage space and the balloons are positioned HTML, so nothing has to
+ * measure the frame at runtime; `lib/cover-tilt.ts` only adds the pointer turn.
+ */
+import type { Cover } from "../lib/covers";
+
+type Props = {
+  cover: Cover;
+  size?: "lead" | "piece";
+  depth?: number;
+  callouts?: boolean;
+  /** A `view-transition-name`, so the object carries across to its article. */
+  name?: string;
+};
+
+const { cover, size = "lead", depth = 26, callouts = true, name } = Astro.props;
+const layers = Array.from({ length: depth }, (_, k) => depth - k);
+const notes = callouts ? cover.callouts : [];
+const pct = (n: number): string => `${(n * 100).toFixed(2)}%`;
+const leader = (at: readonly [number, number], to: readonly [number, number]): string => {
+  const dir = to[0] >= at[0] ? 1 : -1;
+  const x = (n: number): string => (n * 100).toFixed(2);
+  return `${x(at[0])},${x(at[1])} ${x(to[0] - dir * 0.05)},${x(to[1])} ${x(to[0] - dir * 0.018)},${x(to[1])}`;
+};
+const frameStyle = `--ratio:${cover.ratio}${name ? `;view-transition-name:${name}` : ""}`;
+---
+
+<figure class:list={["cover", `cover--${size}`]}>
+  <div class="cover__frame" role="img" aria-label={cover.label} style={frameStyle} data-cover-tilt>
+    <div class="cover__stage">
+      {cover.ghost && <span class="cover__glyph cover__ghost" aria-hidden="true">{cover.ghost}</span>}
+      {
+        layers.map((i) => (
+          <span class="cover__glyph cover__layer" style={`--i:${i};--t:${(i / depth).toFixed(3)}`} aria-hidden="true">
+            {cover.glyph}
+            {cover.small && <small>{cover.small}</small>}
+          </span>
+        ))
+      }
+      <span class="cover__glyph cover__face" aria-hidden="true">
+        {cover.glyph}
+        {cover.small && <small>{cover.small}</small>}
+      </span>
+    </div>
+    <span class="cover__ground" aria-hidden="true"></span>
+    {
+      notes.length > 0 && (
+        <svg class="cover__lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          {notes.map((note) => <polyline points={leader(note.at, note.to)} />)}
+        </svg>
+      )
+    }
+    {
+      notes.map((note, index) => (
+        <>
+          <span class="cover__dot" style={`--x:${pct(note.at[0])};--y:${pct(note.at[1])}`} aria-hidden="true" />
+          <span
+            class:list={["cover__balloon", { "cover__balloon--hot": note.hot }]}
+            style={`--x:${pct(note.to[0])};--y:${pct(note.to[1])}`}
+            aria-hidden="true"
+          >
+            {index + 1}
+          </span>
+        </>
+      ))
+    }
+  </div>
+  {
+    notes.length > 0 && (
+      <figcaption class="cover__legend">
+        <ol>
+          {notes.map((note, index) => (
+            <li>
+              <span class:list={["cover__key", { "cover__key--hot": note.hot }]} aria-hidden="true">
+                {index + 1}
+              </span>
+              <span>
+                <code>{note.text}</code>{" "}
+                <span class:list={{ "cover__hot": note.hot }}>{note.detail}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      </figcaption>
+    )
+  }
+</figure>
+
+<script>
+  import "../lib/cover-tilt";
+</script>

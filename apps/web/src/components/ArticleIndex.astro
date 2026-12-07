@@ -1,0 +1,52 @@
+---
+/**
+ * The back catalogue: every piece as a row, newest first. One component for
+ * the home page, the writing index and the tag pages, so the three can never
+ * disagree about what a piece's number, date or reading time is.
+ */
+import Headline from "./Headline.astro";
+import { articleHref, readingMinutes, type Article } from "../lib/articles";
+
+type Props = {
+  articles: readonly Article[];
+  /** Every published piece, newest first: a piece's number is its place in this. */
+  all: readonly Article[];
+  markNewest?: boolean;
+  /** Names each title for the view transition into its article. */
+  nameTitles?: boolean;
+  /** A slug whose title is already named elsewhere on the page. */
+  skipName?: string;
+};
+
+const { articles, all, markNewest = false, nameTitles = false, skipName } = Astro.props;
+const date = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const newest = all[0]?.id;
+---
+
+<ol class="index" role="list">
+  {
+    articles.map((article) => {
+      const number = all.length - all.findIndex((entry) => entry.id === article.id);
+      const named = nameTitles && article.id !== skipName;
+      return (
+        <li class="index__item">
+          <a class="index__link" href={articleHref(article)}>
+            <span class="index__no">{String(number).padStart(2, "0")}</span>
+            <span>
+              <h3 class="index__title" style={named ? `view-transition-name: title-${article.id}` : undefined}>
+                <Headline text={article.data.title} />
+                {markNewest && article.id === newest && <span class="index__new">newest</span>}
+              </h3>
+              <p class="index__desc">{article.data.description}</p>
+            </span>
+            <span class="index__cat">{article.data.category}</span>
+            <time class="index__date" datetime={article.data.publishedAt.toISOString()}>
+              {date.format(article.data.publishedAt)}
+            </time>
+            <span class="index__min">{readingMinutes(article)} min</span>
+          </a>
+        </li>
+      );
+    })
+  }
+</ol>

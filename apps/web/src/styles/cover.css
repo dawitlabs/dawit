@@ -1,0 +1,196 @@
+/*
+ * The cover object (CoverObject.astro). An ink face over a tonal extrusion,
+ * built from stacked glyph layers in a preserve-3d stage, standing on a
+ * drafted ground line. No colour: the object is ink and tone, and the accent
+ * appears only on the callout for the value the piece turns on.
+ */
+@layer components {
+  .cover {
+    display: grid;
+    gap: var(--space-4);
+    margin: 0;
+  }
+
+  .cover__frame {
+    position: relative;
+    display: grid;
+    place-items: center;
+    /* The frame is the container the glyph sizes against, so a wide 4.5:1
+       and a narrow 8 both fit at 320px without a breakpoint per glyph. */
+    container-type: inline-size;
+    perspective: 1600px;
+    user-select: none;
+  }
+
+  .cover--lead .cover__frame {
+    --cover-size: clamp(12rem, 5rem + 22vw, 30rem);
+    min-block-size: clamp(15rem, 9rem + 22vw, 34rem);
+  }
+
+  .cover--piece .cover__frame {
+    --cover-size: 8rem;
+    min-block-size: 11rem;
+  }
+
+  .cover__stage {
+    position: relative;
+    transform-style: preserve-3d;
+    transform: rotateX(var(--cover-rx, 10deg)) rotateY(var(--cover-ry, -24deg));
+    transition: transform var(--duration-settle) var(--easing-spring-soft);
+  }
+
+  /* Following the pointer is near-immediate; only the return is a spring. */
+  .cover__stage[data-following] {
+    transition-duration: var(--duration-interaction);
+    transition-timing-function: var(--easing-standard);
+  }
+
+  .cover__glyph {
+    display: block;
+    font-size: min(var(--cover-size), calc(92cqw / var(--ratio, 0.7)));
+    font-weight: var(--font-weight-extrabold);
+    font-variant-numeric: tabular-nums;
+    line-height: 0.8;
+    letter-spacing: -0.06em;
+    white-space: nowrap;
+  }
+
+  .cover__glyph small {
+    font-size: 0.42em;
+    letter-spacing: -0.02em;
+  }
+
+  .cover__layer {
+    position: absolute;
+    inset: 0;
+    color: color-mix(in oklch, var(--color-object-near), var(--color-object-far) calc(var(--t) * 100%));
+    /* Depth in em, so a small object gets a proportionally shallow extrusion. */
+    transform: translateZ(calc(var(--i) * -0.0065em));
+  }
+
+  .cover__face {
+    position: relative;
+    color: var(--color-object-face);
+    transform: translateZ(0.5px);
+  }
+
+  .cover__ghost {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--color-fg-muted);
+    transform: translateZ(-0.2em) translateX(42%);
+  }
+
+  /* A drafted ground: a hairline with end ticks, not a blurred shadow. */
+  .cover__ground {
+    position: absolute;
+    inset-inline: 6%;
+    inset-block-end: 6%;
+    block-size: var(--hairline-width);
+    background-color: var(--color-border-strong);
+  }
+
+  .cover__ground::before,
+  .cover__ground::after {
+    content: "";
+    position: absolute;
+    inset-block-start: -4px;
+    inline-size: var(--hairline-width);
+    block-size: 9px;
+    background-color: var(--color-border-strong);
+  }
+
+  .cover__ground::before {
+    inset-inline-start: 0;
+  }
+
+  .cover__ground::after {
+    inset-inline-end: 0;
+  }
+
+  .cover__lines {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .cover__lines polyline {
+    fill: none;
+    stroke: var(--color-fg-primary);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .cover__dot,
+  .cover__balloon {
+    position: absolute;
+    inset-inline-start: var(--x);
+    inset-block-start: var(--y);
+    translate: -50% -50%;
+  }
+
+  .cover__dot {
+    inline-size: 5px;
+    block-size: 5px;
+    border-radius: var(--radius-full);
+    background-color: var(--color-fg-primary);
+  }
+
+  .cover__balloon,
+  .cover__key {
+    display: grid;
+    place-items: center;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    border: var(--hairline-width) solid var(--color-fg-primary);
+    border-radius: var(--radius-full);
+    background-color: var(--color-canvas);
+    font-family: var(--font-family-mono);
+    font-size: 0.625rem;
+    font-weight: var(--font-weight-medium);
+    line-height: 1;
+  }
+
+  .cover__balloon--hot,
+  .cover__key--hot {
+    border-color: var(--color-accent-blue);
+    color: var(--color-accent-blue);
+  }
+
+  /* The callouts' text: the figure's values, legible at any width. */
+  .cover__legend ol {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--color-fg-secondary);
+    font-size: var(--type-caption-size);
+  }
+
+  .cover__legend li {
+    display: grid;
+    grid-template-columns: 1.75rem minmax(0, 1fr);
+    align-items: baseline;
+  }
+
+  .cover__legend code {
+    color: var(--color-fg-primary);
+    font-size: var(--type-label-size);
+  }
+
+  .cover__hot {
+    color: var(--color-accent-blue);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cover__stage {
+      transition: none;
+    }
+  }
+}

@@ -9,6 +9,7 @@
    * session resolves. Nothing here is a gate: it decides what a reader is
    * offered, never what they are allowed to do.
    */
+  import UserIcon from "~icons/lucide/circle-user";
   import { authClient, loadSession, type SessionUser } from "../lib/auth-client";
 
   let user = $state<SessionUser | null>(null);
@@ -109,17 +110,6 @@
   -->
   <a class="navaccount__signin" href="/account/" aria-label="Sign in">
     <span class="navaccount__signin-label">Sign in</span>
-    <svg
-      class="navaccount__signin-icon"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="1.6"
-      stroke-linecap="round"
-      aria-hidden="true"
-    >
-      <circle cx="12" cy="8.5" r="3.75"></circle>
-      <path d="M4.75 20a7.25 7.25 0 0 1 14.5 0"></path>
-    </svg>
+    <span class="navaccount__signin-icon" aria-hidden="true"><UserIcon /></span>
   </a>
 {/if}

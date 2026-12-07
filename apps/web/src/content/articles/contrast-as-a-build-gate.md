@@ -4,6 +4,21 @@ description: "Two of the greys in a carefully specified black-and-white palette 
 publishedAt: 2026-12-05T11:00:00Z
 category: "Design systems"
 tags: ["accessibility", "design-systems", "testing", "css"]
+cover:
+  glyph: "4.5"
+  small: ":1"
+  label: "The ratio 4.5:1, the AA threshold for normal text, with the two measured greys that fell below it"
+  callouts:
+    - at: [0.26, 0.28]
+      to: [0.06, 0.07]
+      text: "#737373 on #101010"
+      detail: "4.01:1, below the threshold"
+      hot: true
+    - at: [0.58, 0.7]
+      to: [0.93, 0.9]
+      text: "#737373 on #171717"
+      detail: "3.78:1, below it"
+      hot: true
 ---
 
 A monochrome design system removes hue as a tool. Everything that would normally be carried by colour has to be carried by grey value, weight and spacing instead. That makes contrast the single most load-bearing property in the palette, and it makes eyeballing it a bad idea.

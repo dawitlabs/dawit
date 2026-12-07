@@ -4,6 +4,7 @@ import { dark, light } from "@blog/design-tokens";
 import HeaderAccount from "../components/HeaderAccount.svelte";
 import SearchDialog from "../components/SearchDialog.astro";
 import TabBar from "../components/TabBar.svelte";
+import SearchIcon from "~icons/lucide/search";
 import ThemeToggle from "../components/ThemeToggle.svelte";
 import { hasAnySignInMethod } from "../lib/server/auth";
 import { isParticipationEnabled } from "../lib/server/db";
@@ -264,102 +265,87 @@ const accountsEnabled = isParticipationEnabled && hasAnySignInMethod;
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
 
-    {
-      isHome && (
-        <header class="site-header">
-          <div class="wide-shell">
-            <a class="brand" href="/" translate="no">
-              {site.wordmark}
-            </a>
-          </div>
-        </header>
-      )
-    }
-
     {/*
-      The dock is a direct child of <body> on purpose. `position: sticky`
-      resolves against the nearest scrolling ancestor's box, so a pill docked
-      inside the header would stop sticking the moment the header ended.
-      Parented to the body it pins for the whole document.
+      One masthead on every page. Until APEX the home page carried an 8.5rem
+      wordmark and every page a floating pill; in the editorial layout the name
+      is a label, the search field is always visible, and the double rule
+      under it is the publication's mark.
     */}
-    <div class:list={["navdock", { "navdock--lead": !isHome }]}>
-      <div class="navbar">
-        <nav class="site-nav" aria-label="Main">
-          {
-            nav.map((item) =>
-              item.href === undefined ? (
-                /* No route yet, so it is text rather than a link: a navigation
-                   item that 404s is worse than one that does not invite a
-                   click. */
-                <span class="site-nav__link site-nav__link--pending">
-                  {item.label}
-                </span>
-              ) : (
-                <a
-                  class="site-nav__link"
-                  href={item.href}
-                  aria-current={
-                    currentPath === item.href ||
-                    currentPath.startsWith(`${item.href}/`)
-                      ? "page"
-                      : undefined
-                  }
-                >
-                  {item.label}
-                </a>
-              ),
-            )
-          }
-        </nav>
-
-        <span class="navbar__divider" aria-hidden="true"></span>
+    <header class="masthead">
+      <div class="wide-shell masthead__row">
+        {/*
+          On the front page the publication's name is the page's top heading;
+          everywhere else the page's own title is, and the name is a link home.
+        */}
+        {
+          isHome ? (
+            <h1 class="nameplate" translate="no">
+              <span class="nameplate__name">{site.wordmark}</span>
+              <span class="nameplate__line">Engineering notes</span>
+            </h1>
+          ) : (
+            <a class="nameplate" href="/" translate="no">
+              <span class="nameplate__name">{site.wordmark}</span>
+              <span class="nameplate__line">Engineering notes</span>
+            </a>
+          )
+        }
 
         <button
           type="button"
-          class="navbar__search"
+          class="navbar__search searchbox"
           data-search-trigger
-          aria-label="Search writing"
           aria-keyshortcuts="Control+K Meta+K"
         >
-          <svg
-            class="navbar__search-icon"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-linecap="round"
-            aria-hidden="true"
-          >
-            <circle cx="11" cy="11" r="6.75"></circle>
-            <path d="m16.5 16.5 4 4"></path>
-          </svg>
+          <span class="searchbox__icon" aria-hidden="true"><SearchIcon /></span>
+          <span class="searchbox__label">Search the writing</span>
+          <kbd class="searchbox__kbd" aria-hidden="true">⌘K</kbd>
         </button>
 
-        <ThemeToggle client:load />
+        <div class="masthead__end">
+          <nav class="site-nav" aria-label="Main">
+            {
+              nav
+                .filter((item) => item.href !== "/")
+                .map((item) =>
+                  item.href === undefined ? (
+                    /* No route yet, so it is text rather than a link: a navigation
+                       item that 404s is worse than one that does not invite a
+                       click. */
+                    <span class="site-nav__link site-nav__link--pending">{item.label}</span>
+                  ) : (
+                    <a
+                      class="site-nav__link"
+                      href={item.href}
+                      aria-current={
+                        currentPath === item.href || currentPath.startsWith(`${item.href}/`)
+                          ? "page"
+                          : undefined
+                      }
+                    >
+                      {item.label}
+                    </a>
+                  ),
+                )
+            }
+          </nav>
 
-        {
-          /* Only when there is something to sign in to. A "Sign in" in the
-             header of a deployment with no database and no provider is the
-             same lie as a comment box that cannot post. */
-          accountsEnabled && (
-            <>
-              <span
-                class="navbar__divider navbar__divider--account"
-                aria-hidden="true"
-              />
-              <HeaderAccount client:load />
-            </>
-          )
-        }
+          <ThemeToggle client:load />
+
+          {
+            /* Only when there is something to sign in to. A "Sign in" in the
+               header of a deployment with no database and no provider is the
+               same lie as a comment box that cannot post. */
+            accountsEnabled && <HeaderAccount client:load />
+          }
+        </div>
       </div>
-    </div>
+      <div class="wide-shell" aria-hidden="true">
+        <div class="masthead__rules"></div>
+      </div>
+    </header>
 
     <TabBar client:load currentPath={currentPath} accountsEnabled={accountsEnabled} />
-
-    <script>
-      import { initMotion } from "../lib/motion";
-
-      initMotion();
-    </script>
 
     <SearchDialog />
 
@@ -378,15 +364,16 @@ const accountsEnabled = isParticipationEnabled && hasAnySignInMethod;
     <footer class="site-footer">
       <div class="wide-shell">
         <div class="site-footer__inner">
-          <span>
-            &copy; {new Date().getFullYear()} <span translate="no">{site.name}</span>
-          </span>
-          <div class="site-footer__links">
-            <a href="/privacy">Privacy</a>
-            <a href="/terms">Terms</a>
-            <a href="/rss.xml">RSS</a>
-            <a href={site.author.github} rel="me noopener">GitHub</a>
-          </div>
+        <p class="site-footer__note">
+          &copy; {new Date().getFullYear()} <span translate="no">{site.name}</span>. Written and
+          built by {site.author.name}.
+        </p>
+        <nav class="site-footer__links" aria-label="Footer">
+          <a href="/privacy">Privacy</a>
+          <a href="/terms">Terms</a>
+          <a href="/rss.xml">RSS</a>
+          <a href={site.author.github} rel="me noopener">GitHub</a>
+        </nav>
         </div>
       </div>
     </footer>

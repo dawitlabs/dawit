@@ -1,1272 +1,137 @@
 /*
- * The homepage, implementing docs/design/references/approved-homepage.png.
- *
- * Geometry is taken from the reference at a 1440px viewport: a 1216px content
- * column, a hero split into a 560px copy column and the artwork beside it, and
- * a "Latest writing" grid of roughly 748px and 463px with a 20px gutter.
- *
- * The reference's purple is carried here by the project's existing blue accent
- * token, which is already gated for contrast, and the artwork keeps its
- * gradients rather than flattening to grey.
+ * The front page. Page-specific, so an article never downloads it.
  */
-
 @layer components {
-  /* --- Hero ----------------------------------------------------------- */
-
-  .hero {
-    position: relative;
-    isolation: isolate;
-    overflow: clip;
-    padding-block: clamp(var(--space-8), 2.8vw, var(--space-10))
-      clamp(var(--space-6), 2.2vw, var(--space-8));
-  }
-
-  /*
-   * The wash. Soft off-axis fields rather than one centred glow, so the colour
-   * gathers behind the artwork the way it does in the reference instead of
-   * haloing the whole band.
-   */
-  .hero::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background:
-      radial-gradient(
-        62% 78% at 78% 28%,
-        color-mix(in srgb, var(--color-accent-blue) 16%, transparent),
-        transparent 68%
-      ),
-      radial-gradient(
-        48% 64% at 96% 78%,
-        color-mix(in srgb, var(--color-accent-blue) 13%, transparent),
-        transparent 70%
-      ),
-      radial-gradient(
-        56% 80% at 62% 4%,
-        color-mix(in srgb, var(--color-accent-blue) 5%, transparent),
-        transparent 72%
-      ),
-      linear-gradient(
-        105deg,
-        var(--color-surface) 0%,
-        var(--color-surface) 36%,
-        color-mix(in srgb, var(--color-accent-blue) 3%, var(--color-surface)) 70%,
-        color-mix(in srgb, var(--color-accent-blue) 7%, var(--color-surface)) 100%
-      );
-  }
-
-  /*
-   * The sweep behind the artwork. An asymmetric border-radius under a heavy
-   * blur gives the soft organic edge the reference has; a second radial field
-   * would only have produced another concentric halo.
-   */
-  .hero::after {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset-block-start: -22%;
-    inset-inline-end: -14%;
-    inline-size: 68%;
-    block-size: 128%;
-    border-radius: 58% 42% 46% 54% / 44% 56% 44% 56%;
-    background-color: color-mix(in srgb, var(--color-accent-blue) 11%, transparent);
-    filter: blur(64px);
-    pointer-events: none;
-  }
-
-  @media (prefers-reduced-transparency: reduce) {
-    .hero::after {
-      display: none;
-    }
-  }
-
-  /*
-   * The copy column is sized so the headline breaks after "on" and after
-   * "performance", as the reference does. The artwork is pulled back under the
-   * copy column and a little past the container's right edge, which is where
-   * the reference's search panel and dial sit.
-   */
-  .hero__grid {
+  .home {
     display: grid;
-    grid-template-columns: minmax(0, 620px) minmax(0, 1fr);
+  }
+
+  /* The lead spread: text on five columns, the cover object on seven. */
+  .feature {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(var(--space-6), 3vw, var(--space-12));
     align-items: center;
-    gap: 0;
+    padding-block: clamp(var(--space-10), 6vw, var(--space-20)) clamp(var(--space-8), 5vw, var(--space-16));
   }
 
-  .hero .art {
-    margin-inline: -72px -34px;
+  .feature__text {
+    display: grid;
+    gap: var(--space-6);
+    justify-items: start;
   }
 
-  .hero__title {
-    /* 32px at 375, 48px at 1440. Every clamp on this page uses that range. */
-    max-inline-size: 600px;
-    font-size: clamp(2rem, 1.6479rem + 1.5023vw, 3rem);
-    line-height: 1.06;
-    letter-spacing: -0.03em;
-    font-weight: var(--font-weight-extrabold);
+  .feature__title {
+    font-size: var(--type-cover-size);
+    line-height: var(--type-cover-line);
+    letter-spacing: var(--type-cover-track);
+    font-weight: var(--type-cover-weight);
+    text-wrap: balance;
   }
 
-  .hero__lede {
-    max-inline-size: 480px;
-    margin-block-start: var(--space-6);
-    color: var(--color-fg-secondary);
-    font-size: clamp(1rem, 0.9648rem + 0.1502vw, 1.0625rem);
-    line-height: 1.6;
-    letter-spacing: -0.002em;
-    text-wrap: pretty;
-  }
-
-  .hero__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3);
-    margin-block-start: var(--space-8);
-  }
-
-  /* --- Pill buttons --------------------------------------------------- */
-
-  /*
-   * The hero's two calls to action.
-   *
-   * The pill box itself never moves and never scales. Everything the reader
-   * sees is painted on two pseudo-elements behind it: `::before` is the
-   * surface, `::after` is the raised shadow. Three things follow from that.
-   *
-   * Hovering cannot flicker, because the hit area is not the thing that
-   * animates: the previous version lifted the whole control by 1px on hover,
-   * which moves the box out from under a pointer resting on its bottom edge.
-   *
-   * Depth changes by crossfading a shadow layer that already exists rather
-   * than by animating `box-shadow`, which re-rasterises a blurred region on
-   * every frame.
-   *
-   * Pressing compresses the painted surface and drops the raised layer, so
-   * the control reads as going down into the page while its target stays
-   * exactly where the finger landed.
-   */
-  .pill {
-    position: relative;
-    isolation: isolate;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-2);
-    min-block-size: 48px;
-    padding-inline: var(--space-6);
-    border: 0;
-    border-radius: var(--radius-full);
-    font-size: var(--font-size-heading-sm);
-    line-height: 1.2;
-    letter-spacing: -0.01em;
-    font-weight: var(--font-weight-semibold);
+  .feature__title a {
     text-decoration: none;
-    white-space: nowrap;
-    -webkit-tap-highlight-color: transparent;
-    transition: color var(--duration-hover-out) var(--easing-standard);
-  }
-
-  .pill::before,
-  .pill::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    transition:
-      opacity var(--duration-hover-out) var(--easing-standard),
-      background-color var(--duration-hover-out) var(--easing-standard),
-      box-shadow var(--duration-hover-out) var(--easing-standard),
-      scale var(--duration-release) var(--easing-standard);
-  }
-
-  /* The surface. */
-  .pill::before {
-    z-index: -1;
-  }
-
-  /* The raised shadow, pre-rendered and faded in rather than animated. */
-  .pill::after {
-    z-index: -2;
-    opacity: 0;
-  }
-
-  /*
-   * Release springs; the press does not. Overshoot on the way down reads as a
-   * wobble rather than as quality, so only the return gets the spring.
-   */
-  @supports (transition-timing-function: linear(0, 1)) {
-    .pill::before,
-    .pill::after {
-      transition-timing-function: var(--easing-spring-snappy);
-    }
-  }
-
-  .pill svg {
-    flex: none;
-    /* 16px on the icon scale. It was 1em, so it inherited 17px from the
-       label's font size and matched no other icon in the product. */
-    inline-size: var(--icon-size-sm);
-    block-size: var(--icon-size-sm);
-    /* A glyph's optical centre sits above its box centre. */
-    translate: 0 -0.5px;
-    transition: translate var(--duration-icon) var(--easing-standard);
-  }
-
-  .pill--solid {
-    color: var(--color-fg-on-action);
-  }
-
-  .pill--solid::before {
-    background-color: var(--color-action);
-    box-shadow: var(--shadow-md);
-  }
-
-  .pill--solid::after {
-    box-shadow: var(--shadow-lg);
-  }
-
-  .pill--outline {
-    color: var(--color-fg-primary);
-  }
-
-  /* The hairline is an inset shadow, not a border: a border would hold the
-     box open at full size while the surface inside it compressed. */
-  .pill--outline::before {
-    background-color: var(--color-surface);
-    box-shadow:
-      inset 0 0 0 var(--hairline-width) var(--color-border),
-      var(--shadow-sm);
-  }
-
-  .pill--outline::after {
-    box-shadow: var(--shadow-md);
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .pill:hover::before,
-    .pill:hover::after {
-      transition-duration: var(--duration-hover);
-    }
-
-    .pill:hover::after {
-      opacity: 1;
-    }
-
-    .pill--solid:hover::before {
-      background-color: var(--color-action-hover);
-    }
-
-    .pill--outline:hover::before {
-      box-shadow:
-        inset 0 0 0 var(--hairline-width) var(--color-border-strong),
-        var(--shadow-sm);
-    }
-
-    .pill:hover svg {
-      translate: 3px -0.5px;
+    .feature__title a:hover {
+      text-decoration: underline;
+      text-decoration-thickness: 3px;
+      text-underline-offset: 0.12em;
+      text-decoration-color: var(--color-accent-blue);
     }
   }
 
-  /*
-   * Not gated behind the pointer query: a touch never hovers, and it is the
-   * input that most needs to be told the tap registered.
-   *
-   * The surface changes colour as well as compressing, and that is not
-   * decoration. Compression is movement, and reduced motion removes movement,
-   * so a reader on a touch device who has asked for less motion would
-   * otherwise press this button and see nothing happen at all. The colour is
-   * the feedback that survives every combination of inputs and preferences.
-   */
-  .pill:active::before,
-  .pill:active::after {
-    scale: var(--press-scale);
-    transition-duration: var(--duration-press);
-    transition-timing-function: var(--easing-exit);
+  .home__section {
+    margin-block-start: clamp(var(--space-10), 6vw, var(--space-20));
   }
 
-  .pill:active::after {
-    opacity: 0;
-  }
-
-  .pill--solid:active::before {
-    background-color: var(--color-action-hover);
-  }
-
-  .pill--outline:active::before {
-    background-color: var(--color-surface-hover);
-    box-shadow:
-      inset 0 0 0 var(--hairline-width) var(--color-border-strong),
-      var(--shadow-sm);
-  }
-
-  .pill:focus-visible {
-    outline: 2px solid var(--color-focus-ring);
-    outline-offset: 3px;
-  }
-
-  /* --- Hero artwork --------------------------------------------------- */
-
-  .art {
-    position: relative;
-    perspective: 1700px;
-    /* Fixed aspect so the scene never reflows as its content wraps. */
-    aspect-ratio: 722 / 440;
-    container-type: inline-size;
-  }
-
-  .art__scene {
-    position: absolute;
-    inset: 0;
-    transform-style: preserve-3d;
-    rotate: -5.4deg;
-  }
-
-  .art__panel,
-  .art__surface {
-    position: absolute;
-    border-radius: 14px;
-    background-color: var(--color-surface);
-  }
-
-  /* Supporting surfaces: the faint planes that give the group its depth. */
-  .art__surface {
-    border: 1px solid color-mix(in srgb, var(--color-fg-primary) 5%, transparent);
-    background-color: color-mix(in srgb, var(--color-surface) 62%, transparent);
-  }
-
-  .art__surface--far {
-    inset-block-start: 4%;
-    inset-inline-end: 2%;
-    inline-size: 30%;
-    block-size: 40%;
-    transform: translateZ(-190px) rotateY(-16deg);
-  }
-
-  .art__surface--near {
-    inset-block-start: 58%;
-    inset-inline-end: 8%;
-    inline-size: 24%;
-    block-size: 34%;
-    transform: translateZ(-165px) rotateY(-16deg);
-  }
-
-  .art__panel {
-    box-shadow:
-      0 0 0 1px color-mix(in srgb, var(--color-fg-primary) 5%, transparent),
-      0 2px 4px -2px color-mix(in srgb, var(--color-graphic-shade) 8%, transparent),
-      0 12px 24px -12px color-mix(in srgb, var(--color-graphic-shade) 14%, transparent),
-      0 32px 56px -28px color-mix(in srgb, var(--color-graphic-shade) 18%, transparent);
-  }
-
-  .art__search {
-    inset-block-start: 27%;
-    inset-inline-start: 2%;
-    inline-size: 40%;
-    /* One unit is 1% of this panel's own width, measured off the scene. */
-    --u: 0.4cqi;
-
-    padding: calc(var(--u) * 5) calc(var(--u) * 4.4);
-    transform: translateZ(-90px) rotateY(-16deg);
-    transform-origin: left center;
-  }
-
-  .art__field {
-    display: flex;
-    align-items: center;
-    gap: calc(var(--u) * 3);
-    padding: calc(var(--u) * 3.4) calc(var(--u) * 4);
-    border-radius: var(--radius-full);
-    background-color: var(--color-surface-hover);
-    color: var(--color-fg-muted);
-    font-size: calc(var(--u) * 5.4);
-    white-space: nowrap;
-  }
-
-  .art__field svg {
-    flex: none;
-    inline-size: calc(var(--u) * 6);
-    block-size: calc(var(--u) * 6);
-  }
-
-  .art__results {
-    display: grid;
-    gap: calc(var(--u) * 1.4);
-    margin: calc(var(--u) * 5) 0 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .art__result {
-    display: flex;
-    align-items: center;
-    gap: calc(var(--u) * 4);
-    padding: calc(var(--u) * 3.2) calc(var(--u) * 4);
-    border-radius: 8px;
-    color: var(--color-fg-secondary);
-    font-size: calc(var(--u) * 5.6);
-    white-space: nowrap;
-  }
-
-  .art__bullet {
-    flex: none;
-    inline-size: calc(var(--u) * 3.4);
-    block-size: calc(var(--u) * 3.4);
-    border-radius: 50%;
-    background-color: var(--color-border-strong);
-  }
-
-  .art__result--active {
-    position: relative;
-    background-color: color-mix(in srgb, var(--color-accent-blue) 9%, transparent);
-    color: var(--color-fg-primary);
-    font-weight: var(--font-weight-medium);
-  }
-
-  .art__result--active::before {
-    content: "";
-    position: absolute;
-    inset-block: 12%;
-    inset-inline-start: 0;
-    inline-size: calc(var(--u) * 1.2);
-    border-radius: var(--radius-full);
-    background-color: var(--color-accent-blue);
-  }
-
-  .art__result--active .art__bullet {
-    background-color: var(--color-accent-blue);
-  }
-
-  /* The reading-progress dial. */
-  .art__dial {
-    inset-block-start: 30%;
-    inset-inline-end: 5%;
-    inline-size: 22%;
-    aspect-ratio: 1;
-    display: grid;
-    place-items: center;
-    transform: translateZ(-60px) rotateY(-16deg);
-    transform-origin: right center;
-  }
-
-  .art__ring {
-    inline-size: 58%;
-    block-size: 58%;
-    rotate: -90deg;
-  }
-
-  .art__ring circle {
-    fill: none;
-    stroke-width: 11;
-  }
-
-  .art__ring-track {
-    stroke: color-mix(in srgb, var(--color-accent-blue) 16%, transparent);
-  }
-
-  .art__ring-value {
-    stroke: var(--color-accent-blue-graphic);
-    stroke-linecap: round;
-    /* 2*pi*44 = 276.5; 72% drawn. */
-    stroke-dasharray: 199 277;
-  }
-
-  .art__ring-core {
-    fill: color-mix(in srgb, var(--color-accent-blue) 7%, var(--color-surface));
-    stroke: none;
-  }
-
-  /* The reader window, front of the group. */
-  /*
-   * The reader is the one element with a fixed height: its code block runs past
-   * the bottom edge and is clipped by it, exactly as the reference shows, so the
-   * window must not grow to fit its own content.
-   */
-  .art__reader {
-    inset-block: 9% 11%;
-    inset-inline-start: 22%;
-    inline-size: 50%;
-    /* One unit is 1% of this panel's own width, measured off the scene. */
-    --u: 0.5cqi;
-
-    /*
-     * Pushed forward far enough that its near edge still clears the search
-     * panel's. Depth, not source order or z-index, is what decides which of two
-     * siblings paints on top inside a preserve-3d scene.
-     */
-    transform: translateZ(80px) rotateY(-16deg);
-    transform-origin: center;
-    overflow: hidden;
-  }
-
-  .art__chrome {
-    display: flex;
-    align-items: center;
-    gap: calc(var(--u) * 1.6);
-    padding: calc(var(--u) * 3) calc(var(--u) * 4);
-    border-block-end: 1px solid var(--color-border);
-    background-color: color-mix(in srgb, var(--color-surface-hover) 60%, var(--color-surface));
-  }
-
-  .art__dot {
-    inline-size: calc(var(--u) * 2.1);
-    block-size: calc(var(--u) * 2.1);
-    border-radius: 50%;
-  }
-
-  /*
-   * The three window-control dots. Literals, and chromatic rather than
-   * neutral: they are a drawing of a specific operating system's chrome, so
-   * they are reproduced rather than re-themed, and they are the one place in
-   * the figure where the colour is the subject.
-   */
-  .art__dot--1 {
-    background-color: #f4695c;
-  }
-
-  .art__dot--2 {
-    background-color: #f5bd4f;
-  }
-
-  .art__dot--3 {
-    background-color: #61c554;
-  }
-
-  .art__progress {
-    flex: 1;
-    margin-inline-start: calc(var(--u) * 2.4);
-    block-size: calc(var(--u) * 2.2);
-    border-radius: var(--radius-full);
-    background-color: color-mix(in srgb, var(--color-fg-primary) 7%, transparent);
-  }
-
-  .art__progress-value {
-    display: block;
-    inline-size: 38%;
-    block-size: 100%;
-    border-radius: inherit;
-    background-color: var(--color-accent-blue);
-  }
-
-  .art__page {
-    min-inline-size: 0;
-    padding: calc(var(--u) * 4.6) calc(var(--u) * 5) 0;
-  }
-
-  .art__pagetop {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: calc(var(--u) * 3);
-  }
-
-  .art__wordmark {
-    font-size: calc(var(--u) * 3.6);
-    letter-spacing: -0.02em;
-    font-weight: var(--font-weight-bold);
-  }
-
-  .art__readtime {
-    display: inline-flex;
-    align-items: center;
-    gap: calc(var(--u) * 1.6);
-    color: var(--color-fg-secondary);
-    font-size: calc(var(--u) * 3.1);
-    white-space: nowrap;
-  }
-
-  .art__readtime svg {
-    inline-size: calc(var(--u) * 3.6);
-    block-size: calc(var(--u) * 3.6);
-  }
-
-  .art__eyebrow {
-    margin-block-start: calc(var(--u) * 4.8);
-    color: var(--color-accent-blue);
-    font-family: var(--font-family-mono);
-    font-size: calc(var(--u) * 2.9);
-    letter-spacing: 0.13em;
-    font-weight: var(--font-weight-medium);
-    text-transform: uppercase;
-  }
-
-  .art__title {
-    margin-block-start: calc(var(--u) * 2.2);
-    font-size: calc(var(--u) * 5.9);
-    line-height: 1.16;
-    letter-spacing: -0.028em;
-    font-weight: var(--font-weight-bold);
-  }
-
-  .art__lines {
-    display: grid;
-    gap: calc(var(--u) * 2.2);
-    margin-block-start: calc(var(--u) * 4.6);
-  }
-
-  .art__lines span {
-    block-size: calc(var(--u) * 2.1);
-    border-radius: var(--radius-full);
-    background-color: color-mix(in srgb, var(--color-fg-primary) 9%, transparent);
-  }
-
-  .art__code {
-    margin: calc(var(--u) * 4.8) 0 0;
-    padding: calc(var(--u) * 4) calc(var(--u) * 4.4);
-    border-radius: 10px 10px 0 0;
-    background-color: color-mix(in srgb, var(--color-surface-hover) 70%, var(--color-surface));
-    color: var(--color-fg-secondary);
-    font-family: var(--font-family-mono);
-    font-size: calc(var(--u) * 2.9);
-    line-height: 1.75;
-    overflow: hidden;
-  }
-
-  .art__k {
-    color: var(--color-accent-blue);
-  }
-
-  .art__s {
-    color: var(--color-accent-green);
-  }
-
-  .art__p {
-    color: var(--color-fg-muted);
-  }
-
-  /* --- Latest writing ------------------------------------------------- */
-
-  .latest {
-    padding-block: clamp(var(--space-12), 4.4vw, var(--space-16))
-      clamp(var(--space-16), 6vw, var(--space-24));
-  }
-
-  .latest__head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: end;
-    justify-content: space-between;
-    gap: var(--space-4) var(--space-8);
-    margin-block-end: var(--space-8);
-  }
-
-  .latest__heading {
-    /* 26px at 375, 34px at 1440. */
-    font-size: clamp(1.625rem, 1.4489rem + 0.7512vw, 2.125rem);
-    line-height: 1.1;
-    letter-spacing: -0.028em;
-    font-weight: var(--font-weight-extrabold);
-  }
-
-  .latest__sub {
-    margin-block-start: var(--space-2);
-    color: var(--color-fg-secondary);
-    font-size: var(--font-size-heading-sm);
-    line-height: 1.5;
-    letter-spacing: -0.002em;
-  }
-
-  .latest__all {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    min-block-size: var(--target-min);
-    color: var(--color-fg-primary);
-    font-size: var(--font-size-small);
-    letter-spacing: -0.008em;
-    font-weight: var(--font-weight-semibold);
-    /* Same always-declared, starts-transparent underline as the rest of the
-       standalone links, so one hover reads the same everywhere. */
-    text-decoration-line: underline;
-    text-decoration-color: transparent;
-    text-decoration-thickness: var(--hairline-width);
-    text-underline-offset: 0.25em;
-    -webkit-tap-highlight-color: transparent;
-    transition: text-decoration-color var(--duration-hover-out) var(--easing-standard);
-  }
-
-  .latest__all svg {
-    flex: none;
-    inline-size: var(--icon-size-sm);
-    block-size: var(--icon-size-sm);
-    translate: 0 -0.5px;
-    transition: translate var(--duration-icon) var(--easing-standard);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .latest__all:hover {
-      text-decoration-color: currentcolor;
-      transition-duration: var(--duration-hover);
-    }
-
-    .latest__all:hover svg {
-      translate: 3px -0.5px;
-    }
-  }
-
-  .latest__all:active {
-    text-decoration-color: currentcolor;
-    transition-duration: var(--duration-press);
-  }
-
-  .latest__grid {
-    display: grid;
-    grid-template-columns: minmax(0, 748fr) minmax(0, 463fr);
-    gap: var(--space-5);
-    align-items: stretch;
-  }
-
-  .latest__column {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-5);
-    align-content: stretch;
-    min-inline-size: 0;
-  }
-
-  /* --- Entry card ----------------------------------------------------- */
-
-  .entry {
-    position: relative;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: var(--space-4);
-    min-inline-size: 0;
-    padding: var(--space-5) var(--space-6);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-card);
-    background-color: var(--color-surface);
-    transition: border-color var(--duration-interaction) var(--easing-standard);
-  }
-
-  /*
-   * The card's elevation, pre-rendered at full strength and faded in.
-   *
-   * Two things changed here. The card no longer rises by 2px on hover: that
-   * moved the title and the description, which is the text the reader is in
-   * the middle of reading, and the whole point of a hover state is to confirm
-   * what is under the pointer rather than to move it. And the depth is an
-   * opacity crossfade on a layer that already exists instead of an animated
-   * `box-shadow`, because a 24px-blur shadow the size of a card is the most
-   * expensive thing on this page to re-rasterise every frame.
-   */
-  .entry::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    box-shadow: var(--shadow-lg);
-    opacity: 0;
-    transition: opacity var(--duration-interaction) var(--easing-standard);
-  }
-
-  .entry--lead {
-    padding: var(--space-8);
-    background-image: linear-gradient(
-      118deg,
-      var(--color-surface) 38%,
-      color-mix(in srgb, var(--color-accent-blue) 7%, var(--color-surface)) 100%
-    );
-  }
-
-  /*
-   * `:active` is here, and not behind the pointer query, for the input that
-   * needs it most: a touch has no hover state to precede it, so without this
-   * the only card on the homepage big enough to be the obvious thing to tap
-   * acknowledged the tap with nothing at all until the next page painted.
-   *
-   * It raises the card rather than compressing it. The press pattern used
-   * elsewhere compresses a painted surface while the hit area stays put, and
-   * this card's painted surface is its own box: scaling it would move the
-   * title and description under the finger that is already on them.
-   */
-  .entry:has(a:hover),
-  .entry:has(a:focus-visible),
-  .entry:has(a:active) {
-    border-color: var(--color-border-strong);
-  }
-
-  .entry:has(a:hover)::before,
-  .entry:has(a:focus-visible)::before,
-  .entry:has(a:active)::before {
-    opacity: 1;
-  }
-
-  /*
-   * The artwork answers the pointer instead of the text doing it. It is
-   * decorative and carries no meaning, so it is the one thing on the card
-   * that can move without costing the reader their place.
-   */
-  .entry .figure {
-    transition: scale var(--duration-interaction) var(--easing-standard);
-  }
-
-  .entry:has(a:hover) .figure {
-    scale: 1.025;
-  }
-
-  .entry__body {
-    min-inline-size: 0;
-  }
-
-  .entry__category {
-    color: var(--entry-accent);
-    font-family: var(--font-family-mono);
-    /* On the scale, and above the 12px floor: 11.5px was both a value nothing
-       else in the system used and small enough to read as a rendering fault. */
-    font-size: var(--font-size-caption);
-    line-height: 1.2;
-    letter-spacing: 0.13em;
-    font-weight: var(--font-weight-medium);
-    text-transform: uppercase;
-  }
-
-  .entry__title {
-    margin-block-start: var(--space-2);
-    font-size: var(--font-size-body-lg);
-    line-height: 1.24;
-    letter-spacing: -0.022em;
-    font-weight: var(--font-weight-bold);
-    text-wrap: pretty;
-  }
-
-  .entry--lead .entry__title {
-    margin-block-start: var(--space-3);
-    /* 22px at 375, 27px at 1440. */
-    font-size: clamp(1.375rem, 1.2649rem + 0.4695vw, 1.6875rem);
-    line-height: 1.16;
-    letter-spacing: -0.028em;
-    font-weight: var(--font-weight-extrabold);
-  }
-
-  .entry__title a {
-    color: inherit;
-    text-decoration: underline;
-    text-decoration-color: transparent;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 3px;
-    transition: text-decoration-color var(--duration-navigation) var(--easing-standard);
-  }
-
-  /* The whole card is the target; the link keeps the accessible name. */
-  .entry__title a::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-  }
-
-  .entry:has(a:hover) .entry__title a {
-    text-decoration-color: var(--color-border-strong);
-  }
-
-  .entry__description {
-    max-inline-size: 42ch;
-    margin-block-start: var(--space-4);
-    color: var(--color-fg-secondary);
-    font-size: var(--font-size-small);
-    line-height: 1.6;
-    letter-spacing: -0.002em;
-    text-wrap: pretty;
-  }
-
-  .entry__meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
-    margin-block-start: var(--space-3);
-    color: var(--color-fg-muted);
-    font-size: var(--font-size-caption);
-    letter-spacing: 0;
-  }
-
-  .entry--lead .entry__meta {
+  .home__section .index {
     margin-block-start: var(--space-5);
   }
 
-  /* --- Article artwork ------------------------------------------------ */
-
-  .figure {
-    flex: none;
+  /* The editor's letter: the author's own words, set as a pull quote. */
+  .letter__grid {
     display: grid;
-    place-items: center;
-    perspective: 900px;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(var(--space-6), 3vw, var(--space-12));
+    margin-block-start: var(--space-6);
   }
 
-  .figure__stage {
-    position: relative;
-    transform-style: preserve-3d;
+  .letter__quote {
+    font-size: var(--type-display-size);
+    line-height: var(--type-display-line);
+    letter-spacing: var(--type-display-track);
+    font-weight: var(--type-display-weight);
+    text-wrap: balance;
   }
 
-  .figure--layers {
-    inline-size: clamp(150px, 20vw, 230px);
+  .letter__quote::before {
+    content: "\201C";
+    color: var(--color-accent-blue);
   }
 
-  .figure--layers {
-    --plate-spread: 0.72;
+  .letter__quote::after {
+    content: "\201D";
+    color: var(--color-accent-blue);
   }
 
-  .entry--lead .figure--layers {
-    inline-size: clamp(190px, 24vw, 290px);
-    margin-inline-end: calc(-1 * var(--space-4));
-    --plate-spread: 1;
-  }
-
-  .figure--layers .figure__stage {
-    inline-size: 100%;
-    aspect-ratio: 1;
-  }
-
-  .figure--tile,
-  .figure--swatches {
-    inline-size: clamp(96px, 11vw, 136px);
-    --plate-spread: 0.46;
-  }
-
-  .figure--tile .figure__stage,
-  .figure--swatches .figure__stage {
-    inline-size: 100%;
-    aspect-ratio: 1;
-  }
-
-  /*
-   * Isometric plates: one rotation shared by every layer, separated on Z, so
-   * the stack reads as one object seen from above rather than as three
-   * unrelated shapes.
-   */
-  .plate {
-    position: absolute;
-    inset: 15% 9%;
-    border-radius: 17%;
-    /*
-     * The separation is a fraction of the figure's own size, not a fixed pixel
-     * count: a spread tuned for the 290px lead figure tears straight out of a
-     * 130px card otherwise.
-     */
-    transform: rotateX(58deg) rotateZ(45deg)
-      translateZ(calc(var(--plate-z, 0) * var(--plate-spread, 1)));
-    transform-style: preserve-3d;
+  .letter__body {
     display: grid;
-    place-items: center;
+    gap: var(--space-4);
+    align-content: start;
+    color: var(--color-fg-secondary);
   }
 
-  .plate--1 {
-    --plate-z: 66px;
-
-    background-image: linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--color-accent-cyan-graphic) 52%, var(--color-surface)),
-      color-mix(in srgb, var(--color-accent-blue-graphic) 88%, var(--color-surface))
-    );
-    box-shadow:
-      inset 0 0 0 1px color-mix(in srgb, var(--color-fg-on-accent) 45%, transparent),
-      0 18px 30px -14px color-mix(in srgb, var(--color-accent-blue) 55%, transparent);
+  .letter__body a {
+    color: var(--color-fg-primary);
   }
 
-  /*
-   * The layers below the top one have to carry real tint and a visible edge.
-   * At the opacity a "ghost" suggests they disappear into a white card and the
-   * figure reads as one flat tile rather than a stack.
-   */
-  .plate--2 {
-    --plate-z: 4px;
-
-    background-image: linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--color-accent-blue-graphic) 22%, var(--color-surface)),
-      color-mix(in srgb, var(--color-accent-blue-graphic) 42%, var(--color-surface))
-    );
-    box-shadow:
-      inset 0 0 0 1px color-mix(in srgb, var(--color-accent-blue) 22%, transparent),
-      0 12px 20px -14px color-mix(in srgb, var(--color-accent-blue) 45%, transparent);
+  .letter__signature {
+    color: var(--color-fg-primary);
+    font-size: var(--type-heading-size);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--type-heading-track);
   }
 
-  .plate--3 {
-    --plate-z: -58px;
-
-    background-image: linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--color-accent-blue-graphic) 11%, var(--color-surface)),
-      color-mix(in srgb, var(--color-accent-blue-graphic) 22%, var(--color-surface))
-    );
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-accent-blue) 14%, transparent);
+  /* The masthead box: how the publication is made, in five columns. */
+  .masthead-box {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-6);
+    margin-block-start: var(--space-6);
   }
 
-  /*
-   * The mark lies in the plate's plane but is spun back out of the plate's own
-   * 45-degree rotation and stretched against its foreshortening, so it reads
-   * as a label printed on the tile rather than as a shape turned on its corner.
-   */
-  .plate__glyph,
-  .plate__label {
-    transform: rotateZ(-45deg) scaleY(1.55);
+  .masthead-box dt {
+    font-size: var(--type-ui-size);
+    font-weight: var(--font-weight-semibold);
   }
 
-  /*
-   * The mark is knocked out of a saturated blue tile that is the same blue in
-   * both themes, so it is white in both: a surface token would turn it near
-   * black in dark mode.
-   */
-  .plate__glyph {
-    inline-size: 46%;
-    block-size: 46%;
-    color: var(--color-fg-on-accent);
-    filter: drop-shadow(0 3px 5px color-mix(in srgb, var(--color-graphic-shade) 22%, transparent));
+  .masthead-box dd {
+    margin-block-start: var(--space-2);
+    color: var(--color-fg-muted);
+    font-size: var(--type-caption-size);
+    line-height: 1.55;
   }
 
-  .plate--brand {
-    background-image: linear-gradient(
-      135deg,
-      var(--color-accent-blue-graphic),
-      color-mix(in srgb, var(--color-accent-blue) 88%, var(--color-graphic-shade))
-    );
-  }
-
-  .plate__label {
-    color: var(--color-fg-on-accent);
-    /* 18px at 375, 24px at 1143. The rem term is what makes the viewport
-       figure a slope rather than the whole value, so a reader who has set a
-       larger default font still moves this. */
-    font-size: clamp(1.125rem, 0.9418rem + 0.7813vw, 1.5rem);
-    line-height: 1;
-    letter-spacing: -0.03em;
-    font-weight: var(--font-weight-extrabold);
-  }
-
-  /*
-   * The contrast article's figure is its subject: four greys from near-black to
-   * near-white, which is the ramp the article measures.
-   */
-  .figure--swatches .figure__stage {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  /*
-   * Four steps from near-black to near-white. The pale end needs its own border
-   * or it vanishes into the card it sits on, which is the figure's whole point.
-   *
-   * These eight stops are literals rather than tokens because the figure draws
-   * the ramp, it does not use it: promoting a drawing's gradient stops into the
-   * design system would invent eight roles nothing else can ever reference.
-   * Each one is the ramp's own hue, derived the same way as `neutral`.
-   */
-  .swatch {
-    position: absolute;
-    inline-size: 34%;
-    block-size: 66%;
-    border-radius: 15%;
-    border: 1px solid color-mix(in srgb, var(--color-fg-primary) 12%, transparent);
-    transform: translateX(var(--swatch-x)) translateZ(var(--swatch-z)) rotateY(-26deg);
-    box-shadow: 0 12px 20px -12px color-mix(in srgb, var(--color-graphic-shade) 40%, transparent);
-  }
-
-  .swatch--1 {
-    --swatch-x: -96%;
-    --swatch-z: 42px;
-
-    background-image: linear-gradient(150deg, #3a4047, #0e1217);
-  }
-
-  .swatch--2 {
-    --swatch-x: -32%;
-    --swatch-z: 14px;
-
-    background-image: linear-gradient(150deg, #cdd3d9, #969da5);
-  }
-
-  .swatch--3 {
-    --swatch-x: 32%;
-    --swatch-z: -14px;
-
-    background-image: linear-gradient(150deg, #edf2f6, #d7dde3);
-  }
-
-  .swatch--4 {
-    --swatch-x: 96%;
-    --swatch-z: -42px;
-
-    background-image: linear-gradient(150deg, #fdfeff, #f0f3f8);
-  }
-
-  /* --- Responsive ----------------------------------------------------- */
-
-  @media (width < 1080px) {
-    .hero__grid {
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-10);
-    }
-
-    .hero .art {
-      margin-inline: 0;
-    }
-
-    .hero__title,
-    .hero__lede {
-      max-inline-size: 22ch;
-    }
-
-    .hero__lede {
-      max-inline-size: 46ch;
-    }
-
-    .art {
-      max-inline-size: 640px;
-    }
-
-    .latest__grid {
+  @media (width < 900px) {
+    .feature,
+    .letter__grid {
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .entry__description {
-      max-inline-size: 62ch;
+    .feature .cover {
+      order: -1;
+    }
+
+    .masthead-box {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
-  /*
-   * Phone: the artwork's three planes become one. A 16-degree rotation and two
-   * panels bleeding off the edges read as a rendering fault at 390px, so the
-   * reader window is shown flat and alone, which is the same idea at a size
-   * that can carry it.
-   */
-  @media (width < 700px) {
-    .art {
-      aspect-ratio: auto;
-      perspective: none;
-    }
-
-    .art__scene {
-      position: relative;
-      rotate: none;
-    }
-
-    .art__search,
-    .art__dial,
-    .art__surface {
-      display: none;
-    }
-
-    /*
-     * The reader flows at its natural height here and takes the full column, so
-     * its unit is one percent of that column rather than of a scene it no
-     * longer sits in. Keeping the desktop unit would render it at half size.
-     */
-    .art__reader {
-      position: relative;
-      inset: auto;
-      inline-size: 100%;
-      --u: 1cqi;
-
-      transform: none;
-    }
-
-    .entry,
-    .entry--lead {
+  @media (width < 480px) {
+    .masthead-box {
       grid-template-columns: minmax(0, 1fr);
-      padding: var(--space-5);
-    }
-
-    .entry .figure {
-      justify-self: start;
-    }
-
-    .figure--layers {
-      inline-size: 150px;
-    }
-
-    .figure--tile,
-    .figure--swatches {
-      inline-size: 104px;
-    }
-  }
-
-  @media (width < 420px) {
-    .pill {
-      padding-inline: var(--space-5);
-    }
-  }
-
-  /* --- Artwork ---------------------------------------------------------- */
-
-  /*
-   * Both pieces of artwork are drawings of an interface, so they contain
-   * things that look like text and like controls and are neither. `auto`
-   * renders an I-beam over that fake text, offering a selection the reader
-   * cannot sensibly make, so both are taken out of selection.
-   *
-   * They are also taken out of hit testing. The hero scene is pulled 72px back
-   * under the copy column, where it covered the right-hand end of the headline
-   * and the pointer met a decoration instead of the text it was reaching for.
-   * A `cursor` on the scene is what used to paper over that; with the layer
-   * transparent to the pointer there is nothing left for a cursor to describe.
-   */
-  .art,
-  .figure {
-    user-select: none;
-    pointer-events: none;
-  }
-
-  /* --- Reduced motion --------------------------------------------------- */
-
-  /*
-   * Every duration token is already 1ms under this query, so what is left to
-   * neutralise is the properties that change position. The feedback stays and
-   * the movement goes: a reader who has asked for less motion still has to be
-   * able to tell that a control took their press.
-   */
-  @media (prefers-reduced-motion: reduce) {
-    .pill:active::before,
-    .pill:active::after {
-      scale: 1;
-    }
-
-    .pill:hover svg,
-    .latest__all:hover svg {
-      translate: 0 -0.5px;
-    }
-
-    .entry:has(a:hover) .figure {
-      scale: 1;
-    }
-  }
-
-  /* --- Forced colours --------------------------------------------------- */
-
-  /*
-   * The system palette replaces ours, and a surface painted on a
-   * pseudo-element is not something forced colours can reach. Each pill
-   * restates itself as a real bordered button so it still reads as one, and
-   * the primary keeps its emphasis through the system's own accent pair
-   * rather than through a colour we chose.
-   */
-  @media (forced-colors: active) {
-    .pill {
-      border: var(--hairline-width) solid ButtonBorder;
-      forced-color-adjust: none;
-      color: ButtonText;
-      background-color: ButtonFace;
-    }
-
-    .pill--solid {
-      color: HighlightText;
-      background-color: Highlight;
-    }
-
-    .pill::before,
-    .pill::after {
-      background: none;
-      box-shadow: none;
-    }
-
-    .pill:focus-visible {
-      outline-color: Highlight;
-    }
-
-    .entry::before {
-      box-shadow: none;
     }
   }
 }
