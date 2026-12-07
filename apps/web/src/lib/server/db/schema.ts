@@ -24,6 +24,12 @@ export const user = pgTable("user", {
   email: text("email").notNull().unique(),
   emailVerified: boolean("email_verified").notNull().default(false),
   image: text("image"),
+  /*
+   * Opt out of reply notifications. Default true because a reply nobody hears
+   * about is a conversation that quietly dies, and the only mail this can
+   * produce is addressed to someone who chose to write a comment.
+   */
+  notifyOnReply: boolean("notify_on_reply").notNull().default(true),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
@@ -210,5 +216,53 @@ export const reaction = pgTable(
     uniqueIndex("reaction_user_article_kind_idx").on(table.userId, table.articleSlug, table.kind),
     index("reaction_article_idx").on(table.articleSlug, table.kind),
     check("reaction_kind_known", sql`${table.kind} in ('like', 'useful', 'disagree')`),
+  ],
+);
+
+/**
+ * An article a reader kept.
+ *
+ * The slug carries no foreign key for the same reason the comment's does not:
+ * an article is a file in the repository, not a row. The unique index is what
+ * makes the save button idempotent, so a double tap is one row rather than a
+ * list with duplicates in it.
+ */
+export const savedArticle = pgTable(
+  "saved_article",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    articleSlug: text("article_slug").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("saved_user_article_idx").on(table.userId, table.articleSlug),
+    index("saved_user_created_idx").on(table.userId, table.createdAt),
+  ],
+);
+
+/**
+ * An article a reader finished.
+ *
+ * Written once, when the end of the article comes into view, and never
+ * updated: the first time someone reached the end is the fact worth keeping,
+ * and `onConflictDoNothing` against the unique index means re-reading does not
+ * rewrite history or inflate anything.
+ */
+export const readArticle = pgTable(
+  "read_article",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    articleSlug: text("article_slug").notNull(),
+    readAt: timestamp("read_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("read_user_article_idx").on(table.userId, table.articleSlug),
+    index("read_user_at_idx").on(table.userId, table.readAt),
   ],
 );
