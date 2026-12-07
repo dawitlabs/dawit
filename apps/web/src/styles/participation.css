@@ -209,6 +209,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: var(--space-3);
     min-block-size: var(--target-min);
     padding-inline: var(--space-5);
     border: 0;
@@ -253,6 +254,14 @@
 
   .signin__button:disabled::before {
     background-color: var(--color-fg-muted);
+  }
+
+  .signin__mark {
+    display: grid;
+    flex: none;
+    place-items: center;
+    /* unplugin-icons emits a 1em square, so one font-size sets the box. */
+    font-size: 1.125rem;
   }
 
   /* The third method is the least direct, so it reads as the quiet one. */
@@ -556,6 +565,64 @@
    */
   .account--wide {
     max-inline-size: 36rem;
+  }
+
+  .account__intro {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .account__lede {
+    margin: 0;
+    color: var(--color-fg-secondary);
+    font-size: var(--font-size-body);
+    line-height: var(--line-height-body);
+    letter-spacing: var(--letter-spacing-body);
+    text-wrap: pretty;
+  }
+
+  /*
+   * What the account is for, stated on the page that asks for it. A reader
+   * offered two sign-in buttons and no reason is being asked to trade an
+   * identity for nothing they can name.
+   */
+  .account__perks {
+    display: grid;
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-block-start: var(--hairline-width) solid var(--color-border);
+    padding-block-start: var(--space-6);
+  }
+
+  .account__perk {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: start;
+    gap: var(--space-4);
+    color: var(--color-fg-secondary);
+    font-size: var(--font-size-small);
+    line-height: var(--line-height-body);
+    text-wrap: pretty;
+  }
+
+  .account__perk-icon {
+    display: grid;
+    place-items: center;
+    color: var(--color-fg-muted);
+    font-size: 1.0625rem;
+    /* Optically centres the mark on the first line rather than its box. */
+    margin-block-start: 0.15em;
+  }
+
+  .account__note {
+    margin: 0;
+    color: var(--color-fg-muted);
+    font-size: var(--font-size-caption);
+    line-height: var(--line-height-body);
+    letter-spacing: var(--letter-spacing-caption);
+    text-wrap: pretty;
   }
 
   .account__title {

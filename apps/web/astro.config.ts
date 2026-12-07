@@ -3,6 +3,7 @@ import svelte from "@astrojs/svelte";
 import node from "@astrojs/node";
 import vercel from "@astrojs/vercel";
 import { defineConfig, envField } from "astro/config";
+import Icons from "unplugin-icons/vite";
 
 import { syntaxDark, syntaxLight } from "./src/shiki-theme.js";
 import { rehypeScrollableRegions } from "./src/rehype/scrollable-regions.js";
@@ -94,6 +95,14 @@ export default defineConfig({
   },
 
   vite: {
+    /*
+     * Icons compile to Svelte components at build time, so a mark costs
+     * the bytes of its own paths and nothing else. The data packages are
+     * devDependencies: `@iconify-json/simple-icons` alone is 4.6 MB and
+     * none of it reaches the browser.
+     */
+    plugins: [Icons({ compiler: "svelte" })],
+
     css: {
       transformer: "lightningcss",
       lightningcss: {

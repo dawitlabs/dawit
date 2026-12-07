@@ -6,6 +6,11 @@
    * almost entirely, and a reader who guessed wrong about whether they
    * already have an account should not lose what they typed to find out.
    */
+  import GithubMark from "~icons/simple-icons/github";
+  import GoogleMark from "~icons/logos/google-icon";
+  import SaveIcon from "~icons/lucide/bookmark";
+  import ReplyIcon from "~icons/lucide/message-square";
+  import NotifyIcon from "~icons/lucide/bell";
   import { authClient } from "../lib/auth-client";
 
   type Props = { methods: { github: boolean; google: boolean; email: boolean } };
@@ -20,6 +25,7 @@
   let busy = $state(false);
   let error = $state<string | null>(null);
   let sent = $state<string | null>(null);
+  let opening = $state<"github" | "google" | null>(null);
 
   const MIN_PASSWORD = 12;
 
@@ -27,6 +33,12 @@
     "sign-in": "Sign in",
     "sign-up": "Create an account",
     forgot: "Reset your password",
+  };
+
+  const ledes: Record<Mode, string> = {
+    "sign-in": "Reading needs no account. An account is for keeping track of what you read and taking part in it.",
+    "sign-up": "It takes one tap. There is no profile to fill in and nothing to set up afterwards.",
+    forgot: "Give the address you signed up with and a reset link follows.",
   };
 
   function switchTo(next: Mode): void {
@@ -76,27 +88,44 @@
 
   async function signInWith(provider: "github" | "google"): Promise<void> {
     busy = true;
+    opening = provider;
     try {
       await authClient.signIn.social({ provider, callbackURL: "/account/" });
     } finally {
       busy = false;
+      opening = null;
     }
   }
 </script>
 
 <div class="account">
-  <h1 class="account__title">{titles[mode]}</h1>
+  <header class="account__intro">
+    <h1 class="account__title">{titles[mode]}</h1>
+    <p class="account__lede">{ledes[mode]}</p>
+  </header>
 
   {#if methods.github || methods.google}
-    <div class="signin__methods account__social">
+    <div class="account__social">
       {#if methods.github}
-        <button type="button" class="signin__button" onclick={() => void signInWith("github")} disabled={busy}>
-          Continue with GitHub
+        <button
+          type="button"
+          class="signin__button"
+          onclick={() => void signInWith("github")}
+          disabled={busy}
+        >
+          <span class="signin__mark" aria-hidden="true"><GithubMark /></span>
+          {opening === "github" ? "Opening GitHub…" : "Continue with GitHub"}
         </button>
       {/if}
       {#if methods.google}
-        <button type="button" class="signin__button" onclick={() => void signInWith("google")} disabled={busy}>
-          Continue with Google
+        <button
+          type="button"
+          class="signin__button"
+          onclick={() => void signInWith("google")}
+          disabled={busy}
+        >
+          <span class="signin__mark" aria-hidden="true"><GoogleMark /></span>
+          {opening === "google" ? "Opening Google…" : "Continue with Google"}
         </button>
       {/if}
     </div>
@@ -184,5 +213,28 @@
         </button>
       {/if}
     </div>
+  {/if}
+
+  {#if mode !== "forgot"}
+    <ul class="account__perks">
+      <li class="account__perk">
+        <span class="account__perk-icon" aria-hidden="true"><SaveIcon /></span>
+        <span>Save an article and pick it up from this page later.</span>
+      </li>
+      <li class="account__perk">
+        <span class="account__perk-icon" aria-hidden="true"><ReplyIcon /></span>
+        <span>Read the comments and reply. Signed out you see the count only.</span>
+      </li>
+      <li class="account__perk">
+        <span class="account__perk-icon" aria-hidden="true"><NotifyIcon /></span>
+        <span>Hear by email when someone answers you. Off in one click.</span>
+      </li>
+    </ul>
+
+    <p class="account__note">
+      Nothing is ever posted on your behalf. What you save and what you read stay
+      private to you, and the account is deletable.
+      <a href="/privacy/">How your data is handled</a>
+    </p>
   {/if}
 </div>

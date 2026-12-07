@@ -9,6 +9,8 @@
    * from the cookie on every write and never trusts anything this component
    * sends. See docs/architecture/SECURITY_ARCHITECTURE.md.
    */
+  import GithubMark from "~icons/simple-icons/github";
+  import GoogleMark from "~icons/logos/google-icon";
   import { authClient, loadSession, type SessionUser } from "../lib/auth-client";
   import CommentThread from "./CommentThread.svelte";
   import Reactions from "./Reactions.svelte";
@@ -206,6 +208,7 @@
               onclick={() => void signInWith("github")}
               disabled={signingIn !== null}
             >
+              <span class="signin__mark" aria-hidden="true"><GithubMark /></span>
               {signingIn === "github" ? "Opening GitHub…" : "Continue with GitHub"}
             </button>
           {/if}
@@ -216,6 +219,7 @@
               onclick={() => void signInWith("google")}
               disabled={signingIn !== null}
             >
+              <span class="signin__mark" aria-hidden="true"><GoogleMark /></span>
               {signingIn === "google" ? "Opening Google…" : "Continue with Google"}
             </button>
           {/if}
