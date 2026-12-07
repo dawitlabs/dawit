@@ -18,6 +18,41 @@
   const { currentPath, accountsEnabled }: Props = $props();
 
   let user = $state<SessionUser | null>(null);
+  let bar = $state<HTMLElement | null>(null);
+
+  /*
+   * Reading down tucks the bar away and any upward scroll brings it back, so
+   * a long article gets its full height without losing the navigation. It
+   * never hides while focus is inside it, near the top, or at the very end of
+   * the page, where the footer would otherwise sit under nothing.
+   */
+  $effect(() => {
+    if (!bar) return;
+    const nav = bar;
+    let last = window.scrollY;
+    let frame = 0;
+    const show = (): void => {
+      delete nav.dataset["hidden"];
+    };
+    const onScroll = (): void => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const y = window.scrollY;
+        const atEnd = window.innerHeight + y >= document.documentElement.scrollHeight - 8;
+        const focusInside = nav.contains(document.activeElement);
+        if (y > last + 6 && y > 160 && !atEnd && !focusInside) nav.dataset["hidden"] = "";
+        else if (y < last - 6 || atEnd || y <= 160) show();
+        last = y;
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    nav.addEventListener("focusin", show);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      nav.removeEventListener("focusin", show);
+    };
+  });
 
   const initial = $derived(user ? user.name.slice(0, 1).toUpperCase() : "");
   /* A tab label has one line to work with, so the given name rather than all of it. */
@@ -38,7 +73,7 @@
     href === "/" ? currentPath === "/" : currentPath === href || currentPath.startsWith(`${href}/`);
 </script>
 
-<nav class="tabbar" aria-label="Primary">
+<nav class="tabbar" aria-label="Primary" bind:this={bar}>
   <a class="tabbar__tab" href="/" aria-current={isCurrent("/") ? "page" : undefined}>
     <span class="tabbar__icon" aria-hidden="true"><HomeIcon /></span>
     <span class="tabbar__label">Home</span>
