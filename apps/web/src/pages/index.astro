@@ -5,20 +5,19 @@ import CoverObject from "../components/CoverObject.astro";
 import Headline from "../components/Headline.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { articleHref, publishedArticles, readingMinutes } from "../lib/articles";
-import { colophon } from "../lib/colophon";
 import { coverFor } from "../lib/covers";
 import { site } from "../site";
 import "../styles/home.css";
 
 /**
- * The front page: one piece leads with its cover object, then the whole back
- * catalogue, the editor's letter and the masthead box. Every string is the
- * publication's own: titles, descriptions and dates from the collection, the
- * letter from `site.intro`, the masthead box from `lib/colophon.ts`.
+ * The front page: one article leads with its cover object, then the whole
+ * back catalogue and the editor's letter. Every string is the publication's
+ * own: titles, descriptions and dates from the collection, the letter from
+ * `site.intro`.
  *
- * The lead is the piece marked `featured`, or the newest when none is. It is
- * labelled for what it is, "Featured" or "Latest", never "cover story" or an
- * issue number: the site publishes when there is something to say, and
+ * The lead is the article marked `featured`, or the newest when none is. It
+ * is labelled for what it is, "Featured" or "Latest", never "cover story" or
+ * an issue number: the site publishes when there is something to say, and
  * framing that assumes a monthly cadence would read as staged.
  */
 const articles = await publishedArticles();
@@ -74,22 +73,6 @@ const count = articles.length;
       </div>
     </section>
 
-    <section class="home__section" aria-labelledby="masthead-title">
-      <div class="section-head">
-        <h2 id="masthead-title">Masthead</h2>
-        <p>How this publication is made</p>
-      </div>
-      <dl class="masthead-box">
-        {
-          colophon.map((entry) => (
-            <div>
-              <dt>{entry.term}</dt>
-              <dd>{entry.detail}</dd>
-            </div>
-          ))
-        }
-      </dl>
-    </section>
   </div>
 </BaseLayout>
 

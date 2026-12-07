@@ -129,7 +129,7 @@
     margin-inline: 0;
     padding-block-start: var(--space-5);
     border-block-start: 4px solid var(--color-accent-blue);
-    color: var(--color-accent-blue);
+    color: var(--color-fg-primary);
     font-size: var(--type-quote-size);
     line-height: var(--type-quote-line);
     letter-spacing: var(--type-quote-track);
@@ -231,7 +231,7 @@
   }
 
   .prose :where(.exhibit__no) {
-    color: var(--color-accent-blue);
+    color: var(--color-fg-primary);
     font-weight: var(--font-weight-semibold);
   }
 

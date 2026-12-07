@@ -435,6 +435,7 @@
     font-size: var(--type-ui-size);
     font-weight: var(--font-weight-medium);
     text-decoration: none;
+    white-space: nowrap;
   }
 
   .navaccount__signin-icon {
@@ -525,7 +526,7 @@
     display: inline-flex;
     align-items: center;
     gap: var(--space-3);
-    color: var(--color-accent-blue);
+    color: var(--color-fg-secondary);
     font-size: var(--type-ui-size);
     font-weight: var(--font-weight-semibold);
   }
@@ -534,7 +535,7 @@
     content: "";
     inline-size: var(--space-6);
     block-size: 2px;
-    background-color: currentcolor;
+    background-color: var(--color-accent-blue);
   }
 
   .standfirst {
@@ -660,7 +661,7 @@
 
   .index__link {
     display: grid;
-    grid-template-columns: 3rem minmax(0, 1fr) 11rem 8rem 4rem;
+    grid-template-columns: 5.5rem minmax(0, 1fr) 11rem 8rem 4rem;
     gap: var(--space-5);
     align-items: baseline;
     padding-block: var(--space-5);
@@ -677,6 +678,22 @@
 
   .index__no {
     font-family: var(--font-family-mono);
+  }
+
+  /* A small cover object: the key number set heavy, sized to hold its own
+     against the title rather than read as a row number. */
+  .index__mark {
+    font-size: 2.25rem;
+    font-weight: var(--font-weight-extrabold);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.06em;
+    line-height: 0.9;
+    white-space: nowrap;
+  }
+
+  .index__mark small {
+    font-size: 0.5em;
+    letter-spacing: -0.02em;
   }
 
   .index__min {
@@ -777,12 +794,10 @@
 
   .letter__quote::before {
     content: "\201C";
-    color: var(--color-accent-blue);
   }
 
   .letter__quote::after {
     content: "\201D";
-    color: var(--color-accent-blue);
   }
 
   .letter__body {
@@ -991,6 +1006,13 @@
    * route: Writing and About stay, and search folds to an icon. The bottom
    * bar takes over only below 640.
    */
+  /* The search field gives way before the account label can wrap. */
+  @media (width < 1200px) {
+    .searchbox {
+      min-inline-size: 13rem;
+    }
+  }
+
   @media (width < 900px) {
     .masthead__row {
       display: flex;
@@ -1021,13 +1043,17 @@
     }
 
     .index__link {
-      grid-template-columns: 2.25rem minmax(0, 1fr);
+      grid-template-columns: 4.25rem minmax(0, 1fr);
       gap: var(--space-1) var(--space-3);
     }
 
     .index__cat,
     .index__date {
       grid-column: 2;
+    }
+
+    .index__mark {
+      font-size: 1.625rem;
     }
 
     .index__min {

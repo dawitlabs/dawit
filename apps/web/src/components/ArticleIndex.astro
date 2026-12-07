@@ -31,7 +31,18 @@ const newest = all[0]?.id;
       return (
         <li class="index__item">
           <a class="index__link" href={articleHref(article)}>
-            <span class="index__no">{String(number).padStart(2, "0")}</span>
+            {/* The article's key number carries the cover's identity into the
+                index; an article without one shows its place in the archive. */}
+            {
+              article.data.cover ? (
+                <span class="index__mark" aria-hidden="true">
+                  {article.data.cover.glyph}
+                  {article.data.cover.small && <small>{article.data.cover.small}</small>}
+                </span>
+              ) : (
+                <span class="index__no">{String(number).padStart(2, "0")}</span>
+              )
+            }
             <span>
               <h3 class="index__title" style={named ? `view-transition-name: title-${article.id}` : undefined}>
                 <Headline text={article.data.title} />

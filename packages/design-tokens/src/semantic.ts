@@ -34,8 +34,7 @@ export type ColorRole =
   | "accent-amber-graphic"
   | "accent-orange-graphic"
   | "object-face"
-  | "object-near"
-  | "object-far";
+  | "object-near";
 
 export type ColorScheme = Record<ColorRole, string>;
 
@@ -82,7 +81,6 @@ export const light: ColorScheme = {
   "accent-orange-graphic": accentGraphic.orangeLight,
   "object-face": object.faceLight,
   "object-near": object.nearLight,
-  "object-far": object.farLight,
 };
 
 export const dark: ColorScheme = {
@@ -120,7 +118,6 @@ export const dark: ColorScheme = {
   "accent-orange-graphic": accentGraphic.orangeDark,
   "object-face": object.faceDark,
   "object-near": object.nearDark,
-  "object-far": object.farDark,
 };
 
 /**

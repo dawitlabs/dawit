@@ -122,17 +122,15 @@ export const accentGraphic = {
 
 /**
  * The cover objects: an ink face over a tonal extrusion. In light the face is
- * ink and the extrusion fades toward paper; in dark the face is paper and the
- * extrusion falls into the ground. Decoration, so no contrast floor applies,
- * but the face is the text ink in both themes.
+ * ink and the extrusion is one flat tone, a second ink; in dark the face is
+ * paper. Decoration, so no contrast floor applies, but the face is the text
+ * ink in both themes.
  */
 export const object = {
   faceLight: "#161310",
   nearLight: "#6C6864",
-  farLight: "#CECAC5",
   faceDark: "#F8F5F2",
   nearDark: "#66625E",
-  farDark: "#211F1C",
 } as const;
 
 export type AccentHue = "blue" | "cyan" | "green" | "amber" | "orange";

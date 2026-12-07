@@ -35,7 +35,12 @@
     display: grid;
     grid-template-columns: minmax(10rem, 1fr) minmax(0, var(--measure-article)) minmax(10rem, 1fr);
     gap: clamp(var(--space-6), 3vw, var(--space-12));
-    padding-block-start: clamp(var(--space-8), 4vw, var(--space-12));
+  }
+
+  /* The rule between header and body spans the grid, not the gutters. */
+  .article-layout::before {
+    content: "";
+    grid-column: 1 / -1;
     border-block-start: var(--hairline-width) solid var(--color-border);
   }
 

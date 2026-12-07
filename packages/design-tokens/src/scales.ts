@@ -168,7 +168,7 @@ export const fontWeight = {
 } as const;
 
 /** Reading measure. 68ch lands near the 680-740px the directive specifies. */
-export const measure = { article: "64ch", wide: "84rem", prose: "40rem" } as const;
+export const measure = { article: "58ch", wide: "84rem", prose: "40rem" } as const;
 
 export const zIndex = {
   base: "0",
@@ -241,7 +241,12 @@ export const typeRole = {
     weight: "400",
   },
   lede: { size: "1.375rem", line: "1.5", track: "-0.012em", weight: "400" },
-  reading: { size: "1.1875rem", line: "1.7", track: "-0.003em", weight: "400" },
+  reading: {
+    size: "clamp(1.0625rem, 1.0185rem + 0.1878vw, 1.1875rem)",
+    line: "1.7",
+    track: "-0.003em",
+    weight: "400",
+  },
   body: { size: "1.0625rem", line: "1.6", track: "-0.003em", weight: "400" },
   ui: { size: "0.9375rem", line: "1.4", track: "-0.003em", weight: "500" },
   caption: { size: "0.8125rem", line: "1.45", track: "0.01em", weight: "400" },

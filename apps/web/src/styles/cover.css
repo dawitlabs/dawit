@@ -27,6 +27,13 @@
     min-block-size: clamp(15rem, 9rem + 22vw, 34rem);
   }
 
+  /* With no callouts to make room for, the frame hugs the glyph, so the
+     ground line sits under the object instead of floating below it. */
+  .cover--bare .cover__frame {
+    min-block-size: 0;
+    padding-block: var(--space-6) var(--space-10);
+  }
+
   .cover--piece .cover__frame {
     --cover-size: 8rem;
     min-block-size: 11rem;
@@ -69,11 +76,8 @@
   .cover__layers > span {
     position: absolute;
     inset: 0;
-    color: color-mix(
-      in oklch,
-      var(--color-object-near),
-      var(--color-object-far) calc(var(--i) / 26 * 100%)
-    );
+    /* One flat tone, a second ink: a gradient here read as a drop shadow. */
+    color: var(--color-object-near);
     /* Depth in em, so a small object gets a proportionally shallow extrusion. */
     transform: translateZ(calc(var(--i) * -0.0065em));
   }

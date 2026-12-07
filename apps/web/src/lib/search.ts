@@ -141,6 +141,12 @@ export function initSearch(): void {
   const dialog = document.querySelector<HTMLDialogElement>("#search-dialog");
   if (!dialog) return;
 
+  // The printed hint names the key this reader has: Command on Apple devices,
+  // Control everywhere else. The shortcut itself accepts both.
+  if (!/Mac|iPhone|iPad|iPod/.test(navigator.userAgent)) {
+    for (const kbd of document.querySelectorAll(".searchbox__kbd")) kbd.textContent = "Ctrl K";
+  }
+
   const input = dialog.querySelector<HTMLInputElement>(".search__input");
   const list = dialog.querySelector<HTMLUListElement>(".search__results");
   const status = dialog.querySelector<HTMLElement>(".search__status");

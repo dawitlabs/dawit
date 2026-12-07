@@ -6,6 +6,7 @@
  * measure the frame at runtime. On the front page `lib/cover-tilt.ts` adds the
  * pointer turn; everywhere else a hover state in cover.css does, with no script.
  */
+import Headline from "./Headline.astro";
 import type { Cover } from "../lib/covers";
 
 type Props = {
@@ -39,7 +40,7 @@ function leader(at: readonly [number, number], to: readonly [number, number]): s
 }
 ---
 
-<figure class:list={["cover", `cover--${size}`]}>
+<figure class:list={["cover", `cover--${size}`, { "cover--bare": notes.length === 0 }]}>
   <div class="cover__frame" role="img" aria-label={cover.label} style={frameStyle} data-cover-tilt>
     <div class="cover__stage">
       {cover.ghost && <span class="cover__glyph cover__ghost" aria-hidden="true">{cover.ghost}</span>}
@@ -82,7 +83,9 @@ function leader(at: readonly [number, number], to: readonly [number, number]): s
               </span>
               <span>
                 <code>{note.text}</code>{" "}
-                <span class:list={{ cover__hot: note.hot }}>{note.detail}</span>
+                <span class:list={{ cover__hot: note.hot }}>
+                  <Headline text={note.detail} />
+                </span>
               </span>
             </li>
           ))}

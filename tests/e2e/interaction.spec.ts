@@ -82,7 +82,13 @@ test.describe("press feedback", () => {
       await el.scrollIntoViewIfNeeded();
 
       const atRest = await surfaceScale(el, control.pseudo);
-      const pressed = await whilePressed(page, el, () => surfaceScale(el, control.pseudo));
+      // Polled while held: a transition only advances when the browser draws
+      // a frame, and the front page's 3D cover can hold frames back in a
+      // headless, software-rendered browser. A fixed wait read the start value.
+      const pressed = await whilePressed(page, el, async () => {
+        await expect.poll(() => surfaceScale(el, control.pseudo)).toBeLessThan(1);
+        return surfaceScale(el, control.pseudo);
+      });
 
       expect(atRest, `${control.name} should sit unscaled at rest`).toBe(1);
       expect(pressed, `${control.name} gave the pointer no press feedback`).toBeLessThan(1);
@@ -270,10 +276,14 @@ test.describe("input modalities", () => {
     await page.waitForTimeout(200);
     const resting = await surface(pill, "background-color");
 
-    const pressed = await whilePressed(page, pill, async () => ({
-      scale: await surfaceScale(pill),
-      background: await surface(pill, "background-color"),
-    }));
+    const pressed = await whilePressed(page, pill, async () => {
+      // Polled while held, as in the press tests above.
+      await expect.poll(() => surface(pill, "background-color")).not.toBe(resting);
+      return {
+        scale: await surfaceScale(pill),
+        background: await surface(pill, "background-color"),
+      };
+    });
 
     expect(pressed.scale, "movement should be removed").toBe(1);
     expect(pressed.background, "but the control must still answer").not.toBe(resting);
