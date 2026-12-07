@@ -45,14 +45,6 @@ export default defineConfig({
   // Tests run against the built output, which is what readers actually get.
   webServer: {
     command: `bash tooling/scripts/preview-server.sh ${PORT}`,
-    /*
-     * Mail off, whatever is in .env. The suite signs up @example.com
-     * addresses, so a developer holding a live key would send real messages to
-     * addresses that cannot receive them and collect the bounces against their
-     * own sending domain. The accounts are marked verified directly in the
-     * database, so nothing here needs mail to work.
-     */
-    env: { RESEND_API_KEY: "" },
     url: `${BASE_URL}/`,
     reuseExistingServer: true,
     timeout: 120_000,

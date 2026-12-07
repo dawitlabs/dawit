@@ -26,13 +26,6 @@ ENV_FILE="$APP/.env"
 if [ -f "$ENV_FILE" ]; then
   while IFS='=' read -r key value || [ -n "$key" ]; do
     case "$key" in '' | '#'*) continue ;; esac
-    # A value already in the environment wins over the file, so a caller can
-    # turn something off for one run. The browser suite blanks RESEND_API_KEY
-    # this way: it signs up @example.com addresses, and a developer holding a
-    # live key would otherwise send real messages to addresses that cannot
-    # receive them and collect the bounces against their own sending domain.
-    # `-v` rather than `-n`, so a deliberately empty value counts as set.
-    if [ -v "$key" ]; then continue; fi
     value="${value%\"}"
     value="${value#\"}"
     export "$key=$value"
