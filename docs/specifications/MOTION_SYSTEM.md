@@ -15,8 +15,8 @@ the e2e tests named at the end hold it to them.
 - **Compositor properties only.** `transform`, `translate`, `scale`, `rotate` and `opacity`. No
   layout property is ever transitioned.
 - **Interruptible.** Everything that responds to input is a transition, so a reversed gesture
-  retargets from where it is instead of finishing first. Keyframes are used only for the two
-  one-off arrivals (the cover's depth, the theme glyph's turn).
+  retargets from where it is instead of finishing first. Keyframes are used only for the one
+  one-off arrival, the theme glyph's turn.
 - **Unequal pairs.** A control answers fast and settles slower: press 80 ms against release
   180 ms, hover 100 ms against hover-out 160 ms. Equal durations both ways read as cheap.
 
@@ -50,7 +50,6 @@ Press scales: `0.985` for ordinary surfaces, `0.97` for the primary read link.
 | Moment                   | What moves                                                                                                     | Timing                                                 |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
 | Following a link         | The page crossfades; an index title travels into its article's headline, the front-page cover onto its article | 220 ms crossfade; named elements 300 ms, `entrance`    |
-| A cover arriving         | Its 26 layers start flat and step back into depth, 6 ms apart                                                  | `settle` 800 ms, `entrance`, once per load             |
 | Pointer over a cover     | Front page: the object follows the pointer. Elsewhere: it turns 10° toward the reader on hover                 | follows at 200 ms; returns on `spring-soft` over 800ms |
 | Changing theme           | The page crossfades; the thumb travels to the other segment; both glyphs turn a quarter                        | 450 ms; thumb 200 ms `spring-snappy`; glyphs 150 ms    |
 | Pressing any control     | Its painted surface compresses and changes colour; its hit area does not move                                  | 80 ms `exit` down, 180 ms `spring-snappy` back         |
@@ -80,7 +79,7 @@ motion is removed in one place. On top of that:
   movement;
 - cross-document View Transitions are switched off (`@view-transition { navigation: none }`), and
   the theme toggle skips `startViewTransition` in script;
-- the cover's extrusion and turn are off, and the cover-tilt script never binds;
+- the cover's turn is off, and the cover-tilt script never binds;
 - the theme thumb changes segment without travelling, and the glyphs do not turn.
 
 What survives is the information: which page is current, which theme is on, that a press landed.
@@ -92,3 +91,11 @@ move; reduced motion keeps the colour and drops the scale; the theme thumb trave
 `translate` transition and the glyph turns with `theme-icon-arrive`; under reduced motion nothing
 on the switch animates. `tests/e2e/article-navigation.spec.ts`: the reading rule carries a
 scroll-driven animation and is empty at the top, part-filled half way and full at the foot.
+
+## Removed: the cover's entrance
+
+The first APEX build stepped each cover's 26 layers back from flat into depth on load, staggered
+6 ms apart. Measured on the article at a 4x CPU slowdown, removing it cut total main-thread work
+by 3 to 30% across three experiments (always the same direction), and the article's mobile
+Lighthouse score sat at 94. Animating the whole object once instead cost more, not less. The
+object now arrives with its depth already in place.

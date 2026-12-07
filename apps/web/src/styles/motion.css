@@ -34,20 +34,6 @@
     animation-timing-function: var(--easing-entrance);
   }
 
-  /* The cover gains its depth on arrival: layers start flat and step back. */
-  @media (prefers-reduced-motion: no-preference) {
-    .cover__layers > span {
-      animation: cover-extrude var(--duration-settle) var(--easing-entrance) both;
-      animation-delay: calc(var(--i) * 6ms);
-    }
-
-    @keyframes cover-extrude {
-      from {
-        transform: translateZ(0);
-      }
-    }
-  }
-
   /* The current-page rule previews under the pointer on the other links. */
   @media (hover: hover) and (pointer: fine) {
     .site-nav__link:not([aria-current="page"]):hover::after {

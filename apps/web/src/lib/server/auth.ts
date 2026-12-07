@@ -130,6 +130,13 @@ function createAuth() {
         "/sign-in/email": { window: 60, max: 10 },
         "/sign-up/email": { window: 60, max: 6 },
         "/forget-password": { window: 60, max: 5 },
+        /*
+         * Every page asks once who the reader is, so the global 30 a minute
+         * was a page-view limit: a reader opening thirty articles in a minute
+         * was shown as signed out, with a 429 in the console. It only reads
+         * the caller's own session, so it gets a looser limit of its own.
+         */
+        "/get-session": { window: 60, max: 120 },
       },
     },
 

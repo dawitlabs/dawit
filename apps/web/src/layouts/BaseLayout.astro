@@ -336,7 +336,7 @@ const accountsEnabled = isParticipationEnabled && hasAnySignInMethod;
             /* Only when there is something to sign in to. A "Sign in" in the
                header of a deployment with no database and no provider is the
                same lie as a comment box that cannot post. */
-            accountsEnabled && <HeaderAccount client:load />
+            accountsEnabled && <HeaderAccount client:media="(width >= 640px)" />
           }
         </div>
       </div>
@@ -345,7 +345,12 @@ const accountsEnabled = isParticipationEnabled && hasAnySignInMethod;
       </div>
     </header>
 
-    <TabBar client:load currentPath={currentPath} accountsEnabled={accountsEnabled} />
+    {/*
+      Each island hydrates only at the widths where it is on screen: the
+      masthead's account control from 640px, the tab bar below it. Hydrating
+      both everywhere cost a phone a second Svelte component it never showed.
+    */}
+    <TabBar client:media="(width < 640px)" currentPath={currentPath} accountsEnabled={accountsEnabled} />
 
     <SearchDialog />
 
