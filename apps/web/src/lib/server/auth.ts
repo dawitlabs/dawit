@@ -5,7 +5,6 @@ import {
   GITHUB_CLIENT_SECRET,
   GOOGLE_CLIENT_ID,
   GOOGLE_CLIENT_SECRET,
-  RESEND_API_KEY,
 } from "astro:env/server";
 import { betterAuth } from "better-auth";
 // Through better-auth rather than @better-auth/drizzle-adapter directly: the
@@ -16,13 +15,11 @@ import { haveIBeenPwned } from "better-auth/plugins/haveibeenpwned";
 
 import { getDatabase } from "./db";
 import * as schema from "./db/schema";
-import { sendAccountEmail } from "./mail";
+import { hasMail, sendAccountEmail } from "./mail";
 import { site } from "../../site";
 
 const hasGithub = Boolean(GITHUB_CLIENT_ID && GITHUB_CLIENT_SECRET);
 const hasGoogle = Boolean(GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET);
-
-const hasMail = Boolean(RESEND_API_KEY);
 
 /**
  * What the UI offers.
