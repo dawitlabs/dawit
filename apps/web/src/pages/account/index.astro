@@ -9,6 +9,7 @@
  */
 import { getCollection } from "astro:content";
 
+import AccountDashboard from "../../components/AccountDashboard.svelte";
 import AccountForms from "../../components/AccountForms.svelte";
 import ResendConfirmation from "../../components/ResendConfirmation.svelte";
 import BaseLayout from "../../layouts/BaseLayout.astro";
@@ -66,25 +67,9 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
 
   {
     available && viewer.state === "signed-in" && (
-      <div class="account account--wide">
-        <h1 class="account__title">Your account</h1>
-
-        <dl class="account__details">
-          <dt>Name</dt>
-          <dd>{viewer.user.name}</dd>
-          <dt>Email</dt>
-          <dd>
-            {viewer.user.email}
-            {viewer.user.emailVerified ? (
-              <span class="account__badge">confirmed</span>
-            ) : (
-              <span class="account__badge account__badge--warn">not confirmed</span>
-            )}
-          </dd>
-        </dl>
-
+      <Fragment>
         {!viewer.user.emailVerified && (
-          <div>
+          <div class="account account--wide account--notice">
             <p class="participation__note participation__note--warn">
               Commenting needs a confirmed address. The link was sent when you
               signed up.
@@ -93,82 +78,25 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
           </div>
         )}
 
-        <section class="account__section" id="saved" aria-labelledby="saved-heading">
-          <h2 class="account__section-title" id="saved-heading">Saved</h2>
-          {saved.length === 0 ? (
-            <p class="participation__note">
-              Nothing saved yet. Use <strong>Save for later</strong> at the foot
-              of an article.
-            </p>
-          ) : (
-            <ul class="account__list">
-              {saved.map((entry) => (
-                <li class="account__list-item">
-                  <a class="account__list-link" href={`/writing/${entry.articleSlug}/`}>
-                    {titleOf(entry.articleSlug)}
-                  </a>
-                  <form method="post" action="/api/library" class="account__inline-form">
-                    <input type="hidden" name="action" value="save" />
-                    <input type="hidden" name="article" value={entry.articleSlug} />
-                    <input type="hidden" name="saved" value="false" />
-                    <button type="submit" class="account__list-action">Remove</button>
-                  </form>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-
-        <section class="account__section" aria-labelledby="read-heading">
-          <h2 class="account__section-title" id="read-heading">Read</h2>
-          {read.length === 0 ? (
-            <p class="participation__note">
-              Nothing finished yet. An article is marked read when you reach the
-              end of it.
-            </p>
-          ) : (
-            <ul class="account__list">
-              {read.map((entry) => (
-                <li class="account__list-item">
-                  <a class="account__list-link" href={`/writing/${entry.articleSlug}/`}>
-                    {titleOf(entry.articleSlug)}
-                  </a>
-                  <time class="account__list-meta" datetime={entry.at.toISOString()}>
-                    {dateFormat.format(entry.at)}
-                  </time>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-
-        <section
-          class="account__section"
-          id="notifications"
-          aria-labelledby="notifications-heading"
-        >
-          <h2 class="account__section-title" id="notifications-heading">
-            Email
-          </h2>
-          <form method="post" action="/api/preferences" class="account__pref">
-            <label class="account__pref-label">
-              <input
-                type="checkbox"
-                name="notifyOnReply"
-                checked={notifyOnReply}
-              />
-              <span>Email me when somebody replies to my comment</span>
-            </label>
-            <button type="submit" class="account__list-action">Save setting</button>
-          </form>
-        </section>
-
-        <form method="post" action="/api/auth/sign-out">
-          <button type="submit" class="comment-form__submit account__submit">
-            Sign out
-          </button>
-        </form>
-      </div>
+        <AccountDashboard
+          name={viewer.user.name}
+          email={viewer.user.email}
+          emailVerified={viewer.user.emailVerified}
+          saved={saved.map((entry) => ({
+            slug: entry.articleSlug,
+            title: titleOf(entry.articleSlug),
+            at: entry.at.toISOString(),
+            label: dateFormat.format(entry.at),
+          }))}
+          read={read.map((entry) => ({
+            slug: entry.articleSlug,
+            title: titleOf(entry.articleSlug),
+            at: entry.at.toISOString(),
+            label: dateFormat.format(entry.at),
+          }))}
+          notifyOnReply={notifyOnReply}
+        />
+      </Fragment>
     )
   }
 

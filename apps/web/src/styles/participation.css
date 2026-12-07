@@ -947,3 +947,314 @@
   font-size: var(--font-size-small);
   cursor: pointer;
 }
+
+@layer components {
+  /* --- Account dashboard ---------------------------------------------- */
+
+  .account--notice {
+    padding-block-end: 0;
+  }
+
+  .profile {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: var(--space-5);
+  }
+
+  .profile__avatar {
+    display: grid;
+    place-items: center;
+    inline-size: 3.5rem;
+    block-size: 3.5rem;
+    border-radius: var(--radius-full);
+    background-color: var(--color-action);
+    color: var(--color-fg-on-action);
+    font-size: var(--font-size-heading-md);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1;
+  }
+
+  .profile__identity {
+    display: grid;
+    gap: var(--space-2);
+    min-inline-size: 0;
+  }
+
+  .profile__name {
+    margin: 0;
+    font-size: var(--font-size-heading-lg);
+    line-height: var(--line-height-heading);
+    letter-spacing: var(--letter-spacing-heading);
+  }
+
+  .profile__email {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    min-inline-size: 0;
+    color: var(--color-fg-secondary);
+    font-size: var(--font-size-small);
+  }
+
+  /*
+   * An address is one unbroken token and can be very long, so it truncates
+   * rather than wrapping: wrapping pushed the confirmation badge onto a third
+   * line and the header read as three ragged rows beside the avatar.
+   */
+  .profile__address {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .profile__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: 2px var(--space-2);
+    border-radius: var(--radius-full);
+    background-color: var(--color-surface-hover);
+    color: var(--color-success);
+    font-size: var(--font-size-caption);
+    letter-spacing: var(--letter-spacing-caption);
+  }
+
+  .profile__badge span {
+    display: grid;
+    place-items: center;
+    font-size: 0.875rem;
+  }
+
+  .profile__badge--warn {
+    color: var(--color-warning);
+  }
+
+  .tally {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-3);
+    margin: 0;
+  }
+
+  .tally__cell {
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-4) var(--space-5);
+    border: var(--hairline-width) solid var(--color-border);
+    border-radius: var(--radius-card);
+    background-color: var(--color-surface);
+  }
+
+  .tally__label {
+    color: var(--color-fg-muted);
+    font-size: var(--font-size-caption);
+    letter-spacing: var(--letter-spacing-caption);
+  }
+
+  .tally__value {
+    margin: 0;
+    font-size: var(--font-size-heading-md);
+    font-weight: var(--font-weight-semibold);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+
+  .panel {
+    display: grid;
+    gap: var(--space-4);
+    padding: var(--space-5);
+    border: var(--hairline-width) solid var(--color-border);
+    border-radius: var(--radius-card);
+    background-color: var(--color-surface);
+  }
+
+  .panel__title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin: 0;
+    font-size: var(--font-size-heading-md);
+    line-height: var(--line-height-heading);
+    letter-spacing: var(--letter-spacing-heading);
+  }
+
+  .panel__icon {
+    display: grid;
+    place-items: center;
+    color: var(--color-fg-muted);
+    font-size: 1.125rem;
+  }
+
+  .panel__empty {
+    margin: 0;
+    color: var(--color-fg-secondary);
+    font-size: var(--font-size-small);
+    line-height: var(--line-height-body);
+    text-wrap: pretty;
+  }
+
+  .panel__list {
+    display: grid;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .panel__item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding-block: var(--space-3);
+    border-block-start: var(--hairline-width) solid var(--color-border);
+  }
+
+  .panel__item:first-child {
+    border-block-start: 0;
+    padding-block-start: 0;
+  }
+
+  .panel__link {
+    /* Small enough a basis that the title and its control share one row at
+       390px; at 14rem the button wrapped to a row of its own under every
+       entry and the list read as a stack of blocks. */
+    flex: 1 1 8rem;
+    min-inline-size: 0;
+    color: var(--color-fg-primary);
+    font-size: var(--font-size-small);
+    line-height: var(--line-height-body);
+    text-decoration: none;
+    text-wrap: pretty;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .panel__link:hover {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+  }
+
+  .panel__meta {
+    flex: none;
+    color: var(--color-fg-muted);
+    font-size: var(--font-size-caption);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .panel__form {
+    flex: none;
+  }
+
+  .panel__action {
+    min-block-size: var(--target-min);
+    padding-inline: var(--space-4);
+    border: var(--hairline-width) solid var(--color-border-strong);
+    border-radius: var(--radius-button);
+    background-color: transparent;
+    color: var(--color-fg-secondary);
+    font-family: inherit;
+    font-size: var(--font-size-caption);
+    cursor: pointer;
+    transition: background-color var(--duration-hover-out) var(--easing-standard);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .panel__action:hover {
+      background-color: var(--color-surface-hover);
+      color: var(--color-fg-primary);
+      transition-duration: var(--duration-hover);
+    }
+  }
+
+  .panel__action:active {
+    background-color: var(--color-surface-hover);
+    transition-duration: var(--duration-press);
+  }
+
+  .panel__action--primary {
+    min-block-size: var(--target-min);
+    padding-inline: var(--space-5);
+    border-color: transparent;
+    background-color: var(--color-action);
+    color: var(--color-fg-on-action);
+    font-size: var(--font-size-small);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .panel__action--primary:hover {
+      background-color: var(--color-action-hover);
+      color: var(--color-fg-on-action);
+    }
+  }
+
+  .panel__pref {
+    display: grid;
+    gap: var(--space-4);
+    justify-items: start;
+  }
+
+  .panel__switch {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: start;
+    gap: var(--space-3);
+    color: var(--color-fg-secondary);
+    font-size: var(--font-size-small);
+    line-height: var(--line-height-body);
+    cursor: pointer;
+  }
+
+  .panel__switch input {
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    margin-block-start: 0.15em;
+    accent-color: var(--color-action);
+  }
+
+  .account__signout {
+    display: grid;
+    justify-items: start;
+    padding-block-start: var(--space-2);
+  }
+
+  .signout {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-block-size: var(--target-min);
+    padding-inline: var(--space-5);
+    border: var(--hairline-width) solid var(--color-border-strong);
+    border-radius: var(--radius-button);
+    background-color: transparent;
+    color: var(--color-fg-secondary);
+    font-family: inherit;
+    font-size: var(--font-size-small);
+    cursor: pointer;
+    transition: color var(--duration-hover-out) var(--easing-standard);
+  }
+
+  .signout span {
+    display: grid;
+    place-items: center;
+    font-size: 1.0625rem;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .signout:hover {
+      border-color: var(--color-danger);
+      color: var(--color-danger);
+      transition-duration: var(--duration-hover);
+    }
+  }
+
+  .signout:active {
+    color: var(--color-danger);
+    transition-duration: var(--duration-press);
+  }
+}
