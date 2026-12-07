@@ -632,3 +632,45 @@
     }
   }
 }
+
+@layer components {
+  /*
+   * --- Code blocks on a phone --------------------------------------------
+   *
+   * Measured at 390px: a block sat 335px wide inside 20px gutters, fitting
+   * about 40 characters of 14px mono, and every block on the page overflowed
+   * its box, one of them needing 677px of horizontal scroll inside 333px. A
+   * reader saw a line cut mid-token behind a fade and had to find a sideways
+   * scroll nested in a vertically scrolling page to read the rest.
+   *
+   * So the block takes the gutters back and lines wrap instead of hiding.
+   * Wrapping is `pre-wrap`, which keeps every space and the original
+   * indentation; only the overflow is soft-broken.
+   */
+  @media (width < 640px) {
+    .prose .code-block {
+      margin-inline: calc(var(--space-5) * -1);
+    }
+
+    .prose :where(pre) {
+      padding-inline: var(--space-4);
+      /* It meets both screen edges now, so a rounded corner and a side
+         border would be drawing a box that is not there. */
+      border-inline: 0;
+      border-radius: 0;
+      white-space: pre-wrap;
+      overflow-wrap: break-word;
+      overflow-x: visible;
+    }
+
+    .prose :where(pre) code {
+      inline-size: auto;
+      min-inline-size: 0;
+    }
+
+    /* The fades mark a scroll that no longer exists. */
+    .code-block__edge {
+      display: none;
+    }
+  }
+}
