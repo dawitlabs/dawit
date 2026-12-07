@@ -25,9 +25,15 @@
     text-wrap: balance;
   }
 
+  /*
+   * The measure is the middle track, and the same 64ch the shell gives every
+   * other prose page, so the article sets text exactly as privacy and terms
+   * do. Contents and facts share what is left, equally: when either drops
+   * out at a narrower width, the measure does not move.
+   */
   .article-layout {
     display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 7fr) minmax(0, 3fr);
+    grid-template-columns: minmax(10rem, 1fr) minmax(0, var(--measure-article)) minmax(10rem, 1fr);
     gap: clamp(var(--space-6), 3vw, var(--space-12));
     padding-block-start: clamp(var(--space-8), 4vw, var(--space-12));
     border-block-start: var(--hairline-width) solid var(--color-border);
@@ -111,7 +117,7 @@
   .tag {
     display: inline-flex;
     align-items: center;
-    min-block-size: 2rem;
+    min-block-size: var(--target-min);
     color: var(--color-fg-secondary);
     text-decoration: underline;
     text-decoration-color: var(--color-border-strong);
@@ -211,9 +217,9 @@
     }
   }
 
-  @media (width < 1024px) {
+  @media (width < 1200px) {
     .article-layout {
-      grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+      grid-template-columns: minmax(10rem, 1fr) minmax(0, var(--measure-article));
     }
 
     .article-aside {
@@ -225,10 +231,6 @@
     .article-cover,
     .article-layout {
       grid-template-columns: minmax(0, 1fr);
-    }
-
-    .article-cover .cover {
-      order: -1;
     }
 
     .toc {

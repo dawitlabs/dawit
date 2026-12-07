@@ -17,15 +17,16 @@ test.describe("cascade layers", () => {
    * against `* { margin: 0 }` in @layer reset. If the layers invert, the
    * computed value is 0.
    *
-   * The homepage's probe is deliberately a rule from home.css rather than from
-   * the shared sheet: a page-specific stylesheet registering the layer order
-   * first is the exact shape of the bug this file exists for, so the page that
-   * carries one has to be probed through it.
+   * The front page's and the article's probes are deliberately rules from their
+   * own sheets, home.css and article.css, rather than from the shared one: a
+   * page-specific stylesheet registering the layer order first is the exact
+   * shape of the bug this file exists for. home.css is now inlined by Astro
+   * into a <style> ahead of the shared <link>, which is that shape exactly.
    */
   const PAGES = [
-    { path: "/", probe: ".hero__lede" },
-    { path: "/writing/", probe: ".page-intro__lede" },
-    { path: "/writing/vite-8-ships-rolldown/", probe: ".article-header__meta" },
+    { path: "/", probe: ".home__section" },
+    { path: "/writing/", probe: ".archive-year .index" },
+    { path: "/writing/vite-8-ships-rolldown/", probe: ".article-tags" },
   ] as const;
 
   for (const { path, probe } of PAGES) {
@@ -41,10 +42,10 @@ test.describe("cascade layers", () => {
         `${probe}: a components-layer margin must survive the reset`,
       ).toBeGreaterThan(0);
 
-      const dock = await page
-        .locator(".navdock")
-        .evaluate((el) => getComputedStyle(el).marginBlockEnd);
-      expect(Number.parseFloat(dock)).toBeGreaterThan(0);
+      const footer = await page
+        .locator(".site-footer")
+        .evaluate((el) => getComputedStyle(el).marginBlockStart);
+      expect(Number.parseFloat(footer)).toBeGreaterThan(0);
     });
   }
 

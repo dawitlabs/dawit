@@ -80,7 +80,7 @@ for (const route of ROUTES) {
 test("grouped controls do not overlap one another", async ({ page }) => {
   await page.goto("/");
 
-  for (const group of [".site-footer", ".navdock"]) {
+  for (const group of [".site-footer", ".masthead", ".tabbar"]) {
     const boxes = await page.locator(`${group} :is(a, button)`).evaluateAll((els) =>
       els.map((el) => {
         const rect = el.getBoundingClientRect();

@@ -110,6 +110,27 @@
     }
   }
 
+  /*
+   * The switch's own elements are named for the View Transition only while
+   * one is running (see `data-theme-transition` in site.css). The flag has to
+   * be on before the call, because the old state is captured from the page as
+   * it is then. Counted rather than toggled: a second press during the first
+   * transition skips it, and the first one's cleanup must not take the names
+   * away from the second.
+   */
+  let transitionsInFlight = 0;
+
+  function transitionTo(next: Theme): void {
+    const root = document.documentElement;
+    transitionsInFlight += 1;
+    root.dataset["themeTransition"] = "";
+    const transition = document.startViewTransition(() => apply(next));
+    void transition.finished.finally(() => {
+      transitionsInFlight -= 1;
+      if (transitionsInFlight === 0) delete root.dataset["themeTransition"];
+    });
+  }
+
   function choose(next: Theme): void {
     if ((theme ?? resolveTheme()) === next) return;
 
@@ -120,7 +141,7 @@
     // swap far better than transitioning individual properties. Guarded
     // because support is uneven and reduced-motion must win.
     if (!reducedMotion && "startViewTransition" in document) {
-      document.startViewTransition(() => apply(next));
+      transitionTo(next);
       return;
     }
     apply(next);

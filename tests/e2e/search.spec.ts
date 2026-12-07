@@ -4,7 +4,8 @@ const DIALOG = "#search-dialog";
 
 async function open(page: Page): Promise<void> {
   await page.goto("/");
-  await page.locator("[data-search-trigger]").click();
+  // Each width offers one trigger on screen: the masthead field or the phone tab.
+  await page.locator("[data-search-trigger]").filter({ visible: true }).click();
   await expect(page.locator(DIALOG)).toHaveJSProperty("open", true);
 }
 
@@ -187,8 +188,8 @@ test.describe("search", () => {
 
   test("the trigger meets the target size and names itself", async ({ page }) => {
     await page.goto("/");
-    const trigger = page.locator("[data-search-trigger]");
-    await expect(trigger).toHaveAttribute("aria-label", /search/i);
+    const trigger = page.locator("[data-search-trigger]").filter({ visible: true });
+    await expect(trigger).toHaveAccessibleName(/search/i);
     const box = await trigger.boundingBox();
     expect(box?.width).toBeGreaterThanOrEqual(40);
     expect(box?.height).toBeGreaterThanOrEqual(40);

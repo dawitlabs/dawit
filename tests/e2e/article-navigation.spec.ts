@@ -11,7 +11,7 @@ test.describe("finding the way around an article", () => {
      * was invited to click, so each one is followed rather than assumed.
      */
     await page.goto(ARTICLE);
-    const title = await page.locator(".article-header__title").innerText();
+    const title = await page.locator(".article-cover__title").innerText();
     // Collected before the first navigation: visiting one tag destroys the
     // page the rest were read from.
     const hrefs = await page
@@ -23,7 +23,7 @@ test.describe("finding the way around an article", () => {
       const response = await page.goto(href);
       expect(response?.status(), `${href} must exist`).toBe(200);
       await expect(
-        page.locator(".article-row__title", { hasText: title }),
+        page.locator(".index__title", { hasText: title }),
         `${href} must list the article it was reached from`,
       ).toBeVisible();
     }
@@ -73,8 +73,9 @@ test.describe("finding the way around an article", () => {
 
     await page.setViewportSize({ width: 1440, height: 900 });
 
-    await page.goto("/writing/");
-    const siteColumn = await page.locator(".page-intro").boundingBox();
+    // The other prose pages set text in the shell's own column.
+    await page.goto("/privacy");
+    const siteMeasure = await page.locator(".prose").boundingBox();
 
     await page.goto(ARTICLE);
     const withRail = await page.locator(".prose").boundingBox();
@@ -83,15 +84,21 @@ test.describe("finding the way around an article", () => {
     expect(
       Math.round(withRail?.width ?? 0),
       "an article must keep the measure the rest of the site is set in",
-    ).toBe(Math.round(siteColumn?.width ?? -1));
+    ).toBe(Math.round(siteMeasure?.width ?? -1));
 
+    // Below 1200px the facts column drops out; the measure must not move.
     await page.setViewportSize({ width: 1000, height: 900 });
     await page.goto(ARTICLE);
-    await expect(page.locator(".toc")).toHaveCSS("position", "static");
+    await expect(page.locator(".toc")).toHaveCSS("position", "sticky");
     expect(
       Math.round((await page.locator(".prose").boundingBox())?.width ?? 0),
-      "and keep it when the contents drop back into the column",
+      "and keep it when the facts column drops out",
     ).toBe(Math.round(withRail?.width ?? -1));
+
+    // Below 900px the contents move above the body and stop following it.
+    await page.setViewportSize({ width: 820, height: 900 });
+    await page.goto(ARTICLE);
+    await expect(page.locator(".toc")).toHaveCSS("position", "static");
   });
 
   test("the reading rule is actually driven by the scroll", async ({ page }) => {

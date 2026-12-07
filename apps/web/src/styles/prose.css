@@ -406,8 +406,8 @@
    *
    * The wrapper, the copy control and the heading anchors are all added after
    * render by `article-enhancements.ts`. None of the article depends on it:
-   * with JavaScript off, a code block is still a code block, still keyboard
-   * scrollable through its tabindex, and still selectable by hand.
+   * with JavaScript off, a code block is still a code block, still wraps,
+   * and is still selectable by hand.
    */
   .prose .code-block {
     position: relative;
@@ -416,80 +416,6 @@
 
   .prose .code-block > pre {
     margin: 0;
-  }
-
-  .code-block__edge {
-    position: absolute;
-    inset-block: var(--hairline-width);
-    inline-size: 2.5rem;
-    pointer-events: none;
-    opacity: 0;
-  }
-
-  .code-block__edge--start {
-    inset-inline-start: var(--hairline-width);
-    border-start-start-radius: var(--radius-popover);
-    border-end-start-radius: var(--radius-popover);
-    background-image: linear-gradient(to right, var(--color-surface), transparent);
-  }
-
-  .code-block__edge--end {
-    inset-inline-end: var(--hairline-width);
-    border-start-end-radius: var(--radius-popover);
-    border-end-end-radius: var(--radius-popover);
-    background-image: linear-gradient(to left, var(--color-surface), transparent);
-  }
-
-  @keyframes code-edge-start {
-    0% {
-      opacity: 0;
-    }
-
-    6% {
-      opacity: 1;
-    }
-
-    100% {
-      opacity: 1;
-    }
-  }
-
-  @keyframes code-edge-end {
-    0% {
-      opacity: 1;
-    }
-
-    94% {
-      opacity: 1;
-    }
-
-    100% {
-      opacity: 0;
-    }
-  }
-
-  @supports (timeline-scope: --code-scroll) {
-    .prose .code-block {
-      timeline-scope: --code-scroll;
-    }
-
-    .prose .code-block > pre {
-      scroll-timeline: --code-scroll inline;
-    }
-
-    .code-block__edge--start {
-      animation-name: code-edge-start;
-      animation-timing-function: linear;
-      animation-fill-mode: both;
-      animation-timeline: --code-scroll;
-    }
-
-    .code-block__edge--end {
-      animation-name: code-edge-end;
-      animation-timing-function: linear;
-      animation-fill-mode: both;
-      animation-timeline: --code-scroll;
-    }
   }
 
   /* --- Copy control ------------------------------------------------------ */
@@ -678,10 +604,6 @@
       background: none;
       box-shadow: none;
     }
-
-    .code-block__edge {
-      display: none;
-    }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -693,17 +615,10 @@
 
 @layer components {
   /*
-   * --- Code blocks on a phone --------------------------------------------
-   *
-   * Measured at 390px: a block sat 335px wide inside 20px gutters, fitting
-   * about 40 characters of 14px mono, and every block on the page overflowed
-   * its box, one of them needing 677px of horizontal scroll inside 333px. A
-   * reader saw a line cut mid-token behind a fade and had to find a sideways
-   * scroll nested in a vertically scrolling page to read the rest.
-   *
-   * So the block takes the gutters back and lines wrap instead of hiding.
-   * Wrapping is `pre-wrap`, which keeps every space and the original
-   * indentation; only the overflow is soft-broken.
+   * On a phone the block takes the gutters back: at 390px it sat 335px wide
+   * inside 20px gutters, about 40 characters of mono. Edge to edge it gains
+   * 40px, and since it meets both screen edges, a rounded corner and a side
+   * border would be drawing a box that is not there.
    */
   @media (width < 640px) {
     .prose .code-block {
@@ -712,23 +627,8 @@
 
     .prose :where(pre) {
       padding-inline: var(--space-4);
-      /* It meets both screen edges now, so a rounded corner and a side
-         border would be drawing a box that is not there. */
       border-inline: 0;
       border-radius: 0;
-      white-space: pre-wrap;
-      overflow-wrap: break-word;
-      overflow-x: visible;
-    }
-
-    .prose :where(pre) code {
-      inline-size: auto;
-      min-inline-size: 0;
-    }
-
-    /* The fades mark a scroll that no longer exists. */
-    .code-block__edge {
-      display: none;
     }
   }
 }

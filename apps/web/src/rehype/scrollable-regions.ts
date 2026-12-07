@@ -3,8 +3,8 @@
  *
  * A region that scrolls but contains nothing focusable cannot be scrolled
  * without a pointer, which fails WCAG 2.1.1. Wide tables get a focusable
- * wrapper and code blocks get a tabindex, so both can be scrolled with the
- * keyboard alone.
+ * wrapper so they can be scrolled with the keyboard alone. Code blocks do not
+ * scroll: they wrap.
  *
  * Code is also marked `translate="no"`. Browser auto-translate otherwise
  * rewrites identifiers and commands inside a sample, so a reader on a
@@ -89,7 +89,9 @@ function visit(node: Node, insideCode: boolean, exhibits: { count: number }): vo
     }
 
     if (child.tagName === "pre") {
-      child.properties = { ...child.properties, tabindex: 0, translate: "no" };
+      // No tabindex: code wraps (prose.css), so a block never scrolls and a
+      // tab stop on it would be a stop with nothing to do.
+      child.properties = { ...child.properties, translate: "no" };
       visit(child, true, exhibits);
       exhibits.count += 1;
       children[i] = {

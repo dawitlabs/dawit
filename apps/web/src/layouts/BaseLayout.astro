@@ -253,7 +253,7 @@ const accountsEnabled = isParticipationEnabled && hasAnySignInMethod;
            it would apply unconditionally. The search trigger opens a dialog
            that scripting drives, so with scripting off it is not offered. -->
       <style is:inline>
-        .navbar__search {
+        [data-search-trigger] {
           display: none;
         }
       </style>
