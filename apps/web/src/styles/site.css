@@ -1570,7 +1570,10 @@
       inset-block-end: 0;
       z-index: var(--z-sticky);
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      /* Equal columns for however many tabs the build has, rather than a
+         hardcoded four that breaks the moment the account tab appears. */
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
       gap: var(--space-1);
       padding: var(--space-2);
       /* Clears the home indicator on a notched phone without padding the rest. */
@@ -1606,6 +1609,27 @@
 
     .tabbar__icon svg {
       stroke-width: 1.75;
+    }
+
+    /* Same box as an icon so the row does not shift when the session lands. */
+    .tabbar__avatar {
+      display: grid;
+      place-items: center;
+      inline-size: 1.375rem;
+      block-size: 1.375rem;
+      border-radius: var(--radius-full);
+      background-color: var(--color-action);
+      color: var(--color-fg-on-action);
+      font-size: 0.6875rem;
+      font-weight: var(--font-weight-semibold);
+      line-height: 1;
+    }
+
+    .tabbar__label {
+      max-inline-size: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .tabbar__tab[aria-current="page"] {

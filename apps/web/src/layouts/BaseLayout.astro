@@ -353,7 +353,7 @@ const accountsEnabled = isParticipationEnabled && hasAnySignInMethod;
       </div>
     </div>
 
-    <TabBar currentPath={currentPath} />
+    <TabBar client:load currentPath={currentPath} accountsEnabled={accountsEnabled} />
 
     <script>
       import { initMotion } from "../lib/motion";
