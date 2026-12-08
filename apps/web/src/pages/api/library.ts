@@ -46,9 +46,7 @@ export const GET: APIRoute = async ({ request }) => {
  * a redirect for the form case is what makes that true: a JSON body would land
  * the reader on a page of braces.
  */
-async function readBody(
-  request: Request,
-): Promise<{ data: unknown; isForm: boolean }> {
+async function readBody(request: Request): Promise<{ data: unknown; isForm: boolean }> {
   const type = request.headers.get("content-type") ?? "";
 
   if (type.includes("application/json")) {

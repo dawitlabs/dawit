@@ -1,7 +1,12 @@
 import type { APIRoute } from "astro";
 import { z } from "zod";
 
-import { countComments, createComment, deleteOwnComment, listComments } from "../../lib/server/comments";
+import {
+  countComments,
+  createComment,
+  deleteOwnComment,
+  listComments,
+} from "../../lib/server/comments";
 import { notifyReply } from "../../lib/server/notifications";
 import { authorizeWrite, getViewer } from "../../lib/server/participation";
 

@@ -3,6 +3,8 @@
   "ignorePatterns": [
     "docs/design/apex/evidence/**",
     "docs/design/apex/directions/**",
-    "docs/design/apex/review/*/**"
+    "docs/design/apex/review/*/**",
+    "apps/web/drizzle/meta/**",
+    "docs/audit/**/*.json"
   ]
 }
