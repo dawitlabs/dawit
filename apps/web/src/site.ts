@@ -4,7 +4,7 @@
  * Nothing in here is invented. Fields that need the author's own words
  * (biography, professional history, social accounts beyond the verified
  * GitHub handle) are deliberately absent rather than filled with placeholder
- * copy, and the pages that would need them are not built yet.
+ * copy. The About page is built from words Dawit wrote himself.
  */
 export const site = {
   name: "dawit.dev",
@@ -13,9 +13,10 @@ export const site = {
   /** A description of the publication, not a claim about its author. */
   description: "Engineering notes on systems, performance, architecture and the tools in between.",
   /**
-   * The homepage display headline, as approved in
-   * docs/design/references/approved-homepage.png. "AI" is in it because the
-   * author's own introduction below names him an AI and software engineer.
+   * The display headline. It came from the homepage approved before APEX
+   * (docs/design/references/approved-homepage.png, superseded by APEX "B
+   * refined"); the wording was kept. "AI" is in it because the author's own
+   * introduction below names him an AI and software engineer.
    */
   tagline: "Engineering notes on AI, systems, performance and architecture.",
   /**
@@ -47,8 +48,7 @@ export const site = {
  * A navigation entry. `href` is absent while the section has no route yet:
  * such an entry renders as plain text rather than as a link, so the navigation
  * is reproduced without any item pointing at a 404. Give an entry an href in
- * the round that builds its page. `About` waits on Dawit's own words, which is
- * the one thing the positioning directive forbids writing for him.
+ * the round that builds its page.
  */
 export type NavItem = { readonly label: string; readonly href?: string };
 

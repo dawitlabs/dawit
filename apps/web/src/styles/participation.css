@@ -362,6 +362,18 @@
     font-weight: var(--font-weight-medium);
   }
 
+  .comment--removed {
+    margin: 0;
+    padding-block: var(--space-3);
+    color: var(--color-fg-secondary);
+    font-size: var(--font-size-small);
+    font-style: italic;
+  }
+
+  .comment--hidden {
+    opacity: 0.72;
+  }
+
   .comment__edited {
     font-style: italic;
   }
@@ -1254,5 +1266,14 @@
   .signout:active {
     color: var(--color-danger);
     transition-duration: var(--duration-press);
+  }
+
+  .signout--danger {
+    border-color: var(--color-danger);
+    color: var(--color-danger);
+  }
+
+  .panel--danger .account__input {
+    max-inline-size: 22rem;
   }
 }

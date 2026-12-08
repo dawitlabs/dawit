@@ -12,6 +12,7 @@
   import BellIcon from "~icons/lucide/bell";
   import SignOutIcon from "~icons/lucide/log-out";
   import VerifiedIcon from "~icons/lucide/badge-check";
+  import DeleteIcon from "~icons/lucide/trash-2";
 
   type Entry = { slug: string; title: string; at: string; label: string };
 
@@ -22,9 +23,32 @@
     saved: readonly Entry[];
     read: readonly Entry[];
     notifyOnReply: boolean;
+    /** False when mail is not configured: no control is offered that cannot work. */
+    hasMail: boolean;
+    /** Typed phrase the deletion form requires. */
+    deleteConfirmation: string;
+    /** Set after a refused deletion, from the query string the server redirected with. */
+    deleteNotice: "confirm" | "reauth" | "later" | "failed" | null;
   };
 
-  const { name, email, emailVerified, saved, read, notifyOnReply }: Props = $props();
+  const {
+    name,
+    email,
+    emailVerified,
+    saved,
+    read,
+    notifyOnReply,
+    hasMail,
+    deleteConfirmation,
+    deleteNotice,
+  }: Props = $props();
+
+  const deleteMessages = $derived({
+    confirm: `Type "${deleteConfirmation}" exactly to confirm.`,
+    reauth: "For your safety, deleting needs a recent sign-in. Sign out, sign in again, then come back here.",
+    later: "Too many attempts. Try again in an hour.",
+    failed: "Nothing was deleted: something went wrong on our side. Try again.",
+  });
 
   const initial = $derived(name.slice(0, 1).toUpperCase());
 </script>
@@ -108,18 +132,55 @@
     {/if}
   </section>
 
-  <section class="panel" id="notifications" aria-labelledby="notifications-heading">
-    <h2 class="panel__title" id="notifications-heading">
-      <span class="panel__icon" aria-hidden="true"><BellIcon /></span>
-      Email
-    </h2>
+  {#if hasMail}
+    <section class="panel" id="notifications" aria-labelledby="notifications-heading">
+      <h2 class="panel__title" id="notifications-heading">
+        <span class="panel__icon" aria-hidden="true"><BellIcon /></span>
+        Email
+      </h2>
 
-    <form method="post" action="/api/preferences" class="panel__pref">
-      <label class="panel__switch">
-        <input type="checkbox" name="notifyOnReply" checked={notifyOnReply} />
-        <span>Email me when somebody replies to my comment</span>
+      <form method="post" action="/api/preferences" class="panel__pref">
+        <label class="panel__switch">
+          <input type="checkbox" name="notifyOnReply" checked={notifyOnReply} />
+          <span>Email me when somebody replies to my comment</span>
+        </label>
+        <button type="submit" class="panel__action panel__action--primary">Save setting</button>
+      </form>
+    </section>
+  {/if}
+
+  <section class="panel panel--danger" id="delete" aria-labelledby="delete-heading">
+    <h2 class="panel__title" id="delete-heading">
+      <span class="panel__icon" aria-hidden="true"><DeleteIcon /></span>
+      Delete account
+    </h2>
+    <p class="panel__empty">
+      Removes your account, sign-ins, saved articles, reading history and reactions. Your comments
+      are removed too; replies other people wrote stay, under a note that the comment was removed.
+      This cannot be undone.
+    </p>
+
+    {#if deleteNotice}
+      <p class="participation__note participation__note--warn" role="alert">
+        {deleteMessages[deleteNotice]}
+      </p>
+    {/if}
+
+    <form method="post" action="/api/account/delete" class="panel__pref">
+      <label class="comment-form__label" for="delete-confirm">
+        Type <strong>{deleteConfirmation}</strong> to confirm
       </label>
-      <button type="submit" class="panel__action panel__action--primary">Save setting</button>
+      <input
+        id="delete-confirm"
+        class="account__input"
+        name="confirm"
+        type="text"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        required
+      />
+      <button type="submit" class="signout signout--danger">Delete my account</button>
     </form>
   </section>
 

@@ -14,7 +14,9 @@
     parentId: string | null;
     createdAt: string;
     editedAt: string | null;
-    author: { id: string; name: string; image: string | null };
+    /** Null for a removed comment kept so its replies still have a parent. */
+    author: { id: string; name: string; image: string | null } | null;
+    status: "visible" | "hidden" | "deleted";
     isMine: boolean;
   };
 
@@ -37,6 +39,7 @@
    * heading would say nought while the panel beneath it said three.
    */
   let total = $state(0);
+  let canModerate = $state(false);
   let loadError = $state(false);
   let draft = $state("");
   let replyTo = $state<Comment | null>(null);
@@ -67,7 +70,7 @@
        */
       const body = (await response.json()) as
         | { locked: true; total: number }
-        | { locked: false; comments: Comment[]; total: number };
+        | { locked: false; comments: Comment[]; total: number; canModerate?: boolean };
 
       if (body.locked) {
         locked = true;
@@ -77,6 +80,7 @@
         locked = false;
         comments = body.comments;
         total = body.total;
+        canModerate = body.canModerate ?? false;
       }
       loadError = false;
     } catch {
@@ -145,10 +149,28 @@
         body: JSON.stringify({ id: comment.id }),
       });
       if (!response.ok) throw new Error(String(response.status));
-      comments = (comments ?? []).filter((row) => row.id !== comment.id);
-      total = Math.max(0, total - 1);
+      await load();
     } catch {
       submitError = "That could not be deleted.";
+    }
+  }
+
+  /*
+   * Owner only; the server refuses anyone else with a 404. Reloads rather
+   * than patching the list, so tombstones appear and disappear exactly as the
+   * server decides.
+   */
+  async function moderate(comment: Comment, action: "hide" | "restore"): Promise<void> {
+    try {
+      const response = await fetch("/api/moderation", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ commentId: comment.id, action }),
+      });
+      if (!response.ok) throw new Error(String(response.status));
+      await load();
+    } catch {
+      submitError = action === "hide" ? "That could not be hidden." : "That could not be restored.";
     }
   }
 </script>
@@ -198,54 +220,80 @@
     <ol class="comments__list">
       {#each comments as comment (comment.id)}
         <li class="comments__item" style="--comment-depth: {comment.depth}">
-          <article class="comment">
-            <header class="comment__head">
-              {#if comment.author.image}
-                <img
-                  class="comment__avatar"
-                  src={comment.author.image}
-                  alt=""
-                  width="32"
-                  height="32"
-                  loading="lazy"
-                />
-              {:else}
-                <span class="comment__avatar comment__avatar--letter" aria-hidden="true">
-                  {comment.author.name.slice(0, 1).toUpperCase()}
-                </span>
-              {/if}
-              <span class="comment__author">{comment.author.name}</span>
-              <time class="comment__date" datetime={comment.createdAt}>
-                {formatter.format(new Date(comment.createdAt))}
-              </time>
-              {#if comment.editedAt}
-                <span class="comment__edited">edited</span>
-              {/if}
-            </header>
+          {#if comment.author === null}
+            <p class="comment comment--removed">This comment was removed.</p>
+          {:else}
+            {@const author = comment.author}
+            <article class="comment" class:comment--hidden={comment.status === "hidden"}>
+              <header class="comment__head">
+                {#if author.image}
+                  <img
+                    class="comment__avatar"
+                    src={author.image}
+                    alt=""
+                    width="32"
+                    height="32"
+                    loading="lazy"
+                    referrerpolicy="no-referrer"
+                  />
+                {:else}
+                  <span class="comment__avatar comment__avatar--letter" aria-hidden="true">
+                    {author.name.slice(0, 1).toUpperCase()}
+                  </span>
+                {/if}
+                <span class="comment__author">{author.name}</span>
+                <time class="comment__date" datetime={comment.createdAt}>
+                  {formatter.format(new Date(comment.createdAt))}
+                </time>
+                {#if comment.editedAt}
+                  <span class="comment__edited">edited</span>
+                {/if}
+                {#if comment.status === "hidden"}
+                  <span class="comment__edited">hidden from readers</span>
+                {/if}
+              </header>
 
-            <div class="comment__body prose prose--comment">
-              <!-- Sanitized on write. See the note at the top of this file. -->
-              {@html comment.bodyHtml}
-            </div>
+              <div class="comment__body prose prose--comment">
+                <!-- Sanitized on write. See the note at the top of this file. -->
+                {@html comment.bodyHtml}
+              </div>
 
-            <footer class="comment__actions">
-              {#if canParticipate && comment.depth < 3}
-                <button
-                  type="button"
-                  class="comment__action"
-                  onclick={() => (replyTo = replyTo?.id === comment.id ? null : comment)}
-                  aria-expanded={replyTo?.id === comment.id}
-                >
-                  {replyTo?.id === comment.id ? "Cancel reply" : "Reply"}
-                </button>
-              {/if}
-              {#if comment.isMine}
-                <button type="button" class="comment__action" onclick={() => void remove(comment)}>
-                  Delete
-                </button>
-              {/if}
-            </footer>
-          </article>
+              <footer class="comment__actions">
+                {#if canParticipate && comment.status === "visible" && comment.depth < 3}
+                  <button
+                    type="button"
+                    class="comment__action"
+                    onclick={() => (replyTo = replyTo?.id === comment.id ? null : comment)}
+                    aria-expanded={replyTo?.id === comment.id}
+                  >
+                    {replyTo?.id === comment.id ? "Cancel reply" : "Reply"}
+                  </button>
+                {/if}
+                {#if comment.isMine && comment.status === "visible"}
+                  <button type="button" class="comment__action" onclick={() => void remove(comment)}>
+                    Delete
+                  </button>
+                {/if}
+                {#if canModerate && comment.status === "visible"}
+                  <button
+                    type="button"
+                    class="comment__action"
+                    onclick={() => void moderate(comment, "hide")}
+                  >
+                    Hide
+                  </button>
+                {:else if canModerate && comment.status === "hidden"}
+                  <button
+                    type="button"
+                    class="comment__action"
+                    onclick={() => void moderate(comment, "restore")}
+                  >
+                    Restore
+                  </button>
+                {/if}
+              </footer>
+            </article>
+          {/if}
         </li>
       {/each}
     </ol>
@@ -255,7 +303,7 @@
     <form class="comment-form" onsubmit={submit}>
       {#if replyTo}
         <p class="comment-form__replying">
-          Replying to {replyTo.author.name}
+          Replying to {replyTo.author?.name ?? "a comment"}
           <button type="button" class="participation__retry" onclick={() => (replyTo = null)}>
             Cancel
           </button>

@@ -28,6 +28,6 @@ export const colophon = [
   {
     term: "Checked by",
     detail:
-      "Nine gates that all have to pass: lint, formatting, types, build, unit and property tests, size budgets, dependency boundaries, unused code, and browser tests across desktop and phone. Each one was made to fail before it was trusted.",
+      "Gates that run on every change: lint, formatting, types, unit, property and database tests, the production build, a check that the Content Security Policy covers every inline script, size and per-route budgets, dependency boundaries, unused code, and browser tests in both themes on desktop and phone. Each one was made to fail before it was trusted.",
   },
 ] as const;

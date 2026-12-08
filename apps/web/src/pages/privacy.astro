@@ -12,7 +12,7 @@ import { site } from "../site";
  * promised that the code does not do: account deletion is described as an
  * email request because there is no route for it yet.
  */
-const updated = "7 December 2026";
+const updated = "8 December 2026";
 ---
 
 <BaseLayout
@@ -91,6 +91,12 @@ const updated = "7 December 2026";
       <li>When each of those happened</li>
     </ul>
     <p>
+      To stop abuse, recent attempts are counted for a few minutes and the counts are then
+      deleted: attempts to sign in or create an account against the network address they
+      came from, and comments, reactions and saves against your account. Nothing else is
+      kept from those counts.
+    </p>
+    <p>
       Comments are visible to anyone signed in. Your name and picture appear beside
       them. A reader without an account is shown how many comments an article has and
       nothing else, so the conversation is not indexed by search engines and is not
@@ -103,9 +109,14 @@ const updated = "7 December 2026";
       count of them is published.
     </p>
     <p>
-      Reply emails are the only email this site sends that you did not ask for directly,
-      and you can turn them off on your account page. Turning them off stops them
-      immediately; nothing else changes.
+      The site owner can hide a comment that breaks the <a href="/terms/">terms</a>, and
+      can restore it. A record of which comment was hidden or restored, by whom, when and
+      why is kept; it holds no copy of the comment's text.
+    </p>
+    <p>
+      Email is not switched on yet, so this site sends none. When it is, reply emails will
+      be the only email you did not ask for directly, and you will be able to turn them off
+      on your account page before the first one is sent.
     </p>
     <p>
       A session cookie keeps you signed in between pages. It is the only cookie this site
@@ -122,8 +133,8 @@ const updated = "7 December 2026";
       <li><strong>Vercel</strong> hosts the site and handles the requests that reach it.</li>
       <li><strong>Neon</strong> runs the database, so everything above is stored there.</li>
       <li>
-        <strong>Resend</strong> sends the two emails this site can send: confirm your
-        address, and reset your password. They receive the address the email goes to.
+        <strong>Resend</strong> will send this site's email once email is switched on
+        (it is not yet). It will receive the address each email goes to.
       </li>
       <li>
         <strong>Google</strong> or <strong>GitHub</strong>, if you chose one of them to
@@ -137,9 +148,9 @@ const updated = "7 December 2026";
 
     <h2>How long it is kept</h2>
     <p>
-      Your account and what you wrote are kept until you ask for them to be removed.
-      Sessions expire on their own. A comment you delete is emptied of its text
-      immediately and the row is kept only so that replies to it do not disappear with it.
+      Your account and what you wrote are kept until you delete them. A session expires on
+      its own 30 days after you last used the site signed in. A comment you delete is emptied of its text immediately,
+      and the row is kept only so that replies to it do not disappear with it.
     </p>
 
     <h2>What you can ask for</h2>
@@ -148,10 +159,14 @@ const updated = "7 December 2026";
       deleted. You can delete any comment you wrote yourself from the article it is on.
     </p>
     <p>
-      Deleting the whole account has no button yet. Email <a
+      You can delete your whole account yourself, at the end of your
+      <a href="/account/#delete">account page</a>. That removes the account, every sign-in,
+      what you saved, what you read and your reactions, at once and everywhere you are
+      signed in. Your comments are emptied of their text and lose your name; replies other
+      people wrote to them stay, under a note that the comment was removed. It cannot be
+      undone. If it does not work for you, email <a
         href={`mailto:${site.author.contact}`}>{site.author.contact}</a
-      > from the address on the account and it will be removed, along with the comments and
-      reactions attached to it.
+      > from the address on the account.
     </p>
 
     <h2>Changes</h2>

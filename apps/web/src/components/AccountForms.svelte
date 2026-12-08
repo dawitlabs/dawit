@@ -13,8 +13,12 @@
   import NotifyIcon from "~icons/lucide/bell";
   import { authClient } from "../lib/auth-client";
 
-  type Props = { methods: { github: boolean; google: boolean; email: boolean } };
-  const { methods }: Props = $props();
+  type Props = {
+    methods: { github: boolean; google: boolean; email: boolean };
+    /** Whether reply emails can be sent; the perk is not promised otherwise. */
+    hasMail: boolean;
+  };
+  const { methods, hasMail }: Props = $props();
 
   type Mode = "sign-in" | "sign-up" | "forgot";
 
@@ -225,10 +229,12 @@
         <span class="account__perk-icon" aria-hidden="true"><ReplyIcon /></span>
         <span>Read the comments and reply. Signed out you see the count only.</span>
       </li>
-      <li class="account__perk">
-        <span class="account__perk-icon" aria-hidden="true"><NotifyIcon /></span>
-        <span>Hear by email when someone answers you. Off in one click.</span>
-      </li>
+      {#if hasMail}
+        <li class="account__perk">
+          <span class="account__perk-icon" aria-hidden="true"><NotifyIcon /></span>
+          <span>Hear by email when someone answers you. Off in one click.</span>
+        </li>
+      {/if}
     </ul>
 
     <p class="account__note">

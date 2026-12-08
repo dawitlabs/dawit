@@ -13,7 +13,9 @@ import AccountDashboard from "../../components/AccountDashboard.svelte";
 import AccountForms from "../../components/AccountForms.svelte";
 import ResendConfirmation from "../../components/ResendConfirmation.svelte";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { DELETE_CONFIRMATION } from "../../lib/server/account";
 import { hasAnySignInMethod, signInMethods } from "../../lib/server/auth";
+import { hasMail } from "../../lib/server/mail";
 import { isParticipationEnabled } from "../../lib/server/db";
 import { listRead, listSaved } from "../../lib/server/library";
 import { getNotifyOnReply } from "../../lib/server/notifications";
@@ -40,6 +42,11 @@ const userId = viewer.state === "signed-in" ? viewer.user.id : null;
 const [saved, read, notifyOnReply] = userId
   ? await Promise.all([listSaved(userId), listRead(userId), getNotifyOnReply(userId)])
   : [[], [], true];
+
+const DELETE_NOTICES = ["confirm", "reauth", "later", "failed"] as const;
+const requested = Astro.url.searchParams.get("delete");
+const deleteNotice = DELETE_NOTICES.find((notice) => notice === requested) ?? null;
+const wasDeleted = Astro.url.searchParams.get("deleted") === "1";
 
 const dateFormat = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
@@ -95,8 +102,21 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
             label: dateFormat.format(entry.at),
           }))}
           notifyOnReply={notifyOnReply}
+          hasMail={hasMail}
+          deleteConfirmation={DELETE_CONFIRMATION}
+          deleteNotice={deleteNotice}
         />
       </Fragment>
+    )
+  }
+
+  {
+    wasDeleted && viewer.state === "anonymous" && (
+      <div class="account account--notice">
+        <p class="participation__note" role="status">
+          Your account has been deleted, and you are signed out everywhere.
+        </p>
+      </div>
     )
   }
 
@@ -109,6 +129,7 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
           google: signInMethods.google,
           email: signInMethods.email,
         }}
+        hasMail={hasMail}
       />
     )
   }
