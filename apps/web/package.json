@@ -11,7 +11,9 @@
     "test": "vitest run --passWithNoTests",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "db:studio": "drizzle-kit studio"
+    "db:studio": "drizzle-kit studio",
+    "db:roundtrip": "node scripts/migration-roundtrip.mjs",
+    "test:db": "vitest run --config vitest.db.config.ts"
   },
   "dependencies": {
     "@animxyz/core": "catalog:",
@@ -20,6 +22,7 @@
     "@astrojs/svelte": "catalog:",
     "@astrojs/vercel": "catalog:",
     "@blog/design-tokens": "workspace:*",
+    "@sentry/node": "catalog:",
     "@vercel/functions": "catalog:",
     "animate.css": "catalog:",
     "astro": "catalog:",
@@ -33,20 +36,21 @@
     "rehype-sanitize": "catalog:",
     "resend": "catalog:",
     "svelte": "catalog:",
+    "web-vitals": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
     "@astrojs/check": "catalog:",
     "@astrojs/node": "catalog:",
-    "@iconify-json/logos": "^1.2.21",
-    "@iconify-json/lucide": "^1.2.165",
-    "@iconify-json/simple-icons": "^1.2.106",
+    "@iconify-json/logos": "catalog:",
+    "@iconify-json/lucide": "catalog:",
+    "@iconify-json/simple-icons": "catalog:",
     "@types/node": "catalog:",
     "@types/pg": "catalog:",
     "drizzle-kit": "catalog:",
     "svelte-check": "catalog:",
     "typescript": "catalog:",
-    "unplugin-icons": "^24.0.0",
+    "unplugin-icons": "catalog:",
     "vitest": "catalog:"
   }
 }

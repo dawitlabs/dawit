@@ -53,6 +53,23 @@ catalog:
   # docs/specifications/PRODUCT_REQUIREMENTS.md.
   "rehype-sanitize": "6.0.0"
 
+  # --- Observability ---
+  # Resolved from the npm registry on 2026-12-08. Server only: loaded lazily
+  # and only when SENTRY_DSN is set, so a deployment without it pays nothing.
+  # No browser SDK, no replay (docs/runbooks/observability.md).
+  "@sentry/node": "11.24.0"
+  # First-party, cookieless field Core Web Vitals. Shipped to readers only when
+  # PUBLIC_WEB_VITALS is on, which it is not until the privacy page says so.
+  "web-vitals": "6.2.3"
+
+  # --- Icons ---
+  # Pinned here rather than with ^ ranges in apps/web (R00 finding). Build-time
+  # only: unplugin-icons compiles each mark into its own component.
+  "@iconify-json/logos": "1.2.21"
+  "@iconify-json/lucide": "1.2.165"
+  "@iconify-json/simple-icons": "1.2.106"
+  unplugin-icons: "24.0.0"
+
   # --- Build and language infrastructure ---
   # TypeScript is pinned to the 6.x line on purpose: @astrojs/svelte and
   # @astrojs/check both declare `typescript: ^5.0.0 || ^6.0.0`, so 7.0.2
