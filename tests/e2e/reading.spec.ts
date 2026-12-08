@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 test.describe("public reading path", () => {
   test("article is fully readable with JavaScript disabled", async ({ browser }) => {

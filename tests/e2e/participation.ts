@@ -9,7 +9,8 @@ import type { APIRequestContext } from "@playwright/test";
  * the confirmation is forced, because the alternative is reading a token out
  * of an email this deployment cannot send.
  */
-const CONNECTION = process.env["DATABASE_URL"] ?? "postgresql://blog:blog@localhost:55433/blog";
+const CONNECTION =
+  process.env["E2E_DATABASE_URL"] ?? "postgresql://blog:blog@localhost:55433/blog_e2e_test";
 
 export type Account = { email: string; name: string; cookie: string };
 
@@ -77,8 +78,19 @@ export async function signUp(
   return { email, name, cookie: session.split(";")[0] ?? "" };
 }
 
-/** Everything this run created, so a test database does not accumulate it. */
+/**
+ * Everything this run created, so a test database does not accumulate it.
+ *
+ * Tombstones the account's comments first, as the product's own deletion
+ * does: the schema refuses to delete a user who still has visible comments,
+ * so other accounts' replies can never be taken with it.
+ */
 export async function removeAccount(email: string): Promise<void> {
+  await db().query(
+    `update comment set status = 'deleted', body = '', body_html = '', author_id = null
+     where author_id = (select id from "user" where email = $1)`,
+    [email],
+  );
   await db().query(`delete from "user" where email = $1`, [email]);
 }
 
@@ -99,17 +111,41 @@ export async function countReactions(articleSlug: string): Promise<number> {
 }
 
 /**
- * Removes an account's comments outright.
+ * Removes an account's comments and its comment quota.
  *
- * The posting limit counts an author's rows in the last ten minutes, so a
- * suite that reuses one account to avoid tripping the sign-up limit trips the
- * comment one instead. Deleting the rows between tests resets it, which is
- * honest: the limiter is asserted on purpose in its own test rather than
- * being exercised accidentally by every other one.
+ * A suite that reuses one account to avoid tripping the sign-up limit trips
+ * the comment limit instead. Resetting both between tests is honest: the
+ * limiter is asserted on purpose in its own test rather than being exercised
+ * accidentally by every other one.
  */
 export async function clearComments(email: string): Promise<void> {
+  /*
+   * The schema protects a comment that has replies or a moderation record
+   * (RESTRICT), so those become tombstones, exactly as an account deletion
+   * leaves them; every other comment is deleted outright.
+   */
+  await db().query(
+    `update comment set status = 'deleted', body = '', body_html = '', author_id = null, idempotency_key = null
+     where author_id = (select id from "user" where email = $1)
+       and (exists (select 1 from comment child where child.parent_id = comment.id)
+            or exists (select 1 from moderation_action m where m.comment_id = comment.id))`,
+    [email],
+  );
   await db().query(
     `delete from comment where author_id in (select id from "user" where email = $1)`,
     [email],
   );
+  await db().query(
+    `delete from request_quota where key = 'comment:' || (select id from "user" where email = $1)`,
+    [email],
+  );
+}
+
+/** Runs one parameterised statement against the e2e database. */
+export async function query<T extends Record<string, unknown>>(
+  text: string,
+  values: unknown[] = [],
+): Promise<T[]> {
+  const { rows } = await db().query<T>(text, values);
+  return rows;
 }

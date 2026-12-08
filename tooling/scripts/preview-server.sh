@@ -47,6 +47,18 @@ fi
 export PUBLIC_SITE_URL="http://127.0.0.1:$PORT"
 export BETTER_AUTH_URL="http://127.0.0.1:$PORT"
 
+# The browser suite gets its own database, recreated from the migrations on
+# every start, never the development one. Postgres being unreachable stops the
+# run here with the reason, rather than letting the participation specs fail
+# one by one or pass against stale data.
+if [ -n "${E2E_DATABASE_URL:-}" ]; then
+  node scripts/prepare-test-db.mjs "$E2E_DATABASE_URL" >&2 || {
+    echo "e2e database could not be prepared; start Postgres with: pnpm db:up" >&2
+    exit 1
+  }
+  export DATABASE_URL="$E2E_DATABASE_URL"
+fi
+
 stop_daemon
 
 # Built here rather than relying on whatever was built last.

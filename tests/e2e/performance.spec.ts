@@ -1,6 +1,6 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { gzipSync } from "node:zlib";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./fixtures";
 
 const ARTICLE = "/writing/vite-8-ships-rolldown/";
 const EVIDENCE = "docs/evidence/round-01";

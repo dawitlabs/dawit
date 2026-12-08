@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 import { type Account, closeDatabase, removeAccount, signUp } from "./participation";
 
@@ -135,11 +135,21 @@ test.describe("the library", () => {
   });
 
   test("an unknown article cannot be saved", async ({ request, baseURL }) => {
-    const response = await request.post("/api/library", {
-      headers: { cookie: reader.cookie, ...(baseURL ? { origin: baseURL } : {}) },
+    const headers = { cookie: reader.cookie, ...(baseURL ? { origin: baseURL } : {}) };
+
+    // Not a slug at all: refused at the boundary since R01, before any lookup.
+    const malformed = await request.post("/api/library", {
+      headers,
       data: { action: "save", article: "../../etc/passwd", saved: true },
     });
-    expect(response.status()).toBe(404);
+    expect(malformed.status()).toBe(400);
+
+    // Shaped like a slug, but no such article is published.
+    const unknown = await request.post("/api/library", {
+      headers,
+      data: { action: "save", article: "an-article-that-does-not-exist", saved: true },
+    });
+    expect(unknown.status()).toBe(404);
   });
 
   test("an unconfirmed address may keep a private note but not speak", async ({

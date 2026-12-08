@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 import { auditPage, formatViolations } from "./axe";
 
@@ -21,6 +21,34 @@ for (const theme of ["light", "dark"] as const) {
     });
   }
 }
+
+/*
+ * The two projects run at 1440 and 390. Tablet width is where the masthead
+ * folds search to an icon and the callout anchors drifted (R00 B3), so every
+ * route is also audited at 768, from a fresh load, in both themes. Width does
+ * not depend on touch, so this runs in the desktop project only.
+ */
+test.describe("at tablet width", () => {
+  test.use({ viewport: { width: 768, height: 1024 } });
+  test.skip(({ hasTouch }) => hasTouch, "width-specific; runs once, in the desktop project");
+
+  for (const theme of ["light", "dark"] as const) {
+    for (const route of [...ROUTES, { path: "/account/", name: "account (signed out)" }]) {
+      test(`${route.name} at 768 px in ${theme}: no WCAG A/AA violations, no horizontal overflow`, async ({
+        page,
+      }) => {
+        await page.emulateMedia({ colorScheme: theme });
+        await page.goto(route.path);
+        const results = await auditPage(page);
+        expect(results.violations, formatViolations(results)).toEqual([]);
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - window.innerWidth,
+        );
+        expect(overflow, "horizontal overflow in px").toBeLessThanOrEqual(0);
+      });
+    }
+  }
+});
 
 test("every interactive control meets the 44px target size", async ({ page }) => {
   await page.goto("/");
