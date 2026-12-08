@@ -28,17 +28,5 @@
     "path": "apps/web/.vercel/output/static/writing/vite-8-ships-rolldown/index.html",
     "limit": "12 kB",
     "gzip": true
-  },
-  {
-    "name": "motion lab: CSS, every library at once (compressed)",
-    "path": "apps/web/.vercel/output/static/_astro/motion.*.css",
-    "limit": "30 kB",
-    "gzip": true
-  },
-  {
-    "name": "motion lab: JS, every library at once (compressed)",
-    "path": "apps/web/.vercel/output/static/_astro/motion.*.js",
-    "limit": "60 kB",
-    "gzip": true
   }
 ]

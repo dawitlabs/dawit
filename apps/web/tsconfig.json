@@ -1,6 +1,12 @@
 {
   "extends": ["../../tsconfig.base.json", "astro/tsconfigs/strict"],
-  "include": [".astro/types.d.ts", "src/**/*", "scripts/**/*", "astro.config.ts"],
+  "include": [
+    ".astro/types.d.ts",
+    "src/**/*",
+    "scripts/**/*",
+    "astro.config.ts",
+    "integrations/**/*"
+  ],
   "exclude": ["dist", ".astro/cache"],
   "compilerOptions": {
     "types": ["astro/client", "unplugin-icons/types/svelte"],

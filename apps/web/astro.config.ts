@@ -5,6 +5,7 @@ import vercel from "@astrojs/vercel";
 import { defineConfig, envField } from "astro/config";
 import Icons from "unplugin-icons/vite";
 
+import { labs } from "./integrations/labs.js";
 import { syntaxDark, syntaxLight } from "./src/shiki-theme.js";
 import { rehypeScrollableRegions } from "./src/rehype/scrollable-regions.js";
 
@@ -38,7 +39,7 @@ export default defineConfig({
    */
   adapter: process.env["PREVIEW_ADAPTER"] === "node" ? node({ mode: "standalone" }) : vercel(),
 
-  integrations: [svelte()],
+  integrations: [svelte(), labs()],
 
   /*
    * Typed and validated at startup rather than read from `process.env` at the
