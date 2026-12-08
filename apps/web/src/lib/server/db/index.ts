@@ -28,6 +28,12 @@ function createDatabase(url: string) {
     max: 4,
     idleTimeoutMillis: 10_000,
     connectionTimeoutMillis: 5_000,
+    /*
+     * No query here should take more than milliseconds. A ceiling means a
+     * hung connection gives its pooled client back instead of holding one of
+     * the four until the platform kills the instance.
+     */
+    query_timeout: 10_000,
   });
 
   /*
@@ -41,6 +47,17 @@ function createDatabase(url: string) {
 }
 
 let instance: Database | undefined;
+
+/**
+ * One round trip, for the health check. `select 1` touches no table. The
+ * caller bounds how long it waits; the pool's `query_timeout` bounds how long
+ * the client stays checked out if the caller has already given up.
+ */
+export async function pingDatabase(): Promise<void> {
+  const db = getDatabase();
+  if (!db) throw new Error("database not configured");
+  await db.$client.query("select 1");
+}
 
 /**
  * The database, or null when participation is not configured.
