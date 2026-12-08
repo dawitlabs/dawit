@@ -1,9 +1,9 @@
 # Turning on account mail (Resend)
 
-Account mail covers two messages: confirm your address, and reset your
-password. Until `RESEND_API_KEY` is set the site offers GitHub and Google
-sign-in only, and email with a password is not advertised, because a
-confirmation link that can never be sent is worse than an absent option.
+Account mail covers three messages: confirm your address, reset your password,
+and tell a commenter someone replied. Production has no mail configured
+(2026-12-08), so the site offers GitHub and Google sign-in only and promises no
+email anywhere.
 
 ## What the application needs
 
@@ -38,21 +38,51 @@ case `MAIL_FROM_ADDRESS` has to name an address on some other verified domain
 until its records are published. Check which domains are verified with
 `GET https://api.resend.com/domains` rather than assuming.
 
+## Turning on email and password sign-in
+
+Mail working is not enough on its own. Email and password sign-in stays off until
+`EMAIL_PASSWORD_SIGN_IN=on` is also set, and that waits until the whole lifecycle has been checked
+on a preview deployment with a real inbox:
+
+1. Sign up; the confirmation email arrives; the link confirms the address and signs you in.
+2. Sign out; sign in with the password.
+3. "Forgotten your password?"; the reset email arrives; the link sets a new password; the old one no
+   longer works.
+4. A breached password (for example `password123456`) is refused at sign-up.
+5. Comment as the new account; confirm it is refused before the address is confirmed.
+
+Only then set the flag for Production. Until both are set the sign-in page offers GitHub and Google
+only, and nothing anywhere promises an email.
+
+## What the server knows about mail (R01)
+
+| State                        | How it is known                                                          | What the site does                                                             |
+| ---------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| Disabled                     | Neither variable set                                                     | Offers nothing that needs mail                                                 |
+| Misconfigured                | A value present but unusable (no `re_` key, not an address, one missing) | Same as disabled; logs `mail.misconfigured` naming which part, never the value |
+| Configured                   | Both present and well formed                                             | Offers the reply-email setting                                                 |
+| Provider reachable, accepted | `mail.accepted` with Resend's message id                                 | Counts it as sent                                                              |
+| Provider rejected            | `mail.rejected` with Resend's error name and message                     | The reply is stored anyway; no retry                                           |
+| Provider unreachable         | `mail.provider_unreachable`                                              | Same                                                                           |
+| Delivered                    | **Not known.** Needs Resend's delivery webhooks                          | Nothing claims delivery                                                        |
+
+Reply notifications are sent once per newly created reply. A retried submission returns the existing
+comment and does not mail anyone again. Tested with a mocked provider in `hardening.db.test.ts`:
+accepted, rejected, unreachable, opted out, unconfirmed, self-reply and a deleted parent. No real
+email was sent in R01.
+
 ## Checking it
 
-A failed send logs one structured line, with no recipient in it:
+A rejected send logs one structured line, with no recipient in it:
 
 ```
-{"event":"mail.send_failed","error":"…","message":"…"}
+{"level":"warn","event":"mail.rejected","kind":"verification","reason":"validation_error","detail":"…"}
 ```
 
-The `error` field tells the common failures apart:
+`reason` is Resend's own name for the failure. Read `detail` with it: the names are coarse, and
+`validation_error` in particular covers both a bad key and an unverified domain.
 
-`error` is Resend's own name for the failure. Read `message` with it: the
-names are coarse, and `validation_error` in particular covers both a bad key
-and an unverified domain.
-
-| `error`               | `message`            | Means                                          |
+| `reason`              | `detail`             | Means                                          |
 | --------------------- | -------------------- | ---------------------------------------------- |
 | `validation_error`    | `API key is invalid` | The key is wrong. Measured, not guessed.       |
 | `validation_error`    | names the domain     | The from domain is not verified yet.           |

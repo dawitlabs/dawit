@@ -167,7 +167,7 @@ export const fontWeight = {
   extrabold: "800",
 } as const;
 
-/** Reading measure. 68ch lands near the 680-740px the directive specifies. */
+/** Reading measure. 58ch is the APEX "B refined" article column (2026-12-07); the original 60 to 75 character requirement is flagged in PRODUCT_REQUIREMENTS.md. */
 export const measure = { article: "58ch", wide: "84rem", prose: "40rem" } as const;
 
 export const zIndex = {

@@ -25,7 +25,7 @@ Evidence: `docs/design/apex/evidence/before/<page>-<theme>/` (8 widths, axe, key
 - Article runs 9 animations under reduced motion (likely scroll-driven code-block edges; unverified).
 - Size gate: public JS 98.68/100 kB (GSAP+ScrollTrigger+Lenis ~53 kB of it), article HTML 10.3/11 kB.
 - No newsletter exists; Resend domain unverified, so an email newsletter cannot send. RSS is real.
-- GFM footnotes supported by the pipeline, unused in content. No diagram tooling.
+- GFM footnotes supported by the pipeline; one is used (`vite-8-ships-rolldown.md`, corrected 2026-12-08 in R01). No diagram tooling.
 - About colophon claims "one Svelte 5 island"; false since accounts/tab bar/comments. Fix content.
 
 ## Phase 2-3: directions

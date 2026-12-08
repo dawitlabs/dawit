@@ -1,123 +1,98 @@
 # Threat model
 
-Scope: the `dawit.dev` publishing platform. This is a design-time threat model written before the
-components it covers exist, which is the point: the mitigations are requirements for the rounds that
-build them, not descriptions of work already done.
+Scope: the `dawit.dev` publication. Rewritten 2026-12-08 (R01). The Round 01 model was written for a
+static site with no user input; the site has had accounts, comments and a database since 2026-12-06.
 
-**None of the mitigations marked "planned" is implemented.** The current attack surface is listed
-first so the distinction is unmissable.
-
-## Current attack surface, Round 01
-
-Static HTML with no server, no database, no sessions, no user input, no authentication and no secrets.
-The genuine risks today:
-
-| Risk                                                | Reality                                                           | Status                                                                                                                                |
-| --------------------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Supply chain: a malicious or compromised dependency | 392 packages, all with build-time code execution                  | Partially mitigated: lockfile committed, `auto-install-peers=false`, dependency count reduced from 409. No vulnerability scanning yet |
-| Content injection via the Markdown pipeline         | All content is first-party. unified with no raw-HTML pass-through | Mitigated by the trust assumption, which ends the moment content comes from anyone else                                               |
-| Host misconfiguration                               | No host exists                                                    | Out of scope until deployment                                                                                                         |
-| Draft or unpublished content exposure               | Drafts are filtered out of the build; no route exists             | Mitigated structurally                                                                                                                |
-
-The honest summary: there is very little to attack, and the main real risk is the one every
-JavaScript project has, which is its dependency tree.
+Statuses: **Mitigated** (control implemented and covered by a named test), **Partial**, **Open**,
+**Deferred** (not built because the component it protects does not exist). Controls are detailed in
+`docs/architecture/SECURITY_ARCHITECTURE.md`.
 
 ## Assets, ranked
 
-1. Reader personal data: email addresses, sessions, reading history, private bookmarks.
-2. Unpublished drafts and administrative content.
-3. Publication integrity: nobody but the author may publish, edit or unpublish.
-4. Account control: the administrative account above all.
+1. Reader personal data: email addresses, sessions, saved articles, reading history.
+2. Other readers' words: a comment, and the replies hanging off it.
+3. Publication integrity: nobody but the author publishes, edits or unpublishes an article.
+4. Account control, the owner's above all, since it is also the moderator.
 5. Availability of reading.
-6. Infrastructure credentials and signing keys.
-7. Analytics data, which is personal data by aggregation.
+6. Credentials: `BETTER_AUTH_SECRET`, OAuth client secrets, the database URL, future Sentry and Resend keys.
 
-## Trust boundaries
+## Attack surface today
 
-1. Browser to edge: everything from a browser is hostile until validated server-side.
-2. Edge to origin: a cached public response must never contain a private one.
-3. Application to data: every query is parameterized and ownership-checked.
-4. Platform to third party: webhooks are signature-verified; outbound credentials are encrypted.
-5. Content pipeline: trusted today only because its input is first-party.
-6. AI subsystem to published content: a retrieval index may contain only authorized published content.
+Articles: static files, no server code. Dynamic: Better Auth's routes, eight API routes and the
+account page, in Vercel Functions, against one Postgres database. Third parties: GitHub and Google
+(OAuth). Not yet live: Resend, Sentry.
 
-## Threats and required mitigations
+## Threats
 
-### Authentication and session, Round 05
+### Accounts and sessions
 
-| Threat                 | Required mitigation                                                                         |
-| ---------------------- | ------------------------------------------------------------------------------------------- |
-| Credential stuffing    | Rate limiting per account and per IP, progressive delays, breach-password rejection         |
-| Session hijacking      | `HttpOnly`, `Secure`, `SameSite=Lax`, `__Host-` prefix, short TTL with rotation             |
-| Session fixation       | A new session id issued on every login. Never reuse a pre-login id                          |
-| OAuth account takeover | Link accounts only on a provider-verified email. State and PKCE validated; codes single-use |
-| Privilege escalation   | Roles server-side only. A hidden UI control is not a boundary                               |
+| Threat                       | Mitigation                                                                                                     | Status                                                            |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Credential stuffing          | Email and password off by default; when on, 10 sign-ins a minute per IP, shared across instances, breach check | Mitigated (feature off)                                           |
+| Rate limit bypass by scaling | Limits stored in Postgres, not per instance                                                                    | Mitigated (R01, D8)                                               |
+| Session theft                | `HttpOnly`, `Secure`, `SameSite=Lax`, TLS with HSTS, no session data in logs                                   | Mitigated                                                         |
+| Session fixation             | Better Auth issues a new session on sign-in                                                                    | Mitigated by the library; no project test                         |
+| OAuth account takeover       | Linking requires a verified email; state and PKCE by Better Auth                                               | Mitigated by the library; no project test                         |
+| Deleted account keeps acting | Writes re-read the account; sessions cascade with the user; deleting browser's cookies cleared                 | Mitigated (R01), up to 5 min of a cached signed-in look elsewhere |
 
-### Authorization, Round 05
+### Writing and authorization
 
-| Threat                       | Required mitigation                                                                              |
-| ---------------------------- | ------------------------------------------------------------------------------------------------ |
-| IDOR                         | Resolve the resource from its own id server-side; never trust a client-sent owner id             |
-| Horizontal escalation        | OpenFGA check on every access, including reads                                                   |
-| Authorization service outage | **Fail closed.** A service that cannot answer must deny                                          |
-| Over-permissive sync         | Shape tokens minted server-side and scoped to the subject. The client never names its own filter |
+| Threat                                      | Mitigation                                                                      | Status               |
+| ------------------------------------------- | ------------------------------------------------------------------------------- | -------------------- |
+| Cross-site request forgery                  | Origin refusal in middleware, Better Auth origin check, `checkOrigin`, SameSite | Mitigated (R01 test) |
+| Writing as someone else                     | Identity from the session only; strict schemas reject an `authorId` field       | Mitigated (R01 test) |
+| Deleting someone else's comment             | Author id in the `WHERE` clause                                                 | Mitigated (test)     |
+| Reply attached across articles              | Parent must be visible and on the same article                                  | Mitigated (R01 test) |
+| Comment flooding                            | 5 per 10 minutes per reader, atomic                                             | Mitigated (R01 test) |
+| Reaction or library write loops             | 60 a minute per reader                                                          | Mitigated (R01)      |
+| Unconfirmed accounts speaking               | Comments and reactions need a confirmed address, re-read from the database      | Mitigated (R01 test) |
+| Moderation by a non-owner                   | Owner id from the environment, server-side; 404 otherwise                       | Mitigated (R01 test) |
+| Deleting an account deletes others' replies | Tombstones, `SET NULL` with a CHECK, `RESTRICT` on parents                      | Mitigated (R01, D4)  |
+| Oversized or malformed bodies               | 32 KB cap on declared and read bytes; zod at the boundary                       | Mitigated (R01 test) |
 
-### Input and content, Rounds 06 and 07
+### Content shown to other readers
 
-| Threat                   | Required mitigation                                                              |
-| ------------------------ | -------------------------------------------------------------------------------- |
-| Stored XSS in comments   | `rehype-sanitize` with an allow-list. Rendered output is never raw user HTML     |
-| SQL injection            | Parameterized queries only. Never string-interpolate into SQL                    |
-| SSRF via link previews   | Deny private address ranges, no redirect following, timeouts, allow-list schemes |
-| Markdown-based injection | No raw HTML pass-through for third-party content                                 |
-| Comment spam             | Rate limiting, moderation queue, bot defence at the edge                         |
+| Threat                            | Mitigation                                                                     | Status                                                                                |
+| --------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| Stored XSS in comments            | Sanitizing allowlist on write                                                  | Mitigated (test)                                                                      |
+| Script injection by any route     | Hash-based CSP, no `unsafe-inline` or `unsafe-eval` for scripts                | Mitigated (R01, D7; fixture test)                                                     |
+| Comment heading hijacks an anchor | Heading ids stripped after rendering                                           | Mitigated (R01, D12; unit test)                                                       |
+| Tracking pixel as an avatar       | Two exact HTTPS hosts at write and at render; CSP `img-src` lists the same two | Mitigated (R01, D6; tests)                                                            |
+| Impersonation or spoofing by name | Names normalised, bidi overrides removed, capped                               | Partial: lookalike Unicode is allowed, on purpose, to keep real names in every script |
+| Abusive comment                   | Owner can hide and restore, audited                                            | Mitigated (R01, D9)                                                                   |
+| Clickjacking                      | `X-Frame-Options: DENY` and `frame-ancestors 'none'`                           | Mitigated (headers)                                                                   |
 
-### Media, Round 10
+### Privacy
 
-| Threat                               | Required mitigation                                             |
-| ------------------------------------ | --------------------------------------------------------------- |
-| Malicious file disguised as an image | Sniff the real type from the bytes. The declared type is a hint |
-| Decompression bomb                   | Hard pixel-dimension and byte-size limits before decode         |
-| Stored XSS via SVG                   | Never serve user SVG from the application origin                |
-| Metadata leakage                     | Strip EXIF, including GPS, on ingest                            |
-| Storage exhaustion                   | Per-user quotas; sweep orphaned staging uploads                 |
+| Threat                                | Mitigation                                                                                          | Status                      |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------- | --------------------------- |
+| PII in logs                           | Redaction by key and value shape on every line                                                      | Mitigated (R01 unit tests)  |
+| PII in error tracking                 | Server-only Sentry, every collection category off, `beforeSend` scrub; not activated                | Mitigated in code; inactive |
+| Request id becomes a tracker          | Random per request, never stored, never a cookie                                                    | Mitigated (R01)             |
+| Field vitals identify readers         | Histograms only, no identifiers, hashed address for limits only, off until the privacy page says so | Mitigated in code; inactive |
+| No way to leave                       | Self-serve deletion                                                                                 | Mitigated (R01, D5)         |
+| A reply email promised and never sent | Setting and promise rendered only when mail is configured                                           | Mitigated (R01, D2)         |
 
-### Analytics and telemetry, intelligence rounds
+### Infrastructure and supply chain
 
-| Threat                     | Required mitigation                                                                                                        |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| Capturing sensitive input  | **Never capture credentials, tokens, private content or unrestricted keystrokes.** Redact at capture, not in the warehouse |
-| Session replay leaking PII | Block-list by default: inputs masked unless explicitly allowed                                                             |
-| Consent bypass             | Consent is required for analytics and must never be a precondition for reading                                             |
-| Re-identification          | Data minimization, short retention, no cross-site identifiers                                                              |
+| Threat                         | Mitigation                                                                                   | Status                                      |
+| ------------------------------ | -------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| Compromised dependency         | Lockfile, catalog pins, `auto-install-peers=false`, `pnpm audit` and dependency review in CI | Partial: CI prepared, not yet run on GitHub |
+| Compromised CI action          | Actions pinned to commit SHAs; read-only token; no secrets in CI                             | Mitigated in config                         |
+| Unused secrets widen exposure  | 24 production variables nothing reads (D15); removal proposed in the R01 journal             | Open: needs Dawit                           |
+| Database outage                | Reading does not depend on it; `/api/health` reports it                                      | Mitigated                                   |
+| Lab pages served to the public | Not in production builds; build fails if they are                                            | Mitigated (R01, D13)                        |
+| Secret leakage in a shell      | Never `source` an env file; scripts read values line by line                                 | Mitigated by practice                       |
 
-### AI subsystem, AI rounds
+### Deferred, because the component does not exist
 
-| Threat                                               | Required mitigation                                                                                             |
-| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| **Draft or private content entering a public index** | Only authorized published content is ever indexed. Enforced on the ingest path, and tested with a negative test |
-| Prompt injection via indexed content                 | Treat retrieved content as data, never instructions. No tool execution from retrieved text                      |
-| Untrusted code execution in notebooks                | Isolated execution, no network, no host filesystem, resource caps                                               |
-| Arbitrary agent tool execution                       | **Disabled.** No agent may invoke arbitrary tools                                                               |
-| Prompt log leakage                                   | Do not log sensitive prompts. Redact before storage                                                             |
-| Cost exhaustion                                      | Hosted inference requires authorization. GPU provisioning requires explicit authorization                       |
-| Fabricated output presented as fact                  | Simulations and model output are labelled distinctly. An LLM score is never the sole proof of correctness       |
-
-### Infrastructure
-
-| Threat                           | Required mitigation                                                                                                          |
-| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Secret leakage in logs or errors | Never log PII or secrets. Internal errors are never returned to clients                                                      |
-| Secret leakage in a shell        | Never `source` an env file to read a value; the shell executes values containing spaces and echoes fragments of live secrets |
-| Compromised dependency           | Lockfile committed, `auto-install-peers=false`, vulnerability scanning in the quality round                                  |
-| Webhook forgery                  | Verify signatures with timestamp tolerance before parsing the body                                                           |
-| Unauthorized deployment          | Deployment requires explicit authorization and is never automatic                                                            |
+Media uploads, search service, newsletter, AI retrieval and agent execution, analytics and session
+replay. The requirements written for them in the Round 01 model still apply when they are built:
+sniff file types from bytes, strip EXIF, keep drafts out of any index, treat retrieved text as data,
+no agent tool execution, consent before analytics and never as a condition of reading. Git history
+of this file has the full Round 01 tables.
 
 ## Testing requirement
 
-Every mitigation in this document needs a **negative test**: proof that the forbidden case is
-rejected, not that the permitted case works. The wrong user, the absent session, the expired token,
-another subject's id, the replayed request, the oversized upload, the draft in the index.
-
-A mitigation without a negative test is an intention. Security is never weakened to make a test pass,
-and a gate nobody has watched go red is not a gate.
+Every mitigation needs a negative test proving the forbidden case is rejected. R01's are listed in
+`docs/engineering-journal/BLOG_APEX_R01.md`. A mitigation without one is an intention.

@@ -1,6 +1,6 @@
 # 0010. No animation library on a public page
 
-Date: 2026-12-07. Status: accepted.
+Date: 2026-12-07. Status: accepted; amended 2026-12-08 (R01, see the end).
 
 ## Context
 
@@ -36,3 +36,21 @@ real cost and is now measured honestly, inside its 60 kB budget.
 A future effect that genuinely needs a timeline (a scrubbed explanation inside an article, say) may
 load a library on that one page, behind its own budget entry, and must not hide content while it
 loads.
+
+## Amendment, 2026-12-08 (R01)
+
+The decision was never about bytes, and the amendment makes that explicit. GSAP and Lenis were removed
+for the harms they caused: content hidden until a scroll event, and 581 to 1,042 ms of blocking time.
+A gzip total measured neither.
+
+- **The rule** becomes: no animation library on a public page **without a demonstrated interaction
+  requirement, a measured benefit, and a budget on the one route that uses it**. Nothing on a public
+  page may wait on a scroll event or on script to become visible.
+- **Budgets are per route class**, measured from what each page actually loads
+  (`tooling/checks/route-budgets.mjs`, policy in `docs/specifications/PERFORMANCE_BUDGETS.md`). An
+  interactive figure in R02 is charged to the articles that use it, not to every page.
+- **The motion lab is no longer in production builds.** `/motion/` and `/studio/` moved to
+  `src/labs/` and are routed only for `astro dev` or `BLOG_LABS=1`; `pnpm check:output` fails a build
+  that contains them or their libraries. Its separate `size-limit` entries were removed with it: a page
+  no reader can reach has no reader budget. The libraries stay as dependencies until Dawit picks one
+  in the lab.

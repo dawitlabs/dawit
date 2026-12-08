@@ -1,6 +1,6 @@
 # 0009. PostgreSQL is the only authoritative store
 
-Date: 2026-12-05. Status: accepted, not yet implemented.
+Date: 2026-12-05. Status: accepted; implemented for Postgres (see the end). Corrected 2026-12-08.
 
 ## Context
 
@@ -31,5 +31,19 @@ Costs accepted: write amplification, projection lag, and the need for a rebuild 
 In exchange, a corrupt search index or a flushed cache is an operational inconvenience rather than
 data loss.
 
-Not yet implemented. No database exists; the current data layer is Markdown validated by a zod schema
-at build time.
+## State, 2026-12-08
+
+The first paragraph's rule is in force: Neon Postgres, through Drizzle, holds every reader fact
+(accounts, sessions, comments, reactions, saved articles, reading history, moderation history, rate
+limits, field-vitals histograms). Articles remain Markdown in the repository, validated at build
+time, which is why `article_slug` carries no foreign key and is checked against the published
+collection at every write.
+
+None of the projection stores named above exists. Dragonfly, Tantivy, Quickwit, Electric, ClickHouse
+and the rest are **deferred** until a measured requirement justifies one (`docs/ROADMAP.md`). Rate
+limiting, which Dragonfly was meant to hold, lives in Postgres (`request_quota`, `rate_limit`) with
+atomic single-statement accounting; at this traffic that is one indexed upsert per write.
+
+Invariants are in the schema as this ADR asks: one reaction per reader per article per kind (unique
+index), bounded comment depth and length (CHECK), and since R01, no visible comment without an
+author (`comment_author_present`) and no hard delete of a comment that has replies (RESTRICT).

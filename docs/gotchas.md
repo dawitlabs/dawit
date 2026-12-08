@@ -126,7 +126,8 @@ by setting each form on an element and reading it back:
 | `animation: linear myname scroll(self inline)`       | `none`           | `auto`               |
 | `animation: myname linear; animation-timeline: --tl` | `myname`         | `--tl`               |
 
-Nothing warns. The build succeeds, the rule is present in the shipped CSS, `CSS.supports(
+The dev server does not minify, so this is invisible in development; it shipped twice before it was
+caught. Nothing warns. The build succeeds, the rule is present in the shipped CSS, `CSS.supports(
 "animation-timeline: scroll(self inline)")` returns `true`, and the effect simply never happens.
 Both scroll-driven affordances on the article page were dead on arrival this way and were only
 found by scrolling a code block in a browser and reading the edge opacity, which stayed at 0.
@@ -213,14 +214,6 @@ and nothing says the build was the reason. `tooling/scripts/preview-server.sh`
 rebuilds with `PREVIEW_ADAPTER=node` before serving, so running the suite never
 depends on which adapter built last.
 
-## Lightning CSS folds `animation-timeline` into the shorthand
-
-Adjacent animation longhands are collapsed into `animation`, and the timeline
-is written in with them. `animation-timeline` is not part of that shorthand, so
-the browser drops the whole declaration and no animation attaches. Write the
-longhands. The dev server does not minify, so this is invisible in development
-and shipped twice before it was caught.
-
 ## A failed verification email does not fail the sign-up
 
 Better Auth creates the account and returns 200 whether or not the confirmation
@@ -228,3 +221,35 @@ went out. With a wrong `RESEND_API_KEY` a reader signs up, is told to check
 their inbox, and nothing arrives; the error appears only in the server log.
 The account page carries a resend action, which is both the reader's way out
 and the only place that error is visible to anyone else.
+
+## Astro's CSP does not hash `is:inline` scripts or styles
+
+`security.csp` hashes every script and style Astro bundles, and none that are
+`is:inline`. The theme initialiser and the layer-order style were both inline,
+so the first CSP build would have blocked them on every page: no stored theme
+before first paint, and a cascade layer order decided by whichever stylesheet
+loaded first. Nothing warns at build time.
+
+The inline blocks now live as exact strings in `apps/web/src/lib/inline-head.ts`,
+rendered with `set:html` and hashed into the policy by `astro.config.ts`, so
+the hashed bytes are the sent bytes. `pnpm check:csp` recomputes the hash of
+every inline block on every built page and fails on any that the page's own
+policy does not list. A CSP `<meta>` cannot be report-only; the browser suite
+fails every spec on any `securitypolicyviolation` instead (`tests/e2e/fixtures.ts`).
+
+## Astro adds heading ids after every rehype plugin
+
+`createMarkdownProcessor` runs `rehype-heading-ids` after user plugins, so a
+sanitizer in `rehypePlugins` cannot stop a comment's `#### Install` becoming
+`<h4 id="install">` and taking over the article's own `#install` link. Comments
+strip the id from the rendered string afterwards (`renderCommentBody`).
+
+## `@types/pg` has no per-query `query_timeout`
+
+It is a client and pool option only. The pool sets a 10 s ceiling for every
+query; the health check bounds its own wait with a race.
+
+## A Playwright `test.skip` condition callback receives fixtures, not `testInfo`
+
+`test.skip(({}, info) => ...)` does not type-check, and an empty pattern fails
+lint. Skip on a fixture instead, e.g. `({ viewport }) => viewport.width < 1024`.

@@ -1,120 +1,97 @@
-# Performance budgets
+# Performance policy and budgets
 
-Every number here was measured by running something. Where a target cannot be measured yet, it says so
-rather than carrying an estimate.
+Rewritten 2026-12-08 (R01). The previous version gated on gzip totals summed across every chunk the
+build emitted. That measured the wrong thing: it charged an article for code only the account page
+loads, and could not tell a script that holds first paint from an island that hydrates when scrolled
+to. The Round 01 lab measurements it held are kept at the end, dated, as history.
 
-## Field targets, and why none are reported
+## Principles
 
-The directive sets LCP p75 <= 2.5s, INP p75 <= 200ms, CLS p75 <= 0.1 and cached TTFB <= 100ms. Those
-are **75th-percentile field metrics from real users**. The site is not deployed and has no users, so
-there is no field data, and there will be none until it is deployed with real-user monitoring.
+1. **User experience first, bytes second.** Budgets are on what a reader feels (time to see the text,
+   layout stability, responsiveness, main-thread work). Byte limits are guards that fail early when
+   one of those is likely to regress.
+2. **Every page is charged for what it loads**, not for what the build emits.
+3. **Reading never waits on script.** An article is complete, readable HTML with JavaScript off. Nothing
+   above the fold waits on a script, a scroll event or a service.
+4. **No animation library on a public page without a demonstrated interaction need, a measured
+   benefit and a budget on the one route that uses it** (ADR 0010, amended in R01).
+5. **No number from an overloaded machine.** Lab timing is recorded only with the load average beside
+   it; the R01 machine ran at a load average of 4 to 9 (`uptime`, 22:34 to 23:16) from other work, so R01 records no new timing.
 
-Reporting a local number against a p75 field target would be the kind of claim this project is
-specifically supposed to avoid. So the field column stays empty, and what follows is lab data, clearly
-labelled as such.
+## Route classes
 
-## Lab measurements, 2026-12-05
+| Class                         | Routes                                 | Must hold                                                                                                                                     | Byte guards (gzip, per page)                                                     |
+| ----------------------------- | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| **Reading**                   | articles, `/writing/`, tags, `/about/` | Full text with JS off. Lab mobile LCP ≤ 2.0 s, CLS ≤ 0.05, TBT ≤ 100 ms. Field INP p75 ≤ 200 ms once there are ≥ 50 samples                   | document 13 kB, blocking CSS 16 kB, eager JS 28 kB, deferred JS 23 kB            |
+| **Home**                      | `/`                                    | Lab mobile LCP ≤ 2.5 s, CLS ≤ 0.1. Richer motion allowed (the cover tilt) while INP holds                                                     | document 10 kB, blocking CSS 12 kB, eager JS 28 kB, deferred JS 16 kB            |
+| **Utility**                   | `/privacy/`, `/terms/`, 404            | As reading                                                                                                                                    | as home                                                                          |
+| **Application**               | `/account/`, sign-in                   | INP ≤ 200 ms. No reading-path byte guard: server-rendered per request and not in the static output the gate reads                             | none                                                                             |
+| **Interactive figures** (R02) | inside articles                        | Hydrate `client:visible` or on interaction; own TBT ≤ 50 ms at 4x CPU; static fallback carries the same information; reduced motion respected | per figure, charged only to the articles that use it (R02 adds this to the gate) |
+| **Labs**                      | `/motion/`, `/studio/`                 | Not shipped. `pnpm check:output` fails a build that contains them                                                                             | n/a                                                                              |
 
-Measured in Chromium against `astro preview` on localhost by `tests/e2e/performance.spec.ts`, which
-is an assertion, not a report. Raw output: `docs/evidence/round-01/performance.json`.
+What each guard measures (`tooling/checks/route-budgets.mjs`, run as `pnpm check:routes`):
 
-Route measured: `/writing/vite-8-ships-rolldown/`, a 573-word article with code blocks and a table.
+- **document**: the HTML, inlined styles and scripts included.
+- **blocking CSS**: stylesheets linked in `<head>`, which hold first paint.
+- **eager JS**: module scripts, modulepreloads and `client:load` islands, with their static imports.
+- **deferred JS**: islands on `client:visible`, `client:idle` or `client:media`, with their imports,
+  minus anything already eager.
 
-| Metric           | Measured                  | Budget           | Notes                                                      |
-| ---------------- | ------------------------- | ---------------- | ---------------------------------------------------------- |
-| LCP              | **244 ms**                | <1000 ms locally | No network latency. Measures render cost only              |
-| FCP              | **244 ms**                | -                | Identical to LCP: the first paint _is_ the largest element |
-| CLS              | **0**                     | <=0.1            | Meaningful locally: it depends on reflow, not bandwidth    |
-| DOMContentLoaded | **71 ms**                 | -                |                                                            |
-| Requests         | **8**                     | <=12             | Document, 1 CSS, 4 JS, 2 fonts                             |
-| Total transfer   | **148,797 B** (145.3 KiB) | -                |                                                            |
+The older aggregate guards stay in `.size-limit.json` (`pnpm size`) as a second net.
 
-LCP and FCP being equal is worth noting: the largest contentful element paints on the first paint, so
-there is no second rendering pass where the article heading or body arrives late.
+## Measured, R01 (2026-12-08)
 
-### Transfer breakdown, and the real finding
+`pnpm check:routes` on the R01 production build (`pnpm build`, Vercel adapter), 2026-12-08. Gzip
+level 9, kB = 1024 bytes.
 
-| Type      | Count | Transferred   | Decoded   | Share of page |
-| --------- | ----- | ------------- | --------- | ------------- |
-| **Fonts** | 2     | **120,564 B** | 119,964 B | **81.0%**     |
-| Scripts   | 4     | 17,130 B      | 38,099 B  | 11.5%         |
-| Document  | 1     | 6,812 B       | 25,081 B  | 4.6%          |
-| CSS       | 1     | 4,291 B       | 18,329 B  | 2.9%          |
+| Route                                         | Class   | Document | Blocking CSS | Eager JS | Deferred JS |
+| --------------------------------------------- | ------- | -------- | ------------ | -------- | ----------- |
+| `/`                                           | home    | 8.52     | 10.30        | 24.97    | 14.25       |
+| `/writing/`                                   | reading | 7.13     | 10.30        | 24.97    | 14.25       |
+| `/writing/contrast-as-a-build-gate/`          | reading | 11.47    | 14.10        | 24.97    | 20.23       |
+| `/writing/vite-8-ships-rolldown/`             | reading | 11.46    | 14.10        | 24.97    | 20.23       |
+| `/about/`                                     | reading | 7.26     | 10.30        | 24.97    | 14.25       |
+| `/privacy/`                                   | utility | 8.71     | 10.30        | 24.97    | 14.25       |
+| `/tags/css/` (all 11 tag pages within 0.2 kB) | reading | 6.69     | 10.30        | 24.97    | 14.25       |
 
-**Fonts are 81% of the article page.** Every other part of the budget is comfortable, and the two
-Geist files outweigh the HTML, CSS and JavaScript combined by a factor of four.
+The aggregate guards (`pnpm size`, same build): public JS 53.2 / 100 kB, article CSS 14.44 / 30 kB,
+home document 8.72 / 11 kB, **article document 11.74 / 12 kB (98%)**. The CSP `<meta>` added about
+0.5 kB to every document. R02's sidenotes and figures will not fit under the 12 kB aggregate guard;
+retire it in favour of the 13 kB reading-class document guard when R02 starts, deliberately and in
+the same commit as the first figure.
 
-That is the honest headline, and it reframes the optimisation work. Shaving JavaScript further would
-move 11.5% of the payload; subsetting the fonts to the Latin range would move far more. The fonts are
-cached across every page after the first request, so this is a first-visit cost rather than a
-per-article cost, which is why it is not treated as a defect. It is recorded as the first thing to
-measure in the performance round rather than guessed at now.
+What the numbers say:
 
-### JavaScript budget, the directive's hard limit
+- **Eager JS is the Svelte client runtime**, pulled onto every page by the theme toggle, which
+  hydrates `client:load`. Module scripts do not block first paint and the article scored TBT 0 on
+  Google's hardware (Dawit's PageSpeed Insights run, 2026-12-07), so it is held, not chased.
+  **Opportunity, not a defect:** render the theme toggle as a plain button driven by a few lines of
+  inline script (hashed into the CSP like the theme initialiser) and the account control behind a
+  "has a session" hint cookie, and an anonymous reader's eager JS drops toward zero. Do it if INP or
+  TBT ever regress, or when R02 adds figures and the runtime is needed anyway.
+- **The article document** (11.5 kB) includes the CSP `<meta>` with its hashes, new in R01.
 
-| Measurement                             | Value    | Budget    | Headroom     |
-| --------------------------------------- | -------- | --------- | ------------ |
-| `size-limit`, gzip, bundler view        | 15.46 kB | 100 kB    | 84.5% unused |
-| Browser transfer, 4 files incl. headers | 17,130 B | 102,400 B | 83.3% unused |
+## Lab and field status
 
-Both are reported because they measure different things: `size-limit` compresses the bundle, the
-browser also pays per-request header overhead. Neither is near the limit.
+| Metric                     | Status                                                                                                                                         |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Article, Lighthouse mobile | 100 / 100 / 100 / 100, LCP 1.1 s, TBT 0, CLS 0 (Dawit's PageSpeed Insights run on production, 2026-12-07 23:11, before R01)                    |
+| Home, writing, about       | 96 / 97 / 97 local A/B medians of 3, before `295925a` (`docs/design/apex/PERFORMANCE.md`)                                                      |
+| R01 lab timing             | **Not measured.** Load average 4 to 9 from other sessions throughout (`uptime` readings during R01); a number from that machine would be noise |
+| CLS in the browser suite   | Asserted by `performance.spec.ts` on every run                                                                                                 |
+| Field (LCP, INP, CLS p75)  | **None.** Collection is built and off (`docs/runbooks/observability.md`). Expect "insufficient samples" for weeks after it is switched on      |
 
-The 32,821-byte `client.DqrLj8w_.js` is the Svelte 5 client runtime, which is the price of having any
-island at all. The theme toggle itself is 1,798 bytes. If the runtime ever became a problem the toggle
-could be hand-written without Svelte, but at 12,935 bytes gzip against a 100 kB budget that would be
-optimising the wrong thing.
+## History: Round 01 lab measurements (2026-12-05)
 
-### CSS
+Measured in Chromium against `astro preview` on localhost, `/writing/vite-8-ships-rolldown/`, raw
+output in `docs/evidence/round-01/performance.json`. Superseded by APEX and R01; kept for the trend.
 
-| Measurement        | Value    | Budget   |
-| ------------------ | -------- | -------- |
-| `size-limit`, gzip | 3.94 kB  | 30 kB    |
-| Browser transfer   | 4,291 B  | 30,720 B |
-| Decoded            | 18,329 B | -        |
-
-Lightning CSS compresses 18.3 kB of authored CSS to 4.3 kB over the wire. `inlineStylesheets: "auto"`
-inlines small stylesheets into the HTML, which is why the document's decoded size (25,081 B) is larger
-than the article's text alone.
-
-## Build and development, measured
-
-| Measurement                           | Value                     | Method                                     |
-| ------------------------------------- | ------------------------- | ------------------------------------------ |
-| Production build, wall clock          | **7.794 s +/- 0.195 s**   | hyperfine, 3 runs, caches cleared each run |
-| Production build, peak RSS            | **455.3 MiB +/- 3.3 MiB** | hyperfine                                  |
-| Pages built                           | 5                         | astro build output                         |
-| Dev server, cold to first page served | **10.5 s** median         | spawn to first HTTP 200, 3 runs            |
-| Dev server, warm to first page served | **8.0 s** median          | same, caches retained                      |
-
-### Vite 8 `bundledDev`, measured and not adopted
-
-Vite 8's experimental full-bundle dev mode was benchmarked against the standard dev server on the same
-machine, same number of runs:
-
-| Mode         | Cold, to first page | Warm, to first page |
-| ------------ | ------------------- | ------------------- |
-| Standard     | **10.5 s**          | **8.0 s**           |
-| `bundledDev` | 12.1 s              | 8.4 s               |
-
-**`bundledDev` is slower here, not faster.** Honest caveats: three runs each, and the spread on this
-2-core machine is wide, with one standard/warm run at 15.3 s against another at 7.8 s. The warm
-difference (8.0 vs 8.4 s) is inside that noise and should not be treated as a result. Only the cold
-gap looks directional, and even that needs more runs to assert.
-
-So the conclusion is narrow and is the only one the data supports: **there is no evidence that
-`bundledDev` improves startup on this hardware**, so it stays behind the `BLOG_BUNDLED_DEV=1` flag,
-off by default. HMR latency has not been measured at all, and that is where the mode might still win.
-
-## Budget enforcement
-
-`pnpm size` fails the build when JavaScript exceeds 100 kB gzip or CSS exceeds 30 kB. The performance
-spec fails when CLS exceeds 0.1, scripts exceed 100 kB transferred, the request count exceeds 12, or
-local LCP exceeds 1 s. These run in `pnpm verify` and block on exit code.
-
-## Not measured
-
-Named so none of it is assumed: INP (needs real interaction with real users), TTFB (needs a deployed
-origin and CDN), any field percentile, HMR latency, Lighthouse scores, and performance under
-concurrent load. `@lhci/cli` and `k6` are in the technology matrix as `RESEARCHED` and are not
-installed.
+| Metric          | Round 01                                                                       |
+| --------------- | ------------------------------------------------------------------------------ |
+| LCP / FCP       | 244 ms / 244 ms (local, no network latency)                                    |
+| CLS             | 0                                                                              |
+| Requests        | 8                                                                              |
+| Transfer        | 148,797 B, of which fonts 120,564 B (81%); fixed by subsetting in Round 02     |
+| JS (size-limit) | 15.46 kB gzip                                                                  |
+| Build           | 7.794 s ± 0.195 s, peak RSS 455.3 MiB (hyperfine, 3 runs)                      |
+| Dev server      | 10.5 s cold, 8.0 s warm to first page; `bundledDev` not faster on this machine |
