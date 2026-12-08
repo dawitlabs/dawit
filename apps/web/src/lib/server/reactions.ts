@@ -5,7 +5,7 @@ import { reaction, REACTION_KINDS } from "./db/schema";
 
 export type ReactionKind = (typeof REACTION_KINDS)[number];
 
-export function isReactionKind(value: unknown): value is ReactionKind {
+function isReactionKind(value: unknown): value is ReactionKind {
   return typeof value === "string" && (REACTION_KINDS as readonly string[]).includes(value);
 }
 

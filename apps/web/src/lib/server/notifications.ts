@@ -1,15 +1,24 @@
 import { getCollection } from "astro:content";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 
 import { site } from "../../site";
 import { getDatabase } from "./db";
 import { comment, user } from "./db/schema";
-import { hasMail, sendAccountEmail } from "./mail";
+import { attemptEmail, hasMail, type MailOutcome } from "./mail";
+import { reportError } from "./observability/errors";
 
 async function articleTitle(slug: string): Promise<string> {
   const articles = await getCollection("articles");
   return articles.find((article) => article.id === slug)?.data.title ?? slug;
 }
+
+export type NotifyOutcome =
+  | {
+      status: "skipped";
+      reason: "mail-disabled" | "no-parent" | "self-reply" | "opted-out" | "unverified";
+    }
+  | MailOutcome
+  | { status: "failed" };
 
 /**
  * Tells the author of a comment that somebody answered it.
@@ -17,61 +26,61 @@ async function articleTitle(slug: string): Promise<string> {
  * Deliberately never throws. A reply that was written and stored is a success
  * whether or not the notification left the building, and the alternative is a
  * reader losing what they typed because a mail provider was briefly down. The
- * failure is logged instead, which is the same trade the verification email
- * makes at sign-up.
+ * outcome is returned and logged instead.
  *
- * Four reasons not to send, all checked here rather than trusted to a caller:
- * replying to yourself, an author who opted out, an unconfirmed address that
- * was never proven to belong to anyone, and mail not being configured at all.
+ * The caller sends this only for a reply that was newly created, never for a
+ * replayed submission that returned an existing comment, so a retry cannot
+ * mail the same person twice.
+ *
+ * Reasons not to send, all checked here rather than trusted to a caller: mail
+ * not configured, a parent that is gone or tombstoned, replying to yourself,
+ * an author who opted out, and an unconfirmed address that was never proven
+ * to belong to anyone.
  */
 export async function notifyReply(input: {
   parentId: string;
   replierName: string;
   replierId: string;
   articleSlug: string;
-}): Promise<void> {
+}): Promise<NotifyOutcome> {
   try {
     const db = getDatabase();
-    if (!db || !hasMail) return;
+    if (!db || !hasMail) return { status: "skipped", reason: "mail-disabled" };
 
     const [parent] = await db
       .select({
         authorId: comment.authorId,
         email: user.email,
-        name: user.name,
         notifyOnReply: user.notifyOnReply,
         emailVerified: user.emailVerified,
       })
       .from(comment)
       .innerJoin(user, eq(comment.authorId, user.id))
-      .where(eq(comment.id, input.parentId));
+      .where(and(eq(comment.id, input.parentId), eq(comment.status, "visible")));
 
-    if (!parent) return;
-    if (parent.authorId === input.replierId) return;
-    if (!parent.notifyOnReply) return;
-    if (!parent.emailVerified) return;
+    if (!parent) return { status: "skipped", reason: "no-parent" };
+    if (parent.authorId === input.replierId) return { status: "skipped", reason: "self-reply" };
+    if (!parent.notifyOnReply) return { status: "skipped", reason: "opted-out" };
+    if (!parent.emailVerified) return { status: "skipped", reason: "unverified" };
 
     const title = await articleTitle(input.articleSlug);
 
-    await sendAccountEmail({
-      to: parent.email,
-      subject: `${input.replierName} replied to your comment`,
-      heading: "You have a reply",
-      body: `${input.replierName} answered your comment on "${title}". You can turn these emails off in your account settings.`,
-      action: {
-        label: "Read the reply",
-        url: `${site.url}/writing/${input.articleSlug}/#participation`,
+    return await attemptEmail(
+      {
+        to: parent.email,
+        subject: `${input.replierName} replied to your comment`,
+        heading: "You have a reply",
+        body: `${input.replierName} answered your comment on "${title}". You can turn these emails off in your account settings.`,
+        action: {
+          label: "Read the reply",
+          url: `${site.url}/writing/${input.articleSlug}/#participation`,
+        },
       },
-    });
-  } catch (cause) {
-    // eslint-disable-next-line no-console -- stdout is the only log sink a Vercel function has
-    console.error(
-      JSON.stringify({
-        event: "notify_reply.failed",
-        parentId: input.parentId,
-        message: cause instanceof Error ? cause.message : "unknown",
-      }),
+      "reply_notification",
     );
+  } catch (cause) {
+    reportError(cause, { event: "notify_reply.failed" });
+    return { status: "failed" };
   }
 }
 

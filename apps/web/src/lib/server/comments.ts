@@ -1,9 +1,10 @@
 import { createMarkdownProcessor } from "@astrojs/markdown-remark";
-import { and, asc, count, eq, inArray } from "drizzle-orm";
+import { and, asc, count, eq } from "drizzle-orm";
 import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 
 import { getDatabase } from "./db";
 import { comment, MAX_COMMENT_DEPTH, user } from "./db/schema";
+import { FALLBACK_NAME, normalizeDisplayName, safeAvatarUrl } from "../identity";
 
 /**
  * What a comment may contain.
@@ -44,8 +45,7 @@ const COMMENT_SCHEMA = {
     code: [["className", /^language-[a-z0-9+#-]+$/]],
   },
   protocols: { href: ["http", "https", "mailto"] },
-  // No `data-*`, no `style`, no `id`: an id from a comment can collide with
-  // the article's own anchors and silently steal a fragment link.
+  // No `data-*`, no `style`, no `id`.
   clobber: [],
   clobberPrefix: "comment-",
 } satisfies typeof defaultSchema;
@@ -66,71 +66,145 @@ async function getProcessor() {
   return processor;
 }
 
+/*
+ * Astro's processor slugs every heading into an `id` after all user plugins
+ * have run, so the sanitizer cannot prevent it: a comment `#### Install`
+ * became `<h4 id="install">` and took over the article's own `#install`
+ * fragment. After sanitizing, an h4 to h6 can carry no other attribute, so the
+ * id is the only thing this can match.
+ */
+const HEADING_ID = /<h([4-6]) id="[^"]*">/g;
+
 /**
  * Renders a comment's source to the HTML that will be stored.
  *
  * Sanitization happens inside the same pipeline that produced the tree, not
- * on a serialized string afterwards: sanitizing the tree means there is no
- * point at which unsanitized HTML exists as text that something could decide
- * to send.
+ * on a serialized string afterwards: there is no point at which unsanitized
+ * HTML exists as text that something could decide to send.
  */
-async function renderCommentBody(body: string): Promise<string> {
+export async function renderCommentBody(body: string): Promise<string> {
   const { code } = await (await getProcessor()).render(body);
-  return code;
+  return code.replace(HEADING_ID, "<h$1>");
 }
 
+type CommentStatus = "visible" | "hidden" | "deleted";
+
 export type CommentView = {
+  id: string;
+  /** Empty for a tombstone. */
+  bodyHtml: string;
+  depth: number;
+  parentId: string | null;
+  createdAt: Date;
+  editedAt: Date | null;
+  /** Null for a tombstone: a removed comment has no author to show. */
+  author: { id: string; name: string; image: string | null } | null;
+  status: CommentStatus;
+  isMine: boolean;
+};
+
+type Row = {
   id: string;
   bodyHtml: string;
   depth: number;
   parentId: string | null;
   createdAt: Date;
   editedAt: Date | null;
-  author: { id: string; name: string; image: string | null };
-  isMine: boolean;
+  status: string;
+  authorId: string | null;
+  authorName: string | null;
+  authorImage: string | null;
 };
 
+const columns = {
+  id: comment.id,
+  bodyHtml: comment.bodyHtml,
+  depth: comment.depth,
+  parentId: comment.parentId,
+  createdAt: comment.createdAt,
+  editedAt: comment.editedAt,
+  status: comment.status,
+  authorId: comment.authorId,
+  authorName: user.name,
+  authorImage: user.image,
+};
+
+function isStatus(value: string): value is CommentStatus {
+  return value === "visible" || value === "hidden" || value === "deleted";
+}
+
 /**
- * One article's visible thread, oldest first.
+ * A row as a reader may see it.
+ *
+ * The name and picture pass through the same rules sign-up applies, so a row
+ * written before those rules, or by hand, is still safe to render.
+ */
+function present(row: Row, viewerId: string | null, revealHidden: boolean): CommentView {
+  const status = isStatus(row.status) ? row.status : "deleted";
+  const shown = status === "visible" || (status === "hidden" && revealHidden);
+
+  return {
+    id: row.id,
+    bodyHtml: shown ? row.bodyHtml : "",
+    depth: row.depth,
+    parentId: row.parentId,
+    createdAt: row.createdAt,
+    editedAt: shown ? row.editedAt : null,
+    author:
+      shown && row.authorId
+        ? {
+            id: row.authorId,
+            name: normalizeDisplayName(row.authorName) ?? FALLBACK_NAME,
+            image: safeAvatarUrl(row.authorImage),
+          }
+        : null,
+    status: shown ? status : "deleted",
+    isMine: shown && viewerId !== null && row.authorId === viewerId,
+  };
+}
+
+/**
+ * One article's thread, oldest first.
+ *
+ * A removed or hidden comment that still has a visible reply beneath it is
+ * kept as a tombstone, with no text and no author, so the reply still reads
+ * as an answer to something and the thread keeps its shape. One with no
+ * visible descendants is left out. A moderator (`revealHidden`) sees hidden
+ * comments in full so they can be restored.
  *
  * Ordered by `(created_at, id)` to match the index and to give a stable
- * sequence when two comments share a timestamp. A reply always follows its
- * parent, because a reply cannot be created before the comment it answers.
+ * sequence when two comments share a timestamp.
  */
 export async function listComments(
   articleSlug: string,
   viewerId: string | null,
+  options: { revealHidden?: boolean } = {},
 ): Promise<CommentView[]> {
   const db = getDatabase();
   if (!db) return [];
 
   const rows = await db
-    .select({
-      id: comment.id,
-      bodyHtml: comment.bodyHtml,
-      depth: comment.depth,
-      parentId: comment.parentId,
-      createdAt: comment.createdAt,
-      editedAt: comment.editedAt,
-      authorId: user.id,
-      authorName: user.name,
-      authorImage: user.image,
-    })
+    .select(columns)
     .from(comment)
-    .innerJoin(user, eq(comment.authorId, user.id))
-    .where(and(eq(comment.articleSlug, articleSlug), eq(comment.status, "visible")))
+    .leftJoin(user, eq(comment.authorId, user.id))
+    .where(eq(comment.articleSlug, articleSlug))
     .orderBy(asc(comment.createdAt), asc(comment.id));
 
-  return rows.map((row) => ({
-    id: row.id,
-    bodyHtml: row.bodyHtml,
-    depth: row.depth,
-    parentId: row.parentId,
-    createdAt: row.createdAt,
-    editedAt: row.editedAt,
-    author: { id: row.authorId, name: row.authorName, image: row.authorImage },
-    isMine: viewerId !== null && row.authorId === viewerId,
-  }));
+  const revealHidden = options.revealHidden ?? false;
+  const views = rows.map((row) => present(row, viewerId, revealHidden));
+  const byId = new Map(views.map((view) => [view.id, view]));
+
+  const keep = new Set<string>();
+  for (const view of views) {
+    if (view.status === "deleted") continue;
+    let current: CommentView | undefined = view;
+    while (current && !keep.has(current.id)) {
+      keep.add(current.id);
+      current = current.parentId ? byId.get(current.parentId) : undefined;
+    }
+  }
+
+  return views.filter((view) => keep.has(view.id));
 }
 
 /**
@@ -153,16 +227,19 @@ export async function countComments(articleSlug: string): Promise<number> {
 }
 
 export type CreateResult =
-  | { ok: true; comment: CommentView }
+  | { ok: true; comment: CommentView; created: boolean }
   | { ok: false; error: "parent-missing" | "too-deep" | "write-failed" };
 
 /**
  * Writes one comment.
  *
- * The depth is read from the parent row inside the same statement rather than
- * accepted from the client, so a request claiming `depth: 0` on a deep reply
- * cannot flatten a thread, and the bound is enforced by the column's own
- * CHECK as well as here.
+ * The depth is read from the parent row rather than accepted from the
+ * client, so a request claiming `depth: 0` on a deep reply cannot flatten a
+ * thread, and the bound is enforced by the column's own CHECK as well as here.
+ *
+ * `created` is false when an idempotency key matched an earlier submission and
+ * the existing comment was returned: the caller uses it so a retried reply
+ * does not notify anyone a second time.
  */
 export async function createComment(input: {
   articleSlug: string;
@@ -182,9 +259,9 @@ export async function createComment(input: {
       .where(and(eq(comment.id, input.parentId), eq(comment.status, "visible")));
 
     /*
-     * The parent must belong to the same article. Without this check a reply
-     * can be attached across articles, which would render it under a thread
-     * its author never saw.
+     * The parent must be visible and belong to the same article. Without the
+     * article check a reply can be attached across articles, which would
+     * render it under a thread its author never saw.
      */
     if (!parent || parent.articleSlug !== input.articleSlug) {
       return { ok: false, error: "parent-missing" };
@@ -195,12 +272,6 @@ export async function createComment(input: {
 
   const bodyHtml = await renderCommentBody(input.body);
 
-  /*
-   * `onConflictDoNothing` on the idempotency index turns a replayed submission
-   * into no row rather than a duplicate. The existing comment is then read
-   * back, so a retry after a dropped response still returns the comment the
-   * first attempt created.
-   */
   const inserted = await db
     .insert(comment)
     .values({
@@ -217,6 +288,8 @@ export async function createComment(input: {
     })
     .returning({ id: comment.id });
 
+  const createdId = inserted[0]?.id;
+
   /*
    * A replayed submission inserts nothing, so the existing row is read back by
    * its idempotency key and the retry returns the comment the first attempt
@@ -224,7 +297,7 @@ export async function createComment(input: {
    * genuine failure.
    */
   const id =
-    inserted[0]?.id ??
+    createdId ??
     (input.idempotencyKey
       ? (
           await db
@@ -241,44 +314,14 @@ export async function createComment(input: {
 
   if (!id) return { ok: false, error: "write-failed" };
 
-  const view = await getComment(id, input.authorId);
-  if (!view) return { ok: false, error: "write-failed" };
-  return { ok: true, comment: view };
-}
-
-/** One comment by id, shaped for rendering. */
-async function getComment(id: string, viewerId: string | null): Promise<CommentView | null> {
-  const db = getDatabase();
-  if (!db) return null;
-
   const [row] = await db
-    .select({
-      id: comment.id,
-      bodyHtml: comment.bodyHtml,
-      depth: comment.depth,
-      parentId: comment.parentId,
-      createdAt: comment.createdAt,
-      editedAt: comment.editedAt,
-      authorId: user.id,
-      authorName: user.name,
-      authorImage: user.image,
-    })
+    .select(columns)
     .from(comment)
-    .innerJoin(user, eq(comment.authorId, user.id))
+    .leftJoin(user, eq(comment.authorId, user.id))
     .where(and(eq(comment.id, id), eq(comment.status, "visible")));
 
-  if (!row) return null;
-
-  return {
-    id: row.id,
-    bodyHtml: row.bodyHtml,
-    depth: row.depth,
-    parentId: row.parentId,
-    createdAt: row.createdAt,
-    editedAt: row.editedAt,
-    author: { id: row.authorId, name: row.authorName, image: row.authorImage },
-    isMine: viewerId !== null && row.authorId === viewerId,
-  };
+  if (!row) return { ok: false, error: "write-failed" };
+  return { ok: true, comment: present(row, input.authorId, false), created: Boolean(createdId) };
 }
 
 /**
@@ -289,8 +332,8 @@ async function getComment(id: string, viewerId: string | null): Promise<CommentV
  * because the comment belongs to somebody else is indistinguishable here from
  * one that was already gone, which is the right answer to give either way.
  *
- * Soft, because a reply hangs off this row. Hard-deleting it would cascade and
- * silently take somebody else's words with it.
+ * Soft, because a reply may hang off this row. The parent foreign key is
+ * RESTRICT, so a hard delete with replies beneath it would fail anyway.
  */
 export async function deleteOwnComment(id: string, authorId: string): Promise<boolean> {
   const db = getDatabase();
@@ -299,9 +342,7 @@ export async function deleteOwnComment(id: string, authorId: string): Promise<bo
   const deleted = await db
     .update(comment)
     .set({ status: "deleted", body: "", bodyHtml: "", updatedAt: new Date() })
-    .where(
-      and(eq(comment.id, id), eq(comment.authorId, authorId), inArray(comment.status, ["visible"])),
-    )
+    .where(and(eq(comment.id, id), eq(comment.authorId, authorId), eq(comment.status, "visible")))
     .returning({ id: comment.id });
 
   return deleted.length > 0;
