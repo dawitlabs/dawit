@@ -10,7 +10,7 @@ import {
   WCAG_AA_NON_TEXT,
   WCAG_AA_NORMAL_TEXT,
 } from "./contrast.js";
-import { neutral, neutralTone, type NeutralStep } from "./primitives.js";
+import { beacon, neutral, neutralTone, type NeutralStep } from "./primitives.js";
 import { dark, light, nonTextOnSurface, textOnSurface, type ColorScheme } from "./semantic.js";
 import { radius, space, target } from "./scales.js";
 
@@ -79,14 +79,10 @@ describe("specified palette is carried verbatim", () => {
   });
 
   it("ships no untinted grey, no pure white and no pure black", () => {
-    for (const step of steps) {
-      const [r, g, b] = parseHex(neutral[step]);
-      expect(
-        r === g && g === b,
-        `neutral ${String(step)} is the zero-chroma grey ${neutral[step]}`,
-      ).toBe(false);
-      // The ramp's hue is the accent's, which is cool: blue leads, red trails.
-      expect(b, `neutral ${String(step)} is not tinted toward the brand hue`).toBeGreaterThan(r);
+    for (const [step, value] of Object.entries(neutral)) {
+      const [r, g, b] = parseHex(value);
+      expect(r === g && g === b, `neutral ${String(step)} is an untinted grey`).toBe(false);
+      expect(r, `neutral ${String(step)} is not tinted warm`).toBeGreaterThan(b);
     }
   });
 
@@ -110,6 +106,19 @@ describe("specified palette is carried verbatim", () => {
     expect(dark["surface-hover"]).toBe(neutral[850]);
     expect(dark.action).toBe(neutral[25]);
     expect(dark["fg-on-action"]).toBe(neutral[900]);
+  });
+});
+
+describe("the beacon band", () => {
+  it("carries the warm near-black above AA at every stop", () => {
+    for (const [stop, value] of Object.entries(beacon)) {
+      if (stop === "ink" || stop === "onInk") continue;
+      const got = contrastRatio(neutral[950], value);
+      expect(
+        got,
+        `beacon ${stop} (${value}) measures ${got.toFixed(2)}:1 against the ink`,
+      ).toBeGreaterThanOrEqual(WCAG_AA_NORMAL_TEXT);
+    }
   });
 });
 

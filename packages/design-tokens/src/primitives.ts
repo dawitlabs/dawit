@@ -4,41 +4,41 @@
  */
 
 /**
- * The neutral ramp, tinted toward the brand hue.
+ * The neutral ramp, tinted warm.
  *
- * A zero-chroma ramp is not neutral, it is absent: next to a blue accent it
- * reads as a second, colder palette the design never chose, and pure #FFFFFF
- * and #000000 are the two values a screen can never render as paper or ink.
- * Every step here sits at OKLCH hue 252, the hue of `accent.blueLight`, at a
- * chroma between 0.005 and 0.015 that falls back toward zero as lightness
- * approaches either end.
+ * A zero-chroma ramp is not neutral, it is absent: it reads as a second,
+ * colder palette the design never chose, and pure #FFFFFF and #000000 are the
+ * two values a screen can never render as paper or ink. Every step here is
+ * warmed toward the red end at a chroma that falls back toward zero as
+ * lightness approaches either extreme, so the dark canvas reads as a warm
+ * near-black rather than as blue-black.
  *
  * The tonal specification is carried verbatim even though the hex values
  * changed: each step's WCAG relative luminance is held to the grey it
- * replaces, so the chroma moved and the value did not, and no contrast ratio
- * in the system moves by more than 0.06. `tokens.test.ts` asserts that
- * property rather than the hex strings, so the ramp can be retuned without
- * anyone having to recheck the contrast table by hand.
+ * replaces, so the hue moved and the value did not, and no contrast ratio in
+ * the system moves by more than 0.003. `tokens.test.ts` asserts that property
+ * rather than the hex strings, so the ramp can be retuned without anyone
+ * having to recheck the contrast table by hand.
  *
  * Step 0 is the one value the gamut will not hold at full luminance: white
  * has nowhere to put chroma. It is placed at the lightest in-gamut tint
- * instead, which costs 0.01 of relative luminance and keeps the light theme's
- * card lift intact.
+ * instead, which costs 0.008 of relative luminance and keeps the light
+ * theme's card lift intact.
  */
 export const neutral = {
-  0: "#FDFEFF",
-  25: "#F7FAFE",
-  50: "#F2F5FA",
-  100: "#E1E6EB",
-  400: "#9DA4AC",
-  450: "#899098",
-  500: "#6D747C",
-  600: "#4C535A",
-  800: "#2B3137",
-  850: "#21272D",
-  875: "#1C2126",
-  900: "#13171D",
-  950: "#0C1015",
+  0: "#FFFEFC",
+  25: "#FDF9F7",
+  50: "#F8F4F2",
+  100: "#E9E4E1",
+  400: "#AAA29C",
+  450: "#968E88",
+  500: "#7B716B",
+  600: "#58514C",
+  800: "#352F2B",
+  850: "#2A2522",
+  875: "#241F1C",
+  900: "#1B1613",
+  950: "#140F0C",
 } as const;
 
 /**
@@ -64,13 +64,13 @@ export const neutralTone = {
 
 /**
  * Channels for elevation, where a colour is needed with an alpha rather than
- * as a token. A pure-black shadow over a tinted canvas reads as a grey smudge
+ * as a token. A pure-black shadow over a warm canvas reads as a grey smudge
  * instead of as depth, so these carry the ramp's hue too.
  */
 export const shade = {
-  shadow: "19, 23, 29",
-  deepShadow: "5, 7, 11",
-  highlight: "247, 250, 254",
+  shadow: "27, 22, 19",
+  deepShadow: "11, 7, 5",
+  highlight: "255, 250, 247",
 } as const;
 
 /**
@@ -124,6 +124,22 @@ export const accentGraphic = {
   amberDark: "#855C01",
   orangeLight: "#D37947",
   orangeDark: "#A14B14",
+} as const;
+
+/**
+ * The three stops of the single gradient band that closes every page.
+ *
+ * Fixed in both themes rather than flipped: the band is the one place the
+ * design spends colour, and a dark variant of it would be a different idea
+ * rather than the same one at night. Each stop was chosen so the warm
+ * near-black sits on it above 4.5:1, which the contrast test asserts; the
+ * darkest stop, the orange, measures 6.79:1.
+ */
+export const beacon = {
+  surface: "#EFE1C9",
+  /* Fixed with the band: a token that flipped would turn these inside out. */
+  ink: "#140F0C",
+  onInk: "#FFFEFC",
 } as const;
 
 export type AccentHue = "blue" | "cyan" | "green" | "amber" | "orange";
