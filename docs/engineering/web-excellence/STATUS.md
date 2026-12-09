@@ -35,15 +35,18 @@ Decided at the gate (DDR-0003). Progress against `docs/runbooks/production-activ
 - [x] Branch pushed, pull request opened: `dawitlabs/dawit#1`
 - [x] Read-only production checks: 0 authorless comments, 0 email-and-password accounts, 3
       migrations applied
-- [x] Vercel preview built
+- [x] Vercel preview built and probed: `/studio/round-02c/` and `/motion/` both 404, `/api/health`
+      200 with `database: ok`, CSP headers present. Previews sit behind Vercel Authentication, so
+      `vercel curl` is required
 - [x] CI's first execution ever, and the two defects it exposed, fixed in `1d92104` and `1c73050`
-- [ ] **CI fully green.** The `Dependency security` job's second step, `dependency-review-action`,
-      gets Forbidden from GitHub's dependency-graph API; `repos/dawitlabs/dawit/dependency-graph/*`
-      returns 404, so the dependency graph is off for this repository. Needs a decision: enable it
-      in repository settings, or drop the step and rely on `pnpm audit`, which already gates high
-      advisories in production dependencies
-- [ ] Manual checks on the preview: no-JS reading, `/studio/` and `/motion/` returning 404, no CSP
-      error in the console, theme applied before first paint, `/api/health`
+- [x] GitHub's dependency review dropped, Dawit's decision. It returned Forbidden because this
+      repository's dependency graph is off, and `pnpm audit --prod --audit-level high` is the
+      substantive gate. Reasoning and how to restore it: `docs/runbooks/ci-and-branch-protection.md`
+- [ ] **CI fully green.** Static gates and the database job pass; the browser suite is the last
+      unknown, and it has never run on a GitHub runner
+- [ ] Remaining preview checks by hand: an article reading with JavaScript off, no CSP error in the
+      console, a stored theme applied before first paint. The signed-in path **cannot** be checked
+      on a preview: that environment has no auth variables, so every auth route answers 503
 - [ ] Neon restore point branch `pre-0003-2026-12-09`
 - [ ] Apply migration 0003 to production, then verify the constraint exists
 - [ ] Merge, which deploys, then verify production health and a signed-in round trip
@@ -63,16 +66,21 @@ Dawit's, and it is named here because the brief targets "the world's finest digi
 ## Exact next steps
 
 1. **Dawit:** open the Mobbin OAuth URL. Everything in R01 waits on it.
-2. **Dawit:** choose between enabling the dependency graph and dropping the dependency-review step,
-   so CI can go green.
-3. **Then, on R01:** run the connectivity gate properly, recording the real tool list, platforms and
+2. **Then, on R01:** run the connectivity gate properly, recording the real tool list, platforms and
    whether collections can be created; test the coverage expectations written in
    `RESEARCH_INVENTORY.md` against actual searches before trusting them.
-4. **Then:** research category by category, writing each accepted reference into
+3. **Then:** research category by category, writing each accepted reference into
    `RESEARCH_INVENTORY.md` as it is inspected, never in a batch at the end, so a compaction cannot
    lose it.
-5. **In parallel, once Dawit answers on CI:** finish the production-activation checklist in its
-   documented order, migration before deployment.
+4. **In parallel:** finish the production-activation checklist in its documented order, migration
+   before deployment. It needs Dawit present for the migration and the merge.
+
+## Known risks carried forward
+
+| Risk                                                 | Note                                                                                                                                                                                                      |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Preview and production share one Neon database       | Previews cannot write only because the preview environment has no auth variables. Recorded in `docs/gotchas.md`. Dawit's decision 2026-12-09: leave it, do not touch the integration before the migration |
+| The dependency graph is off, so no Dependabot alerts | A future advisory like today's tar ones is caught only when CI next runs                                                                                                                                  |
 
 ## Not started
 

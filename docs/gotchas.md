@@ -253,3 +253,21 @@ query; the health check bounds its own wait with a race.
 
 `test.skip(({}, info) => ...)` does not type-check, and an empty pattern fails
 lint. Skip on a fixture instead, e.g. `({ viewport }) => viewport.width < 1024`.
+
+## Preview deployments share the production database
+
+Vercel's preview environment and production both resolve `DATABASE_URL` to the
+same Neon endpoint and database, so a preview that can write would write to real
+reader data. Nothing can today, but by accident rather than design: the preview
+environment has no `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `PUBLIC_SITE_URL` or
+OAuth credentials, so every auth route answers 503 `Accounts are not configured`
+and the comment, reaction and library routes all require a session. Adding auth
+variables to preview without first giving previews their own Neon branch would
+point a test sign-in, a test comment and an account deletion at production rows.
+Verified 2026-12-09 by comparing `vercel env pull` for both environments.
+
+## A preview deployment refuses curl
+
+Vercel Authentication protects every preview, so plain `curl` gets 302 and an
+"Protected by Vercel Authentication" body, which reads like a broken route. Use
+`vercel curl <url>` from the authenticated CLI instead.

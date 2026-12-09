@@ -5,17 +5,23 @@ Dawit's explicit go-ahead at the time. Order matters where it says so.
 
 ## 1. Before merging
 
-- [ ] Push `r01/production-hardening` and open a pull request against `main`.
-- [ ] CI runs green on the pull request (all four jobs). Read the logs once; this is the first time the
-      workflow runs on GitHub, so a runner difference (Postgres 19 image, Chromium install) may surface.
-- [ ] Vercel builds a preview for the branch. On the preview:
+- [x] Push `r01/production-hardening` and open a pull request against `main`. Done 2026-12-09,
+      `dawitlabs/dawit#1`.
+- [ ] CI runs green on the pull request. Its first two runs each exposed a real defect, both fixed;
+      what they were is in `ci-and-branch-protection.md`, "What the first run found".
+- [x] Vercel builds a preview for the branch. Every preview is behind Vercel Authentication, so use
+      `vercel curl <url>` rather than `curl`, which otherwise answers 302.
+  - [x] `<preview>/studio/round-02c/` and `/motion/` are both 404.
+  - [x] `<preview>/api/health` is 200 `{"status":"ok","checks":{"database":"ok"}}`. Note **why**: the
+        preview environment's `DATABASE_URL` is production's, which is its own problem
+        (`docs/gotchas.md`, "Preview deployments share the production database").
   - [ ] An article reads in full with JavaScript off.
-  - [ ] `curl -sI <preview>/studio/round-02c/` and `/motion/` are 404.
-  - [ ] DevTools console on an article, the home page and `/account/` (signed in and out) in both
-        themes shows no Content-Security-Policy error.
+  - [ ] DevTools console on an article, the home page and `/account/` signed **out**, in both themes,
+        shows no Content-Security-Policy error.
   - [ ] The theme switch works and a stored theme applies before first paint (reload in dark).
-  - [ ] `<preview>/api/health` is **503 `unconfigured` or 200**, depending on whether the preview
-        has `DATABASE_URL` (it uses the preview environment's variables).
+  - [ ] ~~`/account/` signed in~~. **Not possible on a preview.** The preview environment has no auth
+        or OAuth variables, so every auth route answers 503 `Accounts are not configured`. The
+        signed-in path can only be checked on production, after the deploy, which section 3 does.
 
 ## 2. Production database (order: migrate, then deploy)
 
