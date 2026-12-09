@@ -1,0 +1,4 @@
+{"site":"Aino Agency","id":"78777a70-d2ce-47d7-90b3-a4ce6f0fe27d","query":"hero section for a personal portfolio website","reason":"Capture returned an empty dark frame; the live hero is video or lazy-loaded, so there is nothing to inspect."}
+{"site":"Squarespace","id":"dcaecf4f-2759-4750-adb9-47e498d00a1c","query":"hero section for a personal portfolio website","reason":"Capture returned an empty white frame."}
+{"site":"Metalab","id":"3e24cd34-ebbc-457e-84c6-33f869130747","query":"hero section for a personal portfolio website","reason":"Capture returned an empty white frame."}
+{"site":"OFF+BRAND","id":"851e3996-4679-4653-aae6-3b345cab2aba","query":"project showcase section for a design studio website","reason":"Capture returned a near-empty pale frame; the live section is video or scroll-triggered."}
