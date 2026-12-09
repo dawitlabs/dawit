@@ -1,5 +1,6 @@
 ---
-import ArticleRow from "../../components/ArticleRow.astro";
+import EntryCard from "../../components/home/EntryCard.astro";
+import { artworkFor } from "../../data/article-figures";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import {
   articleHref,
@@ -7,6 +8,7 @@ import {
   publishedArticles,
   readingMinutes,
 } from "../../lib/articles";
+import "../../styles/home.css";
 
 const articles = await publishedArticles();
 const years = groupByYear(articles);
@@ -17,9 +19,9 @@ const count = articles.length;
   title="Writing"
   description="Complete archive of technical writing on dawit.dev."
 >
-  <section class="page-intro">
-    <h1 class="page-intro__title">Writing</h1>
-    <p class="page-intro__lede">
+  <section class="lede lede--page">
+    <h1 class="lede__title">Writing</h1>
+    <p class="lede__sub">
       {count}&nbsp;{count === 1 ? "article" : "articles"} on systems, performance and
       architecture.
     </p>
@@ -27,23 +29,24 @@ const count = articles.length;
 
   {
     years.map(([year, yearArticles]) => (
-      <section class="home-section" aria-labelledby={`year-${year}`}>
+      <section class="archive" aria-labelledby={`year-${year}`}>
         {/* The year heads its own section, so it is the section's heading
-            rather than a paragraph that looks like one. Written as an h2
-            because the article titles below it are h3s: as a paragraph the
-            page went straight from h1 to h3 and a reader navigating by
-            heading had nothing between them. */}
-        <h2 class="section-label" id={`year-${year}`}>{year}</h2>
-        <ul class="article-list" role="list">
+            rather than a paragraph that looks like one. */}
+        <h2 class="archive__year" id={`year-${year}`}>
+          {year}
+        </h2>
+
+        <ul class="archive__grid" role="list">
           {yearArticles.map((article) => (
             <li>
-              <ArticleRow
+              <EntryCard
                 href={articleHref(article)}
                 title={article.data.title}
                 description={article.data.description}
-                publishedAt={article.data.publishedAt}
-                readingMinutes={readingMinutes(article)}
                 category={article.data.category}
+                date={article.data.publishedAt}
+                minutes={readingMinutes(article)}
+                artwork={artworkFor(article.id)}
               />
             </li>
           ))}

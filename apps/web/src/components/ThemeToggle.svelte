@@ -3,7 +3,7 @@
    * The only interactive island on the public reading path.
    *
    * Which segment reads as current is decided by CSS from the `data-theme`
-   * attribute and the prefers-color-scheme media query, so the prerendered
+   * attribute alone, so the prerendered
    * markup is already correct before this component hydrates and stays
    * correct if it never does. This script only handles the click, the
    * pressed state and persisting the choice.
@@ -12,24 +12,17 @@
 
   let theme = $state<Theme | null>(null);
 
+  /**
+   * Dark is the publication's identity rather than a night mode, so an
+   * unset document is dark and the OS preference does not override it. The
+   * switch is the only thing that changes the theme, and the choice persists.
+   */
   function resolveTheme(): Theme {
-    const attr = document.documentElement.dataset.theme;
-    if (attr === "light" || attr === "dark") return attr;
-    return window.matchMedia("(prefers-color-scheme: dark)").matches
-      ? "dark"
-      : "light";
+    return document.documentElement.dataset.theme === "light" ? "light" : "dark";
   }
 
   $effect(() => {
     theme = resolveTheme();
-
-    // Follow the system setting while the reader has made no explicit choice.
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
-    const onChange = () => {
-      if (!document.documentElement.dataset.theme) theme = resolveTheme();
-    };
-    media.addEventListener("change", onChange);
-    return () => media.removeEventListener("change", onChange);
   });
 
   /**

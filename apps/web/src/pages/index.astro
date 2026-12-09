@@ -1,18 +1,19 @@
 ---
 import EntryCard from "../components/home/EntryCard.astro";
-import HeroArtwork from "../components/home/HeroArtwork.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { artworkFor } from "../data/article-figures";
 import { articleHref, publishedArticles, readingMinutes } from "../lib/articles";
 import { site } from "../site";
 import "../styles/home.css";
 
 /**
- * The homepage, implementing docs/design/references/approved-homepage.png.
+ * The homepage.
  *
  * Every string is the publication's own: the headline is `site.tagline`, the
- * standfirst is `site.intro[0]`, and each card's title, description, category
- * and date come from the content collection, with reading time computed from
- * the article's source text rather than written down anywhere.
+ * standfirst and the statement band are `site.intro`, and each card's title,
+ * description, category and date come from the content collection, with
+ * reading time computed from the article's source text rather than written
+ * down anywhere.
  */
 const articles = await publishedArticles();
 
@@ -22,23 +23,6 @@ const ordered = [
   ...articles.filter((article) => !article.data.featured),
 ];
 
-/**
- * Each article's artwork, assigned here rather than derived from a hash, so a
- * new article gets a deliberate figure instead of an arbitrary one.
- */
-const ARTWORK: Readonly<Record<string, "layers" | "tile" | "swatches">> = {
-  "vite-8-ships-rolldown": "layers",
-  "typescript-6-not-7": "tile",
-  "contrast-as-a-build-gate": "swatches",
-};
-
-/** Short forms for the hero artwork's result list, long enough to recognise. */
-const SEARCH_LABEL: Readonly<Record<string, string>> = {
-  "vite-8-ships-rolldown": "Vite 8 ships Rolldown",
-  "typescript-6-not-7": "TypeScript 6",
-  "contrast-as-a-build-gate": "Contrast gate",
-};
-
 const entries = ordered.map((article) => ({
   id: article.id,
   href: articleHref(article),
@@ -47,111 +31,97 @@ const entries = ordered.map((article) => ({
   category: article.data.category,
   date: article.data.publishedAt,
   minutes: readingMinutes(article),
-  artwork: ARTWORK[article.id] ?? "layers",
-  searchLabel: SEARCH_LABEL[article.id] ?? article.data.title,
+  artwork: artworkFor(article.id),
 }));
 
-const [lead, ...rest] = entries;
+const [lead] = entries;
 if (lead === undefined) {
   throw new Error("the homepage needs at least one published article to render");
 }
 
 /*
  * Digits, not words: a count is read by comparing it, and a numeral is the
- * form that can be compared at a glance. "articles" rather than
- * "investigations" because that is what the archive, the navigation, the feed
- * and the search results already call these objects, and one object needs one
- * noun.
+ * form that can be compared at a glance.
  */
 const count = entries.length;
-const standfirst = `${String(count)}\u00A0${count === 1 ? "article" : "articles"}, each reproducible.`;
 ---
 
 <BaseLayout title={site.wordmark} description={site.description}>
-  <section class="hero bleed">
-    <div class="wide-shell hero__grid">
-      <div class="hero__copy">
-        <h1 class="hero__title">{site.tagline}</h1>
-        <p class="hero__lede">{site.intro[0]}</p>
+  <section class="lede">
+    <p class="badge">
+      <span class="badge__dot" aria-hidden="true"></span>
+      {count}&nbsp;{count === 1 ? "article" : "articles"}, each reproducible
+    </p>
 
-        <div class="hero__actions">
-          <a class="pill pill--solid" href={lead.href}>
-            Read the latest
-            <svg
-              viewBox="0 0 16 16"
-              fill="none"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M3 8h9.5M9 4.5 12.5 8 9 11.5"></path>
-            </svg>
-          </a>
-          <a class="pill pill--outline" href="/writing/">Browse all writing</a>
-        </div>
-      </div>
+    <h1 class="lede__title">{site.tagline}</h1>
+    <p class="lede__sub">{site.intro[0]}</p>
 
-      <HeroArtwork
-        category={lead.category}
-        title={lead.title}
-        minutes={lead.minutes}
-        results={entries.map((entry) => entry.searchLabel)}
-      />
-    </div>
+    <a class="pill pill--solid" href={lead.href}>
+      Read the latest
+      <svg
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M3 8h9.5M9 4.5 12.5 8 9 11.5"></path>
+      </svg>
+    </a>
   </section>
 
-  <section class="latest bleed" aria-labelledby="latest-heading">
-    <div class="wide-shell">
-      <div class="latest__head">
-        <div>
-          <h2 class="latest__heading" id="latest-heading">Latest writing</h2>
-          <p class="latest__sub">{standfirst}</p>
-        </div>
-
-        <a class="latest__all" href="/writing/">
-          All writing
-          <svg
-            viewBox="0 0 16 16"
-            fill="none"
-            stroke="currentColor"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M3 8h9.5M9 4.5 12.5 8 9 11.5"></path>
-          </svg>
-        </a>
-      </div>
-
-      <div class="latest__grid">
-        <EntryCard
-          lead
-          href={lead.href}
-          title={lead.title}
-          description={lead.description}
-          category={lead.category}
-          date={lead.date}
-          minutes={lead.minutes}
-          artwork={lead.artwork}
-        />
-
-        <div class="latest__column">
-          {
-            rest.map((entry) => (
-              <EntryCard
-                href={entry.href}
-                title={entry.title}
-                description={entry.description}
-                category={entry.category}
-                date={entry.date}
-                minutes={entry.minutes}
-                artwork={entry.artwork}
-              />
-            ))
-          }
-        </div>
-      </div>
+  {/*
+    A scrolling rail rather than a grid: the cards are the page's only colour,
+    and a rail lets them run to the edge of the viewport the way the reference
+    does. It is a list, so a screen reader still gets the count, and it scrolls
+    with the keyboard because it is a focusable region.
+  */}
+  <section class="reel" aria-labelledby="reel-heading">
+    <h2 class="visually-hidden" id="reel-heading">Latest writing</h2>
+    {/*
+      The scroll container is the region, not the list. Putting role="region"
+      on the <ul> replaces its implicit list role, which orphans every <li>
+      and is a serious axe violation.
+    */}
+    <div class="reel__scroller" tabindex="0" role="region" aria-labelledby="reel-heading">
+      <ul class="reel__track">
+      {
+        entries.map((entry) => (
+          <li class="reel__item">
+            <EntryCard
+              href={entry.href}
+              title={entry.title}
+              description={entry.description}
+              category={entry.category}
+              date={entry.date}
+              minutes={entry.minutes}
+              artwork={entry.artwork}
+            />
+          </li>
+        ))
+        }
+      </ul>
     </div>
+
+    <a class="reel__all" href="/writing/">
+      All writing
+      <svg
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M3 8h9.5M9 4.5 12.5 8 9 11.5"></path>
+      </svg>
+    </a>
+  </section>
+
+  <section class="statement" aria-labelledby="statement-heading">
+    <h2 class="visually-hidden" id="statement-heading">About this site</h2>
+    <p class="statement__line">{site.intro[1]}</p>
+    <a class="pill pill--quiet" href="/about/">Who writes this</a>
   </section>
 </BaseLayout>

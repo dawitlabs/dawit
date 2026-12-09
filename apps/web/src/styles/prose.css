@@ -222,40 +222,32 @@
    * Shiki runs with `defaultColor: false`, so it emits only CSS custom
    * properties and sets no colour itself. Each theme is selected here, which
    * is what lets a prerendered page switch themes with no JavaScript.
+   *
+   * Dark is the base, matching the token layer. A light code block on a
+   * near-black page is the brightest object on screen and the one thing that
+   * makes a reader look away from the prose; the pair has to follow the page
+   * rather than the operating system.
    */
   .astro-code,
   .astro-code span {
-    color: var(--shiki-light);
-    font-style: var(--shiki-light-font-style);
-    font-weight: var(--shiki-light-font-weight);
-  }
-
-  .astro-code {
-    background-color: var(--shiki-light-bg);
-  }
-
-  :root[data-theme="dark"] .astro-code,
-  :root[data-theme="dark"] .astro-code span {
     color: var(--shiki-dark);
     font-style: var(--shiki-dark-font-style);
     font-weight: var(--shiki-dark-font-weight);
   }
 
-  :root[data-theme="dark"] .astro-code {
+  .astro-code {
     background-color: var(--shiki-dark-bg);
   }
 
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) .astro-code,
-    :root:not([data-theme="light"]) .astro-code span {
-      color: var(--shiki-dark);
-      font-style: var(--shiki-dark-font-style);
-      font-weight: var(--shiki-dark-font-weight);
-    }
+  :root[data-theme="light"] .astro-code,
+  :root[data-theme="light"] .astro-code span {
+    color: var(--shiki-light);
+    font-style: var(--shiki-light-font-style);
+    font-weight: var(--shiki-light-font-weight);
+  }
 
-    :root:not([data-theme="light"]) .astro-code {
-      background-color: var(--shiki-dark-bg);
-    }
+  :root[data-theme="light"] .astro-code {
+    background-color: var(--shiki-light-bg);
   }
 
   /* --- Footnotes ------------------------------------------------------ */

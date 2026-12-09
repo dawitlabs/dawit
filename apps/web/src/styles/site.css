@@ -1,4 +1,384 @@
 @layer components {
+  .pill {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-block-size: 48px;
+    padding-inline: var(--space-6);
+    border: 0;
+    border-radius: var(--radius-full);
+    font-size: var(--font-size-heading-sm);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    font-weight: var(--font-weight-semibold);
+    text-decoration: none;
+    white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+    transition: color var(--duration-hover-out) var(--easing-standard);
+  }
+
+  .pill::before,
+  .pill::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    transition:
+      opacity var(--duration-hover-out) var(--easing-standard),
+      background-color var(--duration-hover-out) var(--easing-standard),
+      box-shadow var(--duration-hover-out) var(--easing-standard),
+      scale var(--duration-release) var(--easing-standard);
+  }
+
+  /* The surface. */
+  .pill::before {
+    z-index: -1;
+  }
+
+  /* The raised shadow, pre-rendered and faded in rather than animated. */
+  .pill::after {
+    z-index: -2;
+    opacity: 0;
+  }
+
+  /*
+   * Release springs; the press does not. Overshoot on the way down reads as a
+   * wobble rather than as quality, so only the return gets the spring.
+   */
+  @supports (transition-timing-function: linear(0, 1)) {
+    .pill::before,
+    .pill::after {
+      transition-timing-function: var(--easing-spring-snappy);
+    }
+  }
+
+  .pill svg {
+    flex: none;
+    /* 16px on the icon scale. It was 1em, so it inherited 17px from the
+       label's font size and matched no other icon in the product. */
+    inline-size: var(--icon-size-sm);
+    block-size: var(--icon-size-sm);
+    /* A glyph's optical centre sits above its box centre. */
+    translate: 0 -0.5px;
+    transition: translate var(--duration-icon) var(--easing-standard);
+  }
+
+  .pill--solid {
+    color: var(--color-fg-on-action);
+  }
+
+  .pill--solid::before {
+    background-color: var(--color-action);
+    box-shadow: var(--shadow-md);
+  }
+
+  .pill--solid::after {
+    box-shadow: var(--shadow-lg);
+  }
+
+  .pill--quiet {
+    color: var(--color-fg-primary);
+  }
+
+  /* The hairline is an inset shadow, not a border: a border would hold the
+     box open at full size while the surface inside it compressed. */
+  .pill--quiet::before {
+    background-color: var(--color-surface);
+    box-shadow:
+      inset 0 0 0 var(--hairline-width) var(--color-border),
+      var(--shadow-sm);
+  }
+
+  .pill--quiet::after {
+    box-shadow: var(--shadow-md);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .pill:hover::before,
+    .pill:hover::after {
+      transition-duration: var(--duration-hover);
+    }
+
+    .pill:hover::after {
+      opacity: 1;
+    }
+
+    .pill--solid:hover::before {
+      background-color: var(--color-action-hover);
+    }
+
+    .pill--outline:hover::before {
+      box-shadow:
+        inset 0 0 0 var(--hairline-width) var(--color-border-strong),
+        var(--shadow-sm);
+    }
+
+    .pill:hover svg {
+      translate: 3px -0.5px;
+    }
+  }
+
+  /*
+   * Not gated behind the pointer query: a touch never hovers, and it is the
+   * input that most needs to be told the tap registered.
+   *
+   * The surface changes colour as well as compressing, and that is not
+   * decoration. Compression is movement, and reduced motion removes movement,
+   * so a reader on a touch device who has asked for less motion would
+   * otherwise press this button and see nothing happen at all. The colour is
+   * the feedback that survives every combination of inputs and preferences.
+   */
+  .pill:active::before,
+  .pill:active::after {
+    scale: var(--press-scale);
+    transition-duration: var(--duration-press);
+    transition-timing-function: var(--easing-exit);
+  }
+
+  .pill:active::after {
+    opacity: 0;
+  }
+
+  .pill--solid:active::before {
+    background-color: var(--color-action-hover);
+  }
+
+  .pill--quiet:active::before {
+    background-color: var(--color-surface-hover);
+    box-shadow:
+      inset 0 0 0 var(--hairline-width) var(--color-border-strong),
+      var(--shadow-sm);
+  }
+
+  .pill:focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 3px;
+  }
+
+  /* --- Hero artwork --------------------------------------------------- */
+
+  /*
+   * On the gradient band the ink is fixed, because the band is fixed. A token
+   * that flips with the theme would turn this label near-white on a light
+   * orange the moment the reader chose dark.
+   */
+  .pill--invert {
+    color: var(--beacon-on-ink);
+  }
+
+  .pill--invert::before {
+    background-color: var(--beacon-ink);
+  }
+
+  .pill--invert::after {
+    box-shadow: var(--shadow-lg);
+  }
+
+  /* --- The gradient band ------------------------------------------------- */
+
+  /*
+   * The one colour moment in the design. Everything above it is warm
+   * near-black, which is what lets a single full-bleed gradient carry the
+   * identity rather than decorate it.
+   *
+   * The ink on it is fixed in both themes for the same reason the band is.
+   */
+  .beacon {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-5);
+    margin-block-start: clamp(var(--space-10), 12vh, var(--space-16));
+    padding-block: clamp(var(--space-12), 16vh, var(--space-20));
+    padding-inline: var(--space-5);
+    text-align: center;
+    background-color: var(--beacon-surface);
+    color: var(--beacon-ink);
+  }
+
+  .beacon__inner {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-5);
+  }
+
+  .beacon__heading {
+    max-inline-size: 18ch;
+    margin: 0;
+    font-size: clamp(2rem, 5.2vw, 3.25rem);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  .beacon__lede {
+    max-inline-size: 48ch;
+    margin: 0;
+    font-size: var(--font-size-body);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  .beacon .pill {
+    margin-block-start: var(--space-2);
+  }
+
+  .beacon .pill:focus-visible {
+    outline-color: var(--beacon-ink);
+  }
+
+  /* --- Footer ------------------------------------------------------------ */
+
+  .site-footer__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));
+    gap: var(--space-8) var(--space-6);
+    padding-block: var(--space-12) var(--space-10);
+  }
+
+  .site-footer__brand {
+    display: grid;
+    align-content: start;
+    gap: var(--space-3);
+    max-inline-size: 34ch;
+  }
+
+  .site-footer__wordmark {
+    font-size: var(--font-size-heading-sm);
+    font-weight: var(--font-weight-medium);
+    letter-spacing: -0.015em;
+    color: var(--color-fg-primary);
+  }
+
+  .site-footer__blurb,
+  .site-footer__copy {
+    margin: 0;
+    font-size: var(--font-size-caption);
+    line-height: 1.55;
+    color: var(--color-fg-muted);
+  }
+
+  /*
+   * No row gap. Each link is already a 44px target, so a gap on top of that
+   * pushes consecutive links 56px apart and the column stops reading as a
+   * list. The heading gets the breathing room instead.
+   */
+  .site-footer__col {
+    display: grid;
+    align-content: start;
+    gap: 0;
+  }
+
+  .site-footer__title {
+    margin: 0 0 var(--space-2);
+    font-size: var(--font-size-caption);
+    font-weight: var(--font-weight-medium);
+    letter-spacing: var(--letter-spacing-caption);
+    color: var(--color-fg-primary);
+  }
+
+  /*
+   * The target spans the column instead of being padded inwards, so every
+   * link sits on the same left edge as its heading. Inline padding here is
+   * what made the column read as ragged.
+   */
+  /*
+   * Specificity on purpose: the generic `.site-footer a` rule below sets the
+   * inline padding every target needs, and it wins on source order at equal
+   * weight. In a column that padding is what pushes each link off the left
+   * edge its own heading sits on.
+   */
+  .site-footer .site-footer__col a {
+    justify-content: start;
+    padding-inline: 0;
+    font-size: var(--font-size-caption);
+    color: var(--color-fg-secondary);
+  }
+
+  .site-footer__social {
+    display: flex;
+    gap: var(--space-2);
+    margin-block-start: var(--space-2);
+  }
+
+  .site-footer__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--target-min);
+    min-block-size: var(--target-min);
+    padding-inline: 0;
+    border-radius: var(--radius-full);
+    background-color: var(--color-surface);
+    color: var(--color-fg-secondary);
+  }
+
+  .site-footer__icon svg {
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .site-footer__icon:hover {
+      background-color: var(--color-surface-hover);
+      color: var(--color-fg-primary);
+    }
+  }
+
+  .site-footer__base {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding-block: var(--space-5);
+    border-block-start: var(--hairline-width) solid var(--color-border);
+  }
+
+  /*
+   * The name at display size, anchoring the band of empty space a four-column
+   * footer leaves under its shortest column. It is aria-hidden and clipped on
+   * purpose: decoration, not a second copy of the brand for a screen reader.
+   */
+  .site-footer__anchor {
+    overflow: clip;
+    padding-block-end: var(--space-4);
+    font-size: clamp(3.5rem, 15vw, 11rem);
+    font-weight: var(--font-weight-medium);
+    line-height: 0.82;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+    color: var(--color-fg-primary);
+    opacity: 0.07;
+    user-select: none;
+  }
+
+  @media (width < 720px) {
+    .site-footer__grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .site-footer__brand {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .beacon {
+      background-image: none;
+      forced-color-adjust: none;
+      background-color: Canvas;
+      color: CanvasText;
+    }
+
+    .pill--invert {
+      color: HighlightText;
+      background-color: Highlight;
+    }
+  }
   /* --- Skip link ------------------------------------------------------ */
   .skip-link {
     position: absolute;
@@ -120,10 +500,8 @@
     padding: var(--space-2);
     border-radius: var(--radius-full);
     background-color: color-mix(in srgb, var(--color-surface) 88%, transparent);
-    box-shadow:
-      inset 0 0 0 var(--hairline-width) var(--color-border),
-      var(--shadow-md);
-    backdrop-filter: blur(12px) saturate(140%);
+    box-shadow: var(--shadow-md);
+    backdrop-filter: blur(14px) saturate(150%);
     pointer-events: auto;
   }
 
@@ -153,6 +531,35 @@
       box-shadow:
         inset 0 0 0 var(--hairline-width) var(--color-border-strong),
         var(--shadow-md);
+      /* The one place a line survives: forced contrast needs the pill to read
+         as a separate object against whatever is scrolling behind it. */
+    }
+  }
+
+  .navbar__brand {
+    flex: none;
+    /* A link in a pill still has to be a 44px target, not a 22px line box. */
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--target-min);
+    padding-inline: var(--space-4) var(--space-3);
+    font-size: var(--font-size-caption);
+    font-weight: var(--font-weight-medium);
+    letter-spacing: -0.01em;
+    color: var(--color-fg-primary);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .navbar__brand:focus-visible {
+    outline: var(--stroke-width-focus) solid var(--color-focus-ring);
+    outline-offset: 2px;
+    border-radius: var(--radius-inline);
+  }
+
+  @media (width < 560px) {
+    .navbar__brand {
+      display: none;
     }
   }
 
@@ -415,27 +822,18 @@
    * document with no stored choice renders as. These two rules move it, and
    * they are the same two conditions the stylesheet uses to pick the theme.
    */
-  :root[data-theme="dark"] .theme-switch__thumb {
+  :root:not([data-theme="light"]) .theme-switch__thumb {
     translate: calc(100% + 2 * var(--space-1)) 0;
   }
 
-  :root[data-theme="dark"] .theme-switch__option--dark,
-  :root:not([data-theme="dark"]) .theme-switch__option--light {
+  /* Dark is the unset default, so the thumb starts on the dark segment. */
+  :root:not([data-theme="light"]) .theme-switch__option--dark,
+  :root[data-theme="light"] .theme-switch__option--light {
     color: var(--color-fg-primary);
   }
 
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) .theme-switch__thumb {
-      translate: calc(100% + 2 * var(--space-1)) 0;
-    }
-
-    :root:not([data-theme="light"]) .theme-switch__option--dark {
-      color: var(--color-fg-primary);
-    }
-
-    :root:not([data-theme]) .theme-switch__option--light {
-      color: var(--color-fg-muted);
-    }
+  :root:not([data-theme="light"]) .theme-switch__option--light {
+    color: var(--color-fg-muted);
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -1177,9 +1575,7 @@
 
   /* --- Footer --------------------------------------------------------- */
   .site-footer {
-    margin-block-start: var(--space-24);
-    border-block-start: 1px solid var(--color-border);
-    padding-block: var(--space-8) var(--space-12);
+    background-color: var(--color-canvas);
   }
 
   .site-footer__inner {

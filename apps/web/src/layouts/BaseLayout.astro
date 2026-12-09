@@ -1,5 +1,12 @@
 ---
 import { dark, light } from "@blog/design-tokens";
+/*
+ * Raw, not the Svelte compiler output this plugin emits by default: these are
+ * rendered by Astro, which has no Svelte runtime in a .astro template.
+ */
+import IconGithub from "~icons/simple-icons/github?raw";
+import IconMail from "~icons/lucide/mail?raw";
+import IconRss from "~icons/lucide/rss?raw";
 
 import HeaderAccount from "../components/HeaderAccount.svelte";
 import SearchDialog from "../components/SearchDialog.astro";
@@ -43,14 +50,6 @@ const canonical = new URL(Astro.url.pathname, site.url).href;
 const fullTitle = title === site.title ? title : `${title} | ${site.title}`;
 const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/";
 
-/**
- * The wordmark is the homepage's largest graphic element and its whole
- * opening statement. On every other page it was 239px of the site's name
- * sitting above the thing the reader had just asked for: clicking Writing put
- * the first article at 644px, below the fold on any laptop. Inner pages lead
- * with the docked pill instead, and Home inside it is the way back.
- */
-const isHome = currentPath === "/";
 
 /**
  * Only an article gets the progress rule. On a page you can see the end of,
@@ -216,13 +215,12 @@ const accountsEnabled = isParticipationEnabled && hasAnySignInMethod;
       crossorigin
     />
 
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="dark light" />
 
-    <!-- A <meta> cannot read a custom property, so the two canvas values are
-         imported from the tokens rather than written out again. These follow
-         the OS; the theme switch rewrites them when the reader overrides it. -->
-    <meta name="theme-color" content={light.canvas} media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content={dark.canvas} media="(prefers-color-scheme: dark)" />
+    <!-- A <meta> cannot read a custom property, so the canvas value is imported
+         from the tokens rather than written out again. Dark is the default for
+         everyone; the theme switch rewrites this when a reader chooses light. -->
+    <meta name="theme-color" content={dark.canvas} />
     <script is:inline define:vars={{ lightCanvas: light.canvas, darkCanvas: dark.canvas }}>
       // Applies a stored theme choice before first paint so the page does not
       // flash the other theme. With JavaScript off this never runs and the
@@ -263,26 +261,16 @@ const accountsEnabled = isParticipationEnabled && hasAnySignInMethod;
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
 
-    {
-      isHome && (
-        <header class="site-header">
-          <div class="wide-shell">
-            <a class="brand" href="/" translate="no">
-              {site.wordmark}
-            </a>
-          </div>
-        </header>
-      )
-    }
-
     {/*
       The dock is a direct child of <body> on purpose. `position: sticky`
       resolves against the nearest scrolling ancestor's box, so a pill docked
       inside the header would stop sticking the moment the header ended.
       Parented to the body it pins for the whole document.
     */}
-    <div class:list={["navdock", { "navdock--lead": !isHome }]}>
+    <div class="navdock navdock--lead">
       <div class="navbar">
+        <a class="navbar__brand" href="/" translate="no">{site.wordmark}</a>
+
         <nav class="site-nav" aria-label="Main">
           {
             nav.map((item) =>
@@ -366,18 +354,82 @@ const accountsEnabled = isParticipationEnabled && hasAnySignInMethod;
       <slot />
     </main>
 
+    {/*
+      The one colour moment on the page. Everything above it is warm near-black,
+      which is what lets a single full-bleed gradient carry the whole identity.
+      The copy is the publication's own description and the only action offered
+      is the feed that already exists; nothing here is invented.
+    */}
+    <section class="beacon" aria-labelledby="beacon-heading">
+      <div class="beacon__inner">
+        <h2 class="beacon__heading" id="beacon-heading">New writing, when it lands.</h2>
+        <p class="beacon__lede">{site.description}</p>
+        <a class="pill pill--invert" href="/rss.xml">
+          Subscribe by RSS
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 8h9.5M9 4.5 12.5 8 9 11.5"></path>
+          </svg>
+        </a>
+      </div>
+    </section>
+
     <footer class="site-footer">
       <div class="wide-shell">
-        <div class="site-footer__inner">
-          <span>
-            &copy; {new Date().getFullYear()} <span translate="no">{site.name}</span>
-          </span>
-          <div class="site-footer__links">
+        <div class="site-footer__grid">
+          <div class="site-footer__brand">
+            <span class="site-footer__wordmark" translate="no">{site.wordmark}</span>
+            <p class="site-footer__blurb">{site.description}</p>
+            <div class="site-footer__social">
+              <a
+                class="site-footer__icon"
+                href={site.author.github}
+                rel="me noopener"
+                aria-label="GitHub"
+              >
+                <Fragment set:html={IconGithub} />
+              </a>
+              <a
+                class="site-footer__icon"
+                href={`mailto:${site.author.contact}`}
+                aria-label="Email"
+              >
+                <Fragment set:html={IconMail} />
+              </a>
+              <a class="site-footer__icon" href="/rss.xml" aria-label="RSS feed">
+                <Fragment set:html={IconRss} />
+              </a>
+            </div>
+          </div>
+
+          <nav class="site-footer__col" aria-label="Writing">
+            <h2 class="site-footer__title">Writing</h2>
+            <a href="/writing/">All writing</a>
+            <a href="/about/">About</a>
+          </nav>
+
+          <nav class="site-footer__col" aria-label="Site">
+            <h2 class="site-footer__title">Site</h2>
             <a href="/privacy">Privacy</a>
             <a href="/terms">Terms</a>
             <a href="/rss.xml">RSS</a>
+          </nav>
+
+          <nav class="site-footer__col" aria-label="Elsewhere">
+            <h2 class="site-footer__title">Elsewhere</h2>
             <a href={site.author.github} rel="me noopener">GitHub</a>
-          </div>
+            <a href={`mailto:${site.author.contact}`}>Email</a>
+          </nav>
+        </div>
+
+        <div class="site-footer__base">
+          <p class="site-footer__copy">
+            &copy; {new Date().getFullYear()} <span translate="no">{site.name}</span>
+          </p>
+        </div>
+
+        {/* The anchor is decoration: the name is already the brand above. */}
+        <div class="site-footer__anchor" aria-hidden="true" translate="no">
+          {site.name}
         </div>
       </div>
     </footer>

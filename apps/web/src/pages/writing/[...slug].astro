@@ -6,6 +6,8 @@ import { render } from "astro:content";
 import FormattedDate from "../../components/FormattedDate.astro";
 import TableOfContents from "../../components/TableOfContents.astro";
 import "../../styles/participation.css";
+import ArticleArtwork from "../../components/home/ArticleArtwork.astro";
+import { artworkFor } from "../../data/article-figures";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Participation from "../../components/Participation.astro";
 import {
@@ -64,6 +66,7 @@ if (!(`../../../public${socialImage}` in shareCards)) {
     `${article.id}: no share card at public${socialImage}. Run: python3 -I tooling/og/card.py`,
   );
 }
+import "../../styles/home.css";
 ---
 
 <BaseLayout
@@ -109,6 +112,15 @@ if (!(`../../../public${socialImage}` in shareCards)) {
               </>
             )
           }
+        </div>
+
+        {/*
+          The article's own figure, at the size the design spends its colour
+          at. Decorative: the heading, category and standfirst below carry the
+          meaning, so it is hidden from assistive technology.
+        */}
+        <div class="article-header__art">
+          <ArticleArtwork kind={artworkFor(article.id)} />
         </div>
     </header>
 
