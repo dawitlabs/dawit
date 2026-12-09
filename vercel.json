@@ -62,66 +62,17 @@
       ]
     }
   ],
-  "rewrites": [
+  "redirects": [
     {
-      "source": "/api/:path*",
+      "source": "/((?!studio/analytics|api/|_astro/|fonts/|account).*)",
       "has": [
         {
           "type": "host",
           "value": "admin.dawit.dev"
         }
       ],
-      "destination": "/api/:path*"
-    },
-    {
-      "source": "/account",
-      "has": [
-        {
-          "type": "host",
-          "value": "admin.dawit.dev"
-        }
-      ],
-      "destination": "/account"
-    },
-    {
-      "source": "/account/:path*",
-      "has": [
-        {
-          "type": "host",
-          "value": "admin.dawit.dev"
-        }
-      ],
-      "destination": "/account/:path*"
-    },
-    {
-      "source": "/_astro/:path*",
-      "has": [
-        {
-          "type": "host",
-          "value": "admin.dawit.dev"
-        }
-      ],
-      "destination": "/_astro/:path*"
-    },
-    {
-      "source": "/fonts/:path*",
-      "has": [
-        {
-          "type": "host",
-          "value": "admin.dawit.dev"
-        }
-      ],
-      "destination": "/fonts/:path*"
-    },
-    {
-      "source": "/:path*",
-      "has": [
-        {
-          "type": "host",
-          "value": "admin.dawit.dev"
-        }
-      ],
-      "destination": "/studio/analytics"
+      "destination": "/studio/analytics",
+      "permanent": false
     }
   ]
 }
