@@ -228,3 +228,19 @@ went out. With a wrong `RESEND_API_KEY` a reader signs up, is told to check
 their inbox, and nothing arrives; the error appears only in the server log.
 The account page carries a resend action, which is both the reader's way out
 and the only place that error is visible to anyone else.
+
+## A second 0003 migration will be skipped without saying so
+
+`main` carries `0003_nasty_meltdown` (the `page_event` table) stamped
+`1796825662205`. The open R01 branch carries its own
+`0003_account_deletion_and_hardening` stamped `1796759780886`, which is
+eighteen hours earlier.
+
+drizzle-orm 0.x skips a migration whose timestamp is older than the latest one
+already applied, and says nothing when it does. Once `0003_nasty_meltdown` has
+run on Neon, merging R01 as it stands applies none of its account-deletion
+hardening, reports success, and leaves the journal looking complete.
+
+Regenerate R01's migration as `0004` after rebasing onto `main`, and confirm
+with `drizzle-kit check` plus a look at the journal before deploying it. Do not
+renumber by hand: the snapshot in `meta/` has to match.
