@@ -268,7 +268,15 @@
       minmax(var(--space-5), 1fr);
   }
 
-  .shell > * {
+  /*
+   * Astro wraps every island in <astro-island>, which is display: contents,
+   * so `.shell > *` matches a box-less element and the island's real child
+   * becomes the grid item. Without the second selector that child is
+   * auto-placed into column 1, the gutter track, and renders jammed against
+   * the viewport edge at the gutter's width.
+   */
+  .shell > *,
+  .shell > astro-island > * {
     grid-column: 2;
   }
 
