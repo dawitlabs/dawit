@@ -66,6 +66,20 @@ export default defineConfig({
       // The suite creates accounts through the email sign-up route.
       EMAIL_PASSWORD_SIGN_IN: "on",
       MODERATOR_USER_IDS: "e2e-moderator",
+      /*
+       * Participation and /account/ render only where a sign-in method exists,
+       * and email is advertised only where mail works, which the line above
+       * deliberately switches off. No spec performs an OAuth round trip, so
+       * placeholders are enough to put the signed-out UI on screen, and being
+       * set here they win over .env on every machine. Without them the suite
+       * silently depended on a developer holding OAuth credentials: it passed
+       * locally and five specs failed on a clean runner, where they render the
+       * "no sign-in method" state instead.
+       */
+      GITHUB_CLIENT_ID: "e2e-only-not-a-secret",
+      GITHUB_CLIENT_SECRET: "e2e-only-not-a-secret",
+      GOOGLE_CLIENT_ID: "e2e-only-not-a-secret",
+      GOOGLE_CLIENT_SECRET: "e2e-only-not-a-secret",
     },
     url: `${BASE_URL}/`,
     reuseExistingServer: true,
