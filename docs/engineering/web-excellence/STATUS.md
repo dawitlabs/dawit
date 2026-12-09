@@ -15,11 +15,11 @@ composition, in writing. That gate is now the active task.
 
 ## Completed
 
-| Round | Outcome |
-| --- | --- |
-| R00, foundation and repository audit | CONDITIONAL PASS, 2026-12-09, `rounds/R00_VERIFICATION.md` |
-| W-R01, Mobbin design intelligence | CONDITIONAL PASS, 2026-12-09, `rounds/W-R01_RESEARCH.md`. 190 references, all inspected, against a 290 target |
-| W-R02, creative direction | **FAIL.** Three directions built and rejected |
+| Round                                | Outcome                                                                                                       |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| R00, foundation and repository audit | CONDITIONAL PASS, 2026-12-09, `rounds/R00_VERIFICATION.md`                                                    |
+| W-R01, Mobbin design intelligence    | CONDITIONAL PASS, 2026-12-09, `rounds/W-R01_RESEARCH.md`. 190 references, all inspected, against a 290 target |
+| W-R02, creative direction            | **FAIL.** Three directions built and rejected                                                                 |
 
 ## Why W-R02 failed
 

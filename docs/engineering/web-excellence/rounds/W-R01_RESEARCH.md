@@ -13,36 +13,36 @@ CONDITIONAL PASS. 190 of a 290 target, all visually inspected.
 
 ## 2. Acceptance criteria and measured outcomes
 
-| Criterion | Outcome |
-| --- | --- |
-| Mobbin authenticated and reachable | Met. The blocker recorded in `STATUS.md` was cleared: the research tools were present and answered |
-| Every accepted reference visually inspected | Met. 190 of 190. Captures that painted nothing are excluded and listed separately |
-| Twelve annotation fields per reference | Met |
-| Collection created and populated | Met. `DAWIT.DEV — Web Excellence`, 49 items |
-| 290 references | **Not met.** 190 |
-| Inventory written as research happened, not batched | Met. Appended per search to an append-only store |
-| No invented reference, identifier or URL | Met. Every record carries a Mobbin id that resolves |
+| Criterion                                           | Outcome                                                                                            |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Mobbin authenticated and reachable                  | Met. The blocker recorded in `STATUS.md` was cleared: the research tools were present and answered |
+| Every accepted reference visually inspected         | Met. 190 of 190. Captures that painted nothing are excluded and listed separately                  |
+| Twelve annotation fields per reference              | Met                                                                                                |
+| Collection created and populated                    | Met. `DAWIT.DEV — Web Excellence`, 49 items                                                        |
+| 290 references                                      | **Not met.** 190                                                                                   |
+| Inventory written as research happened, not batched | Met. Appended per search to an append-only store                                                   |
+| No invented reference, identifier or URL            | Met. Every record carries a Mobbin id that resolves                                                |
 
 ## 3. References inspected
 
 **190 unique, all inspected.** 134 distinct sites and applications. 2 duplicate records dropped
 on identifier. 8 captures excluded for painting nothing.
 
-| Category | Target | Inspected | Status |
-| --- | ---: | ---: | --- |
-| Homepage and hero composition | 30 | 10 | **thin, gap recorded** |
-| Headers and navigation | 25 | 30 | met |
-| Blog and editorial layouts | 30 | 7 | **thin, gap recorded** |
-| Article reading experience | 30 | 6 | **thin, gap recorded** |
-| Typography and visual hierarchy | 25 | 4 | **thin, gap recorded** |
-| Colour systems and dark mode | 20 | 27 | met |
-| Modals, sheets and overlays | 20 | 15 | short |
-| Search and command palettes | 20 | 15 | short |
-| Mobile web and responsiveness | 30 | 25 | short |
-| Motion and interaction | 25 | 23 | short |
-| Portfolio and project showcases | 20 | 9 | short |
-| Footers | 15 | 19 | met |
-| **Total** | **290** | **190** | |
+| Category                        |  Target | Inspected | Status                 |
+| ------------------------------- | ------: | --------: | ---------------------- |
+| Homepage and hero composition   |      30 |        10 | **thin, gap recorded** |
+| Headers and navigation          |      25 |        30 | met                    |
+| Blog and editorial layouts      |      30 |         7 | **thin, gap recorded** |
+| Article reading experience      |      30 |         6 | **thin, gap recorded** |
+| Typography and visual hierarchy |      25 |         4 | **thin, gap recorded** |
+| Colour systems and dark mode    |      20 |        27 | met                    |
+| Modals, sheets and overlays     |      20 |        15 | short                  |
+| Search and command palettes     |      20 |        15 | short                  |
+| Mobile web and responsiveness   |      30 |        25 | short                  |
+| Motion and interaction          |      25 |        23 | short                  |
+| Portfolio and project showcases |      20 |         9 | short                  |
+| Footers                         |      15 |        19 | met                    |
+| **Total**                       | **290** |   **190** |                        |
 
 Verdicts: 51 adopt, 86 adapt, 21 experiment, 32 reject.
 

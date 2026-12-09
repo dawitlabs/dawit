@@ -15,15 +15,15 @@ by category and verdict and links every record to its canonical Mobbin page.
 The blocker recorded here before the round began is **cleared**. Authentication had completed, and
 the research tools were present and answered.
 
-| Check | Result |
-| --- | --- |
-| Mobbin MCP server present | Yes, `plugin:mobbin:mobbin` |
-| Authenticated | **Yes** |
-| Tools exposed | `search_screens`, `search_sections`, `search_flows`, `create_collection`, `save_content`, `list_collections`, `get_collection_contents`, `add_comment` |
-| Platforms | `web` and `ios`. No Android, as expected |
-| Screens, sections, flows reachable | Yes, all three |
-| Collection creation | Yes. `DAWIT.DEV — Web Excellence` created and populated with 49 items |
-| Usage limits encountered | No refusal. A usage notice appeared from the second call onward, reproduced in the W-R01 record |
+| Check                              | Result                                                                                                                                                 |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Mobbin MCP server present          | Yes, `plugin:mobbin:mobbin`                                                                                                                            |
+| Authenticated                      | **Yes**                                                                                                                                                |
+| Tools exposed                      | `search_screens`, `search_sections`, `search_flows`, `create_collection`, `save_content`, `list_collections`, `get_collection_contents`, `add_comment` |
+| Platforms                          | `web` and `ios`. No Android, as expected                                                                                                               |
+| Screens, sections, flows reachable | Yes, all three                                                                                                                                         |
+| Collection creation                | Yes. `DAWIT.DEV — Web Excellence` created and populated with 49 items                                                                                  |
+| Usage limits encountered           | No refusal. A usage notice appeared from the second call onward, reproduced in the W-R01 record                                                        |
 
 ### The coverage expectations, tested rather than assumed
 
@@ -50,42 +50,42 @@ Two further findings, recorded in `references/mobbin/METHOD.md`:
 
 Each record is numbered `MOB-nnn`, `A-nnn` or `B-nnn` by workstream, and carries:
 
-| Field | Note |
-| --- | --- |
-| `site` | The app, site or publication |
-| `url` | Mobbin's own canonical URL |
-| `id` | The screen, section or flow identifier as the tool returned it |
-| `cat`, `track` | One of the twelve categories, and the brief's research track |
-| `inspected` | True only where the image was actually looked at |
-| `pattern` | The design pattern, named |
-| `why` | The principle, not a description of the picture |
-| `apply` | Concrete application, naming a route or component |
-| `limits` | Where it would not transfer |
-| `a11y` | Accessibility implications, including what a static capture cannot show |
-| `mobile` | Researched separately from desktop, never inferred |
-| `impl` | Cost in markup, CSS, JavaScript and author effort |
-| `verdict` | adopt, adapt, experiment or reject |
+| Field          | Note                                                                    |
+| -------------- | ----------------------------------------------------------------------- |
+| `site`         | The app, site or publication                                            |
+| `url`          | Mobbin's own canonical URL                                              |
+| `id`           | The screen, section or flow identifier as the tool returned it          |
+| `cat`, `track` | One of the twelve categories, and the brief's research track            |
+| `inspected`    | True only where the image was actually looked at                        |
+| `pattern`      | The design pattern, named                                               |
+| `why`          | The principle, not a description of the picture                         |
+| `apply`        | Concrete application, naming a route or component                       |
+| `limits`       | Where it would not transfer                                             |
+| `a11y`         | Accessibility implications, including what a static capture cannot show |
+| `mobile`       | Researched separately from desktop, never inferred                      |
+| `impl`         | Cost in markup, CSS, JavaScript and author effort                       |
+| `verdict`      | adopt, adapt, experiment or reject                                      |
 
 Animation quality, runtime behaviour, responsiveness and focus management are **unverified** on
 every record, because the evidence is a static capture. No pattern was checked on its live site.
 
 ## Counts against the matrix
 
-| Category | Target | Inspected | Status |
-| --- | ---: | ---: | --- |
-| Homepage and hero composition | 30 | 10 | **thin — gap recorded** |
-| Headers and navigation | 25 | 30 | met |
-| Blog and editorial layouts | 30 | 7 | **thin — gap recorded** |
-| Article reading experience | 30 | 6 | **thin — gap recorded** |
-| Typography and visual hierarchy | 25 | 4 | **thin — gap recorded** |
-| Colour systems and dark mode | 20 | 27 | met |
-| Modals, sheets and overlays | 20 | 15 | short |
-| Search and command palettes | 20 | 15 | short |
-| Mobile web and responsiveness | 30 | 25 | short |
-| Motion and interaction | 25 | 23 | short |
-| Portfolio and project showcases | 20 | 9 | short |
-| Footers | 15 | 19 | met |
-| **Total** | **290** | **190** | |
+| Category                        |  Target | Inspected | Status                  |
+| ------------------------------- | ------: | --------: | ----------------------- |
+| Homepage and hero composition   |      30 |        10 | **thin — gap recorded** |
+| Headers and navigation          |      25 |        30 | met                     |
+| Blog and editorial layouts      |      30 |         7 | **thin — gap recorded** |
+| Article reading experience      |      30 |         6 | **thin — gap recorded** |
+| Typography and visual hierarchy |      25 |         4 | **thin — gap recorded** |
+| Colour systems and dark mode    |      20 |        27 | met                     |
+| Modals, sheets and overlays     |      20 |        15 | short                   |
+| Search and command palettes     |      20 |        15 | short                   |
+| Mobile web and responsiveness   |      30 |        25 | short                   |
+| Motion and interaction          |      25 |        23 | short                   |
+| Portfolio and project showcases |      20 |         9 | short                   |
+| Footers                         |      15 |        19 | met                     |
+| **Total**                       | **290** |   **190** |                         |
 
 Verdicts: **51 adopt, 86 adapt, 21 experiment, 32 reject**, across 148 distinct sites.
 2 duplicate records were dropped on identifier. 8 captures painted nothing and are excluded, listed in

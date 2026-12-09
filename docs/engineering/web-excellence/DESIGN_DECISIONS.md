@@ -116,21 +116,21 @@ Geist Mono on a monochrome palette, with a conventional header, a card-based wri
 signature interaction. It is the functional baseline and nothing more, per DDR-0001.
 
 **How the three were separated.** Each direction is anchored to a different answer to one
-question: *what kind of object is this site?* An instrument, a publication, or a poster series.
+question: _what kind of object is this site?_ An instrument, a publication, or a poster series.
 That choice then forces typography, colour, navigation and motion, rather than those being picked
 and rationalised afterwards. Each direction takes a disjoint set of adopted references, so no two
 are built from the same evidence.
 
-| | Instrument | Press | Field |
-| --- | --- | --- | --- |
-| The site is | measuring apparatus | a publication of record | a poster series |
-| Type | grotesque + monospace chrome | Didone + serif body + small caps | one grotesque at extreme scales |
-| Colour | near-monochrome, one signal red | warm paper and ink, printer's red | saturated category fields |
-| Navigation | fixed instrument bar, bottom tabs on mobile | masthead compressing to a rule | full-screen overlay |
-| Editorial | numbered hairline list with provenance | contents page with folios and month spines | full-width colour bands |
-| Images | generated figures in a window | figures with caption and credit | none at all, ever |
-| Signature | X-ray contrast measurement | the edition and its corrections | the field, with a live contrast meter |
-| Anchored to | MOB-031, MOB-010, MOB-016, MOB-023 | MOB-016, MOB-005, MOB-022, MOB-018, MOB-026 | MOB-003, MOB-030, MOB-029, MOB-032 |
+|             | Instrument                                  | Press                                       | Field                                 |
+| ----------- | ------------------------------------------- | ------------------------------------------- | ------------------------------------- |
+| The site is | measuring apparatus                         | a publication of record                     | a poster series                       |
+| Type        | grotesque + monospace chrome                | Didone + serif body + small caps            | one grotesque at extreme scales       |
+| Colour      | near-monochrome, one signal red             | warm paper and ink, printer's red           | saturated category fields             |
+| Navigation  | fixed instrument bar, bottom tabs on mobile | masthead compressing to a rule              | full-screen overlay                   |
+| Editorial   | numbered hairline list with provenance      | contents page with folios and month spines  | full-width colour bands               |
+| Images      | generated figures in a window               | figures with caption and credit             | none at all, ever                     |
+| Signature   | X-ray contrast measurement                  | the edition and its corrections             | the field, with a live contrast meter |
+| Anchored to | MOB-031, MOB-010, MOB-016, MOB-023          | MOB-016, MOB-005, MOB-022, MOB-018, MOB-026 | MOB-003, MOB-030, MOB-029, MOB-032    |
 
 **Alternatives considered.** Three variations on the editorial list, which is what the evidence
 most supported and what the brief explicitly forbids. Rejected.
@@ -191,3 +191,97 @@ suits work that is genuinely text and code.
 
 **Verification.** `prototypes/w-r02/shared/content.js` carries the data and its provenance in a
 header comment. Repository facts read from the GitHub API on 2026-12-09.
+
+---
+
+## DDR-0007: the askpalette register, dark by default, warm neutral ramp
+
+**Date** 2026-12-09.
+
+**Problem.** Three built directions were rejected in one line. The cause was recorded in STATUS.md:
+the directions were built without first reading the recorded taste file, and without agreeing a
+reference. Rebuilding from another inferred composition would have repeated it.
+
+**Chosen solution.** A reference shortlist of sixteen real sites was captured and shown; the pick
+was askpalette.com, and the site was rebuilt in that register. The stored capture of that site
+described a white page and was wrong, so its palette was re-measured live: dark, zero borders,
+zero shadows. The neutral ramp was retuned warm by holding each step's relative luminance while
+moving its channels, so no contrast ratio moved more than 0.003. Dark is unconditional; the
+`prefers-color-scheme` auto-flip was removed and the toggle is the only route to light.
+
+**Trade-offs.** Ignoring the system's light preference is a real cost, paid because the design is
+drawn for the dark page and the light theme is a derivative of it, not a peer.
+
+**Verification.** `node tooling/scripts/design-verify.mjs` measures 80 page/width/theme
+combinations: 0 failures, worst contrast 4.53:1 dark and 4.54:1 light, no overflow at 320-1920.
+Contrast is read off a painted canvas rather than parsed from `getComputedStyle`, which returns
+the authored colour space. The gate was proved able to fail by mutating a token: 2.44:1, exit 1.
+
+---
+
+## DDR-0008: one flat band colour, chosen by sight, and no gradient
+
+**Date** 2026-12-09.
+
+**Problem.** The band above the footer shipped as an orange-amber-blue gradient. It was rejected
+twice, the second time naming both the gradient and the colour.
+
+**Chosen solution.** Six candidates, four flat and two gradient, were rendered on the real page and
+shown as one sheet. Sand `#EFE1C9` flat was chosen. The `from`/`via`/`to` tokens were replaced by a
+single `beacon.surface` rather than left in place pointing at one value.
+
+**Trade-offs.** A flat band is quieter than a gradient. That is the point; the figures carry the
+colour on this site.
+
+**Verification.** Ink measures 14.76:1 on the band. Removing the gradient also removed the gate's
+need to skip gradient-backed nodes and measure them separately: that count is now 0, so every node
+in the band is measured directly.
+
+---
+
+## DDR-0009: surface fills carry hierarchy, not outlines
+
+**Date** 2026-12-09.
+
+**Problem.** The participation block and the footer were built from outlined boxes: hairline
+reaction pills, a bordered sign-in card, and a second bordered card below it repeating the same
+sign-in ask. The recorded taste file rejects outline-first hierarchy.
+
+**Chosen solution.** Reactions and the save control became one filled chip family. A set reaction
+reads as a filled accent chip rather than a heavier border. The sign-in panel lost its outline. The
+duplicate card under Comments became a quiet line, since the panel making that ask is a few hundred
+pixels above it. Brand marks were added to the provider buttons through a build-time icon
+compiler, so only the marks used are shipped.
+
+**Trade-offs.** Three build-time dev dependencies, flagged when added. Lucide carries no Google
+mark, which is why simple-icons is among them.
+
+**Verification.** Rendered signed-out in both themes. Two real WCAG 2.2 target-size failures were
+found and fixed in the same pass: the footer brand link and "All writing" measured 22.75px tall.
+
+---
+
+## DDR-0010: the sign-in character, and the shell bug it exposed
+
+**Date** 2026-12-09.
+
+**Problem.** The sign-in form rendered flush against the viewport edge at `x=0`.
+
+**Chosen solution.** The cause was not styling. `.shell` places children with `.shell > *`, but
+Astro wraps every island in `<astro-island>`, which is `display: contents`. The selector matched a
+box-less element, so the island's real child was auto-placed into column 1, the gutter track.
+Fixed with `.shell > astro-island > *`, which covers any island placed directly in a shell.
+
+A character was added above the form: it follows the caret while a reader types their name or
+address, and raises its hands over its eyes for a password. It is drawn in the band's two colours
+and the artwork's flat geometric vocabulary, because this site has no illustration language and a
+cartoon would have been the only drawing of its kind on it. It is `aria-hidden`: the one thing it
+reacts to that carries meaning, a field being masked, is already stated by the field.
+
+**Trade-offs.** Decoration on a utility page. Reduced motion drops the travel but keeps the state,
+since the eyes being covered is the whole point of it.
+
+**Verification.** Measured in both themes rather than asserted: pupils travel `-4.58px` to
+`2.08px` across typing, hands `0` to `24px -80px` on password focus. The form box moved from
+`x=0 width=294` to `x=467 width=401`. Confirm-password was added with the match checked before
+`signUp.email` is called, so a mismatch creates no account.

@@ -7,10 +7,10 @@ do not repeat the same mistakes.
 
 `mode: "deep"` and `mode: "standard"` were both run against editorial queries on 2026-12-09.
 
-| Query | Mode | Genuinely editorial results |
-| --- | --- | --- |
-| "blog index page for a technology publication" | deep | 7 of 12 |
-| "long-form article reading page with a table of contents" | standard | 2 of 12 |
+| Query                                                     | Mode     | Genuinely editorial results |
+| --------------------------------------------------------- | -------- | --------------------------- |
+| "blog index page for a technology publication"            | deep     | 7 of 12                     |
+| "long-form article reading page with a table of contents" | standard | 2 of 12                     |
 
 `standard` matched the words and returned document editors and knowledge bases: Superhuman Docs,
 Slite, Grammarly, Microsoft Loop, Intercom, Productboard. `deep` interpreted the intent and
