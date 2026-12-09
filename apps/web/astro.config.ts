@@ -3,6 +3,7 @@ import svelte from "@astrojs/svelte";
 import node from "@astrojs/node";
 import vercel from "@astrojs/vercel";
 import { defineConfig, envField } from "astro/config";
+import icons from "unplugin-icons/vite";
 
 import { syntaxDark, syntaxLight } from "./src/shiki-theme.js";
 import { rehypeScrollableRegions } from "./src/rehype/scrollable-regions.js";
@@ -94,6 +95,7 @@ export default defineConfig({
   },
 
   vite: {
+    plugins: [icons({ compiler: "svelte" })],
     css: {
       transformer: "lightningcss",
       lightningcss: {

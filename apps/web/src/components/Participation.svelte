@@ -10,6 +10,8 @@
    * sends. See docs/architecture/SECURITY_ARCHITECTURE.md.
    */
   import { authClient, loadSession, type SessionUser } from "../lib/auth-client";
+  import IconGithub from "~icons/simple-icons/github";
+  import IconGoogle from "~icons/simple-icons/google";
   import CommentThread from "./CommentThread.svelte";
   import Reactions from "./Reactions.svelte";
 
@@ -206,6 +208,7 @@
               onclick={() => void signInWith("github")}
               disabled={signingIn !== null}
             >
+              <IconGithub class="signin__mark" aria-hidden="true" />
               {signingIn === "github" ? "Opening GitHub…" : "Continue with GitHub"}
             </button>
           {/if}
@@ -216,6 +219,7 @@
               onclick={() => void signInWith("google")}
               disabled={signingIn !== null}
             >
+              <IconGoogle class="signin__mark" aria-hidden="true" />
               {signingIn === "google" ? "Opening Google…" : "Continue with Google"}
             </button>
           {/if}

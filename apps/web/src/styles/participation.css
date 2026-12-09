@@ -113,9 +113,8 @@
     position: absolute;
     inset: 0;
     z-index: -1;
-    border: var(--hairline-width) solid var(--color-border-strong);
     border-radius: var(--radius-full);
-    background-color: transparent;
+    background-color: var(--color-surface);
     transition:
       background-color var(--duration-hover-out) var(--easing-standard),
       border-color var(--duration-hover-out) var(--easing-standard),
@@ -154,8 +153,12 @@
   }
 
   .reactions__button--mine::before {
-    border-width: 2px;
-    border-color: var(--color-action);
+    background-color: var(--color-action);
+  }
+
+  .reactions__button--mine,
+  .reactions__button--mine .reactions__count {
+    color: var(--color-fg-on-action);
   }
 
   .reactions__count {
@@ -170,9 +173,8 @@
   /* --- Sign in -------------------------------------------------------- */
 
   .signin {
-    padding: var(--space-5);
+    padding: var(--space-6);
     margin-block-end: var(--space-8);
-    border: var(--hairline-width) solid var(--color-border);
     border-radius: var(--radius-card);
     background-color: var(--color-surface);
   }
@@ -184,7 +186,9 @@
    * just pressed.
    */
   .signin--prompted {
-    border-color: var(--color-action);
+    background-color: var(--color-surface-elevated);
+    outline: 2px solid var(--color-action);
+    outline-offset: 0;
   }
 
   .signin--prompted .signin__heading {
@@ -209,6 +213,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: var(--space-3);
     min-block-size: var(--target-min);
     padding-inline: var(--space-5);
     border: 0;
@@ -255,14 +260,19 @@
     background-color: var(--color-fg-muted);
   }
 
+  .signin__mark {
+    flex: none;
+    inline-size: 1.125em;
+    block-size: 1.125em;
+  }
+
   /* The third method is the least direct, so it reads as the quiet one. */
   .signin__button--quiet {
     color: var(--color-fg-primary);
   }
 
   .signin__button--quiet::before {
-    border: var(--hairline-width) solid var(--color-border-strong);
-    background-color: transparent;
+    background-color: var(--color-surface-hover);
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -625,8 +635,140 @@
     font-size: var(--font-size-caption);
   }
 
+  /*
+   * Full width, like the provider buttons above it. Left-aligned and narrow,
+   * it read as a lesser control than "Continue with GitHub" when it is the
+   * primary action of the form it closes.
+   */
   .account__submit {
-    justify-self: start;
+    justify-self: stretch;
+    text-align: center;
+  }
+
+  .watcher {
+    justify-self: center;
+    inline-size: min(14rem, 68%);
+    margin-block-end: var(--space-3);
+  }
+
+  .watcher svg {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    overflow: visible;
+  }
+
+  /* Transform only: the pupils move on the compositor, never through layout. */
+  .watcher__pupils {
+    translate: var(--watcher-x, 0) var(--watcher-y, 0);
+    transition: translate var(--duration-hover) var(--easing-standard);
+  }
+
+  /*
+   * The hands rest just under the chin and swing up onto the eyes. Travel is
+   * a translate plus a small rotation about the paw, so the arm hanging from
+   * it sweeps up the cheek rather than sliding sideways.
+   */
+  .watcher__hand {
+    transform-box: fill-box;
+    transform-origin: center 20%;
+    translate: 0 0;
+    rotate: var(--watcher-rest, 0deg);
+    transition:
+      translate var(--duration-release) var(--easing-spring-snappy),
+      rotate var(--duration-release) var(--easing-spring-snappy);
+  }
+
+  .watcher__hand--left {
+    --watcher-rest: 11deg;
+  }
+
+  .watcher__hand--right {
+    --watcher-rest: -11deg;
+  }
+
+  .watcher--covered .watcher__hand--left {
+    translate: 24px -80px;
+    rotate: 0deg;
+  }
+
+  .watcher--covered .watcher__hand--right {
+    translate: -24px -80px;
+    rotate: 0deg;
+  }
+
+  .watcher__brow {
+    transform-box: fill-box;
+    transform-origin: center;
+    translate: 0 0;
+    transition: translate var(--duration-release) var(--easing-spring-snappy);
+  }
+
+  .watcher--covered .watcher__brow {
+    translate: 0 -5px;
+  }
+
+  .watcher__mouth {
+    transform-box: fill-box;
+    transform-origin: center;
+    scale: 1;
+    transition: scale var(--duration-release) var(--easing-spring-snappy);
+  }
+
+  .watcher--covered .watcher__mouth {
+    scale: 0.7 -0.8;
+  }
+
+  /*
+   * Reduced motion drops the travel, not the state: whether the eyes are
+   * covered is the whole point of the thing, so it still changes, at once.
+   */
+  @media (prefers-reduced-motion: reduce) {
+    .watcher__pupils,
+    .watcher__hand,
+    .watcher__brow,
+    .watcher__mouth {
+      transition-duration: 0.01ms;
+    }
+  }
+
+  .account__secret {
+    position: relative;
+    display: grid;
+  }
+
+  /*
+   * Room for the reveal control, so a long password scrolls under the label
+   * rather than running beneath the button.
+   */
+  .account__input--secret {
+    padding-inline-end: calc(var(--target-min) + var(--space-2));
+  }
+
+  .account__reveal {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--target-min);
+    border: 0;
+    border-radius: var(--radius-button);
+    background: none;
+    color: var(--color-fg-secondary);
+    cursor: pointer;
+  }
+
+  .account__reveal svg {
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .account__reveal:hover {
+      color: var(--color-fg-primary);
+    }
   }
 
   .account__sent {
@@ -700,8 +842,8 @@
   flex: none;
   min-block-size: var(--target-min);
   padding-inline: var(--space-4);
-  border: var(--hairline-width) solid var(--color-border);
-  border-radius: var(--radius-button);
+  border: 0;
+  border-radius: var(--radius-full);
   background-color: var(--color-surface);
   color: var(--color-fg-secondary);
   font-size: var(--font-size-small);
@@ -716,10 +858,9 @@
 /*
  * The saved state reads as saved without relying on colour: the label itself
  * changes from "Save for later" to "Saved", and aria-pressed carries it to a
- * screen reader. The border is the visual reinforcement, not the signal.
+ * screen reader. The fill is the visual reinforcement, not the signal.
  */
 .save-button--on {
-  border-color: var(--color-border-strong);
   background-color: var(--color-surface-hover);
   color: var(--color-fg-primary);
 }
@@ -742,14 +883,15 @@
   transition-duration: var(--duration-press);
 }
 
+/*
+ * Quiet, not a card. The sign-in panel is already on screen a few hundred
+ * pixels above; two framed boxes asking for the same account read as two
+ * different asks.
+ */
 .comments__locked {
   display: grid;
   justify-items: start;
   gap: var(--space-2);
-  padding: var(--space-5);
-  border: var(--hairline-width) solid var(--color-border);
-  border-radius: var(--radius-card);
-  background-color: var(--color-surface);
 }
 
 .comments__locked-count {
