@@ -1,0 +1,139 @@
+---
+import { isAdmin, readOverview } from "../../lib/server/admin";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+export const prerender = false;
+
+/*
+ * 404, not 403. A 403 confirms the page is there and that the reader simply is
+ * not the owner, which is a fact worth nothing to them and something to a
+ * stranger probing the site.
+ */
+if (!(await isAdmin(Astro.request))) {
+  return new Response(null, { status: 404 });
+}
+
+const overview = await readOverview();
+const rate = (reads: number, views: number): string =>
+  views === 0 ? "—" : `${Math.round((reads / views) * 100)}%`;
+---
+
+<BaseLayout title="Analytics" description="How this site is read." noindex>
+  <section class="studio">
+    <h1 class="studio__title">Analytics</h1>
+    <p class="studio__lede">The last 30 days. No cookies, no third party.</p>
+
+    {
+      overview === null ? (
+        <p class="studio__empty">No database is configured, so nothing is being measured.</p>
+      ) : overview.views === 0 ? (
+        <p class="studio__empty">
+          Nothing recorded yet. Views appear here as readers arrive.
+        </p>
+      ) : (
+        <>
+          <dl class="studio__figures">
+            <div>
+              <dt>Views</dt>
+              <dd>{overview.views}</dd>
+            </div>
+            <div>
+              <dt>Readers</dt>
+              <dd>{overview.readers}</dd>
+            </div>
+            <div>
+              <dt>Finished</dt>
+              <dd>{overview.reads}</dd>
+            </div>
+            <div>
+              <dt>Completion</dt>
+              <dd>{rate(overview.reads, overview.views)}</dd>
+            </div>
+          </dl>
+
+          <div class="studio__grid">
+            <section class="studio__panel">
+              <h2>Where readers come from</h2>
+              {overview.sources.length === 0 ? (
+                <p class="studio__none">Nothing yet.</p>
+              ) : (
+                <table class="studio__table">
+                  <thead>
+                    <tr><th scope="col">Source</th><th scope="col">Views</th></tr>
+                  </thead>
+                  <tbody>
+                    {overview.sources.map((row) => (
+                      <tr><td>{row.label}</td><td>{row.views}</td></tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </section>
+
+            <section class="studio__panel">
+              <h2>Articles</h2>
+              {overview.articles.length === 0 ? (
+                <p class="studio__none">Nothing yet.</p>
+              ) : (
+                <table class="studio__table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Article</th><th scope="col">Views</th>
+                      <th scope="col">Finished</th><th scope="col">Rate</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {overview.articles.map((row) => (
+                      <tr>
+                        <td><a href={`/writing/${row.slug}/`}>{row.slug}</a></td>
+                        <td>{row.views}</td>
+                        <td>{row.reads}</td>
+                        <td>{rate(row.reads, row.views)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </section>
+
+            <section class="studio__panel">
+              <h2>Campaigns</h2>
+              {overview.campaigns.length === 0 ? (
+                <p class="studio__none">No campaign links used yet.</p>
+              ) : (
+                <table class="studio__table">
+                  <thead>
+                    <tr><th scope="col">Campaign</th><th scope="col">Views</th></tr>
+                  </thead>
+                  <tbody>
+                    {overview.campaigns.map((row) => (
+                      <tr><td>{row.label}</td><td>{row.views}</td></tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </section>
+
+            <section class="studio__panel">
+              <h2>Links followed out</h2>
+              {overview.outbound.length === 0 ? (
+                <p class="studio__none">No outbound clicks yet.</p>
+              ) : (
+                <table class="studio__table">
+                  <thead>
+                    <tr><th scope="col">Destination</th><th scope="col">Clicks</th></tr>
+                  </thead>
+                  <tbody>
+                    {overview.outbound.map((row) => (
+                      <tr><td>{row.host}</td><td>{row.clicks}</td></tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </section>
+          </div>
+        </>
+      )
+    }
+  </section>
+</BaseLayout>

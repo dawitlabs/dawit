@@ -39,6 +39,23 @@ export const signInMethods = {
 
 export const hasAnySignInMethod = hasGithub || hasGoogle || hasMail;
 
+/*
+ * The registered domain the session cookie is scoped to, and the admin origin
+ * that shares it. Both are derived from the site's own URL: hardcoding the
+ * host here would scope a preview deployment's cookie to production.
+ */
+const { cookieDomain, adminOrigin } = (() => {
+  try {
+    const { hostname, protocol } = new URL(site.url);
+    const labels = hostname.split(".");
+    if (labels.length < 2 || hostname === "localhost") return {};
+    const apex = labels.slice(-2).join(".");
+    return { cookieDomain: `.${apex}`, adminOrigin: `${protocol}//admin.${apex}` };
+  } catch {
+    return {};
+  }
+})() as { cookieDomain?: string; adminOrigin?: string };
+
 function createAuth() {
   const db = getDatabase();
   if (!db || !BETTER_AUTH_SECRET) return null;
@@ -142,6 +159,16 @@ function createAuth() {
     advanced: {
       cookiePrefix: "blog",
       /*
+       * The session has to be readable on the admin subdomain as well as the
+       * site, so the cookie is scoped to the registered domain rather than the
+       * exact host. Without this, signing in on dawit.dev leaves
+       * admin.dawit.dev anonymous, and the admin page answers 404 forever.
+       *
+       * It is set only when there is a subdomain to share with: on localhost a
+       * domain-scoped cookie is refused by the browser outright.
+       */
+      ...(cookieDomain ? { crossSubDomainCookies: { enabled: true, domain: cookieDomain } } : {}),
+      /*
        * `lax`, not `strict`. An OAuth callback is a top-level navigation from
        * the provider's origin, so a strict cookie is withheld on exactly the
        * request that has to carry the state and PKCE values back. Strict made
@@ -154,7 +181,7 @@ function createAuth() {
       defaultCookieAttributes: { sameSite: "lax", secure: site.url.startsWith("https://") },
     },
 
-    trustedOrigins: [site.url],
+    trustedOrigins: adminOrigin ? [site.url, adminOrigin] : [site.url],
   });
 }
 
