@@ -99,3 +99,95 @@ production will refuse.
 
 **Verification.** In progress. `docs/runbooks/production-activation.md` is the checklist;
 `rounds/R00_VERIFICATION.md` records what has been completed.
+
+---
+
+## DDR-0004: three directions derived from the research, not from preference
+
+**Date** 2026-12-09. **Decided by** the W-R01 evidence, for Dawit's approval at the W-R02 gate.
+
+**Problem.** The brief requires three genuinely distinct directions, each with its own creative
+identity, typography, colour, composition philosophy, navigation, editorial architecture,
+interaction and motion language, mobile identity and signature experience, and forbids three
+colourways of one layout.
+
+**Existing implementation.** The live site is the "B refined" direction, set in Geist Sans and
+Geist Mono on a monochrome palette, with a conventional header, a card-based writing index and no
+signature interaction. It is the functional baseline and nothing more, per DDR-0001.
+
+**How the three were separated.** Each direction is anchored to a different answer to one
+question: *what kind of object is this site?* An instrument, a publication, or a poster series.
+That choice then forces typography, colour, navigation and motion, rather than those being picked
+and rationalised afterwards. Each direction takes a disjoint set of adopted references, so no two
+are built from the same evidence.
+
+| | Instrument | Press | Field |
+| --- | --- | --- | --- |
+| The site is | measuring apparatus | a publication of record | a poster series |
+| Type | grotesque + monospace chrome | Didone + serif body + small caps | one grotesque at extreme scales |
+| Colour | near-monochrome, one signal red | warm paper and ink, printer's red | saturated category fields |
+| Navigation | fixed instrument bar, bottom tabs on mobile | masthead compressing to a rule | full-screen overlay |
+| Editorial | numbered hairline list with provenance | contents page with folios and month spines | full-width colour bands |
+| Images | generated figures in a window | figures with caption and credit | none at all, ever |
+| Signature | X-ray contrast measurement | the edition and its corrections | the field, with a live contrast meter |
+| Anchored to | MOB-031, MOB-010, MOB-016, MOB-023 | MOB-016, MOB-005, MOB-022, MOB-018, MOB-026 | MOB-003, MOB-030, MOB-029, MOB-032 |
+
+**Alternatives considered.** Three variations on the editorial list, which is what the evidence
+most supported and what the brief explicitly forbids. Rejected.
+
+**Originality.** Each signature is tied to something true about this author rather than bolted on.
+He published an article about a contrast gate, so Instrument measures contrast. He writes from
+measurements against specific versions, so Press publishes editions and corrections. His work has
+no screenshots to show, so Field removes images entirely rather than inventing mockups.
+`docs/design/apex/DIRECTIONS.md` records what history already rules out, and none of the three
+returns to it.
+
+**Accessibility.** Every direction's palette was measured against its rendered pixels rather than
+assumed, in both appearances. Results are in the W-R02 record.
+
+**Verification.** Prototypes at `prototypes/w-r02/`, screenshots and measurements in the W-R02
+record. **Not yet approved by Dawit.** No production component has been touched.
+
+---
+
+## DDR-0005: prototypes are self-contained files, not a served application
+
+**Date** 2026-12-09.
+
+**Problem.** The prototypes need ES modules for a sane architecture, but `file://` blocks module
+imports, and starting a local server needs Dawit's permission, which was not sought because he was
+not present to give it.
+
+**Chosen solution.** Sources stay modular under `prototypes/w-r02/<direction>/`. A twenty-line
+bundler inlines the shared content, the direction's CSS and its renderer into one self-contained
+HTML file per page under `dist/`. Every prototype and the laboratory open by double-clicking.
+
+**Trade-offs.** `dist/` is generated output committed to the repository, which is normally wrong.
+It is accepted here because the deliverable is something Dawit opens, and requiring him to run a
+build first would defeat that. The sources remain the thing that is edited.
+
+**Verification.** `node prototypes/w-r02/bundle.mjs` regenerates everything.
+
+---
+
+## DDR-0006: no project statistic appears unless the repository states it
+
+**Date** 2026-12-09.
+
+**Problem.** The brief requires a project listing and a project showcase. This site has no projects
+section, and the author's public work is mostly command-line tooling with no interface to
+photograph. The obvious filler, download counts, adoption claims, benchmark figures or screenshot
+mockups, is forbidden.
+
+**Chosen solution.** The projects pages are built from the eleven public repositories on
+`github.com/dawitlabs`, using the descriptions their owner wrote. The listing is a typographic
+index rather than a grid of screenshots, following MOB-030. A headline figure appears for a
+project only where its own description states one: APEX states fifteen targets and thirty policy
+rules, pixelfield states twenty-six effects. Every other project shows no figure rather than a
+filled slot.
+
+**Trade-offs.** The index has less visual appeal than a grid of mockups. It is also true, and it
+suits work that is genuinely text and code.
+
+**Verification.** `prototypes/w-r02/shared/content.js` carries the data and its provenance in a
+header comment. Repository facts read from the GitHub API on 2026-12-09.

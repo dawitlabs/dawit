@@ -2,3 +2,6 @@
 {"site":"Squarespace","id":"dcaecf4f-2759-4750-adb9-47e498d00a1c","query":"hero section for a personal portfolio website","reason":"Capture returned an empty white frame."}
 {"site":"Metalab","id":"3e24cd34-ebbc-457e-84c6-33f869130747","query":"hero section for a personal portfolio website","reason":"Capture returned an empty white frame."}
 {"site":"OFF+BRAND","id":"851e3996-4679-4653-aae6-3b345cab2aba","query":"project showcase section for a design studio website","reason":"Capture returned a near-empty pale frame; the live section is video or scroll-triggered."}
+{"site":"OFF+BRAND","id":"1c082bfd-e527-418c-af97-002e96fe42ca","query":"hero section with large expressive typography for a technology company","reason":"Capture caught a kinetic type hero mid-animation: only disconnected letterform fragments painted, so the composition cannot be assessed."}
+{"site":"Shopify Design","id":"1335283f-2f58-4396-85c6-952e470da69d","query":"hero section with large expressive typography for a technology company","reason":"Capture returned an empty white frame."}
+{"site":"KODE Immersive","id":"9e9698c5-fa1a-4103-afd4-dd4bb1fbf82a","query":"hero section with large expressive typography for a technology company","reason":"Scattered kinetic letterforms mid-animation on an orange field; no legible composition to assess."}
