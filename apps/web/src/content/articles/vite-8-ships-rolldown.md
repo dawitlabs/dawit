@@ -5,19 +5,6 @@ publishedAt: 2026-12-05T09:00:00Z
 category: "Build infrastructure"
 tags: ["vite", "rolldown", "bundlers", "dependencies"]
 featured: true
-cover:
-  glyph: "8"
-  label: "The numeral 8, for Vite 8, with callouts for the Rolldown version each install path brings"
-  callouts:
-    - at: [0.56, 0.22]
-      to: [0.84, 0.12]
-      text: "vite 8.4.1"
-      detail: "bundles rolldown 1.3.4"
-    - at: [0.62, 0.72]
-      to: [0.86, 0.86]
-      text: "rolldown-vite 7.3.1"
-      detail: "pins rolldown 1.0.0-beta.53"
-      hot: true
 ---
 
 Rolldown is the Rust bundler intended to replace both esbuild and Rollup inside Vite. For a long stretch the way to try it was `rolldown-vite`, a drop-in package you aliased over `vite`. That advice is now stale, and following it makes your build worse.

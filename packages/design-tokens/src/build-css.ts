@@ -10,6 +10,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { beacon } from "./primitives.js";
 import { dark, elevation, light, type ColorScheme } from "./semantic.js";
 import {
   duration,
@@ -27,7 +28,6 @@ import {
   space,
   strokeWidth,
   target,
-  typeRole,
   zIndex,
 } from "./scales.js";
 
@@ -60,18 +60,19 @@ const darkTypeCompensation = [
   `${INDENT}--line-height-body: 1.75;`,
   `${INDENT}--letter-spacing-body: 0.007em;`,
   `${INDENT}--letter-spacing-caption: 0.02em;`,
-  `${INDENT}--type-reading-line: 1.75;`,
-  `${INDENT}--type-reading-track: 0.004em;`,
 ].join("\n");
 
-/** Type roles flatten to `--type-<role>-size|line|track|weight`, always emitted together. */
-function typeRoleVars(): string {
-  return Object.entries(typeRole)
-    .flatMap(([role, props]) =>
-      Object.entries(props).map(([prop, value]) => `${INDENT}--type-${role}-${prop}: ${value};`),
-    )
-    .join("\n");
-}
+/*
+ * Dark is the baseline here, so the light theme is what restates the body
+ * metrics: dark ink on a light ground does not bloom, so it takes the tighter
+ * of the two settings. These are the scale's own values, written out rather
+ * than referenced so the two themes can be read side by side.
+ */
+const lightTypeCompensation = [
+  `${INDENT}--line-height-body: ${lineHeight.body};`,
+  `${INDENT}--letter-spacing-body: ${letterSpacing.body};`,
+  `${INDENT}--letter-spacing-caption: ${letterSpacing.caption};`,
+].join("\n");
 
 function scaleVars(prefix: string, record: Record<string, string>): string {
   return Object.entries(record)
@@ -97,7 +98,6 @@ function buildCss(): string {
     scaleVars("measure", measure),
     scaleVars("target", target),
     scaleVars("z", zIndex),
-    typeRoleVars(),
   ].join("\n");
 
   return `/*
@@ -107,32 +107,43 @@ function buildCss(): string {
  */
 
 @layer tokens {
+  /*
+   * Dark is the default, not the alternate. The design spends its colour on
+   * one gradient band and lets everything else sit on a warm near-black; on
+   * paper that band is a decoration, and on the near-black it is the identity.
+   * Light remains fully supported, and the theme switch is how a reader gets
+   * it. The OS preference deliberately does not flip this one: the near-black
+   * is the publication's identity rather than a night mode, so a light-set
+   * machine would otherwise never see the design at all. The choice persists
+   * once made, which is what keeps that defensible.
+   */
   :root {
-    color-scheme: light dark;
+    color-scheme: dark light;
 
 ${structural}
+
+${colorVars(dark)}
+
+${shadowVars("dark")}
+
+${darkTypeCompensation}
+
+${Object.entries(beacon)
+  .map(
+    ([stop, value]) =>
+      `${INDENT}--beacon-${stop.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}: ${value};`,
+  )
+  .join("\n")}
+  }
+
+  :root[data-theme="light"] {
+    color-scheme: light;
 
 ${colorVars(light)}
 
 ${shadowVars("light")}
-  }
 
-  :root[data-theme="dark"] {
-${colorVars(dark)}
-
-${shadowVars("dark")}
-
-${darkTypeCompensation}
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-${colorVars(dark)}
-
-${shadowVars("dark")}
-
-${darkTypeCompensation}
-    }
+${lightTypeCompensation}
   }
 
   @media (prefers-reduced-motion: reduce) {

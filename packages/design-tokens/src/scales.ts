@@ -27,13 +27,12 @@ export const space = {
  */
 export const radius = {
   none: "0",
-  inline: "3px",
-  button: "0",
-  input: "0",
-  plate: "4px",
-  popover: "4px",
-  modal: "4px",
-  card: "0",
+  inline: "4px",
+  button: "6px",
+  input: "6px",
+  popover: "8px",
+  modal: "12px",
+  card: "16px",
   full: "9999px",
 } as const;
 
@@ -59,10 +58,6 @@ export const duration = {
   exit: "140ms",
   dialog: "300ms",
   theme: "450ms",
-  /* A cover object returning to rest after the pointer leaves. Long on
-     purpose: it is ambient, never in the way of an action, and a spring that
-     settles too fast reads as a snap rather than as weight. */
-  settle: "800ms",
 } as const;
 
 /**
@@ -117,10 +112,22 @@ export const hairline = { width: "1px", "width-hd": "0.5px" } as const;
  * viewport without a cascade of breakpoint overrides.
  */
 export const fontSize = {
-  /* The nameplate in the masthead. Until APEX the wordmark spanned the page at
-     up to 8.5rem; in an editorial masthead the name is a label and the cover
-     carries the weight. */
-  wordmark: "1.375rem",
+  /* The wordmark, and nothing else. It is set fluidly rather than on the
+     modular scale because its job is to span the measure at every width, which
+     is a proportion of the page rather than a step above the largest heading.
+
+     The middle term carries a rem offset. A bare `10.5vw` is a pure function
+     of the window, so a reader who has raised their default font size moves
+     every other word on the page and not this one; with the offset the
+     viewport figure is a slope rather than the whole value. The line is fitted
+     to the two ends the design already had, 44px at 375 and 136px at 1295, so
+     it lands exactly on both and deviates by at most 3% in between.
+
+     Its 3.09x range is wider than the 2.5x a display clamp is usually held to.
+     That bound exists to stop a heading collapsing to body size on a phone;
+     this one's floor is 44px, which is display size by any reading, so the
+     bound is not what it is for. */
+  wordmark: "clamp(2.75rem, 0.40625rem + 10vw, 8.5rem)",
   "display-lg": "clamp(2.25rem, 1.5rem + 3vw, 3.5rem)",
   "display-md": "clamp(1.875rem, 1.4rem + 2vw, 2.5rem)",
   "heading-lg": "clamp(1.5rem, 1.3rem + 0.9vw, 1.875rem)",
@@ -163,12 +170,11 @@ export const fontWeight = {
   medium: "500",
   semibold: "600",
   bold: "700",
-  heavy: "720",
   extrabold: "800",
 } as const;
 
 /** Reading measure. 68ch lands near the 680-740px the directive specifies. */
-export const measure = { article: "58ch", wide: "84rem", prose: "40rem" } as const;
+export const measure = { article: "68ch", wide: "76rem", prose: "40rem" } as const;
 
 export const zIndex = {
   base: "0",
@@ -188,68 +194,4 @@ export const zIndex = {
 export const fontFamily = {
   sans: '"Geist Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif',
   mono: '"Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace',
-} as const;
-
-/**
- * Type roles: size, line height, tracking and weight, always used together.
- * A role applied halfway is how headings end up under-tracked or mis-weighted,
- * so components set a role, never a loose size. Every fluid size interpolates
- * over the same range, 375px to 1440px, so no two roles drift apart when one
- * breakpoint moves; each clamp lands exactly on its two ends.
- */
-export const typeRole = {
-  cover: {
-    size: "clamp(2.5rem, 1.7077rem + 3.3803vw, 4.75rem)",
-    line: "0.98",
-    track: "-0.045em",
-    weight: "720",
-  },
-  title: {
-    size: "clamp(2.25rem, 1.5458rem + 3.0047vw, 4.25rem)",
-    line: "1",
-    track: "-0.045em",
-    weight: "720",
-  },
-  display: {
-    size: "clamp(1.75rem, 1.3451rem + 1.7277vw, 2.9rem)",
-    line: "1.08",
-    track: "-0.038em",
-    weight: "640",
-  },
-  quote: {
-    size: "clamp(1.6rem, 1.3183rem + 1.2019vw, 2.4rem)",
-    line: "1.12",
-    track: "-0.035em",
-    weight: "660",
-  },
-  section: {
-    size: "clamp(1.5rem, 1.368rem + 0.5634vw, 1.875rem)",
-    line: "1.12",
-    track: "-0.032em",
-    weight: "680",
-  },
-  heading: {
-    size: "clamp(1.25rem, 1.162rem + 0.3756vw, 1.5rem)",
-    line: "1.2",
-    track: "-0.025em",
-    weight: "650",
-  },
-  standfirst: {
-    size: "clamp(1.15rem, 1.0444rem + 0.4507vw, 1.45rem)",
-    line: "1.45",
-    track: "-0.008em",
-    weight: "400",
-  },
-  lede: { size: "1.375rem", line: "1.5", track: "-0.012em", weight: "400" },
-  reading: {
-    size: "clamp(1.0625rem, 1.0185rem + 0.1878vw, 1.1875rem)",
-    line: "1.7",
-    track: "-0.003em",
-    weight: "400",
-  },
-  body: { size: "1.0625rem", line: "1.6", track: "-0.003em", weight: "400" },
-  ui: { size: "0.9375rem", line: "1.4", track: "-0.003em", weight: "500" },
-  caption: { size: "0.8125rem", line: "1.45", track: "0.01em", weight: "400" },
-  code: { size: "0.84rem", line: "1.7", track: "-0.01em", weight: "400" },
-  label: { size: "0.75rem", line: "1.4", track: "0.01em", weight: "400" },
 } as const;

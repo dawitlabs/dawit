@@ -1,38 +1,28 @@
 <script lang="ts">
   /**
-   * The theme switch in the masthead.
+   * The only interactive island on the public reading path.
    *
    * Which segment reads as current is decided by CSS from the `data-theme`
-   * attribute and the prefers-color-scheme media query, so the prerendered
+   * attribute alone, so the prerendered
    * markup is already correct before this component hydrates and stays
    * correct if it never does. This script only handles the click, the
    * pressed state and persisting the choice.
    */
-  import SunIcon from "~icons/lucide/sun";
-  import MoonIcon from "~icons/lucide/moon";
-
   type Theme = "light" | "dark";
 
   let theme = $state<Theme | null>(null);
 
+  /**
+   * Dark is the publication's identity rather than a night mode, so an
+   * unset document is dark and the OS preference does not override it. The
+   * switch is the only thing that changes the theme, and the choice persists.
+   */
   function resolveTheme(): Theme {
-    const attr = document.documentElement.dataset.theme;
-    if (attr === "light" || attr === "dark") return attr;
-    return window.matchMedia("(prefers-color-scheme: dark)").matches
-      ? "dark"
-      : "light";
+    return document.documentElement.dataset.theme === "light" ? "light" : "dark";
   }
 
   $effect(() => {
     theme = resolveTheme();
-
-    // Follow the system setting while the reader has made no explicit choice.
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
-    const onChange = () => {
-      if (!document.documentElement.dataset.theme) theme = resolveTheme();
-    };
-    media.addEventListener("change", onChange);
-    return () => media.removeEventListener("change", onChange);
   });
 
   /**
@@ -110,27 +100,6 @@
     }
   }
 
-  /*
-   * The switch's own elements are named for the View Transition only while
-   * one is running (see `data-theme-transition` in site.css). The flag has to
-   * be on before the call, because the old state is captured from the page as
-   * it is then. Counted rather than toggled: a second press during the first
-   * transition skips it, and the first one's cleanup must not take the names
-   * away from the second.
-   */
-  let transitionsInFlight = 0;
-
-  function transitionTo(next: Theme): void {
-    const root = document.documentElement;
-    transitionsInFlight += 1;
-    root.dataset["themeTransition"] = "";
-    const transition = document.startViewTransition(() => apply(next));
-    void transition.finished.finally(() => {
-      transitionsInFlight -= 1;
-      if (transitionsInFlight === 0) delete root.dataset["themeTransition"];
-    });
-  }
-
   function choose(next: Theme): void {
     if ((theme ?? resolveTheme()) === next) return;
 
@@ -141,7 +110,7 @@
     // swap far better than transitioning individual properties. Guarded
     // because support is uneven and reduced-motion must win.
     if (!reducedMotion && "startViewTransition" in document) {
-      transitionTo(next);
+      document.startViewTransition(() => apply(next));
       return;
     }
     apply(next);
@@ -158,7 +127,19 @@
     aria-label="Light theme"
     aria-pressed={theme === null ? undefined : theme === "light"}
   >
-    <span class="theme-switch__icon" aria-hidden="true"><SunIcon /></span>
+    <svg
+      class="theme-switch__icon"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-linecap="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="4.25" />
+      <path
+        d="M12 2.75v2M12 19.25v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2.75 12h2M19.25 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"
+      />
+    </svg>
   </button>
 
   <button
@@ -168,6 +149,16 @@
     aria-label="Dark theme"
     aria-pressed={theme === null ? undefined : theme === "dark"}
   >
-    <span class="theme-switch__icon" aria-hidden="true"><MoonIcon /></span>
+    <svg
+      class="theme-switch__icon"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M20.5 14.3A8.5 8.5 0 0 1 9.7 3.5a8.5 8.5 0 1 0 10.8 10.8Z" />
+    </svg>
   </button>
 </div>

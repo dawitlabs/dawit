@@ -26,7 +26,9 @@ function fail(message) {
 }
 
 if (!existsSync(from)) {
-  fail(`no adapter output at ${from}. Did the Vercel adapter run? A build with PREVIEW_ADAPTER=node writes dist/ instead.`);
+  fail(
+    `no adapter output at ${from}. Did the Vercel adapter run? A build with PREVIEW_ADAPTER=node writes dist/ instead.`,
+  );
 }
 
 for (const required of ["config.json", "static"]) {

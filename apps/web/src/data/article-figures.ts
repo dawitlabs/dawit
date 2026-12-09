@@ -101,3 +101,22 @@ const FIGURES: Readonly<Record<string, Figure>> = {
 export function figureFor(slug: string): Figure | null {
   return FIGURES[slug] ?? null;
 }
+
+/** The card artwork each article carries. */
+export type Artwork = "layers" | "tile" | "swatches";
+
+/**
+ * Assigned per article rather than derived from a hash, so a new piece gets a
+ * deliberate figure instead of an arbitrary one: stacked build layers for the
+ * bundler piece, a typed tile for the TypeScript pin, and a row of greys for
+ * the article about measuring contrast between them.
+ */
+const ARTWORK: Readonly<Record<string, Artwork>> = {
+  "vite-8-ships-rolldown": "layers",
+  "typescript-6-not-7": "tile",
+  "contrast-as-a-build-gate": "swatches",
+};
+
+export function artworkFor(slug: string): Artwork {
+  return ARTWORK[slug] ?? "layers";
+}

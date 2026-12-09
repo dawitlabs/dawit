@@ -2,16 +2,12 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const ARTICLE = "/writing/vite-8-ships-rolldown/";
 
-/**
- * The painted surface of a control, which is the thing allowed to move. It is
- * `::before` everywhere except the phone tabs, whose `::before` marks the
- * current tab, so their surface is `::after`.
- */
-async function surface(control: Locator, property: string, pseudo = "::before"): Promise<string> {
-  return control.evaluate((el, [prop, part]) => getComputedStyle(el, part).getPropertyValue(prop), [
+/** The painted surface of a control, which is the thing allowed to move. */
+async function surface(control: Locator, property: string): Promise<string> {
+  return control.evaluate(
+    (el, prop) => getComputedStyle(el, "::before").getPropertyValue(prop),
     property,
-    pseudo,
-  ] as const);
+  );
 }
 
 /**
@@ -19,8 +15,8 @@ async function surface(control: Locator, property: string, pseudo = "::before"):
  * since reduced motion neutralises the press by setting 1 rather than by
  * removing the declaration. Compare the number, not the spelling.
  */
-async function surfaceScale(control: Locator, pseudo = "::before"): Promise<number> {
-  const raw = await surface(control, "scale", pseudo);
+async function surfaceScale(control: Locator): Promise<number> {
+  const raw = await surface(control, "scale");
   if (raw === "none" || raw === "") return 1;
   return Number(raw.split(" ")[0]);
 }
@@ -47,48 +43,22 @@ async function whilePressed<T>(page: Page, control: Locator, read: () => Promise
 }
 
 test.describe("press feedback", () => {
-  /* `only` names the project where the control is on screen at all. */
   const PRESSABLE = [
-    { path: "/", selector: ".read-link", name: "read link", only: null, pseudo: "::before" },
-    {
-      path: "/",
-      selector: ".searchbox",
-      name: "search field",
-      only: "desktop",
-      pseudo: "::before",
-    },
-    {
-      path: "/",
-      selector: "a.site-nav__link",
-      name: "navigation link",
-      only: "desktop",
-      pseudo: "::before",
-    },
-    { path: "/", selector: ".tabbar__tab", name: "phone tab", only: "mobile", pseudo: "::after" },
-    {
-      path: ARTICLE,
-      selector: ".code-copy",
-      name: "code copy control",
-      only: null,
-      pseudo: "::before",
-    },
+    { path: "/", selector: ".pill--solid", name: "hero primary pill" },
+    { path: "/", selector: ".pill--outline", name: "hero secondary pill" },
+    { path: "/", selector: ".navbar__search", name: "search trigger" },
+    { path: "/", selector: "a.site-nav__link", name: "navigation link" },
+    { path: ARTICLE, selector: ".code-copy", name: "code copy control" },
   ] as const;
 
   for (const control of PRESSABLE) {
-    test(`${control.name} compresses its surface on press`, async ({ page }, testInfo) => {
-      test.skip(control.only !== null && testInfo.project.name !== control.only, "not on screen");
+    test(`${control.name} compresses its surface on press`, async ({ page }) => {
       await page.goto(control.path);
       const el = page.locator(control.selector).first();
       await el.scrollIntoViewIfNeeded();
 
-      const atRest = await surfaceScale(el, control.pseudo);
-      // Polled while held: a transition only advances when the browser draws
-      // a frame, and the front page's 3D cover can hold frames back in a
-      // headless, software-rendered browser. A fixed wait read the start value.
-      const pressed = await whilePressed(page, el, async () => {
-        await expect.poll(() => surfaceScale(el, control.pseudo)).toBeLessThan(1);
-        return surfaceScale(el, control.pseudo);
-      });
+      const atRest = await surfaceScale(el);
+      const pressed = await whilePressed(page, el, () => surfaceScale(el));
 
       expect(atRest, `${control.name} should sit unscaled at rest`).toBe(1);
       expect(pressed, `${control.name} gave the pointer no press feedback`).toBeLessThan(1);
@@ -96,10 +66,7 @@ test.describe("press feedback", () => {
       expect(pressed).toBeGreaterThan(0.9);
     });
 
-    test(`${control.name} does not move its own hit area when pressed`, async ({
-      page,
-    }, testInfo) => {
-      test.skip(control.only !== null && testInfo.project.name !== control.only, "not on screen");
+    test(`${control.name} does not move its own hit area when pressed`, async ({ page }) => {
       await page.goto(control.path);
       const el = page.locator(control.selector).first();
       await el.scrollIntoViewIfNeeded();
@@ -121,26 +88,30 @@ test.describe("press feedback", () => {
 });
 
 test.describe("hover", () => {
-  test("an index row answers the pointer without moving its text", async ({ page }, testInfo) => {
+  test("a card lifts its elevation without moving its own text", async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== "desktop", "hover is a desktop input");
-    await page.goto("/writing/");
-    const row = page.locator(".index__link").first();
-    const title = row.locator(".index__title");
-    await row.scrollIntoViewIfNeeded();
+    await page.goto("/");
+    const card = page.locator(".latest__column .entry").first();
+    const title = card.locator(".entry__title");
+    await card.scrollIntoViewIfNeeded();
     await page.mouse.move(2, 2);
     await page.waitForTimeout(350);
 
-    const before = await title.boundingBox();
-    const colour = () => title.evaluate((el) => getComputedStyle(el).color);
-    const resting = await colour();
+    const titleBefore = await title.boundingBox();
+    const shadowBefore = await surface(card, "opacity");
 
-    await row.hover();
-    // The colour eases over --duration-hover, so poll rather than reading it
-    // in the same tick as the hover.
-    await expect.poll(colour).not.toBe(resting);
-    const after = await title.boundingBox();
-    expect(after?.y, "row text must not move under the pointer").toBeCloseTo(before?.y ?? -1, 1);
-    expect(after?.x).toBeCloseTo(before?.x ?? -1, 1);
+    await card.locator("a").first().hover();
+    // The elevation crossfades over --duration-interaction, so poll for the
+    // value being asserted rather than reading it in the same tick.
+    await expect.poll(() => surface(card, "opacity")).toBe("1");
+    const titleAfter = await title.boundingBox();
+
+    expect(shadowBefore, "card should rest flat").toBe("0");
+    expect(titleAfter?.y, "card text must not move under the pointer").toBeCloseTo(
+      titleBefore?.y ?? -1,
+      1,
+    );
+    expect(titleAfter?.x).toBeCloseTo(titleBefore?.x ?? -1, 1);
   });
 
   test("a navigation item with no page offers no hover feedback", async ({ page }, testInfo) => {
@@ -182,21 +153,39 @@ test.describe("hover", () => {
   });
 });
 
-test.describe("code blocks", () => {
-  /*
-   * Code wraps rather than scrolls. A scrolled block hid the end of a line
-   * behind a fade, and at 1440 the hidden part of one line was the measured
-   * ratio the article is about. Checked on both projects, so at 1440 and 390.
-   */
-  test("a code block never hides part of a line", async ({ page }) => {
-    for (const path of [ARTICLE, "/writing/contrast-as-a-build-gate/"]) {
-      await page.goto(path);
-      const hidden = await page
-        .locator(".prose pre")
-        .evaluateAll((blocks) => blocks.map((pre) => pre.scrollWidth - pre.clientWidth));
-      expect(hidden.length, `${path} has code to check`).toBeGreaterThan(0);
-      expect(Math.max(...hidden), `${path}: a line runs past its block`).toBeLessThanOrEqual(1);
-    }
+test.describe("scroll affordances", () => {
+  test("a code block fades the edge it can still scroll towards", async ({ page }) => {
+    // Narrow enough that the sample really overflows at every project width.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(ARTICLE);
+
+    const pre = page.locator(".code-block pre").first();
+    await pre.scrollIntoViewIfNeeded();
+    const range = await pre.evaluate((el) => el.scrollWidth - el.clientWidth);
+    expect(range, "the sample must overflow for this to mean anything").toBeGreaterThan(0);
+
+    const edges = async () =>
+      page.evaluate(() => {
+        const start = document.querySelector(".code-block__edge--start");
+        const end = document.querySelector(".code-block__edge--end");
+        if (!start || !end) return null;
+        return {
+          start: Number(getComputedStyle(start).opacity),
+          end: Number(getComputedStyle(end).opacity),
+        };
+      });
+
+    // Unscrolled: nothing behind, more ahead.
+    expect(await edges()).toEqual({ start: 0, end: 1 });
+
+    await pre.evaluate((el) => {
+      el.scrollLeft = el.scrollWidth - el.clientWidth;
+    });
+    // These are scroll-driven animations rather than transitions, so this
+    // asserts the declaration survived the CSS build: Lightning CSS folds
+    // `animation-timeline` into the `animation` shorthand, which no browser
+    // accepts, and the whole effect disappears with no error anywhere.
+    await expect.poll(edges).toEqual({ start: 1, end: 0 });
   });
 });
 
@@ -267,7 +256,7 @@ test.describe("input modalities", () => {
   test("reduced motion keeps the feedback and drops the movement", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
-    const pill = page.locator(".read-link");
+    const pill = page.locator(".pill--solid");
     await pill.scrollIntoViewIfNeeded();
 
     // Read rest before the press, not after it: a style read in the same tick
@@ -276,14 +265,10 @@ test.describe("input modalities", () => {
     await page.waitForTimeout(200);
     const resting = await surface(pill, "background-color");
 
-    const pressed = await whilePressed(page, pill, async () => {
-      // Polled while held, as in the press tests above.
-      await expect.poll(() => surface(pill, "background-color")).not.toBe(resting);
-      return {
-        scale: await surfaceScale(pill),
-        background: await surface(pill, "background-color"),
-      };
-    });
+    const pressed = await whilePressed(page, pill, async () => ({
+      scale: await surfaceScale(pill),
+      background: await surface(pill, "background-color"),
+    }));
 
     expect(pressed.scale, "movement should be removed").toBe(1);
     expect(pressed.background, "but the control must still answer").not.toBe(resting);
@@ -293,20 +278,16 @@ test.describe("input modalities", () => {
     await page.goto("/");
     const tooSmall: string[] = [];
     for (const selector of [
+      ".brand",
       "a.site-nav__link",
-      ".searchbox",
+      ".navbar__search",
       ".theme-switch__option",
-      ".navaccount__signin",
-      ".read-link",
-      ".index__link",
-      ".tabbar__tab",
+      ".pill",
+      ".latest__all",
     ]) {
       const controls = page.locator(selector);
       for (let i = 0; i < (await controls.count()); i += 1) {
         const control = controls.nth(i);
-        // Each width shows its own set: the masthead links on a desktop, the
-        // tab bar on a phone. A control that is not on screen has no target.
-        if (!(await control.isVisible())) continue;
         // The icon button paints at 36px and carries its target on a
         // pseudo-element, so the target is measured, not the paint.
         const target = await control.evaluate((el) => {
@@ -339,7 +320,7 @@ test.describe("input modalities", () => {
         const own = getComputedStyle(el);
         const ring = own.outlineStyle !== "none" && Number.parseFloat(own.outlineWidth) > 0;
         // A row or card may carry the ring on the reader's behalf.
-        const parent = el.closest(".index__item");
+        const parent = el.closest(".article-row, .entry");
         const parentRing =
           parent !== null &&
           getComputedStyle(parent).outlineStyle !== "none" &&

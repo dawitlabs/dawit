@@ -1,6 +1,7 @@
 export {
   accent,
   accentGraphic,
+  beacon,
   neutral,
   neutralTone,
   shade,

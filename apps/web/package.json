@@ -38,7 +38,6 @@
   "devDependencies": {
     "@astrojs/check": "catalog:",
     "@astrojs/node": "catalog:",
-    "@iconify-json/logos": "^1.2.21",
     "@iconify-json/lucide": "^1.2.165",
     "@iconify-json/simple-icons": "^1.2.106",
     "@types/node": "catalog:",

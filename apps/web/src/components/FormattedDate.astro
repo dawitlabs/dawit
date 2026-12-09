@@ -1,14 +1,13 @@
 ---
-type Props = { date: Date; class?: string; format?: "long" | "short" };
-const { date, class: className, format = "short" } = Astro.props;
+type Props = { date: Date; class?: string };
+const { date, class: className } = Astro.props;
 
-// A fixed locale and time zone keep the rendered HTML identical on every
-// build machine. Day before month, as the rest of the site writes dates.
-const formatter = new Intl.DateTimeFormat("en-GB", {
+// A fixed locale keeps server and client output identical and keeps the
+// rendered HTML stable across build machines.
+const formatter = new Intl.DateTimeFormat("en", {
   year: "numeric",
-  month: format,
+  month: "short",
   day: "numeric",
-  timeZone: "UTC",
 });
 ---
 

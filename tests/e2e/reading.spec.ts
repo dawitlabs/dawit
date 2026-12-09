@@ -24,21 +24,17 @@ test.describe("public reading path", () => {
     // link can 404. Building one should move it from the second count to the
     // first.
     const navLinks = page.locator("a.site-nav__link");
-    await expect(navLinks).toHaveCount(2);
-    await expect(navLinks.nth(0)).toHaveAttribute("href", "/writing");
-    await expect(navLinks.nth(1)).toHaveAttribute("href", "/about");
-    // The nameplate is the route home on every page but the front page.
-    await expect(page.locator("a.nameplate")).toHaveAttribute("href", "/");
+    await expect(navLinks).toHaveCount(3);
+    await expect(navLinks.nth(0)).toHaveAttribute("href", "/");
+    await expect(navLinks.nth(1)).toHaveAttribute("href", "/writing");
+    await expect(navLinks.nth(2)).toHaveAttribute("href", "/about");
     // Every section in the header has a page, so nothing renders as text. The
     // branch that does is still exercised by the test below whenever one does.
     await expect(page.locator("span.site-nav__link")).toHaveCount(0);
 
-    // Search is the one control scripting drives, so with scripting off it is
-    // not offered rather than offered and inert: the masthead field and the
-    // phone tab alike.
-    const triggers = await page.locator("[data-search-trigger]").all();
-    expect(triggers.length).toBeGreaterThan(0);
-    for (const trigger of triggers) await expect(trigger).toBeHidden();
+    // The search trigger is the one header control scripting drives, so with
+    // scripting off it is not offered rather than offered and inert.
+    await expect(page.locator("[data-search-trigger]")).toBeHidden();
     await context.close();
   });
 
@@ -87,33 +83,43 @@ test.describe("public reading path", () => {
     await expect(html).toHaveAttribute("data-theme", theme ?? "");
   });
 
-  test("every page carries the nameplate, and every page can get home", async ({ page }) => {
+  test("only the homepage leads with the wordmark, and every page can still get home", async ({
+    page,
+  }) => {
     /*
-     * On the front page the publication's name is the page's own heading; on
-     * every other page it is a link home, and the page opens on its own title
-     * rather than on the name.
+     * The wordmark is 239px of the site's name, and it used to sit above the
+     * thing the reader had just clicked: the first article on /writing/ began
+     * at 644px, below the fold on any laptop. Inner pages lead with the pill
+     * instead, which makes the Home link inside it the only route back, so
+     * this checks the route exists rather than assuming it.
      */
     await page.goto("/");
-    await expect(page.locator("h1.nameplate")).toBeVisible();
-    await expect(page.locator("a.nameplate")).toHaveCount(0);
+    await expect(page.locator(".brand")).toBeVisible();
 
     for (const path of ["/writing/", "/about/", "/writing/vite-8-ships-rolldown/"]) {
       await page.goto(path);
-      await expect(page.locator("a.nameplate"), `${path} must keep a route home`).toHaveAttribute(
-        "href",
-        "/",
-      );
-      await expect(page.locator("h1.nameplate"), `${path} has a title of its own`).toHaveCount(0);
+      await expect(page.locator(".brand"), `${path} must not repeat the wordmark`).toHaveCount(0);
+
       const firstHeading = await page
         .locator("h1")
         .first()
         .evaluate((el) => el.getBoundingClientRect().top);
-      expect(firstHeading, `${path} must open on its own heading`).toBeLessThan(300);
+      expect(firstHeading, `${path} must open on its own heading, not on the name`).toBeLessThan(
+        300,
+      );
+
+      const home = page.getByRole("navigation", { name: "Main" }).getByRole("link", {
+        name: "Home",
+      });
+      await expect(home, `${path} must keep a route home`).toHaveAttribute("href", "/");
     }
 
-    await page.locator("a.nameplate").click();
+    await page
+      .getByRole("navigation", { name: "Main" })
+      .getByRole("link", { name: "Home" })
+      .click();
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.locator("h1.nameplate")).toBeVisible();
+    await expect(page.locator(".brand")).toBeVisible();
   });
 
   test("current page is marked for assistive technology", async ({ page }) => {

@@ -206,9 +206,9 @@ test.describe("who may do what", () => {
     if (!baseURL) throw new Error("baseURL must be set by playwright.config");
 
     const [cookieName, ...cookieValue] = confirmed.cookie.split("=");
-    await page.context().addCookies([
-      { name: cookieName ?? "", value: cookieValue.join("="), url: baseURL },
-    ]);
+    await page
+      .context()
+      .addCookies([{ name: cookieName ?? "", value: cookieValue.join("="), url: baseURL }]);
 
     // And nothing runs once it is on the page.
     await page.goto(PATH);

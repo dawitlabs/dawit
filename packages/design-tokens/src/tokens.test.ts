@@ -10,9 +10,9 @@ import {
   WCAG_AA_NON_TEXT,
   WCAG_AA_NORMAL_TEXT,
 } from "./contrast.js";
-import { neutral, neutralTone, type NeutralStep } from "./primitives.js";
+import { beacon, neutral, neutralTone, type NeutralStep } from "./primitives.js";
 import { dark, light, nonTextOnSurface, textOnSurface, type ColorScheme } from "./semantic.js";
-import { radius, space, target, typeRole } from "./scales.js";
+import { radius, space, target } from "./scales.js";
 
 const schemes: ReadonlyArray<readonly [string, ColorScheme]> = [
   ["light", light],
@@ -79,14 +79,9 @@ describe("specified palette is carried verbatim", () => {
   });
 
   it("ships no untinted grey, no pure white and no pure black", () => {
-    for (const step of steps) {
-      const [r, g, b] = parseHex(neutral[step]);
-      expect(
-        r === g && g === b,
-        `neutral ${String(step)} is the zero-chroma grey ${neutral[step]}`,
-      ).toBe(false);
-      // The ramp is tinted warm, toward paper and ink (OKLCH hue 70): red leads,
-      // blue trails. Until APEX (2026-12-07) it was cool, toward the old accent.
+    for (const [step, value] of Object.entries(neutral)) {
+      const [r, g, b] = parseHex(value);
+      expect(r === g && g === b, `neutral ${String(step)} is an untinted grey`).toBe(false);
       expect(r, `neutral ${String(step)} is not tinted warm`).toBeGreaterThan(b);
     }
   });
@@ -114,6 +109,19 @@ describe("specified palette is carried verbatim", () => {
   });
 });
 
+describe("the beacon band", () => {
+  it("carries the warm near-black above AA at every stop", () => {
+    for (const [stop, value] of Object.entries(beacon)) {
+      if (stop === "ink" || stop === "onInk") continue;
+      const got = contrastRatio(neutral[950], value);
+      expect(
+        got,
+        `beacon ${stop} (${value}) measures ${got.toFixed(2)}:1 against the ink`,
+      ).toBeGreaterThanOrEqual(WCAG_AA_NORMAL_TEXT);
+    }
+  });
+});
+
 describe("geometry", () => {
   it("builds every spacing step on the 4px base unit", () => {
     for (const [key, value] of Object.entries(space)) {
@@ -124,31 +132,12 @@ describe("geometry", () => {
   });
 
   it("uses the specified component radii", () => {
-    // Editorial geometry (APEX, 2026-12-07): square controls and frames, a
-    // small radius only where something sits on the page as a plate.
-    expect(radius.inline).toBe("3px");
-    expect(radius.button).toBe("0");
-    expect(radius.input).toBe("0");
-    expect(radius.plate).toBe("4px");
-    expect(radius.popover).toBe("4px");
-    expect(radius.modal).toBe("4px");
-    expect(radius.card).toBe("0");
-  });
-
-  it("interpolates every fluid type role over 375px to 1440px, landing on both ends", () => {
-    for (const [role, { size }] of Object.entries(typeRole)) {
-      const match = /^clamp\(([\d.]+)rem, ([\d.-]+)rem \+ ([\d.]+)vw, ([\d.]+)rem\)$/.exec(size);
-      if (!match) continue;
-      const [min, intercept, slope, max] = match.slice(1).map(Number) as [
-        number,
-        number,
-        number,
-        number,
-      ];
-      const at = (viewport: number): number => intercept * 16 + (slope / 100) * viewport;
-      expect(at(375), `${role} at 375px`).toBeCloseTo(min * 16, 1);
-      expect(at(1440), `${role} at 1440px`).toBeCloseTo(max * 16, 1);
-    }
+    expect(radius.inline).toBe("4px");
+    expect(radius.button).toBe("6px");
+    expect(radius.input).toBe("6px");
+    expect(radius.popover).toBe("8px");
+    expect(radius.modal).toBe("12px");
+    expect(radius.card).toBe("16px");
   });
 
   it("keeps the minimum touch target at 44px", () => {

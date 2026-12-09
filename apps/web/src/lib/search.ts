@@ -37,13 +37,10 @@ const LOADING_NOTICE_DELAY_MS = 200;
 /** Where a reader is sent when the palette has nothing to offer them. */
 const ARCHIVE_HREF = "/writing/";
 
-/* UTC, like every server-rendered date: in the reader's own zone a morning
-   publication date reads as the previous day west of about UTC-9. */
-const dateFormatter = new Intl.DateTimeFormat("en-GB", {
+const dateFormatter = new Intl.DateTimeFormat("en", {
   year: "numeric",
   month: "short",
   day: "numeric",
-  timeZone: "UTC",
 });
 
 function tokenise(query: string): string[] {
@@ -140,12 +137,6 @@ function renderHit(hit: Hit, tokens: readonly string[], index: number): HTMLLIEl
 export function initSearch(): void {
   const dialog = document.querySelector<HTMLDialogElement>("#search-dialog");
   if (!dialog) return;
-
-  // The printed hint names the key this reader has: Command on Apple devices,
-  // Control everywhere else. The shortcut itself accepts both.
-  if (!/Mac|iPhone|iPad|iPod/.test(navigator.userAgent)) {
-    for (const kbd of document.querySelectorAll(".searchbox__kbd")) kbd.textContent = "Ctrl K";
-  }
 
   const input = dialog.querySelector<HTMLInputElement>(".search__input");
   const list = dialog.querySelector<HTMLUListElement>(".search__results");

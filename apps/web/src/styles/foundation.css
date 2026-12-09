@@ -95,13 +95,13 @@
     scrollbar-gutter: stable;
 
     /*
-     * Space above whatever an anchor, Tab or `scrollIntoView` brings into view,
-     * declared once on the scrolling container. The masthead does not stick, so
-     * this is breathing room rather than clearance; on a phone the fixed tab
-     * bar is at the bottom, and the narrow-screen rule below clears that
-     * instead (WCAG 2.4.11).
+     * Clears the docked navigation. Declared on the scrolling container rather
+     * than as `scroll-margin` on anchor targets, because the pill also covers
+     * whatever Tab scrolls into view, and that is a focus indicator the reader
+     * never sees (WCAG 2.4.11). One declaration covers anchors, Tab and
+     * `scrollIntoView` alike.
      */
-    scroll-padding-block-start: var(--space-6);
+    scroll-padding-block-start: var(--space-20);
 
     /*
      * Nothing is faked. Asked for a weight or a style it has no file for, the
@@ -114,6 +114,15 @@
      * The single exception is marked where it is taken, on `.prose em`.
      */
     font-synthesis: none;
+  }
+
+  /*
+   * The reader's own highlight. Left to the browser it is a flat system blue
+   * that belongs to no theme and goes muddy over the dark canvas.
+   */
+  ::selection {
+    background-color: color-mix(in srgb, var(--color-accent-blue) 24%, transparent);
+    color: var(--color-fg-primary);
   }
 
   /*
@@ -146,44 +155,12 @@
   }
 
   body {
-    position: relative;
-    font-size: var(--type-body-size);
-    line-height: var(--type-body-line);
-    letter-spacing: var(--type-body-track);
+    font-size: var(--font-size-body);
+    line-height: var(--line-height-body);
+    letter-spacing: var(--letter-spacing-body);
     transition:
       background-color var(--duration-theme) var(--easing-standard),
       color var(--duration-theme) var(--easing-standard);
-  }
-
-  /*
-   * Uncoated stock. A static noise tile on one fixed layer: painted once,
-   * no blend mode, nothing animated, and it never takes a pointer. Fainter in
-   * dark, where grain over near-black reads as dirt rather than paper.
-   */
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: var(--z-toast);
-    pointer-events: none;
-    opacity: 0.32;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.3 0 0 0 0 0.25 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  }
-
-  :root[data-theme="dark"] body::before {
-    opacity: 0.12;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme]) body::before {
-      opacity: 0.12;
-    }
-  }
-
-  @media (width < 640px) {
-    html {
-      scroll-padding-block-end: calc(var(--target-min) + var(--space-8));
-    }
   }
 
   h1,
@@ -291,17 +268,14 @@
       minmax(var(--space-5), 1fr);
   }
 
-  .shell > * {
-    grid-column: 2;
-  }
-
   /*
-   * Astro gives a hydrated island's wrapper `display: contents`, so the
-   * element that actually becomes a grid item is the component's own root,
-   * one level deeper than `.shell > *` can reach. Without this an island
-   * placed straight into the shell is auto-placed into the left gutter
-   * track: measured at x 0, width 259 on a 1265px shell.
+   * Astro wraps every island in <astro-island>, which is display: contents,
+   * so `.shell > *` matches a box-less element and the island's real child
+   * becomes the grid item. Without the second selector that child is
+   * auto-placed into column 1, the gutter track, and renders jammed against
+   * the viewport edge at the gutter's width.
    */
+  .shell > *,
   .shell > astro-island > * {
     grid-column: 2;
   }
@@ -334,11 +308,6 @@
 }
 
 @layer utilities {
-  /* Keeps a code identifier such as rolldown-vite on one line (Headline.astro). */
-  .nowrap {
-    white-space: nowrap;
-  }
-
   /*
    * Set for one frame while the theme is being swapped.
    *

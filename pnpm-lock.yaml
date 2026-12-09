@@ -225,9 +225,6 @@ importers:
       '@astrojs/node':
         specifier: 'catalog:'
         version: 11.1.15(astro@7.4.14(@astrojs/markdown-remark@7.3.10)(@types/node@26.6.11)(@vercel/functions@3.12.1)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
-      '@iconify-json/logos':
-        specifier: ^1.2.21
-        version: 1.2.21
       '@iconify-json/lucide':
         specifier: ^1.2.165
         version: 1.2.165
@@ -1084,9 +1081,6 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
-
-  '@iconify-json/logos@1.2.21':
-    resolution: {integrity: sha512-iGTg0qaVfEvrmz7Cml9zDlv8S5wSOjn9Jg4MoTml9o/GKpMDbeF/tgtbPfR7/0UhzMnBfmmiKeyG6hlR3KpaaA==}
 
   '@iconify-json/lucide@1.2.165':
     resolution: {integrity: sha512-S0nKm59gQlAkDFmda2PTUMWJG+QytmeEUULwhlGKTCxdm4Q8S9/bnNN9GF26GR253h/u5RUEWaYkR0WclW3AcA==}
@@ -5162,10 +5156,6 @@ snapshots:
 
   '@esbuild/win32-x64@0.28.2':
     optional: true
-
-  '@iconify-json/logos@1.2.21':
-    dependencies:
-      '@iconify/types': 2.0.0
 
   '@iconify-json/lucide@1.2.165':
     dependencies:

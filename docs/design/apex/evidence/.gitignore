@@ -1,8 +1,0 @@
-# Raw captures stay local: about 100 MB of PNGs and full Lighthouse reports.
-# Committed: every metrics.json, Lighthouse summaries and the curated WebP set.
-*
-!*/
-!.gitignore
-!**/metrics.json
-!curated/**
-!lighthouse/**/summary.json

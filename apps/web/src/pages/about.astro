@@ -1,50 +1,74 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { colophon } from "../lib/colophon";
 import { site } from "../site";
 
 /**
- * Two kinds of content, kept apart on purpose. The opening words are Dawit's
- * own, held verbatim in `site.ts` and not extended here. Everything in the
- * colophon is a fact about this repository that can be checked against it.
+ * Two kinds of content, kept apart on purpose.
+ *
+ * The opening paragraphs are Dawit's own words, held verbatim in `site.ts`
+ * and not extended here. Everything in the colophon is a fact about this
+ * repository that can be checked against it: a version from the catalogue,
+ * a setting from the Astro config, a licence from the vendored font. Neither
+ * section invents anything about its subject.
  */
+const colophon = [
+  {
+    term: "Built with",
+    detail:
+      "Astro 7 with static output, so a published article is plain HTML that depends on no running service. Svelte 5 islands carry the theme switch, the account controls, the phone navigation and the comments, which load only when they scroll into view. Nothing else ships as an interactive component.",
+  },
+  {
+    term: "Styled with",
+    detail:
+      "Hand-written CSS in cascade layers, compiled by Lightning CSS. Colour, spacing, type and motion are defined once in TypeScript and emitted as custom properties, and the contrast of every text role against every surface it is used on is a build gate rather than a judgement call.",
+  },
+  {
+    term: "Set in",
+    detail:
+      "Geist Sans and Geist Mono, subset and self-hosted, under the SIL Open Font License 1.1.",
+  },
+  {
+    term: "Written in",
+    detail:
+      "Markdown, rendered through unified, with syntax highlighting by Shiki that carries both themes at once so switching needs no JavaScript.",
+  },
+  {
+    term: "Checked by",
+    detail:
+      "Nine gates that all have to pass: lint, formatting, types, build, unit and property tests, size budgets, dependency boundaries, unused code, and browser tests across desktop and phone. Each one was made to fail before it was trusted.",
+  },
+] as const;
 ---
 
-<BaseLayout title="About" description="Who writes dawit.dev, and how the site itself is built.">
-  <div class="bleed wide-shell">
-    <header class="page-intro">
-      <p class="kicker">About</p>
-      <h1 class="page-intro__title">{site.author.name}</h1>
-      <p class="page-intro__lede">{site.intro[0]}</p>
-    </header>
+<BaseLayout
+  title="About"
+  description="Who writes dawit.dev, and how the site itself is built."
+>
+  <section class="page-intro">
+    <h1 class="page-intro__title">About</h1>
+  </section>
 
-    <section class="letter" aria-labelledby="letter-title">
-      <div class="section-head">
-        <h2 id="letter-title">From the editor</h2>
-      </div>
-      <div class="letter__grid letter__grid--single">
-        <p class="letter__quote">{site.intro[1]}</p>
-        <p class="letter__follow">
-          Follow by <a href="/rss.xml">RSS</a>, or on <a href={site.author.github} rel="me noopener">GitHub</a>.
-        </p>
-      </div>
-    </section>
+  <section class="about">
+    {site.intro.map((paragraph) => <p class="about__paragraph">{paragraph}</p>)}
 
-    <section class="about__colophon" aria-labelledby="colophon">
-      <div class="section-head">
-        <h2 id="colophon">Colophon</h2>
-        <p>How this publication is made</p>
-      </div>
-      <dl class="masthead-box">
-        {
-          colophon.map((entry) => (
-            <div>
-              <dt>{entry.term}</dt>
-              <dd>{entry.detail}</dd>
-            </div>
-          ))
-        }
-      </dl>
-    </section>
-  </div>
+    <p class="about__paragraph">
+      Elsewhere: <a href={site.author.github} rel="me noopener">GitHub</a> and <a
+        href="/rss.xml">RSS</a
+      >.
+    </p>
+  </section>
+
+  <section class="home-section" aria-labelledby="colophon">
+    <h2 class="section-label" id="colophon">Colophon</h2>
+    <dl class="colophon">
+      {
+        colophon.map((entry) => (
+          <div class="colophon__row">
+            <dt class="colophon__term">{entry.term}</dt>
+            <dd class="colophon__detail">{entry.detail}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
 </BaseLayout>

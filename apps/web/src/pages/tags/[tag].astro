@@ -1,9 +1,9 @@
 ---
 import type { GetStaticPaths } from "astro";
 
-import ArticleIndex from "../../components/ArticleIndex.astro";
+import ArticleRow from "../../components/ArticleRow.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { publishedArticles } from "../../lib/articles";
+import { articleHref, publishedArticles, readingMinutes } from "../../lib/articles";
 
 export const getStaticPaths = (async () => {
   const articles = await publishedArticles();
@@ -17,7 +17,6 @@ export const getStaticPaths = (async () => {
 
 const { tag } = Astro.params;
 const { articles } = Astro.props;
-const all = await publishedArticles();
 const count = articles.length;
 
 /**
@@ -35,15 +34,31 @@ const isThin = count < 2;
   description={`Every article on dawit.dev tagged ${tag}.`}
   noindex={isThin}
 >
-  <div class="bleed wide-shell">
-    <header class="page-intro">
-      <p class="kicker">Tag</p>
-      <h1 class="page-intro__title">#{tag}</h1>
-      <p class="page-intro__lede">
-        {count}&nbsp;{count === 1 ? "article" : "articles"}.{" "}
-        <a href="/writing/">Browse all writing</a>.
-      </p>
-    </header>
-    <ArticleIndex articles={articles} all={all} nameTitles />
-  </div>
+  <section class="page-intro">
+    <p class="section-label">Tag</p>
+    <h1 class="page-intro__title">#{tag}</h1>
+    <p class="page-intro__lede">
+      {count}&nbsp;{count === 1 ? "article" : "articles"}.
+      <a class="text-link" href="/writing/">Browse all writing</a>.
+    </p>
+  </section>
+
+  <section class="home-section">
+    <ul class="article-list" role="list">
+      {
+        articles.map((article) => (
+          <li>
+            <ArticleRow
+              href={articleHref(article)}
+              title={article.data.title}
+              description={article.data.description}
+              publishedAt={article.data.publishedAt}
+              readingMinutes={readingMinutes(article)}
+              category={article.data.category}
+            />
+          </li>
+        ))
+      }
+    </ul>
+  </section>
 </BaseLayout>

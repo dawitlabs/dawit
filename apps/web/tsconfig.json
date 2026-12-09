@@ -3,7 +3,7 @@
   "include": [".astro/types.d.ts", "src/**/*", "scripts/**/*", "astro.config.ts"],
   "exclude": ["dist", ".astro/cache"],
   "compilerOptions": {
-    "types": ["astro/client", "unplugin-icons/types/svelte"],
+    "types": ["astro/client"],
     "jsx": "preserve"
   }
 }

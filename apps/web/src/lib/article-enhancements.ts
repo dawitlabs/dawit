@@ -81,6 +81,13 @@ function enhanceCodeBlocks(prose: Element, status: HTMLElement): void {
     pre.replaceWith(frame);
     frame.append(pre);
 
+    for (const side of ["start", "end"] as const) {
+      const edge = document.createElement("span");
+      edge.className = `code-block__edge code-block__edge--${side}`;
+      edge.setAttribute("aria-hidden", "true");
+      frame.append(edge);
+    }
+
     if (canCopy) frame.append(createCopyButton(pre, status));
   }
 }

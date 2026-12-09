@@ -36,7 +36,7 @@
     "**/coverage/**",
     "**/playwright-report/**",
     "**/test-results/**",
-    "docs/design/apex/directions/**"
+    "prototypes/**"
   ],
   "overrides": [
     {

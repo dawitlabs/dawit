@@ -1,38 +1,57 @@
 ---
-import ArticleIndex from "../../components/ArticleIndex.astro";
+import EntryCard from "../../components/home/EntryCard.astro";
+import { artworkFor } from "../../data/article-figures";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { groupByYear, publishedArticles } from "../../lib/articles";
+import {
+  articleHref,
+  groupByYear,
+  publishedArticles,
+  readingMinutes,
+} from "../../lib/articles";
+import "../../styles/home.css";
 
 const articles = await publishedArticles();
 const years = groupByYear(articles);
 const count = articles.length;
 ---
 
-<BaseLayout title="Writing" description="Complete archive of technical writing on dawit.dev.">
-  <div class="bleed wide-shell">
-    <header class="page-intro">
-      <p class="kicker">The index</p>
-      <h1 class="page-intro__title">Writing</h1>
-      <p class="page-intro__lede">
-        {count}&nbsp;{count === 1 ? "article" : "articles"} on systems, performance and architecture,
-        newest first. Follow by <a href="/rss.xml">RSS</a>.
-      </p>
-    </header>
+<BaseLayout
+  title="Writing"
+  description="Complete archive of technical writing on dawit.dev."
+>
+  <section class="lede lede--page">
+    <h1 class="lede__title">Writing</h1>
+    <p class="lede__sub">
+      {count}&nbsp;{count === 1 ? "article" : "articles"} on systems, performance and
+      architecture.
+    </p>
+  </section>
 
-    {
-      years.map(([year, yearArticles]) => (
-        <section class="archive-year" aria-labelledby={`year-${year}`}>
-          {/* The year heads its own section as an h2, so a reader navigating by
-              heading goes h1, year, then the article titles as h3s. */}
-          <div class="section-head">
-            <h2 id={`year-${year}`}>{year}</h2>
-            <p>
-              {yearArticles.length}&nbsp;{yearArticles.length === 1 ? "article" : "articles"}
-            </p>
-          </div>
-          <ArticleIndex articles={yearArticles} all={articles} markNewest nameTitles />
-        </section>
-      ))
-    }
-  </div>
+  {
+    years.map(([year, yearArticles]) => (
+      <section class="archive" aria-labelledby={`year-${year}`}>
+        {/* The year heads its own section, so it is the section's heading
+            rather than a paragraph that looks like one. */}
+        <h2 class="archive__year" id={`year-${year}`}>
+          {year}
+        </h2>
+
+        <ul class="archive__grid" role="list">
+          {yearArticles.map((article) => (
+            <li>
+              <EntryCard
+                href={articleHref(article)}
+                title={article.data.title}
+                description={article.data.description}
+                category={article.data.category}
+                date={article.data.publishedAt}
+                minutes={readingMinutes(article)}
+                artwork={artworkFor(article.id)}
+              />
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
 </BaseLayout>

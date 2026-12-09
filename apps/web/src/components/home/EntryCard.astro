@@ -1,0 +1,48 @@
+---
+import { categoryColor, categoryGraphicColor } from "../../data/category-accent";
+import FormattedDate from "../FormattedDate.astro";
+import ArticleArtwork from "./ArticleArtwork.astro";
+
+/**
+ * One article as a card whose artwork leads.
+ *
+ * The artwork is the card's colour and most of its area, with the category
+ * riding on it as a label chip and the words sitting underneath in the quiet
+ * register. The whole card is one link target: a title-only link inside a
+ * clickable-looking card is the commonest way a card becomes a trap for
+ * anyone using a pointer imprecisely.
+ */
+interface Props {
+  href: string;
+  title: string;
+  description: string;
+  category: string;
+  date: Date;
+  minutes: number;
+  artwork: "layers" | "tile" | "swatches";
+}
+
+const { href, title, description, category, date, minutes, artwork } = Astro.props;
+---
+
+<article
+  class="entry"
+  style={`--entry-accent: ${categoryColor(category)}; --entry-accent-graphic: ${categoryGraphicColor(category)};`}
+>
+  <a class="entry__link" href={href}>
+    <span class="entry__art">
+      <ArticleArtwork kind={artwork} />
+      <span class="entry__chip">{category}</span>
+    </span>
+
+    <span class="entry__body">
+      <span class="entry__title">{title}</span>
+      <span class="entry__description">{description}</span>
+      <span class="entry__meta">
+        <FormattedDate date={date} />
+        <span aria-hidden="true">·</span>
+        <span>{minutes}&nbsp;min read</span>
+      </span>
+    </span>
+  </a>
+</article>
