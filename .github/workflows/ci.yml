@@ -25,9 +25,6 @@ concurrency:
 env:
   NODE_VERSION: "26.13.1"
   BUN_VERSION: "1.4.4"
-  # Deterministic and public on purpose: valid only inside this workflow's
-  # disposable services. Never reused anywhere else.
-  CI_AUTH_SECRET: "ci-only-not-a-secret-4f3c2b1a0e9d8c7b6a5f4e3d"
 
 jobs:
   static:
@@ -121,7 +118,11 @@ jobs:
           --health-interval 5s --health-timeout 3s --health-retries 10
     env:
       E2E_DATABASE_URL: postgresql://blog:blog@localhost:5432/blog_e2e_test
-      BETTER_AUTH_SECRET: ${{ env.CI_AUTH_SECRET }}
+      # Deterministic and public on purpose: valid only inside this job's
+      # disposable services, never reused anywhere else. Inline rather than a
+      # workflow variable because the `env` context is unavailable in a job's
+      # own `env` block, which fails the whole run at startup.
+      BETTER_AUTH_SECRET: "ci-only-not-a-secret-4f3c2b1a0e9d8c7b6a5f4e3d"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
