@@ -1,53 +1,41 @@
 import type { APIRoute } from "astro";
 import { z } from "zod";
 
-import { countComments, createComment, deleteOwnComment, listComments } from "../../lib/server/comments";
+import {
+  countComments,
+  createComment,
+  deleteOwnComment,
+  listComments,
+} from "../../lib/server/comments";
+import { bodyError, json, readJsonBody } from "../../lib/server/http";
+import { isModerator } from "../../lib/server/moderation";
 import { notifyReply } from "../../lib/server/notifications";
+import { log } from "../../lib/server/observability/log";
 import { authorizeWrite, getViewer } from "../../lib/server/participation";
+import { QUOTAS } from "../../lib/server/rate-limit";
+import { articleSlug } from "../../lib/server/validation";
 
 export const prerender = false;
 
-const json = (body: unknown, status = 200, headers: Record<string, string> = {}): Response =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: { "content-type": "application/json", ...headers },
-  });
-
-/*
- * Validated at the boundary and nowhere else. Everything below this line can
- * assume a slug is a slug, which is the only way that assumption is ever
- * true.
- */
-const slug = z
-  .string()
-  .min(1)
-  .max(120)
-  // Matches the shape a content collection id actually has. A slug is used to
-  // key a row and to look up an article, so anything outside this set has no
-  // legitimate form it could take.
-  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "not a slug");
-
-const createBody = z.object({
-  articleSlug: slug,
+const createBody = z.strictObject({
+  articleSlug,
   body: z.string().min(1).max(4000),
   parentId: z.uuid().nullish(),
   idempotencyKey: z.string().min(8).max(100).nullish(),
 });
 
-const deleteBody = z.object({ id: z.uuid() });
+const deleteBody = z.strictObject({ id: z.uuid() });
 
 export const GET: APIRoute = async ({ request, url }) => {
-  const parsed = slug.safeParse(url.searchParams.get("article"));
+  const parsed = articleSlug.safeParse(url.searchParams.get("article"));
   if (!parsed.success) return json({ error: "Unknown article." }, 400);
 
   /*
    * The thread is for account holders; its size is for everyone.
    *
-   * A signed-out reader gets the count and nothing else, so the page can say
-   * how much conversation is there without reproducing it. The bodies are not
+   * A signed-out reader gets the count and nothing else. The bodies are not
    * fetched at all rather than fetched and hidden, because markup withheld by
-   * a component is markup that shipped: it is in the response, and View
-   * Source is all it takes to read what the gate claimed to be holding back.
+   * a component is markup that shipped.
    */
   const viewer = await getViewer(request);
 
@@ -57,11 +45,16 @@ export const GET: APIRoute = async ({ request, url }) => {
     });
   }
 
-  const viewerId = viewer.user.id;
-  const comments = await listComments(parsed.data, viewerId);
+  const canModerate = isModerator(viewer.user.id);
+  const comments = await listComments(parsed.data, viewer.user.id, { revealHidden: canModerate });
 
   return json(
-    { locked: false, comments, total: comments.length },
+    {
+      locked: false,
+      comments,
+      total: comments.filter((entry) => entry.status === "visible").length,
+      canModerate,
+    },
     200,
     /*
      * Never shared. The response embeds whether each comment belongs to the
@@ -73,12 +66,14 @@ export const GET: APIRoute = async ({ request, url }) => {
 };
 
 export const POST: APIRoute = async ({ request }) => {
-  const parsed = createBody.safeParse(await request.json().catch(() => null));
+  const body = await readJsonBody(request);
+  if (!body.ok) return bodyError(body.reason);
+  const parsed = createBody.safeParse(body.value);
   if (!parsed.success) return json({ error: "That comment could not be read." }, 400);
 
   const gate = await authorizeWrite(request, {
     articleSlug: parsed.data.articleSlug,
-    checkRateLimit: true,
+    quota: QUOTAS.comment,
   });
   if (!gate.allowed) {
     const headers =
@@ -112,26 +107,30 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   /*
-   * Awaited, not fired and forgotten. A serverless function stops executing
-   * when the response is returned, so a promise left running here is a
-   * notification that sometimes sends and sometimes does not, depending on how
-   * fast the platform reclaims the instance. `notifyReply` never throws, so
-   * this cannot turn a stored comment into an error the reader sees.
+   * Awaited, not fired and forgotten: a serverless function stops executing
+   * when the response is returned. `notifyReply` never throws, so this cannot
+   * turn a stored comment into an error the reader sees. Only a newly created
+   * reply notifies; a replayed submission returns the existing comment and
+   * must not mail anyone twice.
    */
-  if (parsed.data.parentId) {
-    await notifyReply({
+  if (parsed.data.parentId && result.created) {
+    const outcome = await notifyReply({
       parentId: parsed.data.parentId,
       replierName: gate.user.name,
       replierId: gate.user.id,
       articleSlug: parsed.data.articleSlug,
     });
+    log("info", "comment.reply_notification", { outcome: outcome.status });
   }
 
+  // 201 for a replay too: an idempotent retry gets the response the first attempt got.
   return json({ comment: result.comment }, 201);
 };
 
 export const DELETE: APIRoute = async ({ request }) => {
-  const parsed = deleteBody.safeParse(await request.json().catch(() => null));
+  const body = await readJsonBody(request);
+  if (!body.ok) return bodyError(body.reason);
+  const parsed = deleteBody.safeParse(body.value);
   if (!parsed.success) return json({ error: "Unknown comment." }, 400);
 
   const viewer = await getViewer(request);

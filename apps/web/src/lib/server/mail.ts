@@ -1,19 +1,73 @@
 import { MAIL_FROM_ADDRESS, RESEND_API_KEY } from "astro:env/server";
 import { Resend } from "resend";
+import { z } from "zod";
 
 import { site } from "../../site";
+import { log } from "./observability/log";
 
 const escape = (value: string): string =>
   value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 /**
- * Whether account email can be sent at all. Read by the sign-in surfaces.
+ * What the server knows about mail, in the order it can know it.
  *
- * Both values, not just the key. A key with no sender cannot send, so treating
- * the key alone as "mail works" advertises email sign-in that fails at the
- * first message.
+ * - `disabled`: neither value is set. Nothing mail-dependent is offered.
+ * - `misconfigured`: something is set but it cannot work (one value missing,
+ *   a sender that is not an address, a key that is not a Resend key). Treated
+ *   as disabled, and logged once so the mistake is visible.
+ * - `configured`: both values are present and well formed. Whether the
+ *   provider is reachable, accepts a message, or delivers it is only learned
+ *   per send; see `MailOutcome`.
  */
-export const hasMail = Boolean(RESEND_API_KEY && MAIL_FROM_ADDRESS);
+export type MailCapability = "disabled" | "misconfigured" | "configured";
+
+const resendKey = z.string().regex(/^re_[A-Za-z0-9_]{8,}$/);
+const sender = z.email();
+
+export function mailCapabilityFor(
+  key: string | undefined,
+  from: string | undefined,
+): MailCapability {
+  if (!key && !from) return "disabled";
+  return resendKey.safeParse(key).success && sender.safeParse(from).success
+    ? "configured"
+    : "misconfigured";
+}
+
+function readCapability(): MailCapability {
+  const capability = mailCapabilityFor(RESEND_API_KEY, MAIL_FROM_ADDRESS);
+  if (capability === "misconfigured") {
+    // Which part is wrong, never the values themselves.
+    log("warn", "mail.misconfigured", {
+      keyPresent: Boolean(RESEND_API_KEY),
+      keyWellFormed: resendKey.safeParse(RESEND_API_KEY).success,
+      senderPresent: Boolean(MAIL_FROM_ADDRESS),
+      senderWellFormed: sender.safeParse(MAIL_FROM_ADDRESS).success,
+    });
+  }
+  return capability;
+}
+
+const mailCapability: MailCapability = readCapability();
+
+/**
+ * Whether account mail can be attempted at all. Read by every surface that
+ * would promise an email: the sign-in methods, the reply-notification
+ * setting and the account page's description of what an account gives you.
+ */
+export const hasMail = mailCapability === "configured";
+
+/**
+ * The result of one send. `accepted` means Resend took the message and gave
+ * it an id; it does not mean it arrived. Delivery, bounce and complaint are
+ * only known from Resend's webhooks, which this site does not consume yet, so
+ * nothing here or in the UI claims delivery.
+ */
+export type MailOutcome =
+  | { status: "disabled" }
+  | { status: "accepted"; id: string }
+  | { status: "rejected"; reason: string }
+  | { status: "failed" };
 
 type AccountEmail = {
   to: string;
@@ -22,6 +76,30 @@ type AccountEmail = {
   body: string;
   action: { label: string; url: string };
 };
+
+export type MailTransport = (message: {
+  from: string;
+  to: string;
+  subject: string;
+  html: string;
+  text: string;
+}) => Promise<{ id: string } | { error: string; message?: string }>;
+
+const resendTransport: MailTransport = async (message) => {
+  const result = await new Resend(RESEND_API_KEY).emails.send(message);
+  if (result.error) return { error: result.error.name, message: result.error.message };
+  return { id: result.data?.id ?? "unknown" };
+};
+
+let transport: MailTransport = resendTransport;
+
+/** Test seam: replace the provider. Returns the restore function. */
+export function setMailTransport(next: MailTransport): () => void {
+  transport = next;
+  return () => {
+    transport = resendTransport;
+  };
+}
 
 /*
  * Stated, not derived. This was `noreply@<hostname of site.url>`, which is
@@ -35,8 +113,8 @@ const FROM = `${site.name} <${MAIL_FROM_ADDRESS}>`;
 
 /**
  * Plain HTML and a plain text part, built here rather than through a template
- * library. These are two transactional messages with one link each, and a mail
- * client's CSS support is narrow enough that inline styles on a table are
+ * library. These are short transactional messages with one link each, and a
+ * mail client's CSS support is narrow enough that inline styles on a table are
  * still the only thing that renders the same everywhere.
  */
 function render(email: AccountEmail): { html: string; text: string } {
@@ -55,50 +133,54 @@ function render(email: AccountEmail): { html: string; text: string } {
 }
 
 /**
- * Sends one transactional account email.
+ * Attempts one transactional email and reports what happened.
  *
- * Throws when mail is not configured, rather than resolving quietly: the
- * caller is a verification or reset flow whose whole purpose is that the
- * message arrives, and a silent success there leaves a reader waiting for an
- * email that was never sent.
+ * Never throws; the caller decides what an outcome means. The recipient is
+ * never logged: it is an email address and this lands in a log aggregator.
  */
-export async function sendAccountEmail(email: AccountEmail): Promise<void> {
+export async function attemptEmail(email: AccountEmail, kind: string): Promise<MailOutcome> {
   if (!hasMail) {
-    throw new Error(
-      "Cannot send account email: RESEND_API_KEY and MAIL_FROM_ADDRESS must both be set",
-    );
+    log("info", "mail.skipped", { kind, capability: mailCapability });
+    return { status: "disabled" };
   }
 
-  const { html, text } = render(email);
-  const result = await new Resend(RESEND_API_KEY).emails.send({
-    from: FROM,
-    to: email.to,
-    subject: email.subject,
-    html,
-    text,
-  });
+  log("info", "mail.attempted", { kind });
+  try {
+    const result = await transport({
+      from: FROM,
+      to: email.to,
+      subject: email.subject,
+      ...render(email),
+    });
+    if ("error" in result) {
+      /*
+       * Resend's message is logged with its name because the name is coarse:
+       * `validation_error` covers both a bad key and an unverified domain, and
+       * only the message says which. It passes through the redactor like
+       * every field, so an address in it is replaced.
+       */
+      log("warn", "mail.rejected", { kind, reason: result.error, detail: result.message ?? null });
+      return { status: "rejected", reason: result.error };
+    }
+    log("info", "mail.accepted", { kind, providerId: result.id });
+    return { status: "accepted", id: result.id };
+  } catch {
+    log("error", "mail.provider_unreachable", { kind });
+    return { status: "failed" };
+  }
+}
 
-  if (result.error) {
-    /*
-     * Logged as well as thrown. Better Auth returns 200 from a sign-up whose
-     * verification email failed, so without this a reader is told to check an
-     * inbox nothing was sent to and the only trace is a 500 from the resend
-     * action with an empty body. Resend names the cause, and that name is the
-     * difference between a wrong key, an unverified domain and a rejected
-     * recipient.
-     *
-     * The recipient is deliberately absent, here and in the thrown message. It
-     * is an email address and this lands in a log aggregator.
-     */
-    // eslint-disable-next-line no-console -- stdout is the only log sink a Vercel function has
-    console.error(
-      JSON.stringify({
-        event: "mail.send_failed",
-        error: result.error.name,
-        message: result.error.message,
-      }),
-    );
-
-    throw new Error(`Account email rejected by provider: ${result.error.message}`);
+/**
+ * Sends one account email (verification, password reset), throwing when it
+ * was not accepted.
+ *
+ * These flows exist so that the message arrives, and Better Auth reports a
+ * thrown sender as a failed request rather than as a success the reader would
+ * wait on.
+ */
+export async function sendAccountEmail(email: AccountEmail, kind: string): Promise<void> {
+  const outcome = await attemptEmail(email, kind);
+  if (outcome.status !== "accepted") {
+    throw new Error(`Account email not accepted: ${outcome.status}`);
   }
 }

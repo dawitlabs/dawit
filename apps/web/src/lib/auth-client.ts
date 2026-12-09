@@ -1,5 +1,7 @@
 import { createAuthClient } from "better-auth/client";
 
+import { safeAvatarUrl } from "./identity";
+
 /**
  * The browser half of auth.
  *
@@ -48,7 +50,8 @@ async function fetchSession(): Promise<SessionUser | null> {
     id: data.user.id,
     name: data.user.name,
     email: data.user.email,
-    image: data.user.image ?? null,
+    // Filtered here as well as on write: a row written before R01 could hold any URL.
+    image: safeAvatarUrl(data.user.image),
     emailVerified: data.user.emailVerified,
   };
 }

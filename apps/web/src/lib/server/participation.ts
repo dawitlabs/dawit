@@ -1,9 +1,10 @@
 import { getCollection } from "astro:content";
-import { and, count, eq, gte } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 
 import { getAuth } from "./auth";
 import { getDatabase, isParticipationEnabled } from "./db";
-import { comment, user } from "./db/schema";
+import { user } from "./db/schema";
+import { consumeQuota, type Quota } from "./rate-limit";
 
 type Participant = {
   id: string;
@@ -20,7 +21,9 @@ type Participant = {
  * taken from a request body: a client that sends its own user id is sending a
  * claim about somebody else's identity.
  */
-export type Viewer = { state: "anonymous" } | { state: "signed-in"; user: Participant };
+export type Viewer =
+  | { state: "anonymous" }
+  | { state: "signed-in"; user: Participant; signedInAt: Date };
 
 /** Why a write was refused, in the terms the reader needs to hear it. */
 type Denial =
@@ -47,6 +50,7 @@ export async function getViewer(request: Request): Promise<Viewer> {
       image: session.user.image ?? null,
       emailVerified: session.user.emailVerified,
     },
+    signedInAt: new Date(session.session.createdAt),
   };
 }
 
@@ -59,31 +63,6 @@ export async function getViewer(request: Request): Promise<Viewer> {
  * "anyone can read, only an account can take part" a property of how the site
  * is built rather than a rule something has to remember to apply.
  */
-
-const WINDOW_SECONDS = 600;
-const MAX_COMMENTS_PER_WINDOW = 5;
-
-/**
- * Counts this author's recent comments.
- *
- * In Postgres rather than in memory: a serverless instance is not the unit a
- * limit can be kept in, since the next request is a different instance with a
- * different counter, and a limiter that resets when the platform scales is not
- * a limiter. Dragonfly is the eventual home for this, per the architecture; a
- * counting query is correct in the meantime and costs one index scan.
- */
-async function isRateLimited(authorId: string): Promise<boolean> {
-  const db = getDatabase();
-  if (!db) return true;
-
-  const since = new Date(Date.now() - WINDOW_SECONDS * 1000);
-  const [row] = await db
-    .select({ recent: count() })
-    .from(comment)
-    .where(and(eq(comment.authorId, authorId), gte(comment.createdAt, since)));
-
-  return (row?.recent ?? 0) >= MAX_COMMENTS_PER_WINDOW;
-}
 
 let publishedSlugs: Set<string> | undefined;
 
@@ -106,27 +85,28 @@ async function isPublishedArticle(slug: string): Promise<boolean> {
 }
 
 /**
- * Re-reads one flag from the database before refusing on it.
+ * Re-reads the account from the database on every write.
  *
- * The session is cached in the cookie for five minutes, which is the right
- * trade for a read: it keeps a page view off the database. It is the wrong
- * trade for a refusal. A reader who has just clicked the link in their email
- * carries a cached session that still says unverified, and without this they
- * are told to check an inbox they have already acted on, for up to five
- * minutes, with nothing to do but wait.
+ * The session is cached in a signed cookie for five minutes, which is the
+ * right trade for a read: it keeps a page view off the database. It is the
+ * wrong trade for a write, for two reasons. A reader who has just clicked the
+ * confirmation link carries a cached session that still says unverified. And
+ * a deleted account's cookie, on another device, still parses as a session
+ * until it expires; the row it names does not exist any more, and nothing may
+ * be written in its name.
  *
- * Only the denial path pays for it, so the common case is unchanged.
+ * One primary-key lookup per write. Writes are rare next to reads.
  */
-async function isVerifiedInDatabase(userId: string): Promise<boolean> {
+async function readAccount(userId: string): Promise<{ exists: boolean; verified: boolean }> {
   const db = getDatabase();
-  if (!db) return false;
+  if (!db) return { exists: false, verified: false };
 
   const [row] = await db
     .select({ emailVerified: user.emailVerified })
     .from(user)
     .where(eq(user.id, userId));
 
-  return row?.emailVerified ?? false;
+  return { exists: Boolean(row), verified: row?.emailVerified ?? false };
 }
 
 export type WriteGate = { allowed: true; user: Participant } | { allowed: false; denial: Denial };
@@ -140,7 +120,7 @@ export type WriteGate = { allowed: true; user: Participant } | { allowed: false;
  */
 export async function authorizeWrite(
   request: Request,
-  options: { articleSlug: string; checkRateLimit?: boolean; requireVerified?: boolean },
+  options: { articleSlug?: string; quota?: Quota; requireVerified?: boolean },
 ): Promise<WriteGate> {
   if (!isParticipationEnabled) {
     return {
@@ -175,12 +155,20 @@ export async function authorizeWrite(
    * private bookmark behind a public-speech check.
    */
   const requireVerified = options.requireVerified ?? true;
+  const account = await readAccount(viewer.user.id);
 
-  if (
-    requireVerified &&
-    !viewer.user.emailVerified &&
-    !(await isVerifiedInDatabase(viewer.user.id))
-  ) {
+  if (!account.exists) {
+    return {
+      allowed: false,
+      denial: {
+        reason: "anonymous",
+        status: 401,
+        message: "That account no longer exists. Sign in again to take part.",
+      },
+    };
+  }
+
+  if (requireVerified && !account.verified) {
     return {
       allowed: false,
       denial: {
@@ -191,7 +179,7 @@ export async function authorizeWrite(
     };
   }
 
-  if (!(await isPublishedArticle(options.articleSlug))) {
+  if (options.articleSlug !== undefined && !(await isPublishedArticle(options.articleSlug))) {
     return {
       allowed: false,
       denial: {
@@ -202,16 +190,20 @@ export async function authorizeWrite(
     };
   }
 
-  if (options.checkRateLimit && (await isRateLimited(viewer.user.id))) {
-    return {
-      allowed: false,
-      denial: {
-        reason: "rate-limited",
-        status: 429,
-        message: `That is ${MAX_COMMENTS_PER_WINDOW} comments in ten minutes. Give it a few minutes.`,
-        retryAfterSeconds: WINDOW_SECONDS,
-      },
-    };
+  const db = getDatabase();
+  if (options.quota && db) {
+    const quota = await consumeQuota(db, options.quota, viewer.user.id);
+    if (!quota.allowed) {
+      return {
+        allowed: false,
+        denial: {
+          reason: "rate-limited",
+          status: 429,
+          message: "That is a lot in a short time. Give it a few minutes.",
+          retryAfterSeconds: quota.retryAfterSeconds,
+        },
+      };
+    }
   }
 
   return { allowed: true, user: viewer.user };

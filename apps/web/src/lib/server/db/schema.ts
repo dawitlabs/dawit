@@ -1,7 +1,9 @@
 import { sql } from "drizzle-orm";
 import {
   type AnyPgColumn,
+  bigint,
   boolean,
+  date,
   check,
   index,
   integer,
@@ -108,13 +110,22 @@ export const comment = pgTable(
   {
     id: uuid("id").primaryKey().defaultRandom(),
     articleSlug: text("article_slug").notNull(),
-    authorId: text("author_id")
-      .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
+    /*
+     * Null only for a tombstone left by a deleted account (see the
+     * `comment_author_present` check). SET NULL rather than CASCADE: deleting
+     * one reader must never delete the replies other readers hung off their
+     * comments. The account deletion tombstones these rows first, in the same
+     * transaction, so the check below is what guarantees it was not skipped.
+     */
+    authorId: text("author_id").references(() => user.id, { onDelete: "set null" }),
     // `AnyPgColumn` breaks the cycle: a self-reference would otherwise need
     // the table's own type while that type is still being inferred.
+    //
+    // RESTRICT: a comment with replies can be tombstoned but never hard
+    // deleted, so no statement, however it was written, removes a reply by
+    // removing its parent.
     parentId: uuid("parent_id").references((): AnyPgColumn => comment.id, {
-      onDelete: "cascade",
+      onDelete: "restrict",
     }),
 
     /*
@@ -184,6 +195,12 @@ export const comment = pgTable(
     ),
     check("comment_body_bounded", sql`length(${table.body}) <= 4000`),
     check("comment_status_known", sql`${table.status} in ('visible', 'hidden', 'deleted')`),
+    // Only a removed comment may have lost its author. A visible or hidden
+    // comment with no author is anonymous speech the site never agreed to.
+    check(
+      "comment_author_present",
+      sql`${table.authorId} is not null or ${table.status} = 'deleted'`,
+    ),
     // A comment cannot be its own parent. Deeper cycles are prevented by the
     // depth bound, since a cycle requires a child at or below its ancestor.
     check(
@@ -264,5 +281,91 @@ export const readArticle = pgTable(
   (table) => [
     uniqueIndex("read_user_article_idx").on(table.userId, table.articleSlug),
     index("read_user_at_idx").on(table.userId, table.readAt),
+  ],
+);
+
+/**
+ * Who hid or restored which comment, when and why.
+ *
+ * Append-only. The comment row holds the current state; this holds how it got
+ * there, which is what an appeal or a mistake needs. The moderator link is
+ * SET NULL so deleting the moderator's own account keeps the history.
+ */
+export const moderationAction = pgTable(
+  "moderation_action",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    commentId: uuid("comment_id")
+      .notNull()
+      .references(() => comment.id, { onDelete: "restrict" }),
+    moderatorId: text("moderator_id").references(() => user.id, { onDelete: "set null" }),
+    action: text("action").notNull(),
+    reason: text("reason"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("moderation_action_comment_idx").on(table.commentId, table.createdAt),
+    check("moderation_action_known", sql`${table.action} in ('hide', 'restore')`),
+    check(
+      "moderation_reason_bounded",
+      sql`${table.reason} is null or length(${table.reason}) <= 500`,
+    ),
+  ],
+);
+
+/**
+ * Better Auth's rate-limit store (`rateLimit.storage: "database"`).
+ *
+ * In Postgres so every serverless instance shares one count. Better Auth
+ * updates it with a conditional increment and retries on conflict, so
+ * concurrent requests cannot both take the last slot. Column names follow the
+ * library's model.
+ */
+export const rateLimit = pgTable("rate_limit", {
+  id: text("id").primaryKey(),
+  key: text("key").notNull().unique(),
+  count: integer("count").notNull(),
+  lastRequest: bigint("last_request", { mode: "number" }).notNull(),
+});
+
+/**
+ * The application's own fixed-window counters (comments, reactions, library,
+ * preferences, deletion, field vitals).
+ *
+ * One row per key, incremented by a single `INSERT ... ON CONFLICT DO UPDATE`,
+ * so the read and the write are one atomic statement under the row lock.
+ * Keys are hashed when they derive from a network address. Rows older than a
+ * day are pruned on write.
+ */
+export const requestQuota = pgTable(
+  "request_quota",
+  {
+    key: text("key").primaryKey(),
+    windowStart: timestamp("window_start", { withTimezone: true }).notNull(),
+    count: integer("count").notNull(),
+  },
+  (table) => [index("request_quota_window_idx").on(table.windowStart)],
+);
+
+/**
+ * Field Core Web Vitals, stored as histograms and never as samples.
+ *
+ * A row is a count of page loads on one day, for one route, whose metric fell
+ * in one bucket. Nothing identifies a reader: no address, no agent, no id, no
+ * query string, no timestamp finer than the day. Percentiles are read off the
+ * cumulative counts. Retention: 90 days, pruned on write.
+ */
+export const webVitalBucket = pgTable(
+  "web_vital_bucket",
+  {
+    day: date("day", { mode: "string" }).notNull(),
+    route: text("route").notNull(),
+    metric: text("metric").notNull(),
+    bucket: integer("bucket").notNull(),
+    count: integer("count").notNull().default(0),
+  },
+  (table) => [
+    uniqueIndex("web_vital_bucket_key_idx").on(table.day, table.route, table.metric, table.bucket),
+    check("web_vital_metric_known", sql`${table.metric} in ('LCP', 'INP', 'CLS')`),
   ],
 );

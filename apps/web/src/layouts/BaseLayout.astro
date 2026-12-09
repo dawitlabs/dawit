@@ -1,11 +1,13 @@
 ---
 import { dark, light } from "@blog/design-tokens";
+import { PUBLIC_WEB_VITALS } from "astro:env/client";
 
 import HeaderAccount from "../components/HeaderAccount.svelte";
 import SearchDialog from "../components/SearchDialog.astro";
 import TabBar from "../components/TabBar.svelte";
 import Icon from "../components/Icon.svelte";
 import ThemeToggle from "../components/ThemeToggle.svelte";
+import { LAYER_ORDER_CSS, NOSCRIPT_CSS, THEME_INIT_JS } from "../lib/inline-head";
 import { hasAnySignInMethod } from "../lib/server/auth";
 import { isParticipationEnabled } from "../lib/server/db";
 import { isIndexable, nav, site } from "../site";
@@ -172,9 +174,7 @@ const accountsEnabled = isParticipationEnabled && hasAnySignInMethod;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
 
     <!-- Layer order, pinned ahead of the first stylesheet. See docs/gotchas.md. -->
-    <style is:inline>
-      @layer tokens, reset, base, layout, components, utilities;
-    </style>
+    <style is:inline set:html={LAYER_ORDER_CSS} />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
@@ -225,38 +225,14 @@ const accountsEnabled = isParticipationEnabled && hasAnySignInMethod;
          the OS; the theme switch rewrites them when the reader overrides it. -->
     <meta name="theme-color" content={light.canvas} media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content={dark.canvas} media="(prefers-color-scheme: dark)" />
-    <script is:inline define:vars={{ lightCanvas: light.canvas, darkCanvas: dark.canvas }}>
-      // Applies a stored theme choice before first paint so the page does not
-      // flash the other theme. With JavaScript off this never runs and the
-      // stylesheet falls back to prefers-color-scheme, which is why the
-      // document sets no theme attribute server-side.
-      try {
-        const stored = localStorage.getItem("theme");
-        if (stored === "light" || stored === "dark") {
-          document.documentElement.dataset.theme = stored;
-          // The theme-color tags above are matched on the OS setting, which a
-          // stored choice overrides. Rewriting both here rather than waiting
-          // for the island keeps the address bar from flashing the other
-          // theme on a phone.
-          const canvas = stored === "dark" ? darkCanvas : lightCanvas;
-          for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
-            meta.setAttribute("content", canvas);
-          }
-        }
-      } catch {
-        // Storage can throw when cookies are blocked; the media query covers it.
-      }
-    </script>
+    <!-- Exact strings, hashed into the CSP. See lib/inline-head.ts. -->
+    <script is:inline set:html={THEME_INIT_JS} />
 
     <noscript>
       <!-- `is:inline` keeps Astro from extracting this into the bundle, where
            it would apply unconditionally. The search trigger opens a dialog
            that scripting drives, so with scripting off it is not offered. -->
-      <style is:inline>
-        [data-search-trigger] {
-          display: none;
-        }
-      </style>
+      <style is:inline set:html={NOSCRIPT_CSS} />
     </noscript>
 
     <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
@@ -387,5 +363,18 @@ const accountsEnabled = isParticipationEnabled && hasAnySignInMethod;
 
       initSearch();
     </script>
+    {
+      /*
+       * Field Core Web Vitals. Not rendered at all, and so not downloaded,
+       * unless PUBLIC_WEB_VITALS is "on" at build time.
+       */
+      PUBLIC_WEB_VITALS === "on" && (
+        <script>
+          import { startVitals } from "../lib/vitals";
+
+          startVitals();
+        </script>
+      )
+    }
   </body>
 </html>

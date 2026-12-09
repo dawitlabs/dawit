@@ -1,22 +1,17 @@
 import type { APIRoute } from "astro";
 import { z } from "zod";
 
+import { bodyError, json, readCappedText } from "../../lib/server/http";
 import { listRead, listSaved, markRead, setSaved } from "../../lib/server/library";
 import { authorizeWrite, getViewer } from "../../lib/server/participation";
+import { QUOTAS } from "../../lib/server/rate-limit";
+import { articleSlug } from "../../lib/server/validation";
 
 export const prerender = false;
 
-const json = (body: unknown, status = 200, headers: Record<string, string> = {}): Response =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: { "content-type": "application/json", ...headers },
-  });
-
-const slug = z.string().min(1).max(200);
-
 const payload = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("save"), article: slug, saved: z.boolean() }),
-  z.object({ action: z.literal("read"), article: slug }),
+  z.strictObject({ action: z.literal("save"), article: articleSlug, saved: z.boolean() }),
+  z.strictObject({ action: z.literal("read"), article: articleSlug }),
 ]);
 
 /**
@@ -48,28 +43,37 @@ export const GET: APIRoute = async ({ request }) => {
  */
 async function readBody(
   request: Request,
-): Promise<{ data: unknown; isForm: boolean }> {
+): Promise<
+  { ok: true; data: unknown; isForm: boolean } | { ok: false; reason: "too-large" | "malformed" }
+> {
   const type = request.headers.get("content-type") ?? "";
+  const read = await readCappedText(request);
+  if (!read.ok) return read;
 
   if (type.includes("application/json")) {
-    return { data: await request.json().catch(() => null), isForm: false };
+    try {
+      return { ok: true, data: JSON.parse(read.text) as unknown, isForm: false };
+    } catch {
+      return { ok: false, reason: "malformed" };
+    }
   }
 
-  const form = await request.formData().catch(() => null);
-  if (!form) return { data: null, isForm: true };
-
+  const form = new URLSearchParams(read.text);
   return {
+    ok: true,
     data: {
       action: form.get("action"),
       article: form.get("article"),
-      saved: form.get("saved") === "true",
+      ...(form.get("action") === "save" ? { saved: form.get("saved") === "true" } : {}),
     },
     isForm: true,
   };
 }
 
 export const POST: APIRoute = async ({ request }) => {
-  const { data, isForm } = await readBody(request);
+  const body = await readBody(request);
+  if (!body.ok) return bodyError(body.reason);
+  const { data, isForm } = body;
   const parsed = payload.safeParse(data);
   if (!parsed.success) return json({ error: "Bad request." }, 400);
 
@@ -81,6 +85,7 @@ export const POST: APIRoute = async ({ request }) => {
   const gate = await authorizeWrite(request, {
     articleSlug: parsed.data.article,
     requireVerified: false,
+    quota: QUOTAS.library,
   });
 
   if (!gate.allowed) {

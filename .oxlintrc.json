@@ -40,7 +40,7 @@
   ],
   "overrides": [
     {
-      "files": ["tooling/**", "tests/**", "**/*.config.*"],
+      "files": ["tooling/**", "tests/**", "**/*.config.*", "**/scripts/**"],
       "rules": {
         "no-console": "off",
         "no-await-in-loop": "off"

@@ -6,7 +6,7 @@
       "project": ["tests/**/*.ts"]
     },
     "apps/web": {
-      "entry": ["src/pages/**/*.{astro,ts}"],
+      "entry": ["src/pages/**/*.{astro,ts}", "src/labs/**/*.astro"],
       "project": ["src/**/*.{astro,svelte,ts}"],
       "astro": true
     },

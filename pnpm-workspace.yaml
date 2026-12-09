@@ -5,6 +5,19 @@ packages:
   - "experiments/*/*"
   - "tooling/*"
 
+# Transitive security override, not a version policy.
+#
+# `@astrojs/vercel` (build only) pulls in `@vercel/nft`, which depends on
+# `@mapbox/node-pre-gyp`, which pins `tar: ^7.4.0`. Every tar 7 release carries
+# 21 high advisories (GHSA-25mm-r35j-6hgm, GHSA-mhqm-9wj8-w7r4,
+# GHSA-343g-5v7x-x325 among them), and node-pre-gyp 2.0.3 is its latest release
+# with no tar 8 bump, so there is no upstream fix to wait for. Nothing in this
+# build extracts an untrusted tarball, so the exposure is theoretical, but
+# `pnpm audit --prod --audit-level high` gates every merge and stays strict.
+# Remove this once @mapbox/node-pre-gyp depends on tar 8.
+overrides:
+  "@mapbox/node-pre-gyp>tar": "^8.1.5"
+
 # Single source of truth for dependency versions across the monorepo.
 #
 # `pnpm add` rewrites this file from the copy it read at startup and drops
@@ -52,6 +65,23 @@ catalog:
   # Mandatory from the moment input stops being first-party, per
   # docs/specifications/PRODUCT_REQUIREMENTS.md.
   "rehype-sanitize": "6.0.0"
+
+  # --- Observability ---
+  # Resolved from the npm registry on 2026-12-08. Server only: loaded lazily
+  # and only when SENTRY_DSN is set, so a deployment without it pays nothing.
+  # No browser SDK, no replay (docs/runbooks/observability.md).
+  "@sentry/node": "11.24.0"
+  # First-party, cookieless field Core Web Vitals. Shipped to readers only when
+  # PUBLIC_WEB_VITALS is on, which it is not until the privacy page says so.
+  "web-vitals": "6.2.3"
+
+  # --- Icons ---
+  # Pinned here rather than with ^ ranges in apps/web (R00 finding). Build-time
+  # only: unplugin-icons compiles each mark into its own component.
+  "@iconify-json/logos": "1.2.21"
+  "@iconify-json/lucide": "1.2.165"
+  "@iconify-json/simple-icons": "1.2.106"
+  unplugin-icons: "24.0.0"
 
   # --- Build and language infrastructure ---
   # TypeScript is pinned to the 6.x line on purpose: @astrojs/svelte and

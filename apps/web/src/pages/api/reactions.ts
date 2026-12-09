@@ -1,32 +1,23 @@
 import type { APIRoute } from "astro";
 import { z } from "zod";
 
-import { authorizeWrite, getViewer } from "../../lib/server/participation";
-import { getReactionState, isReactionKind, setReaction } from "../../lib/server/reactions";
 import { REACTION_KINDS } from "../../lib/server/db/schema";
+import { bodyError, json, readJsonBody } from "../../lib/server/http";
+import { authorizeWrite, getViewer } from "../../lib/server/participation";
+import { QUOTAS } from "../../lib/server/rate-limit";
+import { getReactionState, setReaction } from "../../lib/server/reactions";
+import { articleSlug } from "../../lib/server/validation";
 
 export const prerender = false;
 
-const json = (body: unknown, status = 200, headers: Record<string, string> = {}): Response =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: { "content-type": "application/json", ...headers },
-  });
-
-const slug = z
-  .string()
-  .min(1)
-  .max(120)
-  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "not a slug");
-
-const setBody = z.object({
-  articleSlug: slug,
+const setBody = z.strictObject({
+  articleSlug,
   kind: z.enum(REACTION_KINDS),
   active: z.boolean(),
 });
 
 export const GET: APIRoute = async ({ request, url }) => {
-  const parsed = slug.safeParse(url.searchParams.get("article"));
+  const parsed = articleSlug.safeParse(url.searchParams.get("article"));
   if (!parsed.success) return json({ error: "Unknown article." }, 400);
 
   const viewer = await getViewer(request);
@@ -39,17 +30,20 @@ export const GET: APIRoute = async ({ request, url }) => {
 };
 
 export const POST: APIRoute = async ({ request }) => {
-  const parsed = setBody.safeParse(await request.json().catch(() => null));
-  if (!parsed.success || !isReactionKind(parsed.data?.kind)) {
-    return json({ error: "That reaction could not be read." }, 400);
-  }
+  const body = await readJsonBody(request);
+  if (!body.ok) return bodyError(body.reason);
+  const parsed = setBody.safeParse(body.value);
+  if (!parsed.success) return json({ error: "That reaction could not be read." }, 400);
 
   /*
-   * No rate limit. The unique index already caps a reader at one row per
-   * article per kind, so the worst a loop achieves is rewriting its own single
-   * row, and counting recent writes would cost a query to prevent nothing.
+   * Limited even though the unique index caps a reader at one row per article
+   * per kind: a loop toggling one reaction is still a write per request, and
+   * sixty a minute is far beyond what a person pressing a button does.
    */
-  const gate = await authorizeWrite(request, { articleSlug: parsed.data.articleSlug });
+  const gate = await authorizeWrite(request, {
+    articleSlug: parsed.data.articleSlug,
+    quota: QUOTAS.reaction,
+  });
   if (!gate.allowed) {
     return json({ error: gate.denial.message, reason: gate.denial.reason }, gate.denial.status);
   }

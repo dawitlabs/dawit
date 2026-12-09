@@ -1,0 +1,2335 @@
+[
+  {
+    "name": "home",
+    "theme": "light",
+    "width": 390,
+    "overflow": -15,
+    "errors": [],
+    "axe": [],
+    "scripts": [
+      {
+        "url": "/_astro/BaseLayout.astro_astro_type_script_index_0_lang.91yPFStS.js",
+        "bytes": 2364
+      },
+      {
+        "url": "/_astro/page.BsuiZEAU.js",
+        "bytes": 1287
+      },
+      {
+        "url": "/_astro/client.yxChidKj.js",
+        "bytes": 727
+      },
+      {
+        "url": "/_astro/ThemeToggle.CiSybZ8p.js",
+        "bytes": 1624
+      },
+      {
+        "url": "/_astro/TabBar.xRFB7-RQ.js",
+        "bytes": 1866
+      },
+      {
+        "url": "/_astro/disclose-version.DT3TPXN9.js",
+        "bytes": 285
+      },
+      {
+        "url": "/_astro/circle-user.C6L3eZXx.js",
+        "bytes": 740
+      },
+      {
+        "url": "/_astro/auth-client.BZk9RHC4.js",
+        "bytes": 12268
+      },
+      {
+        "url": "/_astro/client.e9UQidfa.js",
+        "bytes": 21626
+      }
+    ]
+  },
+  {
+    "name": "home",
+    "theme": "light",
+    "width": 768,
+    "overflow": -15,
+    "errors": [],
+    "axe": null,
+    "scripts": [
+      {
+        "url": "/_astro/page.BsuiZEAU.js",
+        "bytes": 1391
+      },
+      {
+        "url": "/_astro/BaseLayout.astro_astro_type_script_index_0_lang.91yPFStS.js",
+        "bytes": 2282
+      },
+      {
+        "url": "/_astro/client.yxChidKj.js",
+        "bytes": 709
+      },
+      {
+        "url": "/_astro/HeaderAccount.CtTT1NhA.js",
+        "bytes": 1312
+      },
+      {
+        "url": "/_astro/ThemeToggle.CiSybZ8p.js",
+        "bytes": 1625
+      },
+      {
+        "url": "/_astro/circle-user.C6L3eZXx.js",
+        "bytes": 740
+      },
+      {
+        "url": "/_astro/client.e9UQidfa.js",
+        "bytes": 21830
+      },
+      {
+        "url": "/_astro/disclose-version.DT3TPXN9.js",
+        "bytes": 257
+      },
+      {
+        "url": "/_astro/auth-client.BZk9RHC4.js",
+        "bytes": 12083
+      }
+    ]
+  },
+  {
+    "name": "home",
+    "theme": "light",
+    "width": 1440,
+    "overflow": -15,
+    "errors": [],
+    "axe": [],
+    "scripts": [
+      {
+        "url": "/_astro/page.BsuiZEAU.js",
+        "bytes": 1342
+      },
+      {
+        "url": "/_astro/BaseLayout.astro_astro_type_script_index_0_lang.91yPFStS.js",
+        "bytes": 2282
+      },
+      {
+        "url": "/_astro/ThemeToggle.CiSybZ8p.js",
+        "bytes": 1625
+      },
+      {
+        "url": "/_astro/client.yxChidKj.js",
+        "bytes": 709
+      },
+      {
+        "url": "/_astro/HeaderAccount.CtTT1NhA.js",
+        "bytes": 1314
+      },
+      {
+        "url": "/_astro/disclose-version.DT3TPXN9.js",
+        "bytes": 258
+      },
+      {
+        "url": "/_astro/client.e9UQidfa.js",
+        "bytes": 21809
+      },
+      {
+        "url": "/_astro/circle-user.C6L3eZXx.js",
+        "bytes": 708
+      },
+      {
+        "url": "/_astro/auth-client.BZk9RHC4.js",
+        "bytes": 12115
+      },
+      {
+        "url": "/_astro/TabBar.xRFB7-RQ.js",
+        "bytes": 1895
+      }
+    ]
+  },
+  {
+    "name": "home",
+    "theme": "dark",
+    "width": 390,
+    "overflow": -15,
+    "errors": [],
+    "axe": [],
+    "scripts": [
+      {
+        "url": "/_astro/page.BsuiZEAU.js",
+        "bytes": 1369
+      },
+      {
+        "url": "/_astro/BaseLayout.astro_astro_type_script_index_0_lang.91yPFStS.js",
+        "bytes": 2282
+      },
+      {
+        "url": "/_astro/ThemeToggle.CiSybZ8p.js",
+        "bytes": 1651
+      },
+      {
+        "url": "/_astro/client.yxChidKj.js",
+        "bytes": 704
+      },
+      {
+        "url": "/_astro/TabBar.xRFB7-RQ.js",
+        "bytes": 1867
+      },
+      {
+        "url": "/_astro/disclose-version.DT3TPXN9.js",
+        "bytes": 262
+      },
+      {
+        "url": "/_astro/client.e9UQidfa.js",
+        "bytes": 21811
+      },
+      {
+        "url": "/_astro/circle-user.C6L3eZXx.js",
+        "bytes": 686
+      },
+      {
+        "url": "/_astro/auth-client.BZk9RHC4.js",
+        "bytes": 12106
+      }
+    ]
+  },
+  {
+    "name": "home",
+    "theme": "dark",
+    "width": 768,
+    "overflow": -15,
+    "errors": [],
+    "axe": null,
+    "scripts": [
+      {
+        "url": "/_astro/page.BsuiZEAU.js",
+        "bytes": 1369
+      },
+      {
+        "url": "/_astro/BaseLayout.astro_astro_type_script_index_0_lang.91yPFStS.js",
+        "bytes": 2283
+      },
+      {
+        "url": "/_astro/client.yxChidKj.js",
+        "bytes": 732
+      },
+      {
+        "url": "/_astro/ThemeToggle.CiSybZ8p.js",
+        "bytes": 1628
+      },
+      {
+        "url": "/_astro/HeaderAccount.CtTT1NhA.js",
+        "bytes": 1313
+      },
+      {
+        "url": "/_astro/disclose-version.DT3TPXN9.js",
+        "bytes": 436
+      },
+      {
+        "url": "/_astro/circle-user.C6L3eZXx.js",
+        "bytes": 758
+      },
+      {
+        "url": "/_astro/auth-client.BZk9RHC4.js",
+        "bytes": 12082
+      },
+      {
+        "url": "/_astro/client.e9UQidfa.js",
+        "bytes": 21632
+      }
+    ]
+  },
+  {
+    "name": "home",
+    "theme": "dark",
+    "width": 1440,
+    "overflow": -15,
+    "errors": [],
+    "axe": [],
+    "scripts": [
+      {
+        "url": "/_astro/page.BsuiZEAU.js",
+        "bytes": 1342
+      },
+      {
+        "url": "/_astro/BaseLayout.astro_astro_type_script_index_0_lang.91yPFStS.js",
+        "bytes": 2282
+      },
+      {
+        "url": "/_astro/client.yxChidKj.js",
+        "bytes": 709
+      },
+      {
+        "url": "/_astro/HeaderAccount.CtTT1NhA.js",
+        "bytes": 1313
+      },
+      {
+        "url": "/_astro/ThemeToggle.CiSybZ8p.js",
+        "bytes": 1625
+      },
+      {
+        "url": "/_astro/disclose-version.DT3TPXN9.js",
+        "bytes": 281
+      },
+      {
+        "url": "/_astro/circle-user.C6L3eZXx.js",
+        "bytes": 708
+      },
+      {
+        "url": "/_astro/auth-client.BZk9RHC4.js",
+        "bytes": 12266
+      },
+      {
+        "url": "/_astro/client.e9UQidfa.js",
+        "bytes": 21653
+      },
+      {
+        "url": "/_astro/TabBar.xRFB7-RQ.js",
+        "bytes": 1918
+      }
+    ]
+  },
+  {
+    "name": "writing",
+    "theme": "light",
+    "width": 390,
+    "overflow": -15,
+    "errors": [],
+    "axe": [],
+    "scripts": [
+      {
+        "url": "/_astro/page.BsuiZEAU.js",
+        "bytes": 1342
+      },
+      {
+        "url": "/_astro/BaseLayout.astro_astro_type_script_index_0_lang.91yPFStS.js",
+        "bytes": 2282
+      },
+      {
+        "url": "/_astro/ThemeToggle.CiSybZ8p.js",
+        "bytes": 1625
+      },
+      {
+        "url": "/_astro/TabBar.xRFB7-RQ.js",
+        "bytes": 1890
+      },
+      {
+        "url": "/_astro/client.yxChidKj.js",
+        "bytes": 686
+      },
+      {
+        "url": "/_astro/disclose-version.DT3TPXN9.js",
+        "bytes": 262
+      },
+      {
+        "url": "/_astro/auth-client.BZk9RHC4.js",
+        "bytes": 12110
+      },
+      {
+        "url": "/_astro/circle-user.C6L3eZXx.js",
+        "bytes": 718
+      },
+      {
+        "url": "/_astro/client.e9UQidfa.js",
+        "bytes": 21626
+      }
+    ]
+  },
+  {
+    "name": "writing",
+    "theme": "light",
+    "width": 768,
+    "overflow": -15,
+    "errors": [],
+    "axe": null,
+    "scripts": [
+      {
+        "url": "/_astro/page.BsuiZEAU.js",
+        "bytes": 1369
+      },
+      {
+        "url": "/_astro/BaseLayout.astro_astro_type_script_index_0_lang.91yPFStS.js",
+        "bytes": 2282
+      },
+      {
+        "url": "/_astro/ThemeToggle.CiSybZ8p.js",
+        "bytes": 1625
+      },
+      {
+        "url": "/_astro/client.yxChidKj.js",
+        "bytes": 704
+      },
+      {
+        "url": "/_astro/HeaderAccount.CtTT1NhA.js",
+        "bytes": 1336
+      },
+      {
+        "url": "/_astro/disclose-version.DT3TPXN9.js",
+        "bytes": 258
+      },
+      {
+        "url": "/_astro/auth-client.BZk9RHC4.js",
+        "bytes": 12266
+      },
+      {
+        "url": "/_astro/circle-user.C6L3eZXx.js",
+        "bytes": 686
+      },
+      {
+        "url": "/_astro/client.e9UQidfa.js",
+        "bytes": 21626
+      }
+    ]
+  },
+  {
+    "name": "writing",
+    "theme": "light",
+    "width": 1440,
+    "overflow": -15,
+    "errors": [],
+    "axe": [],
+    "scripts": [
+      {
+        "url": "/_astro/page.BsuiZEAU.js",
+        "bytes": 1342
+      },
+      {
+        "url": "/_astro/BaseLayout.astro_astro_type_script_index_0_lang.91yPFStS.js",
+        "bytes": 2282
+      },
+      {
+        "url": "/_astro/ThemeToggle.CiSybZ8p.js",
+        "bytes": 1625
+      },
+      {
+        "url": "/_astro/HeaderAccount.CtTT1NhA.js",
+        "bytes": 1319
+      },
+      {
+        "url": "/_astro/client.yxChidKj.js",
+        "bytes": 704
+      },
+      {
+        "url": "/_astro/circle-user.C6L3eZXx.js",
+        "bytes": 712
+      },
+      {
+        "url": "/_astro/client.e9UQidfa.js",
+        "bytes": 21626
+      },
+      {
+        "url": "/_astro/disclose-version.DT3TPXN9.js",
+        "bytes": 283
+      },
+      {
+        "url": "/_astro/auth-client.BZk9RHC4.js",
+        "bytes": 12083
+      },
+      {
+        "url": "/_astro/TabBar.xRFB7-RQ.js",
+        "bytes": 1895
+      }
+    ]
+  },
+  {
+    "name": "writing",
+    "theme": "dark",
+    "width": 390,
+    "overflow": -15,
+    "errors": [],
+    "axe": [],
+    "scripts": [
+      {
+        "url": "/_astro/BaseLayout.astro_astro_type_script_index_0_lang.91yPFStS.js",
+        "bytes": 2337
+      },
+      {
+        "url": "/_astro/page.BsuiZEAU.js",
+        "bytes": 1287
+      },
+      {
+        "url": "/_astro/TabBar.xRFB7-RQ.js",
+        "bytes": 1918
+      },
+      {
+        "url": "/_astro/client.yxChidKj.js",
+        "bytes": 681
+      },
+      {
+        "url": "/_astro/ThemeToggle.CiSybZ8p.js",
+        "bytes": 1628
+      },
+      {
+        "url": "/_astro/disclose-version.DT3TPXN9.js",
+        "bytes": 258
+      },
+      {
+        "url": "/_astro/circle-user.C6L3eZXx.js",
+        "bytes": 861
+      },
+      {
+        "url": "/_astro/auth-client.BZk9RHC4.js",
+        "bytes": 12086
+      },
+      {
+        "url": "/_astro/client.e9UQidfa.js",
+        "bytes": 21627
+      }
+    ]
+  },
+  {
+    "name": "writing",
+    "theme": "dark",
+    "width": 768,
+    "overflow": -15,
+    "errors": [],
+    "axe": null,
+    "scripts": [
+      {
+        "url": "/_astro/page.BsuiZEAU.js",
+        "bytes": 1369
+      },
+      {
+        "url": "/_astro/BaseLayout.astro_astro_type_script_index_0_lang.91yPFStS.js",
+        "bytes": 2282
+      },
+      {
+        "url": "/_astro/client.yxChidKj.js",
+        "bytes": 709
+      },
+      {
+        "url": "/_astro/ThemeToggle.CiSybZ8p.js",
+        "bytes": 1625
+      },
+      {
+        "url": "/_astro/HeaderAccount.CtTT1NhA.js",
+        "bytes": 1313
+      },
+      {
+        "url": "/_astro/circle-user.C6L3eZXx.js",
+        "bytes": 861
+      },
+      {
+        "url": "/_astro/disclose-version.DT3TPXN9.js",
+        "bytes": 281
+      },
+      {
+        "url": "/_astro/auth-client.BZk9RHC4.js",
+        "bytes": 12086
+      },
+      {
+        "url": "/_astro/client.e9UQidfa.js",
+        "bytes": 21627
+      }
+    ]
+  },
+  {
+    "name": "writing",
+    "theme": "dark",
+    "width": 1440,
+    "overflow": -15,
+    "errors": [],
+    "axe": [],
+    "scripts": [
+      {
+        "url": "/_astro/BaseLayout.astro_astro_type_script_index_0_lang.91yPFStS.js",
+        "bytes": 2336
+      },
+      {
+        "url": "/_astro/page.BsuiZEAU.js",
+        "bytes": 1287
+      },
+      {
+        "url": "/_astro/HeaderAccount.CtTT1NhA.js",
+        "bytes": 1313
+      },
+      {
+        "url": "/_astro/client.yxChidKj.js",
+        "bytes": 709
+      },
+      {
+        "url": "/_astro/ThemeToggle.CiSybZ8p.js",
+        "bytes": 1625
+      },
+      {
+        "url": "/_astro/disclose-version.DT3TPXN9.js",
+        "bytes": 281
+      },
+      {
+        "url": "/_astro/client.e9UQidfa.js",
+        "bytes": 21809
+      },
+      {
+        "url": "/_astro/circle-user.C6L3eZXx.js",
+        "bytes": 708
+      },
+      {
+        "url": "/_astro/auth-client.BZk9RHC4.js",
+        "bytes": 12115
+      },
+      {
+        "url": "/_astro/TabBar.xRFB7-RQ.js",
+        "bytes": 1895
+      }
+    ]
+  },
+  {
+    "name": "article",
+    "theme": "light",
+    "width": 390,
+    "overflow": -15,
+    "errors": [],
+    "axe": [],
+    "scripts": [
+      {
+        "url": "/_astro/BaseLayout.astro_astro_type_script_index_0_lang.91yPFStS.js",
+        "bytes": 2337
+      },
+      {
+        "url": "/_astro/page.BsuiZEAU.js",
+        "bytes": 1286
+      },
+      {
+        "url": "/_astro/ThemeToggle.CiSybZ8p.js",
+        "bytes": 1648
+      },
+      {
+        "url": "/_astro/client.yxChidKj.js",
+        "bytes": 704
+      },
+      {
+        "url": "/_astro/TabBar.xRFB7-RQ.js",
+        "bytes": 1873
+      },
+      {
+        "url": "/_astro/disclose-version.DT3TPXN9.js",
+        "bytes": 426
+      },
+      {
+        "url": "/_astro/circle-user.C6L3eZXx.js",
+        "bytes": 708
+      },
+      {
+        "url": "/_astro/auth-client.BZk9RHC4.js",
+        "bytes": 12118
+      },
+      {
+        "url": "/_astro/client.e9UQidfa.js",
+        "bytes": 21627
+      }
+    ]
+  },
+  {
+    "name": "article",
+    "theme": "light",
+    "width": 768,
+    "overflow": -15,
+    "errors": [],
+    "axe": null,
+    "scripts": [
+      {
+        "url": "/_astro/page.BsuiZEAU.js",
+        "bytes": 1343
+      },
+      {
+        "url": "/_astro/BaseLayout.astro_astro_type_script_index_0_lang.91yPFStS.js",
+        "bytes": 2282
+      },
+      {
+        "url": "/_astro/ThemeToggle.CiSybZ8p.js",
+        "bytes": 1648
+      },
+      {
+        "url": "/_astro/client.yxChidKj.js",
+        "bytes": 705
+      },
+      {
+        "url": "/_astro/HeaderAccount.CtTT1NhA.js",
+        "bytes": 1319
+      },
+      {
+        "url": "/_astro/disclose-version.DT3TPXN9.js",
+        "bytes": 281
+      },
+      {
+        "url": "/_astro/client.e9UQidfa.js",
+        "bytes": 21806
+      },
+      {
+        "url": "/_astro/circle-user.C6L3eZXx.js",
+        "bytes": 681
+      },
+      {
+        "url": "/_astro/auth-client.BZk9RHC4.js",
+        "bytes": 12110
+      }
+    ]
+  },
+  {
+    "name": "article",
+    "theme": "light",
+    "width": 1440,
+    "overflow": -15,
+    "errors": [],
+    "axe": [],
+    "scripts": [
+      {
+        "url": "/_astro/page.BsuiZEAU.js",
+        "bytes": 1369
+      },
+      {
+        "url": "/_astro/BaseLayout.astro_astro_type_script_index_0_lang.91yPFStS.js",
+        "bytes": 2282
+      },
+      {
+        "url": "/_astro/ThemeToggle.CiSybZ8p.js",
+        "bytes": 1628
+      },
+      {
+        "url": "/_astro/client.yxChidKj.js",
+        "bytes": 710
+      },
+      {
+        "url": "/_astro/HeaderAccount.CtTT1NhA.js",
+        "bytes": 1498
+      },
+      {
+        "url": "/_astro/disclose-version.DT3TPXN9.js",
+        "bytes": 289
+      },
+      {
+        "url": "/_astro/circle-user.C6L3eZXx.js",
+        "bytes": 735
+      },
+      {
+        "url": "/_astro/client.e9UQidfa.js",
+        "bytes": 21627
+      },
+      {
+        "url": "/_astro/auth-client.BZk9RHC4.js",
+        "bytes": 12088
+      },
+      {
+        "url": "/_astro/TabBar.xRFB7-RQ.js",
+        "bytes": 1894
+      }
+    ]
+  },
+  {
+    "name": "article",
+    "theme": "dark",
+    "width": 390,
+    "overflow": -15,
+    "errors": [],
+    "axe": [],
+    "scripts": [
+      {
+        "url": "/_astro/page.BsuiZEAU.js",
+        "bytes": 1343
+      },
+      {
+        "url": "/_astro/BaseLayout.astro_astro_type_script_index_0_lang.91yPFStS.js",
+        "bytes": 2282
+      },
+      {
+        "url": "/_astro/ThemeToggle.CiSybZ8p.js",
+        "bytes": 1652
+      },
+      {
+        "url": "/_astro/TabBar.xRFB7-RQ.js",
+        "bytes": 1873
+      },
+      {
+        "url": "/_astro/client.yxChidKj.js",
+        "bytes": 704
+      },
+      {
+        "url": "/_astro/disclose-version.DT3TPXN9.js",
+        "bytes": 464
+      },
+      {
+        "url": "/_astro/circle-user.C6L3eZXx.js",
+        "bytes": 708
+      },
+      {
+        "url": "/_astro/client.e9UQidfa.js",
+        "bytes": 21653
+      },
+      {
+        "url": "/_astro/auth-client.BZk9RHC4.js",
+        "bytes": 12083
+      }
+    ]
+  },
+  {
+    "name": "article",
+    "theme": "dark",
+    "width": 768,
+    "overflow": -15,
+    "errors": [],
+    "axe": null,
+    "scripts": [
+      {
+        "url": "/_astro/BaseLayout.astro_astro_type_script_index_0_lang.91yPFStS.js",
+        "bytes": 2337
+      },
+      {
+        "url": "/_astro/page.BsuiZEAU.js",
+        "bytes": 1287
+      },
+      {
+        "url": "/_astro/ThemeToggle.CiSybZ8p.js",
+        "bytes": 1625
+      },
+      {
+        "url": "/_astro/client.yxChidKj.js",
+        "bytes": 709
+      },
+      {
+        "url": "/_astro/HeaderAccount.CtTT1NhA.js",
+        "bytes": 1318
+      },
+      {
+        "url": "/_astro/disclose-version.DT3TPXN9.js",
+        "bytes": 442
+      },
+      {
+        "url": "/_astro/circle-user.C6L3eZXx.js",
+        "bytes": 708
+      },
+      {
+        "url": "/_astro/auth-client.BZk9RHC4.js",
+        "bytes": 12113
+      },
+      {
+        "url": "/_astro/client.e9UQidfa.js",
+        "bytes": 21626
+      }
+    ]
+  },
+  {
+    "name": "article",
+    "theme": "dark",
+    "width": 1440,
+    "overflow": -15,
+    "errors": [],
+    "axe": [],
+    "scripts": [
+      {
+        "url": "/_astro/page.BsuiZEAU.js",
+        "bytes": 1342
+      },
+      {
+        "url": "/_astro/BaseLayout.astro_astro_type_script_index_0_lang.91yPFStS.js",
+        "bytes": 2282
+      },
+      {
+        "url": "/_astro/ThemeToggle.CiSybZ8p.js",
+        "bytes": 1626
+      },
+      {
+        "url": "/_astro/client.yxChidKj.js",
+        "bytes": 704
+      },
+      {
+        "url": "/_astro/HeaderAccount.CtTT1NhA.js",
+        "bytes": 1319
+      },
+      {
+        "url": "/_astro/disclose-version.DT3TPXN9.js",
+        "bytes": 436
+      },
+      {
+        "url": "/_astro/auth-client.BZk9RHC4.js",
+        "bytes": 12113
+      },
+      {
+        "url": "/_astro/circle-user.C6L3eZXx.js",
+        "bytes": 718
+      },
+      {
+        "url": "/_astro/client.e9UQidfa.js",
+        "bytes": 21627
+      },
+      {
+        "url": "/_astro/TabBar.xRFB7-RQ.js",
+        "bytes": 1918
+      }
+    ]
+  },
+  {
+    "name": "about",
+    "theme": "light",
+    "width": 390,
+    "overflow": -15,
+    "errors": [],
+    "axe": [],
+    "scripts": [
+      {
+        "url": "/_astro/page.BsuiZEAU.js",
+        "bytes": 1369
+      },
+      {
+        "url": "/_astro/BaseLayout.astro_astro_type_script_index_0_lang.91yPFStS.js",
+        "bytes": 2282
+      },
+      {
+        "url": "/_astro/client.yxChidKj.js",
+        "bytes": 704
+      },
+      {
+        "url": "/_astro/TabBar.xRFB7-RQ.js",
+        "bytes": 1867
+      },
+      {
+        "url": "/_astro/ThemeToggle.CiSybZ8p.js",
+        "bytes": 1648
+      },
+      {
+        "url": "/_astro/disclose-version.DT3TPXN9.js",
+        "bytes": 285
+      },
+      {
+        "url": "/_astro/circle-user.C6L3eZXx.js",
+        "bytes": 683
+      },
+      {
+        "url": "/_astro/client.e9UQidfa.js",
+        "bytes": 21627
+      },
+      {
+        "url": "/_astro/auth-client.BZk9RHC4.js",
+        "bytes": 12142
+      }
+    ]
+  },
+  {
+    "name": "about",
+    "theme": "light",
+    "width": 768,
+    "overflow": -15,
+    "errors": [],
+    "axe": null,
+    "scripts": [
+      {
+        "url": "/_astro/page.BsuiZEAU.js",
+        "bytes": 1369
+      },
+      {
+        "url": "/_astro/BaseLayout.astro_astro_type_script_index_0_lang.91yPFStS.js",
+        "bytes": 2283
+      },
+      {
+        "url": "/_astro/HeaderAccount.CtTT1NhA.js",
+        "bytes": 1336
+      },
+      {
+        "url": "/_astro/ThemeToggle.CiSybZ8p.js",
+        "bytes": 1629
+      },
+      {
+        "url": "/_astro/client.yxChidKj.js",
+        "bytes": 704
+      },
+      {
+        "url": "/_astro/disclose-version.DT3TPXN9.js",
+        "bytes": 308
+      },
+      {
+        "url": "/_astro/circle-user.C6L3eZXx.js",
+        "bytes": 683
+      },
+      {
+        "url": "/_astro/client.e9UQidfa.js",
+        "bytes": 21806
+      },
+      {
+        "url": "/_astro/auth-client.BZk9RHC4.js",
+        "bytes": 12083
+      }
+    ]
+  },
+  {
+    "name": "about",
+    "theme": "light",
+    "width": 1440,
+    "overflow": -15,
+    "errors": [],
+    "axe": [],
+    "scripts": [
+      {
+        "url": "/_astro/BaseLayout.astro_astro_type_script_index_0_lang.91yPFStS.js",
+        "bytes": 2364
+      },
+      {
+        "url": "/_astro/page.BsuiZEAU.js",
+        "bytes": 1287
+      },
+      {
+        "url": "/_astro/ThemeToggle.CiSybZ8p.js",
+        "bytes": 1625
+      },
+      {
+        "url": "/_astro/client.yxChidKj.js",
+        "bytes": 709
+      },
+      {
+        "url": "/_astro/HeaderAccount.CtTT1NhA.js",
+        "bytes": 1342
+      },
+      {
+        "url": "/_astro/circle-user.C6L3eZXx.js",
+        "bytes": 862
+      },
+      {
+        "url": "/_astro/disclose-version.DT3TPXN9.js",
+        "bytes": 258
+      },
+      {
+        "url": "/_astro/auth-client.BZk9RHC4.js",
+        "bytes": 12142
+      },
+      {
+        "url": "/_astro/client.e9UQidfa.js",
+        "bytes": 21628
+      },
+      {
+        "url": "/_astro/TabBar.xRFB7-RQ.js",
+        "bytes": 1895
+      }
+    ]
+  },
+  {
+    "name": "about",
+    "theme": "dark",
+    "width": 390,
+    "overflow": -15,
+    "errors": [],
+    "axe": [],
+    "scripts": [
+      {
+        "url": "/_astro/BaseLayout.astro_astro_type_script_index_0_lang.91yPFStS.js",
+        "bytes": 2337
+      },
+      {
+        "url": "/_astro/page.BsuiZEAU.js",
+        "bytes": 1287
+      },
+      {
+        "url": "/_astro/ThemeToggle.CiSybZ8p.js",
+        "bytes": 1625
+      },
+      {
+        "url": "/_astro/client.yxChidKj.js",
+        "bytes": 709
+      },
+      {
+        "url": "/_astro/TabBar.xRFB7-RQ.js",
+        "bytes": 1867
+      },
+      {
+        "url": "/_astro/disclose-version.DT3TPXN9.js",
+        "bytes": 302
+      },
+      {
+        "url": "/_astro/client.e9UQidfa.js",
+        "bytes": 21633
+      },
+      {
+        "url": "/_astro/circle-user.C6L3eZXx.js",
+        "bytes": 708
+      },
+      {
+        "url": "/_astro/auth-client.BZk9RHC4.js",
+        "bytes": 12110
+      }
+    ]
+  },
+  {
+    "name": "about",
+    "theme": "dark",
+    "width": 768,
+    "overflow": -15,
+    "errors": [],
+    "axe": null,
+    "scripts": [
+      {
+        "url": "/_astro/page.BsuiZEAU.js",
+        "bytes": 1287
+      },
+      {
+        "url": "/_astro/BaseLayout.astro_astro_type_script_index_0_lang.91yPFStS.js",
+        "bytes": 2364
+      },
+      {
+        "url": "/_astro/ThemeToggle.CiSybZ8p.js",
+        "bytes": 1626
+      },
+      {
+        "url": "/_astro/HeaderAccount.CtTT1NhA.js",
+        "bytes": 1313
+      },
+      {
+        "url": "/_astro/client.yxChidKj.js",
+        "bytes": 710
+      },
+      {
+        "url": "/_astro/disclose-version.DT3TPXN9.js",
+        "bytes": 285
+      },
+      {
+        "url": "/_astro/circle-user.C6L3eZXx.js",
+        "bytes": 710
+      },
+      {
+        "url": "/_astro/auth-client.BZk9RHC4.js",
+        "bytes": 12137
+      },
+      {
+        "url": "/_astro/client.e9UQidfa.js",
+        "bytes": 21627
+      }
+    ]
+  },
+  {
+    "name": "about",
+    "theme": "dark",
+    "width": 1440,
+    "overflow": -15,
+    "errors": [],
+    "axe": [],
+    "scripts": [
+      {
+        "url": "/_astro/BaseLayout.astro_astro_type_script_index_0_lang.91yPFStS.js",
+        "bytes": 2337
+      },
+      {
+        "url": "/_astro/page.BsuiZEAU.js",
+        "bytes": 1287
+      },
+      {
+        "url": "/_astro/ThemeToggle.CiSybZ8p.js",
+        "bytes": 1625
+      },
+      {
+        "url": "/_astro/client.yxChidKj.js",
+        "bytes": 709
+      },
+      {
+        "url": "/_astro/HeaderAccount.CtTT1NhA.js",
+        "bytes": 1313
+      },
+      {
+        "url": "/_astro/disclose-version.DT3TPXN9.js",
+        "bytes": 258
+      },
+      {
+        "url": "/_astro/auth-client.BZk9RHC4.js",
+        "bytes": 12266
+      },
+      {
+        "url": "/_astro/circle-user.C6L3eZXx.js",
+        "bytes": 708
+      },
+      {
+        "url": "/_astro/client.e9UQidfa.js",
+        "bytes": 21627
+      },
+      {
+        "url": "/_astro/TabBar.xRFB7-RQ.js",
+        "bytes": 1922
+      }
+    ]
+  },
+  {
+    "name": "account",
+    "theme": "light",
+    "width": 390,
+    "overflow": -15,
+    "errors": [],
+    "axe": [],
+    "scripts": [
+      {
+        "url": "/_astro/page.BsuiZEAU.js",
+        "bytes": 1342
+      },
+      {
+        "url": "/_astro/BaseLayout.astro_astro_type_script_index_0_lang.91yPFStS.js",
+        "bytes": 2282
+      },
+      {
+        "url": "/_astro/ThemeToggle.CiSybZ8p.js",
+        "bytes": 1652
+      },
+      {
+        "url": "/_astro/client.yxChidKj.js",
+        "bytes": 709
+      },
+      {
+        "url": "/_astro/TabBar.xRFB7-RQ.js",
+        "bytes": 1867
+      },
+      {
+        "url": "/_astro/AccountForms.d5icD9J-.js",
+        "bytes": 3309
+      },
+      {
+        "url": "/_astro/disclose-version.DT3TPXN9.js",
+        "bytes": 285
+      },
+      {
+        "url": "/_astro/circle-user.C6L3eZXx.js",
+        "bytes": 704
+      },
+      {
+        "url": "/_astro/auth-client.BZk9RHC4.js",
+        "bytes": 12251
+      },
+      {
+        "url": "/_astro/google-icon.BaXpL-nS.js",
+        "bytes": 1312
+      },
+      {
+        "url": "/_astro/client.e9UQidfa.js",
+        "bytes": 21654
+      }
+    ]
+  },
+  {
+    "name": "account",
+    "theme": "light",
+    "width": 768,
+    "overflow": -15,
+    "errors": [],
+    "axe": null,
+    "scripts": [
+      {
+        "url": "/_astro/page.BsuiZEAU.js",
+        "bytes": 1369
+      },
+      {
+        "url": "/_astro/BaseLayout.astro_astro_type_script_index_0_lang.91yPFStS.js",
+        "bytes": 2282
+      },
+      {
+        "url": "/_astro/ThemeToggle.CiSybZ8p.js",
+        "bytes": 1652
+      },
+      {
+        "url": "/_astro/HeaderAccount.CtTT1NhA.js",
+        "bytes": 1313
+      },
+      {
+        "url": "/_astro/AccountForms.d5icD9J-.js",
+        "bytes": 3311
+      },
+      {
+        "url": "/_astro/client.yxChidKj.js",
+        "bytes": 715
+      },
+      {
+        "url": "/_astro/disclose-version.DT3TPXN9.js",
+        "bytes": 444
+      },
+      {
+        "url": "/_astro/client.e9UQidfa.js",
+        "bytes": 21681
+      },
+      {
+        "url": "/_astro/google-icon.BaXpL-nS.js",
+        "bytes": 1278
+      },
+      {
+        "url": "/_astro/circle-user.C6L3eZXx.js",
+        "bytes": 687
+      },
+      {
+        "url": "/_astro/auth-client.BZk9RHC4.js",
+        "bytes": 12083
+      }
+    ]
+  },
+  {
+    "name": "account",
+    "theme": "light",
+    "width": 1440,
+    "overflow": -15,
+    "errors": [],
+    "axe": [],
+    "scripts": [
+      {
+        "url": "/_astro/BaseLayout.astro_astro_type_script_index_0_lang.91yPFStS.js",
+        "bytes": 2337
+      },
+      {
+        "url": "/_astro/page.BsuiZEAU.js",
+        "bytes": 1287
+      },
+      {
+        "url": "/_astro/ThemeToggle.CiSybZ8p.js",
+        "bytes": 1625
+      },
+      {
+        "url": "/_astro/client.yxChidKj.js",
+        "bytes": 704
+      },
+      {
+        "url": "/_astro/HeaderAccount.CtTT1NhA.js",
+        "bytes": 1319
+      },
+      {
+        "url": "/_astro/AccountForms.d5icD9J-.js",
+        "bytes": 3480
+      },
+      {
+        "url": "/_astro/disclose-version.DT3TPXN9.js",
+        "bytes": 287
+      },
+      {
+        "url": "/_astro/auth-client.BZk9RHC4.js",
+        "bytes": 12098
+      },
+      {
+        "url": "/_astro/google-icon.BaXpL-nS.js",
+        "bytes": 1276
+      },
+      {
+        "url": "/_astro/client.e9UQidfa.js",
+        "bytes": 21654
+      },
+      {
+        "url": "/_astro/circle-user.C6L3eZXx.js",
+        "bytes": 713
+      },
+      {
+        "url": "/_astro/TabBar.xRFB7-RQ.js",
+        "bytes": 1918
+      }
+    ]
+  },
+  {
+    "name": "account",
+    "theme": "dark",
+    "width": 390,
+    "overflow": -15,
+    "errors": [],
+    "axe": [],
+    "scripts": [
+      {
+        "url": "/_astro/page.BsuiZEAU.js",
+        "bytes": 1342
+      },
+      {
+        "url": "/_astro/BaseLayout.astro_astro_type_script_index_0_lang.91yPFStS.js",
+        "bytes": 2282
+      },
+      {
+        "url": "/_astro/ThemeToggle.CiSybZ8p.js",
+        "bytes": 1651
+      },
+      {
+        "url": "/_astro/client.yxChidKj.js",
+        "bytes": 703
+      },
+      {
+        "url": "/_astro/AccountForms.d5icD9J-.js",
+        "bytes": 3312
+      },
+      {
+        "url": "/_astro/TabBar.xRFB7-RQ.js",
+        "bytes": 1867
+      },
+      {
+        "url": "/_astro/disclose-version.DT3TPXN9.js",
+        "bytes": 307
+      },
+      {
+        "url": "/_astro/client.e9UQidfa.js",
+        "bytes": 21795
+      },
+      {
+        "url": "/_astro/google-icon.BaXpL-nS.js",
+        "bytes": 1321
+      },
+      {
+        "url": "/_astro/auth-client.BZk9RHC4.js",
+        "bytes": 12110
+      },
+      {
+        "url": "/_astro/circle-user.C6L3eZXx.js",
+        "bytes": 686
+      }
+    ]
+  },
+  {
+    "name": "account",
+    "theme": "dark",
+    "width": 768,
+    "overflow": -15,
+    "errors": [],
+    "axe": null,
+    "scripts": [
+      {
+        "url": "/_astro/BaseLayout.astro_astro_type_script_index_0_lang.91yPFStS.js",
+        "bytes": 2365
+      },
+      {
+        "url": "/_astro/page.BsuiZEAU.js",
+        "bytes": 1288
+      },
+      {
+        "url": "/_astro/ThemeToggle.CiSybZ8p.js",
+        "bytes": 1652
+      },
+      {
+        "url": "/_astro/client.yxChidKj.js",
+        "bytes": 705
+      },
+      {
+        "url": "/_astro/HeaderAccount.CtTT1NhA.js",
+        "bytes": 1313
+      },
+      {
+        "url": "/_astro/AccountForms.d5icD9J-.js",
+        "bytes": 3318
+      },
+      {
+        "url": "/_astro/disclose-version.DT3TPXN9.js",
+        "bytes": 343
+      },
+      {
+        "url": "/_astro/circle-user.C6L3eZXx.js",
+        "bytes": 681
+      },
+      {
+        "url": "/_astro/client.e9UQidfa.js",
+        "bytes": 21644
+      },
+      {
+        "url": "/_astro/auth-client.BZk9RHC4.js",
+        "bytes": 12083
+      },
+      {
+        "url": "/_astro/google-icon.BaXpL-nS.js",
+        "bytes": 1277
+      }
+    ]
+  },
+  {
+    "name": "account",
+    "theme": "dark",
+    "width": 1440,
+    "overflow": -15,
+    "errors": [],
+    "axe": [],
+    "scripts": [
+      {
+        "url": "/_astro/BaseLayout.astro_astro_type_script_index_0_lang.91yPFStS.js",
+        "bytes": 2394
+      },
+      {
+        "url": "/_astro/page.BsuiZEAU.js",
+        "bytes": 1287
+      },
+      {
+        "url": "/_astro/ThemeToggle.CiSybZ8p.js",
+        "bytes": 1625
+      },
+      {
+        "url": "/_astro/client.yxChidKj.js",
+        "bytes": 705
+      },
+      {
+        "url": "/_astro/HeaderAccount.CtTT1NhA.js",
+        "bytes": 1319
+      },
+      {
+        "url": "/_astro/AccountForms.d5icD9J-.js",
+        "bytes": 3480
+      },
+      {
+        "url": "/_astro/disclose-version.DT3TPXN9.js",
+        "bytes": 285
+      },
+      {
+        "url": "/_astro/circle-user.C6L3eZXx.js",
+        "bytes": 686
+      },
+      {
+        "url": "/_astro/google-icon.BaXpL-nS.js",
+        "bytes": 1277
+      },
+      {
+        "url": "/_astro/client.e9UQidfa.js",
+        "bytes": 21693
+      },
+      {
+        "url": "/_astro/auth-client.BZk9RHC4.js",
+        "bytes": 12083
+      },
+      {
+        "url": "/_astro/TabBar.xRFB7-RQ.js",
+        "bytes": 1918
+      }
+    ]
+  },
+  {
+    "name": "tag",
+    "theme": "light",
+    "width": 390,
+    "overflow": -15,
+    "errors": [],
+    "axe": [],
+    "scripts": [
+      {
+        "url": "/_astro/page.BsuiZEAU.js",
+        "bytes": 1342
+      },
+      {
+        "url": "/_astro/BaseLayout.astro_astro_type_script_index_0_lang.91yPFStS.js",
+        "bytes": 2282
+      },
+      {
+        "url": "/_astro/ThemeToggle.CiSybZ8p.js",
+        "bytes": 1652
+      },
+      {
+        "url": "/_astro/client.yxChidKj.js",
+        "bytes": 709
+      },
+      {
+        "url": "/_astro/TabBar.xRFB7-RQ.js",
+        "bytes": 1896
+      },
+      {
+        "url": "/_astro/disclose-version.DT3TPXN9.js",
+        "bytes": 313
+      },
+      {
+        "url": "/_astro/client.e9UQidfa.js",
+        "bytes": 21808
+      },
+      {
+        "url": "/_astro/circle-user.C6L3eZXx.js",
+        "bytes": 736
+      },
+      {
+        "url": "/_astro/auth-client.BZk9RHC4.js",
+        "bytes": 12083
+      }
+    ]
+  },
+  {
+    "name": "tag",
+    "theme": "light",
+    "width": 768,
+    "overflow": -15,
+    "errors": [],
+    "axe": null,
+    "scripts": [
+      {
+        "url": "/_astro/BaseLayout.astro_astro_type_script_index_0_lang.91yPFStS.js",
+        "bytes": 2364
+      },
+      {
+        "url": "/_astro/page.BsuiZEAU.js",
+        "bytes": 1287
+      },
+      {
+        "url": "/_astro/ThemeToggle.CiSybZ8p.js",
+        "bytes": 1648
+      },
+      {
+        "url": "/_astro/HeaderAccount.CtTT1NhA.js",
+        "bytes": 1313
+      },
+      {
+        "url": "/_astro/client.yxChidKj.js",
+        "bytes": 704
+      },
+      {
+        "url": "/_astro/disclose-version.DT3TPXN9.js",
+        "bytes": 308
+      },
+      {
+        "url": "/_astro/circle-user.C6L3eZXx.js",
+        "bytes": 683
+      },
+      {
+        "url": "/_astro/client.e9UQidfa.js",
+        "bytes": 21806
+      },
+      {
+        "url": "/_astro/auth-client.BZk9RHC4.js",
+        "bytes": 12142
+      }
+    ]
+  },
+  {
+    "name": "tag",
+    "theme": "light",
+    "width": 1440,
+    "overflow": -15,
+    "errors": [],
+    "axe": [],
+    "scripts": [
+      {
+        "url": "/_astro/page.BsuiZEAU.js",
+        "bytes": 1342
+      },
+      {
+        "url": "/_astro/BaseLayout.astro_astro_type_script_index_0_lang.91yPFStS.js",
+        "bytes": 2282
+      },
+      {
+        "url": "/_astro/ThemeToggle.CiSybZ8p.js",
+        "bytes": 1625
+      },
+      {
+        "url": "/_astro/HeaderAccount.CtTT1NhA.js",
+        "bytes": 1313
+      },
+      {
+        "url": "/_astro/client.yxChidKj.js",
+        "bytes": 709
+      },
+      {
+        "url": "/_astro/disclose-version.DT3TPXN9.js",
+        "bytes": 286
+      },
+      {
+        "url": "/_astro/circle-user.C6L3eZXx.js",
+        "bytes": 861
+      },
+      {
+        "url": "/_astro/client.e9UQidfa.js",
+        "bytes": 21657
+      },
+      {
+        "url": "/_astro/auth-client.BZk9RHC4.js",
+        "bytes": 12110
+      }
+    ]
+  },
+  {
+    "name": "tag",
+    "theme": "dark",
+    "width": 390,
+    "overflow": -15,
+    "errors": [],
+    "axe": [],
+    "scripts": [
+      {
+        "url": "/_astro/BaseLayout.astro_astro_type_script_index_0_lang.91yPFStS.js",
+        "bytes": 2338
+      },
+      {
+        "url": "/_astro/page.BsuiZEAU.js",
+        "bytes": 1287
+      },
+      {
+        "url": "/_astro/ThemeToggle.CiSybZ8p.js",
+        "bytes": 1625
+      },
+      {
+        "url": "/_astro/client.yxChidKj.js",
+        "bytes": 709
+      },
+      {
+        "url": "/_astro/TabBar.xRFB7-RQ.js",
+        "bytes": 1867
+      },
+      {
+        "url": "/_astro/disclose-version.DT3TPXN9.js",
+        "bytes": 302
+      },
+      {
+        "url": "/_astro/circle-user.C6L3eZXx.js",
+        "bytes": 687
+      },
+      {
+        "url": "/_astro/auth-client.BZk9RHC4.js",
+        "bytes": 12110
+      },
+      {
+        "url": "/_astro/client.e9UQidfa.js",
+        "bytes": 21627
+      }
+    ]
+  },
+  {
+    "name": "tag",
+    "theme": "dark",
+    "width": 768,
+    "overflow": -15,
+    "errors": [],
+    "axe": null,
+    "scripts": [
+      {
+        "url": "/_astro/page.BsuiZEAU.js",
+        "bytes": 1342
+      },
+      {
+        "url": "/_astro/BaseLayout.astro_astro_type_script_index_0_lang.91yPFStS.js",
+        "bytes": 2282
+      },
+      {
+        "url": "/_astro/ThemeToggle.CiSybZ8p.js",
+        "bytes": 1626
+      },
+      {
+        "url": "/_astro/client.yxChidKj.js",
+        "bytes": 710
+      },
+      {
+        "url": "/_astro/HeaderAccount.CtTT1NhA.js",
+        "bytes": 1314
+      },
+      {
+        "url": "/_astro/disclose-version.DT3TPXN9.js",
+        "bytes": 281
+      },
+      {
+        "url": "/_astro/client.e9UQidfa.js",
+        "bytes": 21634
+      },
+      {
+        "url": "/_astro/circle-user.C6L3eZXx.js",
+        "bytes": 861
+      },
+      {
+        "url": "/_astro/auth-client.BZk9RHC4.js",
+        "bytes": 12109
+      }
+    ]
+  },
+  {
+    "name": "tag",
+    "theme": "dark",
+    "width": 1440,
+    "overflow": -15,
+    "errors": [],
+    "axe": [],
+    "scripts": [
+      {
+        "url": "/_astro/page.BsuiZEAU.js",
+        "bytes": 1342
+      },
+      {
+        "url": "/_astro/BaseLayout.astro_astro_type_script_index_0_lang.91yPFStS.js",
+        "bytes": 2282
+      },
+      {
+        "url": "/_astro/ThemeToggle.CiSybZ8p.js",
+        "bytes": 1652
+      },
+      {
+        "url": "/_astro/client.yxChidKj.js",
+        "bytes": 705
+      },
+      {
+        "url": "/_astro/HeaderAccount.CtTT1NhA.js",
+        "bytes": 1319
+      },
+      {
+        "url": "/_astro/disclose-version.DT3TPXN9.js",
+        "bytes": 283
+      },
+      {
+        "url": "/_astro/client.e9UQidfa.js",
+        "bytes": 21835
+      },
+      {
+        "url": "/_astro/circle-user.C6L3eZXx.js",
+        "bytes": 686
+      },
+      {
+        "url": "/_astro/auth-client.BZk9RHC4.js",
+        "bytes": 12110
+      }
+    ]
+  },
+  {
+    "name": "privacy",
+    "theme": "light",
+    "width": 390,
+    "overflow": -15,
+    "errors": [],
+    "axe": [],
+    "scripts": [
+      {
+        "url": "/_astro/page.BsuiZEAU.js",
+        "bytes": 1287
+      },
+      {
+        "url": "/_astro/BaseLayout.astro_astro_type_script_index_0_lang.91yPFStS.js",
+        "bytes": 2338
+      },
+      {
+        "url": "/_astro/client.yxChidKj.js",
+        "bytes": 709
+      },
+      {
+        "url": "/_astro/ThemeToggle.CiSybZ8p.js",
+        "bytes": 1652
+      },
+      {
+        "url": "/_astro/TabBar.xRFB7-RQ.js",
+        "bytes": 1867
+      },
+      {
+        "url": "/_astro/disclose-version.DT3TPXN9.js",
+        "bytes": 281
+      },
+      {
+        "url": "/_astro/circle-user.C6L3eZXx.js",
+        "bytes": 708
+      },
+      {
+        "url": "/_astro/client.e9UQidfa.js",
+        "bytes": 21810
+      },
+      {
+        "url": "/_astro/auth-client.BZk9RHC4.js",
+        "bytes": 12110
+      }
+    ]
+  },
+  {
+    "name": "privacy",
+    "theme": "light",
+    "width": 768,
+    "overflow": -15,
+    "errors": [],
+    "axe": null,
+    "scripts": [
+      {
+        "url": "/_astro/page.BsuiZEAU.js",
+        "bytes": 1342
+      },
+      {
+        "url": "/_astro/BaseLayout.astro_astro_type_script_index_0_lang.91yPFStS.js",
+        "bytes": 2281
+      },
+      {
+        "url": "/_astro/client.yxChidKj.js",
+        "bytes": 732
+      },
+      {
+        "url": "/_astro/HeaderAccount.CtTT1NhA.js",
+        "bytes": 1313
+      },
+      {
+        "url": "/_astro/ThemeToggle.CiSybZ8p.js",
+        "bytes": 1625
+      },
+      {
+        "url": "/_astro/circle-user.C6L3eZXx.js",
+        "bytes": 681
+      },
+      {
+        "url": "/_astro/disclose-version.DT3TPXN9.js",
+        "bytes": 261
+      },
+      {
+        "url": "/_astro/client.e9UQidfa.js",
+        "bytes": 21812
+      },
+      {
+        "url": "/_astro/auth-client.BZk9RHC4.js",
+        "bytes": 12110
+      }
+    ]
+  },
+  {
+    "name": "privacy",
+    "theme": "light",
+    "width": 1440,
+    "overflow": -15,
+    "errors": [],
+    "axe": [],
+    "scripts": [
+      {
+        "url": "/_astro/BaseLayout.astro_astro_type_script_index_0_lang.91yPFStS.js",
+        "bytes": 2282
+      },
+      {
+        "url": "/_astro/page.BsuiZEAU.js",
+        "bytes": 1370
+      },
+      {
+        "url": "/_astro/client.yxChidKj.js",
+        "bytes": 709
+      },
+      {
+        "url": "/_astro/HeaderAccount.CtTT1NhA.js",
+        "bytes": 1336
+      },
+      {
+        "url": "/_astro/ThemeToggle.CiSybZ8p.js",
+        "bytes": 1625
+      },
+      {
+        "url": "/_astro/circle-user.C6L3eZXx.js",
+        "bytes": 686
+      },
+      {
+        "url": "/_astro/client.e9UQidfa.js",
+        "bytes": 21808
+      },
+      {
+        "url": "/_astro/disclose-version.DT3TPXN9.js",
+        "bytes": 315
+      },
+      {
+        "url": "/_astro/auth-client.BZk9RHC4.js",
+        "bytes": 12083
+      },
+      {
+        "url": "/_astro/TabBar.xRFB7-RQ.js",
+        "bytes": 1895
+      }
+    ]
+  },
+  {
+    "name": "privacy",
+    "theme": "dark",
+    "width": 390,
+    "overflow": -15,
+    "errors": [],
+    "axe": [],
+    "scripts": [
+      {
+        "url": "/_astro/page.BsuiZEAU.js",
+        "bytes": 1369
+      },
+      {
+        "url": "/_astro/BaseLayout.astro_astro_type_script_index_0_lang.91yPFStS.js",
+        "bytes": 2282
+      },
+      {
+        "url": "/_astro/ThemeToggle.CiSybZ8p.js",
+        "bytes": 1625
+      },
+      {
+        "url": "/_astro/client.yxChidKj.js",
+        "bytes": 709
+      },
+      {
+        "url": "/_astro/TabBar.xRFB7-RQ.js",
+        "bytes": 1868
+      },
+      {
+        "url": "/_astro/disclose-version.DT3TPXN9.js",
+        "bytes": 281
+      },
+      {
+        "url": "/_astro/circle-user.C6L3eZXx.js",
+        "bytes": 861
+      },
+      {
+        "url": "/_astro/auth-client.BZk9RHC4.js",
+        "bytes": 12086
+      },
+      {
+        "url": "/_astro/client.e9UQidfa.js",
+        "bytes": 21627
+      }
+    ]
+  },
+  {
+    "name": "privacy",
+    "theme": "dark",
+    "width": 768,
+    "overflow": -15,
+    "errors": [],
+    "axe": null,
+    "scripts": [
+      {
+        "url": "/_astro/page.BsuiZEAU.js",
+        "bytes": 1369
+      },
+      {
+        "url": "/_astro/BaseLayout.astro_astro_type_script_index_0_lang.91yPFStS.js",
+        "bytes": 2282
+      },
+      {
+        "url": "/_astro/ThemeToggle.CiSybZ8p.js",
+        "bytes": 1652
+      },
+      {
+        "url": "/_astro/client.yxChidKj.js",
+        "bytes": 704
+      },
+      {
+        "url": "/_astro/HeaderAccount.CtTT1NhA.js",
+        "bytes": 1312
+      },
+      {
+        "url": "/_astro/auth-client.BZk9RHC4.js",
+        "bytes": 12111
+      },
+      {
+        "url": "/_astro/client.e9UQidfa.js",
+        "bytes": 21806
+      },
+      {
+        "url": "/_astro/disclose-version.DT3TPXN9.js",
+        "bytes": 315
+      },
+      {
+        "url": "/_astro/circle-user.C6L3eZXx.js",
+        "bytes": 686
+      }
+    ]
+  },
+  {
+    "name": "privacy",
+    "theme": "dark",
+    "width": 1440,
+    "overflow": -15,
+    "errors": [],
+    "axe": [],
+    "scripts": [
+      {
+        "url": "/_astro/BaseLayout.astro_astro_type_script_index_0_lang.91yPFStS.js",
+        "bytes": 2337
+      },
+      {
+        "url": "/_astro/page.BsuiZEAU.js",
+        "bytes": 1287
+      },
+      {
+        "url": "/_astro/client.yxChidKj.js",
+        "bytes": 704
+      },
+      {
+        "url": "/_astro/HeaderAccount.CtTT1NhA.js",
+        "bytes": 1319
+      },
+      {
+        "url": "/_astro/ThemeToggle.CiSybZ8p.js",
+        "bytes": 1625
+      },
+      {
+        "url": "/_astro/client.e9UQidfa.js",
+        "bytes": 21632
+      },
+      {
+        "url": "/_astro/circle-user.C6L3eZXx.js",
+        "bytes": 861
+      },
+      {
+        "url": "/_astro/disclose-version.DT3TPXN9.js",
+        "bytes": 288
+      },
+      {
+        "url": "/_astro/auth-client.BZk9RHC4.js",
+        "bytes": 12083
+      },
+      {
+        "url": "/_astro/TabBar.xRFB7-RQ.js",
+        "bytes": 1922
+      }
+    ]
+  },
+  {
+    "name": "404",
+    "theme": "light",
+    "width": 390,
+    "overflow": -15,
+    "errors": [
+      "Failed to load resource: the server responded with a status of 404 ()"
+    ],
+    "axe": [],
+    "scripts": [
+      {
+        "url": "/_astro/page.BsuiZEAU.js",
+        "bytes": 1392
+      },
+      {
+        "url": "/_astro/BaseLayout.astro_astro_type_script_index_0_lang.91yPFStS.js",
+        "bytes": 2281
+      },
+      {
+        "url": "/_astro/client.yxChidKj.js",
+        "bytes": 709
+      },
+      {
+        "url": "/_astro/TabBar.xRFB7-RQ.js",
+        "bytes": 1868
+      },
+      {
+        "url": "/_astro/ThemeToggle.CiSybZ8p.js",
+        "bytes": 1625
+      },
+      {
+        "url": "/_astro/client.e9UQidfa.js",
+        "bytes": 21632
+      },
+      {
+        "url": "/_astro/disclose-version.DT3TPXN9.js",
+        "bytes": 459
+      },
+      {
+        "url": "/_astro/circle-user.C6L3eZXx.js",
+        "bytes": 735
+      },
+      {
+        "url": "/_astro/auth-client.BZk9RHC4.js",
+        "bytes": 12083
+      }
+    ]
+  },
+  {
+    "name": "404",
+    "theme": "light",
+    "width": 768,
+    "overflow": -15,
+    "errors": [
+      "Failed to load resource: the server responded with a status of 404 ()"
+    ],
+    "axe": null,
+    "scripts": [
+      {
+        "url": "/_astro/page.BsuiZEAU.js",
+        "bytes": 1342
+      },
+      {
+        "url": "/_astro/BaseLayout.astro_astro_type_script_index_0_lang.91yPFStS.js",
+        "bytes": 2283
+      },
+      {
+        "url": "/_astro/ThemeToggle.CiSybZ8p.js",
+        "bytes": 1625
+      },
+      {
+        "url": "/_astro/client.yxChidKj.js",
+        "bytes": 709
+      },
+      {
+        "url": "/_astro/HeaderAccount.CtTT1NhA.js",
+        "bytes": 1313
+      },
+      {
+        "url": "/_astro/circle-user.C6L3eZXx.js",
+        "bytes": 733
+      },
+      {
+        "url": "/_astro/disclose-version.DT3TPXN9.js",
+        "bytes": 258
+      },
+      {
+        "url": "/_astro/auth-client.BZk9RHC4.js",
+        "bytes": 12110
+      },
+      {
+        "url": "/_astro/client.e9UQidfa.js",
+        "bytes": 21811
+      }
+    ]
+  },
+  {
+    "name": "404",
+    "theme": "light",
+    "width": 1440,
+    "overflow": -15,
+    "errors": [
+      "Failed to load resource: the server responded with a status of 404 ()"
+    ],
+    "axe": [],
+    "scripts": [
+      {
+        "url": "/_astro/page.BsuiZEAU.js",
+        "bytes": 1369
+      },
+      {
+        "url": "/_astro/BaseLayout.astro_astro_type_script_index_0_lang.91yPFStS.js",
+        "bytes": 2283
+      },
+      {
+        "url": "/_astro/HeaderAccount.CtTT1NhA.js",
+        "bytes": 1313
+      },
+      {
+        "url": "/_astro/ThemeToggle.CiSybZ8p.js",
+        "bytes": 1625
+      },
+      {
+        "url": "/_astro/client.yxChidKj.js",
+        "bytes": 709
+      },
+      {
+        "url": "/_astro/client.e9UQidfa.js",
+        "bytes": 21632
+      },
+      {
+        "url": "/_astro/circle-user.C6L3eZXx.js",
+        "bytes": 709
+      },
+      {
+        "url": "/_astro/disclose-version.DT3TPXN9.js",
+        "bytes": 257
+      },
+      {
+        "url": "/_astro/auth-client.BZk9RHC4.js",
+        "bytes": 12263
+      },
+      {
+        "url": "/_astro/TabBar.xRFB7-RQ.js",
+        "bytes": 1949
+      }
+    ]
+  },
+  {
+    "name": "404",
+    "theme": "dark",
+    "width": 390,
+    "overflow": -15,
+    "errors": [
+      "Failed to load resource: the server responded with a status of 404 ()"
+    ],
+    "axe": [],
+    "scripts": [
+      {
+        "url": "/_astro/page.BsuiZEAU.js",
+        "bytes": 1369
+      },
+      {
+        "url": "/_astro/BaseLayout.astro_astro_type_script_index_0_lang.91yPFStS.js",
+        "bytes": 2282
+      },
+      {
+        "url": "/_astro/ThemeToggle.CiSybZ8p.js",
+        "bytes": 1648
+      },
+      {
+        "url": "/_astro/client.yxChidKj.js",
+        "bytes": 709
+      },
+      {
+        "url": "/_astro/TabBar.xRFB7-RQ.js",
+        "bytes": 1867
+      },
+      {
+        "url": "/_astro/disclose-version.DT3TPXN9.js",
+        "bytes": 282
+      },
+      {
+        "url": "/_astro/client.e9UQidfa.js",
+        "bytes": 21810
+      },
+      {
+        "url": "/_astro/auth-client.BZk9RHC4.js",
+        "bytes": 12083
+      },
+      {
+        "url": "/_astro/circle-user.C6L3eZXx.js",
+        "bytes": 686
+      }
+    ]
+  },
+  {
+    "name": "404",
+    "theme": "dark",
+    "width": 768,
+    "overflow": -15,
+    "errors": [
+      "Failed to load resource: the server responded with a status of 404 ()"
+    ],
+    "axe": null,
+    "scripts": [
+      {
+        "url": "/_astro/page.BsuiZEAU.js",
+        "bytes": 1342
+      },
+      {
+        "url": "/_astro/BaseLayout.astro_astro_type_script_index_0_lang.91yPFStS.js",
+        "bytes": 2282
+      },
+      {
+        "url": "/_astro/ThemeToggle.CiSybZ8p.js",
+        "bytes": 1625
+      },
+      {
+        "url": "/_astro/client.yxChidKj.js",
+        "bytes": 704
+      },
+      {
+        "url": "/_astro/HeaderAccount.CtTT1NhA.js",
+        "bytes": 1313
+      },
+      {
+        "url": "/_astro/disclose-version.DT3TPXN9.js",
+        "bytes": 313
+      },
+      {
+        "url": "/_astro/client.e9UQidfa.js",
+        "bytes": 21627
+      },
+      {
+        "url": "/_astro/circle-user.C6L3eZXx.js",
+        "bytes": 691
+      },
+      {
+        "url": "/_astro/auth-client.BZk9RHC4.js",
+        "bytes": 12110
+      }
+    ]
+  },
+  {
+    "name": "404",
+    "theme": "dark",
+    "width": 1440,
+    "overflow": -15,
+    "errors": [
+      "Failed to load resource: the server responded with a status of 404 ()"
+    ],
+    "axe": [],
+    "scripts": [
+      {
+        "url": "/_astro/page.BsuiZEAU.js",
+        "bytes": 1369
+      },
+      {
+        "url": "/_astro/BaseLayout.astro_astro_type_script_index_0_lang.91yPFStS.js",
+        "bytes": 2282
+      },
+      {
+        "url": "/_astro/ThemeToggle.CiSybZ8p.js",
+        "bytes": 1625
+      },
+      {
+        "url": "/_astro/client.yxChidKj.js",
+        "bytes": 704
+      },
+      {
+        "url": "/_astro/HeaderAccount.CtTT1NhA.js",
+        "bytes": 1319
+      },
+      {
+        "url": "/_astro/disclose-version.DT3TPXN9.js",
+        "bytes": 258
+      },
+      {
+        "url": "/_astro/client.e9UQidfa.js",
+        "bytes": 21627
+      },
+      {
+        "url": "/_astro/circle-user.C6L3eZXx.js",
+        "bytes": 764
+      },
+      {
+        "url": "/_astro/auth-client.BZk9RHC4.js",
+        "bytes": 12083
+      },
+      {
+        "url": "/_astro/TabBar.xRFB7-RQ.js",
+        "bytes": 1894
+      }
+    ]
+  },
+  {
+    "state": "article-nojs",
+    "words": 715
+  },
+  {
+    "state": "search",
+    "openedByShortcut": true,
+    "results": 1
+  }
+]

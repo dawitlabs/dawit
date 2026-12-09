@@ -3,128 +3,104 @@
 Authorization is enforced on the server. A hidden control is a UI affordance, never a security
 boundary, and any check that exists only in a Svelte component does not exist.
 
-## Round 01 security posture, honestly
+Rewritten 2026-12-08 (R01) to describe the site that exists. The Round 01 version described a static
+site with no server, no database and no user input; that stopped being true on 2026-12-06 when
+accounts and comments shipped (`7d1f79d`).
 
-The public site is static HTML with no server, no database, no sessions, no user input and no secrets.
-Its genuine attack surface today is: supply chain, content injection through the Markdown pipeline,
-and whatever the eventual host adds.
+## What runs
 
-That is worth stating plainly rather than claiming hardening that has not been built. What was
-actually done this round:
+| Part                                                                                                       | What it is                                                                                    |
+| ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Articles, index, tags, about, legal                                                                        | Prerendered HTML on Vercel's CDN. No server code runs for them                                |
+| `/api/auth/*`                                                                                              | Better Auth 1.7.29: GitHub and Google OAuth; email and password off unless explicitly enabled |
+| `/api/comments`, `reactions`, `library`, `preferences`, `moderation`, `account/delete`, `vitals`, `health` | Astro on-demand endpoints in Vercel Functions (Node)                                          |
+| `/account/`                                                                                                | Server-rendered per request, never cached                                                     |
+| Data                                                                                                       | Neon Postgres through `pg` and Drizzle; the only store                                        |
 
-| Measure                             | Status                                                                             |
-| ----------------------------------- | ---------------------------------------------------------------------------------- |
-| No secrets in the repository        | Verified: `.env` is git-ignored, `.env.example` holds only placeholder keys        |
-| Dependency surface reduced          | `geist` removed, which also removed Next 16.5.0, React and React DOM               |
-| Peer auto-install disabled          | `auto-install-peers=false`, so dependencies cannot arrive silently                 |
-| Lockfile committed                  | `pnpm-lock.yaml` pins the full tree                                                |
-| Drafts cannot be served             | Filtered out of static output; no route exists to leave unguarded                  |
-| Content sanitization                | Not yet needed: all Markdown is first-party. Required before any third-party input |
-| Rendered output is first-party only | No third-party script, font, analytics or CDN on the page                          |
-
-## What is deliberately not claimed
-
-No penetration test, dependency vulnerability scan, CSP, rate limiting or authorization check has been
-implemented or run. OSV Scanner is in the matrix as `RESEARCHED` and is not installed. None of the
-protections listed in the threat model are active, because the components they protect do not exist.
-
-## Diagram 19: Trust boundaries
+## Trust boundaries
 
 ```mermaid
 flowchart TB
     subgraph untrusted["Untrusted"]
         reader["Reader browser"]
-        attacker["Unauthenticated client"]
+        attacker["Any other client"]
     end
 
-    subgraph edge["Edge (planned)"]
-        cdn["CDN cache"]
-        worker["Worker: Turnstile, rate limit"]
+    subgraph edge["Vercel edge"]
+        cdn["CDN: prerendered pages<br/>HSTS, nosniff, XFO DENY,<br/>frame-ancestors 'none'"]
     end
 
-    subgraph trusted["Trusted server (planned)"]
-        api["API: validates every input"]
-        authz["OpenFGA check"]
-        db[("PostgreSQL")]
+    subgraph fn["Vercel Function (Node)"]
+        mw["Middleware: request id,<br/>cross-origin write refusal,<br/>body cap, error boundary"]
+        auth["Better Auth<br/>origin check, DB-backed rate limit"]
+        api["API handlers<br/>zod at the boundary,<br/>session identity, quotas"]
     end
 
-    subgraph buildtime["Build time, trusted today"]
-        md["First-party Markdown"]
-        build["Astro build"]
-        static["Static HTML"]
-    end
+    db[("Neon Postgres<br/>constraints carry the invariants")]
+    gh["GitHub / Google OAuth"]
+    mail["Resend (not configured)"]
+    sentry["Sentry (prepared, off)"]
 
-    md --> build --> static
-    static --> cdn
     reader --> cdn
     attacker --> cdn
-    cdn --> worker
-    worker -.-> api
-    api -.-> authz
-    authz -.-> db
-
-    b1["Boundary 1: anything from a browser is hostile<br/>until validated server-side"]
-    b2["Boundary 2: a cached public response must never<br/>contain a private one. Vary and cache keys<br/>are the control"]
-    b3["Boundary 3: the build is trusted only because its<br/>input is first-party. The moment content is<br/>accepted from anyone else, sanitization<br/>becomes mandatory"]
-
-    classDef p stroke-dasharray: 5 5
-    class worker,api,authz,db p
+    cdn --> mw
+    mw --> auth
+    mw --> api
+    auth --> db
+    api --> db
+    auth <--> gh
+    api -.-> mail
+    api -.-> sentry
 ```
 
-Boundary 3 is the one specific to a publishing platform, and it is the one most easily forgotten:
-the build pipeline currently trusts its input because the only author is the owner. Comment rendering,
-Markdown import or any third-party content changes that, and `rehype-sanitize` becomes load-bearing.
+1. **Browser to function.** Everything from a browser is hostile until validated server-side.
+2. **Shared cache to private response.** Every response that varies by reader sends
+   `Cache-Control: private, no-store`; prerendered pages carry no reader data at all.
+3. **User content to other readers.** Comments are Markdown rendered through a sanitizing allowlist
+   on write, names are normalised, and avatars are limited to two provider hosts, so nothing one
+   reader writes can run, track or impersonate in another reader's browser.
+4. **Build to readers.** The build trusts its input because the only author is the owner. The design
+   labs are excluded from production builds (`pnpm check:output`).
 
-## Diagram 5: Authentication flow (planned, Round 05)
+## Controls, and where each one is enforced
 
-```mermaid
-sequenceDiagram
-    participant U as Reader
-    participant W as Site
-    participant A as Better Auth
-    participant G as Google / GitHub
-    participant P as PostgreSQL
+| Concern                    | Control                                                                                                                                                                                                                                                                | Where                                                    | Tested by                                                                                |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Identity                   | Taken from the session cookie on every request, never from a body or query                                                                                                                                                                                             | `participation.ts` `getViewer`                           | e2e `participation.spec.ts`                                                              |
+| Session cookie             | `HttpOnly`, `Secure` on HTTPS (`__Secure-` prefix), `SameSite=Lax`, 30-day session, 5-minute signed cookie cache                                                                                                                                                       | `auth.ts`                                                | e2e sign-in flows                                                                        |
+| Deleted or stale accounts  | Every write re-reads the user row; a deleted account's cached cookie cannot write                                                                                                                                                                                      | `authorizeWrite`                                         | e2e `hardening.spec.ts` (deletion)                                                       |
+| Cross-site writes          | (1) middleware refuses an unsafe method with a foreign or `null` Origin, or `Sec-Fetch-Site: cross-site`; (2) Better Auth's origin check on its routes; (3) Astro `checkOrigin` for form content types; (4) `SameSite=Lax`                                             | `middleware.ts`, `http.ts`, `auth.ts`, `astro.config.ts` | unit `http.test.ts`, e2e cross-origin POST                                               |
+| Input                      | zod `strictObject` at every route: unknown fields, malformed JSON and bad slugs are 400                                                                                                                                                                                | each route                                               | e2e `hardening.spec.ts`                                                                  |
+| Body size                  | 32 KB for every API body, enforced on declared length and on bytes actually read (chunked included); 2 KB for vitals; 1 KB for forms                                                                                                                                   | `http.ts`                                                | unit, e2e (40 KB comment, 413)                                                           |
+| Ownership                  | Author id in the `WHERE` clause of every delete; a miss is 404 either way                                                                                                                                                                                              | `comments.ts`                                            | e2e cross-user delete                                                                    |
+| Cross-article replies      | Parent must be visible and on the same article                                                                                                                                                                                                                         | `createComment`                                          | DB test, e2e                                                                             |
+| Stored XSS                 | `rehype-sanitize` allowlist on write; heading ids stripped so a comment cannot hijack an article anchor                                                                                                                                                                | `comments.ts`                                            | unit, e2e XSS spec                                                                       |
+| Content Security Policy    | Hash-based, per page: `default-src 'self'`, no `unsafe-inline` or `unsafe-eval` for scripts or styles, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, images from self and two avatar hosts. One relaxation: `style-src-attr 'unsafe-inline'` for Shiki | `astro.config.ts`, `inline-head.ts`, `vercel.json`       | `pnpm check:csp`, every e2e spec fails on a violation, injected-script fixture           |
+| Avatars and names          | HTTPS, exact hosts `avatars.githubusercontent.com` and `lh3.googleusercontent.com`; names NFC, control and bidi-override characters removed, 64 graphemes                                                                                                              | `identity.ts`, Better Auth `databaseHooks`, render path  | unit `identity.test.ts`, DB test, e2e                                                    |
+| Profile writes             | Better Auth `/update-user`, `/delete-user` and `/change-email` disabled                                                                                                                                                                                                | `auth.ts` `disabledPaths`                                | e2e (404)                                                                                |
+| Rate limits, auth          | Better Auth, stored in Postgres (`rate_limit`), atomic conditional increment; sign-in 10, sign-up 6, reset 5, verification 5, session reads 120 a minute                                                                                                               | `auth.ts`                                                | e2e (sign-up backoff in the harness)                                                     |
+| Rate limits, application   | One-statement upsert per key and window in `request_quota`: comments 5 per 10 min, reactions and library 60 a minute, preferences 20, moderation 60, deletion 5 an hour, vitals 30 a minute per hashed address                                                         | `rate-limit.ts`                                          | DB test (25 concurrent, exactly 5 allowed), e2e (8 concurrent posts, exactly 5 accepted) |
+| Moderation                 | Owner-only by user id from the environment; hide and restore in one transaction with an audit row; a non-owner gets 404                                                                                                                                                | `moderation.ts`                                          | DB test, e2e                                                                             |
+| Account deletion           | Typed confirmation, sign-in within 30 minutes, one transaction, tombstones, cookies cleared                                                                                                                                                                            | `account.ts`                                             | DB test, e2e                                                                             |
+| Error disclosure           | Generic messages to clients with a request id; details only in logs, redacted                                                                                                                                                                                          | `middleware.ts`, `log.ts`                                | unit                                                                                     |
+| Secrets in logs and events | Key-name and value-shape redaction on every log line and Sentry event; Sentry server-only with every data-collection category off                                                                                                                                      | `redact.ts`, `errors.ts`                                 | unit                                                                                     |
+| Passwords (when enabled)   | 12 characters minimum, breached-password rejection by k-anonymity                                                                                                                                                                                                      | `auth.ts`                                                | not exercised while the feature is off                                                   |
 
-    U->>W: sign in
-    W->>A: start OAuth, state + PKCE
-    A-->>U: redirect to provider
-    U->>G: authenticate
-    G-->>A: callback with code + state
-    A->>A: verify state, consume single-use code
-    A->>G: exchange code for tokens
-    A->>P: find or link account by verified provider id
-    Note over A,P: Linking requires a verified email from<br/>the provider. Linking on an unverified<br/>address is the account-takeover path.
-    A->>A: issue a NEW session id
-    Note over A: Rotating the id on login is what<br/>prevents session fixation.
-    A-->>U: Set-Cookie: HttpOnly, Secure,<br/>SameSite=Lax, __Host- prefix
-```
+## Known limits
 
-Three failure modes get explicit attention because each has produced real breaches elsewhere: OAuth
-account linking on an unverified email, session fixation from reusing a pre-login session id, and
-cookie scope allowing a subdomain to read a session.
+- **CSP cannot be report-only.** Static pages carry it as a `<meta>` element, which browsers do not
+  accept in report-only mode, and `<meta>` cannot set `frame-ancestors` (sent as a header in
+  `vercel.json` instead). The browser suite is the report-only phase: it fails on any violation.
+- **The cookie cache.** A deleted reader's browser on another device may still render as signed in
+  for up to five minutes, because the session is cached in a signed cookie. It cannot write anything
+  (every write re-reads the account), and its private lists come back empty because the rows were
+  deleted with the account. The deleting browser's own cookies are cleared at once.
+- **Body caps on Better Auth's routes** rely on the declared length check in middleware and on
+  Vercel's 4.5 MB platform limit; Better Auth reads its own bodies.
+- **No bot defence** beyond rate limits. Turnstile or Vercel BotID is deferred until abuse is seen.
 
-## Diagram 14: Authorization evaluation (planned, Round 05)
+## Required for every security-sensitive change
 
-```mermaid
-flowchart TB
-    req["Request: subject, action, resource"] --> route["Route guard: is there a session?"]
-    route -->|no| deny1["401"]
-    route -->|yes| own["Resolve the resource server-side<br/>from its own id, never a client-sent owner"]
-    own --> check["OpenFGA check(subject, relation, object)"]
-    check -->|deny| deny2["403, no detail leaked"]
-    check -->|allow| rate["Rate limit by subject and route"]
-    rate -->|exceeded| deny3["429"]
-    rate -->|ok| handler["Handler"]
-    handler --> audit["Append to the audit log<br/>for administrative actions"]
-
-    note["Every new route answers three questions before merge:<br/>is it authenticated, is ownership checked server-side,<br/>is it rate limited. A missing answer blocks the route."]
-```
-
-The ownership step is deliberately separated from the authorization step. Trusting a client-supplied
-owner id and then asking whether that owner may act is how IDOR survives an authorization system.
-
-## Required for every security-sensitive feature
-
-A negative test. Not a test that the permitted case works, but one proving the forbidden case is
-rejected: the wrong user, the absent session, the expired token, the other tenant's id, the replayed
-request. A feature without one is not finished, and security is never weakened to make a test pass.
+A negative test proving the forbidden case is rejected: the wrong user, the absent session, the
+foreign origin, the oversized body, the other article's parent, the replayed request. A feature
+without one is not finished, and security is never weakened to make a test pass.

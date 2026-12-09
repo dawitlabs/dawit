@@ -67,3 +67,12 @@ measured in a lab run without real interaction; it is a field metric.
 - A Chrome DevTools performance trace with CPU throttling (the DevTools MCP was not used).
 - The cost of the cover tilt script under sustained pointer movement (it is rAF-throttled and
   loads on the front page only).
+
+## Production, after the follow-up fix (PageSpeed Insights, 2026-12-07 23:11 +03)
+
+After `295925a` (the cover's entrance animation removed, account islands hydrated by width) the
+live article measured **100 / 100 / 100 / 100** on mobile on Google's hardware: Lighthouse 13.6.0,
+emulated Moto G Power on slow 4G, LCP 1.1 s, TBT 0 ms, CLS 0, Speed Index 1.9 s. Run by Dawit in
+the browser; the local runs at the same time were invalid (another session's Swift build held the
+load average above 10). No field data yet: CrUX has too few visits. Open diagnostics, not scored:
+render-blocking requests (estimated 420 ms) and one non-composited animated element.

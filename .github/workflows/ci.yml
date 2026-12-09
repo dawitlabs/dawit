@@ -1,0 +1,164 @@
+# Every gate `pnpm verify` runs, enforced on every push and pull request.
+#
+# Actions are pinned to full commit SHAs (the tag is in the trailing comment),
+# so a moved or compromised tag cannot change what runs. The workflow token is
+# read-only. Test credentials below are deterministic, CI-only and grant
+# nothing outside the throwaway Postgres service container of their job. No
+# production secret is available to this workflow.
+#
+# Required checks for `main` are listed in docs/runbooks/ci-and-branch-protection.md.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: "26.13.1"
+  BUN_VERSION: "1.4.4"
+
+jobs:
+  static:
+    name: Static gates and production build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - run: pnpm install --frozen-lockfile
+      - name: Lint
+        run: pnpm lint
+      - name: Formatting
+        run: pnpm fmt:check
+      - name: Typecheck (tsc, astro check, svelte-check)
+        run: pnpm typecheck
+      - name: Unit tests
+        run: pnpm test
+      - name: Dependency architecture
+        run: pnpm deps:validate
+      - name: Dead code
+        run: pnpm knip
+      - name: Production build
+        run: pnpm build
+      - name: Production output excludes labs, browser Sentry and replay
+        run: pnpm check:output
+      - name: Content Security Policy covers every inline block
+        run: pnpm check:csp
+      - name: Compressed size guards
+        run: pnpm size
+      - name: Route budgets
+        run: pnpm check:routes
+
+  database:
+    name: Database migrations and integration tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:19-alpine
+        env:
+          POSTGRES_USER: blog
+          POSTGRES_PASSWORD: blog
+          POSTGRES_DB: blog
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U blog -d blog"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://blog:blog@localhost:5432/blog_ci_test
+      MIGRATION_TEST_DATABASE_URL: postgresql://blog:blog@localhost:5432/blog_ci_migrate
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Schema and migrations agree
+        working-directory: apps/web
+        env:
+          DATABASE_URL: ${{ env.TEST_DATABASE_URL }}
+        run: pnpm exec drizzle-kit check
+      - name: Migrations apply, roll back and re-apply
+        run: pnpm --filter @blog/web db:roundtrip
+      - name: Database integration tests
+        run: pnpm --filter @blog/web test:db
+
+  browser:
+    name: Browser, accessibility and integration suite
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    services:
+      postgres:
+        image: postgres:19-alpine
+        env:
+          POSTGRES_USER: blog
+          POSTGRES_PASSWORD: blog
+          POSTGRES_DB: blog
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U blog -d blog"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      E2E_DATABASE_URL: postgresql://blog:blog@localhost:5432/blog_e2e_test
+      # Deterministic and public on purpose: valid only inside this job's
+      # disposable services, never reused anywhere else. Inline rather than a
+      # workflow variable because the `env` context is unavailable in a job's
+      # own `env` block, which fails the whole run at startup.
+      BETTER_AUTH_SECRET: "ci-only-not-a-secret-4f3c2b1a0e9d8c7b6a5f4e3d"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - run: pnpm install --frozen-lockfile
+      - name: Build design tokens
+        run: pnpm --filter @blog/design-tokens build
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Browser suite (both themes, 390/768/1440, axe, CSP violations fail every spec)
+        run: pnpm test:e2e
+      - name: Keep the report when the suite fails
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+
+  security:
+    name: Dependency security
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Known vulnerabilities in production dependencies (high and above)
+        run: pnpm audit --prod --audit-level high

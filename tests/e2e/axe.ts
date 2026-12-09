@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 
 import type { AxeResults, RunOptions } from "axe-core";
@@ -11,12 +12,19 @@ declare global {
   }
 }
 
+const AXE_SOURCE = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
+
 /**
- * Runs axe-core inside the page. The library is injected from node_modules
- * rather than a CDN so the audit works offline and pins to our own version.
+ * Runs axe-core inside the page. The library is read from node_modules rather
+ * than a CDN so the audit works offline and pins to our own version.
+ *
+ * Evaluated, not added as a <script> tag: the site's Content Security Policy
+ * blocks an injected inline script, which is the policy working. Evaluation
+ * goes through the DevTools protocol, which page CSP does not govern, so the
+ * audit runs against the page exactly as readers get it, policy included.
  */
 export async function auditPage(page: Page): Promise<AxeResults> {
-  await page.addScriptTag({ path: require.resolve("axe-core/axe.min.js") });
+  await page.evaluate(AXE_SOURCE);
   return page.evaluate(() =>
     window.axe.run(document, {
       runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] },
