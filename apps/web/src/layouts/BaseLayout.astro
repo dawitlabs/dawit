@@ -33,6 +33,8 @@ type Props = {
    * reach from the article itself.
    */
   noindex?: boolean | undefined;
+  /** Set on an article page, so a finished read can be attributed to it. */
+  articleSlug?: string | undefined;
 };
 
 const {
@@ -44,6 +46,7 @@ const {
   image = "/og.png",
   imageAlt,
   noindex = false,
+  articleSlug,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, site.url).href;
@@ -258,7 +261,7 @@ const accountsEnabled = isParticipationEnabled && hasAnySignInMethod;
     <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
   </head>
 
-  <body>
+  <body data-article-slug={articleSlug}>
     <a class="skip-link" href="#main">Skip to content</a>
 
     {/*
@@ -438,5 +441,15 @@ const accountsEnabled = isParticipationEnabled && hasAnySignInMethod;
 
       initSearch();
     </script>
+
+    {
+      isParticipationEnabled && (
+        <script>
+          import { initAnalytics } from "../lib/analytics";
+
+          initAnalytics(document.body.dataset.articleSlug ?? null);
+        </script>
+      )
+    }
   </body>
 </html>

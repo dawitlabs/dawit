@@ -266,3 +266,43 @@ export const readArticle = pgTable(
     index("read_user_at_idx").on(table.userId, table.readAt),
   ],
 );
+
+export const PAGE_EVENT_KINDS = ["view", "read", "outbound"] as const;
+
+/**
+ * One anonymous event: a page viewed, an article finished, a link followed out.
+ *
+ * No cookie, no IP and no user id. `visitor` is a hash of the request's address
+ * and user agent salted with the day and a server secret, so two events from
+ * one reader group together within a day and become unlinkable after it. That
+ * is what keeps this outside the consent banner: there is no identifier here
+ * that survives to tomorrow, and nothing that points back at a person.
+ *
+ * The UTM columns are the five the standard actually defines. Campaign
+ * attribution that cannot be read off a link someone really pasted is a column
+ * that stays null forever.
+ */
+export const pageEvent = pgTable(
+  "page_event",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    kind: text("kind").notNull(),
+    path: text("path").notNull(),
+    articleSlug: text("article_slug"),
+    utmSource: text("utm_source"),
+    utmMedium: text("utm_medium"),
+    utmCampaign: text("utm_campaign"),
+    utmContent: text("utm_content"),
+    utmTerm: text("utm_term"),
+    refHost: text("ref_host"),
+    outboundHost: text("outbound_host"),
+    visitor: text("visitor").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    check("page_event_kind_known", sql`${table.kind} in ('view', 'read', 'outbound')`),
+    index("page_event_at_idx").on(table.createdAt),
+    index("page_event_path_at_idx").on(table.path, table.createdAt),
+    index("page_event_source_at_idx").on(table.utmSource, table.createdAt),
+  ],
+);

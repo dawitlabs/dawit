@@ -22,6 +22,13 @@
       "when": 1796632108918,
       "tag": "0002_condemned_warhawk",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796825662205,
+      "tag": "0003_nasty_meltdown",
+      "breakpoints": true
     }
   ]
 }
