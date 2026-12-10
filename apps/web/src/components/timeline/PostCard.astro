@@ -1,0 +1,98 @@
+---
+import { render } from "astro:content";
+import { entryTopicList, type FeedEntry } from "../../lib/feed";
+
+/**
+ * One card in the feed.
+ *
+ * A note renders its whole body here and links out only as a permalink; an
+ * article renders a title and a summary and sends the reader to the page. The
+ * two share everything else, which is why they are one component rather than
+ * two that drift.
+ *
+ * The microformats classes (`h-entry`, `p-author`, `dt-published`,
+ * `e-content`) make the feed readable by a reader that is not a browser. They
+ * cost nothing and the reference site carries them.
+ */
+type Props = {
+  entry: FeedEntry;
+};
+
+const { entry } = Astro.props;
+const { persona } = entry;
+
+/**
+ * Notes carry their body; the markdown is rendered here rather than in the
+ * page so that a card is the only thing that knows a note has one.
+ */
+const Body = entry.kind === "note" ? (await render(entry.note)).Content : null;
+
+const isoDate = entry.publishedAt.toISOString();
+
+/*
+ * The absolute date is what ships. A build-time "2 days ago" is wrong by the
+ * third day and there is no way for a static page to notice; the script at
+ * the bottom of the feed upgrades these to relative time on load, where a
+ * clock is actually available.
+ */
+const readableDate = entry.publishedAt.toLocaleDateString("en-GB", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+const kindLabel = entry.kind === "note" ? "note" : "article";
+---
+
+<article
+  class:list={["PostItem", "h-entry", entry.kind]}
+  data-topics={entryTopicList(entry)}
+  data-persona={persona.id}
+>
+  <picture class="Pic Persona">
+    {/* Decorative: the author is named in the header right beside it, so a
+        screen reader that also announced the avatar would say it twice. */}
+    <img src={persona.avatar} alt="" width="50" height="50" loading="lazy" />
+  </picture>
+
+  <header class="inline-wrap">
+    <span class="truncate">
+      <span class="username p-author">{persona.name}</span>@{persona.handle}
+    </span>
+    <time class="dt-published" datetime={isoDate} data-relative-time>
+      {readableDate}
+    </time>
+  </header>
+
+  <div class="Tags inline-wrap">
+    <span class="Tag" data-topic={kindLabel}>{kindLabel}</span>
+    {entry.topics.map((topic) => <span class="Tag">{topic}</span>)}
+  </div>
+
+  {
+    entry.kind === "article" && (
+      <h2 class="p-name">
+        <a href={entry.href}>{entry.title}</a>
+      </h2>
+    )
+  }
+
+  <section class="e-content">
+    {entry.kind === "note" && Body !== null ? <Body /> : null}
+    {entry.kind === "article" ? <p class="p-summary">{entry.summary}</p> : null}
+  </section>
+
+  <footer>
+    {
+      entry.kind === "article" && (
+        <span class="post-social-totals">
+          <span class="count">{entry.minutes}</span> min read
+        </span>
+      )
+    }
+    <a class="u-url" href={entry.href}>
+      {entry.kind === "note" ? "Permalink" : "Read it"}
+    </a>
+  </footer>
+</article>

@@ -1,0 +1,153 @@
+/*
+ * The sun-and-moon toggle and the circular reveal it triggers.
+ *
+ * One <svg> holds both states: the sun is a circle with a ring of beams, and
+ * the moon is a mask that slides a second circle across the sun to bite a
+ * crescent out of it. Going dark scales the sun up, fades the beams out and
+ * slides the mask in, so there is one shape throughout and nothing to swap.
+ */
+
+@layer components {
+  .ThemeSwitch {
+    --size: 40px;
+    --icon-fill: var(--text-2);
+    --icon-fill-hover: var(--text-1);
+
+    aspect-ratio: var(--ratio-square);
+    inline-size: var(--size);
+    block-size: var(--size);
+    padding: calc(var(--size-2) + 2px);
+    border: none;
+    border-radius: var(--radius-round);
+    background: none;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+
+    & > svg {
+      inline-size: 100%;
+      block-size: 100%;
+      stroke-linecap: round;
+    }
+
+    &:is(:hover, :focus-visible) {
+      --icon-fill: var(--icon-fill-hover);
+
+      & .sun-beams {
+        transform: rotate(20deg);
+      }
+
+      & > .sun-and-moon > .moon > circle {
+        cx: 20px;
+      }
+    }
+  }
+
+  .sun-and-moon {
+    & > :is(.moon, .sun, .sun-beams) {
+      transform-origin: center center;
+    }
+
+    & > :is(.moon, .sun) {
+      fill: var(--icon-fill);
+    }
+
+    & > .sun-beams {
+      stroke: var(--icon-fill);
+      stroke-width: 2px;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      & > .sun {
+        transition: transform 0.5s var(--ease-elastic-3);
+      }
+
+      & > .sun-beams {
+        transition:
+          transform 0.5s var(--ease-elastic-4),
+          opacity 0.5s var(--ease-3);
+      }
+
+      /*
+       * `cx` is animatable as a presentation attribute in every current
+       * browser; the transform is the fallback for engines where it is not.
+       */
+      & .moon > circle {
+        transition: transform 0.25s var(--ease-out-5);
+
+        @supports (cx: 1) {
+          transition: cx 0.25s var(--ease-out-5);
+        }
+      }
+    }
+  }
+
+  [data-theme="dark"] .sun-and-moon {
+    & > .sun {
+      transform: scale(1.75);
+    }
+
+    & > .sun-beams {
+      opacity: 0;
+    }
+
+    & > .moon > circle {
+      transform: translateX(-7px);
+
+      @supports (cx: 1px) {
+        cx: 17px;
+        transform: translateX(0);
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      & > .sun {
+        transition-duration: 0.25s;
+        transition-timing-function: var(--ease-3);
+      }
+
+      & > .sun-beams {
+        transform: rotate(-25deg);
+        transition-duration: 0.15s;
+      }
+
+      & > .moon > circle {
+        transition-delay: 0.25s;
+        transition-duration: 0.5s;
+      }
+    }
+  }
+
+  /*
+   * The new theme is revealed as a circle growing from the button that was
+   * pressed. Every other view-transition name is suppressed for the duration,
+   * because a page-wide colour change animating element by element reads as a
+   * glitch rather than as one deliberate sweep.
+   */
+  html[data-theme-vt] * {
+    view-transition-name: none !important;
+  }
+
+  html:active-view-transition-type(theme) {
+    view-transition-name: root !important;
+
+    &::view-transition-new(root),
+    &::view-transition-old(root) {
+      animation: none;
+      mix-blend-mode: normal;
+    }
+
+    &::view-transition-new(root) {
+      animation: theme-reveal 0.5s var(--ease-3);
+    }
+  }
+
+  @keyframes theme-reveal {
+    from {
+      clip-path: circle(0 at var(--theme-reveal-x) var(--theme-reveal-y));
+    }
+    to {
+      clip-path: circle(var(--theme-reveal-r) at var(--theme-reveal-x) var(--theme-reveal-y));
+    }
+  }
+}

@@ -1,127 +1,218 @@
 ---
-import EntryCard from "../components/home/EntryCard.astro";
-import BaseLayout from "../layouts/BaseLayout.astro";
-import { artworkFor } from "../data/article-figures";
-import { articleHref, publishedArticles, readingMinutes } from "../lib/articles";
+import PersonasRail from "../components/timeline/PersonasRail.astro";
+import PostCard from "../components/timeline/PostCard.astro";
+import TopicsRail from "../components/timeline/TopicsRail.astro";
+import YearRail from "../components/timeline/YearRail.astro";
+import TimelineLayout from "../layouts/TimelineLayout.astro";
+import { feedEntries, feedPersonas, feedTopics, groupFeed } from "../lib/feed";
 import { site } from "../site";
-import "../styles/home.css";
 
 /**
- * The homepage.
+ * The homepage: the whole site as one filterable feed.
  *
- * Every string is the publication's own: the headline is `site.tagline`, the
- * standfirst and the statement band are `site.intro`, and each card's title,
- * description, category and date come from the content collection, with
- * reading time computed from the article's source text rather than written
- * down anywhere.
+ * Notes render in full here and articles render as a title and a summary, so
+ * the page is the publication rather than an index of it. The three rails
+ * filter and jump; the feed itself is a description list, because a divider
+ * and the posts under it are exactly a term and its descriptions.
  */
-const articles = await publishedArticles();
+const entries = await feedEntries();
+const groups = groupFeed(entries);
+const topics = feedTopics(entries);
+const personas = feedPersonas(entries);
 
-/** The featured article leads; the rest keep publication order. */
-const ordered = [
-  ...articles.filter((article) => article.data.featured),
-  ...articles.filter((article) => !article.data.featured),
-];
-
-const entries = ordered.map((article) => ({
-  id: article.id,
-  href: articleHref(article),
-  title: article.data.title,
-  description: article.data.description,
-  category: article.data.category,
-  date: article.data.publishedAt,
-  minutes: readingMinutes(article),
-  artwork: artworkFor(article.id),
-}));
-
-const [lead] = entries;
-if (lead === undefined) {
-  throw new Error("the homepage needs at least one published article to render");
-}
-
-/*
- * Digits, not words: a count is read by comparing it, and a numeral is the
- * form that can be compared at a glance.
+/**
+ * Filtering is CSS, so it works before the first script runs and keeps
+ * working if none ever does. One rule per topic and one per persona: the
+ * checked radio is matched with :has() on the page root, and every card that
+ * does not carry the topic is hidden.
+ *
+ * Generated here rather than written by hand because the topic list comes
+ * from the content. A hand-written sheet would go stale the first time
+ * somebody adds a tag.
  */
-const count = entries.length;
+const filterRules = [
+  ...topics
+    .filter((topic) => topic.id !== "all")
+    .map(
+      (topic) =>
+        `.Home:has(#topic-${topic.id}:checked) .PostList > dd:not(:has(> [data-topics~="${topic.id}"])) { display: none; }`,
+    ),
+  ...personas.map(
+    ({ persona }) =>
+      `.Home:has(#persona-${persona.id}:checked) .PostList > dd:not(:has(> [data-persona="${persona.id}"])) { display: none; }`,
+  ),
+  /* A filtered feed counts matches, so the running total stops meaning anything. */
+  `.Home:has(.TopicsAside input:not([value="all"]):checked) .TimelineDivider > :is(.total, .separator) { display: none; }`,
+  `.Home:has(.PersonasAside input:not([value="all"]):checked) .TimelineDivider > :is(.total, .separator) { display: none; }`,
+].join("\n");
+
+const postWord = (count: number): string => (count === 1 ? "post" : "posts");
 ---
 
-<BaseLayout title={site.wordmark} description={site.description}>
-  <section class="lede">
-    <p class="badge">
-      <span class="badge__dot" aria-hidden="true"></span>
-      {count}&nbsp;{count === 1 ? "article" : "articles"}, each reproducible
-    </p>
+<TimelineLayout
+  title={site.title}
+  description={site.description}
+  topics={topics}
+  mark="moth"
+>
+  <main class="Home" id="main">
+    {/*
+      The page's heading. It is visually hidden because the first divider
+      already states what the feed is, in much larger type; a second heading
+      above it would be saying the same thing twice.
+    */}
+    <h1 class="sr-only">{site.tagline}</h1>
 
-    <h1 class="lede__title">{site.tagline}</h1>
-    <p class="lede__sub">{site.intro[0]}</p>
+    <PersonasRail entries={personas} />
+    <YearRail groups={groups} />
+    <TopicsRail topics={topics} />
 
-    <a class="pill pill--solid" href={lead.href}>
-      Read the latest
-      <svg
-        viewBox="0 0 16 16"
-        fill="none"
-        stroke="currentColor"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M3 8h9.5M9 4.5 12.5 8 9 11.5"></path>
-      </svg>
-    </a>
-  </section>
+    <dl class="PostList" id="feed">
+      {
+        groups.map((group) => (
+          <>
+            <dt class="TimelineDivider" id={group.id}>
+              <span class="total">
+                {group.entries.length} {postWord(group.entries.length)}
+              </span>
+              <span class="separator" aria-hidden="true">
+                |
+              </span>
+              <span class="occurance">{group.occurrence}</span>
+            </dt>
+            {group.entries.map((entry) => (
+              <dd>
+                <PostCard entry={entry} />
+              </dd>
+            ))}
+          </>
+        ))
+      }
+    </dl>
+  </main>
 
   {/*
-    A scrolling rail rather than a grid: the cards are the page's only colour,
-    and a rail lets them run to the edge of the viewport the way the reference
-    does. It is a list, so a screen reader still gets the count, and it scrolls
-    with the keyboard because it is a focusable region.
+    Not scoped: these rules target elements in child components, and Astro's
+    scoping would add an attribute selector the children do not carry.
   */}
-  <section class="reel" aria-labelledby="reel-heading">
-    <h2 class="visually-hidden" id="reel-heading">Latest writing</h2>
-    {/*
-      The scroll container is the region, not the list. Putting role="region"
-      on the <ul> replaces its implicit list role, which orphans every <li>
-      and is a serious axe violation.
-    */}
-    <div class="reel__scroller" tabindex="0" role="region" aria-labelledby="reel-heading">
-      <ul class="reel__track">
-      {
-        entries.map((entry) => (
-          <li class="reel__item">
-            <EntryCard
-              href={entry.href}
-              title={entry.title}
-              description={entry.description}
-              category={entry.category}
-              date={entry.date}
-              minutes={entry.minutes}
-              artwork={entry.artwork}
-            />
-          </li>
-        ))
-        }
-      </ul>
-    </div>
+  <style is:global set:html={filterRules}></style>
+</TimelineLayout>
 
-    <a class="reel__all" href="/writing/">
-      All writing
-      <svg
-        viewBox="0 0 16 16"
-        fill="none"
-        stroke="currentColor"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M3 8h9.5M9 4.5 12.5 8 9 11.5"></path>
-      </svg>
-    </a>
-  </section>
+<script>
+  /*
+   * Everything here is an enhancement on top of the CSS filter: the feed is
+   * already filtered correctly before this runs.
+   *
+   * It keeps the counts and the dividers honest. A divider whose group has
+   * nothing left under it would otherwise announce a date with no posts, and
+   * a rail row for a topic the current persona never used would offer a
+   * filter that empties the feed.
+   */
+  const feed = document.querySelector<HTMLElement>("#feed");
+  const home = document.querySelector<HTMLElement>(".Home");
 
-  <section class="statement" aria-labelledby="statement-heading">
-    <h2 class="visually-hidden" id="statement-heading">About this site</h2>
-    <p class="statement__line">{site.intro[1]}</p>
-    <a class="pill pill--quiet" href="/about/">Who writes this</a>
-  </section>
-</BaseLayout>
+  type Group = { divider: HTMLElement; total: HTMLElement | null; cards: HTMLElement[] };
+
+  /** Walks the list once and pairs each divider with the cards beneath it. */
+  function readGroups(): Group[] {
+    if (!feed) return [];
+    const groups: Group[] = [];
+    for (const child of feed.children) {
+      if (!(child instanceof HTMLElement)) continue;
+      if (child.tagName === "DT") {
+        groups.push({
+          divider: child,
+          total: child.querySelector(".total"),
+          cards: [],
+        });
+        continue;
+      }
+      groups.at(-1)?.cards.push(child);
+    }
+    return groups;
+  }
+
+  const groups = readGroups();
+
+  function isVisible(card: HTMLElement): boolean {
+    return card.offsetParent !== null || card.getClientRects().length > 0;
+  }
+
+  function sync(): void {
+    for (const group of groups) {
+      const shown = group.cards.filter(isVisible).length;
+      group.divider.hidden = shown === 0;
+      if (group.total) {
+        group.total.textContent = `${shown} ${shown === 1 ? "post" : "posts"}`;
+      }
+    }
+
+    /*
+     * A topic row that cannot match anything under the current persona filter
+     * collapses rather than disappearing, so the rail keeps its shape and the
+     * reader can see the option exists but is spent.
+     */
+    const visibleCards = groups.flatMap((group) => group.cards).filter(isVisible);
+    const live = new Set(
+      visibleCards.flatMap((card) => {
+        const article = card.firstElementChild;
+        if (!(article instanceof HTMLElement)) return [];
+        return (article.dataset["topics"] ?? "").split(/\s+/).filter(Boolean);
+      }),
+    );
+
+    for (const row of document.querySelectorAll<HTMLElement>("[data-topic-row]")) {
+      const id = row.dataset["topicRow"];
+      if (id === undefined || id === "all") continue;
+      row.classList.toggle("is-empty", !live.has(id));
+    }
+  }
+
+  /*
+   * `change` fires on the radio, which bubbles to the page. The CSS has
+   * already repainted by the time this runs, so reading visibility here is
+   * reading the finished state rather than predicting it.
+   */
+  home?.addEventListener("change", () => requestAnimationFrame(sync));
+  sync();
+</script>
+
+<script>
+  /*
+   * Upgrades the feed's absolute dates to relative ones. The build has no
+   * clock the reader shares, so the page ships "5 Dec 2026" and this swaps in
+   * "2 days ago" where that is the more useful reading. The absolute date
+   * stays in `datetime` and moves to `title`, so it is never lost.
+   */
+  const MINUTE = 60_000;
+  const HOUR = 60 * MINUTE;
+  const DAY = 24 * HOUR;
+
+  const relative = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+
+  function describe(from: Date, now: Date): string | null {
+    const delta = from.getTime() - now.getTime();
+    const age = Math.abs(delta);
+    if (age < MINUTE) return "just now";
+    if (age < HOUR) return relative.format(Math.round(delta / MINUTE), "minute");
+    if (age < DAY) return relative.format(Math.round(delta / HOUR), "hour");
+    if (age < 30 * DAY) return relative.format(Math.round(delta / DAY), "day");
+    /* Past a month the calendar date is the more useful thing to read. */
+    return null;
+  }
+
+  const now = new Date();
+
+  for (const element of document.querySelectorAll<HTMLTimeElement>("[data-relative-time]")) {
+    const iso = element.dateTime;
+    if (!iso) continue;
+    const published = new Date(iso);
+    if (Number.isNaN(published.getTime())) continue;
+
+    const phrase = describe(published, now);
+    if (phrase === null) continue;
+
+    element.title = element.textContent?.trim() ?? "";
+    element.textContent = phrase;
+  }
+</script>

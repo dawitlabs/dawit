@@ -1,0 +1,25 @@
+/*
+ * Entry stylesheet for the timeline register.
+ *
+ * Declares the layer order once, then pulls each sheet into its layer. The
+ * order is what gives a component priority over the reset, so nothing in this
+ * register needs !important to win.
+ *
+ * This is deliberately not `global.css`: that entry carries the previous
+ * design's tokens, foundation, prose and site sheets, and the two palettes
+ * cannot both be loaded without one of them resolving to invalid values. The
+ * pages still on the old register keep importing `global.css` until they are
+ * converted, and it goes when the last one is.
+ */
+
+@layer tokens, reset, base, layout, components, utilities;
+
+@import "./timeline-tokens.css" layer(tokens);
+@import "./timeline-base.css";
+@import "./timeline.css";
+@import "./timeline-rails.css";
+@import "./timeline-theme-switch.css";
+
+/* Both go when the search dialog is rebuilt as the reference's .SiteSearch. */
+@import "./timeline-search-bridge.css";
+@import "./search.css";

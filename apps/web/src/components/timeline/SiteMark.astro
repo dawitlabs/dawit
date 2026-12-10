@@ -1,0 +1,41 @@
+---
+import cursor from "../../marks/cursor.svg?raw";
+import moth from "../../marks/moth.svg?raw";
+import owl from "../../marks/owl.svg?raw";
+
+/**
+ * The site's mark.
+ *
+ * Inlined rather than loaded through <img>, because the marks are drawn with
+ * `currentColor` for their silhouette and a `--mark-accent` custom property
+ * for the colour. Neither reaches an SVG referenced by <img>: that document
+ * has no access to this page's cascade, so the silhouette resolves to black
+ * and the mark disappears on the dark theme.
+ */
+export type MarkName = "moth" | "owl" | "cursor";
+
+type Props = {
+  name: MarkName;
+  size?: number;
+};
+
+const { name, size = 28 } = Astro.props;
+
+const MARKS: Record<MarkName, string> = { moth, owl, cursor };
+
+/**
+ * The file carries a 24px viewBox and no width, so the size is applied here.
+ * `aria-label` is dropped at the same time: the link around the mark already
+ * names itself, and a labelled image inside a labelled link is read twice.
+ */
+const markup = MARKS[name]
+  .replace("<svg", `<svg width="${size}" height="${size}" focusable="false"`)
+  .replace(/ role="img"/, "")
+  .replace(/ aria-label="[^"]*"/, ' aria-hidden="true"')
+  /* The file's <title> is its name for a standalone viewer. Inlined into a
+     hidden graphic it is dead markup, and it lands in the document as a
+     second <title> element. */
+  .replace(/\s*<title>[\s\S]*?<\/title>/, "");
+---
+
+<Fragment set:html={markup} />

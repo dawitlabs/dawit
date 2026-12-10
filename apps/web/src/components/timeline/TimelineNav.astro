@@ -1,0 +1,86 @@
+---
+import IconRss from "~icons/lucide/rss?raw";
+import IconSearch from "~icons/lucide/search?raw";
+
+import type { Topic } from "../../lib/feed";
+import { site } from "../../site";
+import SiteMark, { type MarkName } from "./SiteMark.astro";
+import ThemeSwitch from "./ThemeSwitch.astro";
+
+/**
+ * The floating top rail.
+ *
+ * It is sticky and lets the pointer through except on its own controls, so
+ * the feed scrolls under it rather than beside it. Each button glows in a
+ * different hue on hover, which is the reference's signature here.
+ */
+type Props = {
+  /** Drives the phone's filter <select>, which stands in for all three rails. */
+  topics?: readonly Topic[];
+  /** Which mark to render. The three live in src/marks. */
+  mark?: MarkName;
+};
+
+const { topics = [], mark = "moth" } = Astro.props;
+---
+
+<nav class="Nav" aria-label="Site">
+  <a class="icon-button site-mark" href="/" aria-label={`${site.name}, home`}>
+    <SiteMark name={mark} />
+  </a>
+
+  {
+    topics.length > 0 && (
+      <>
+        <label class="visually-hidden" for="topic-filter-mobile">
+          Filter the feed by topic
+        </label>
+        {/*
+          The phone's stand-in for the three rails. It is a real <select>, so
+          it gets the platform's own picker rather than a custom menu that
+          would have to reimplement it.
+        */}
+        <select class="TopicsAsideMobile" id="topic-filter-mobile">
+          {topics.map((topic) => (
+            <option value={topic.id}>
+              {topic.label} ({topic.count})
+            </option>
+          ))}
+        </select>
+      </>
+    )
+  }
+
+  <button
+    class="icon-button SearchButton"
+    type="button"
+    data-search-trigger
+    aria-label="Search"
+  >
+    <Fragment set:html={IconSearch} />
+  </button>
+
+  <ThemeSwitch />
+
+  <a class="icon-button rss-button" href="/rss.xml" aria-label="RSS feed">
+    <Fragment set:html={IconRss} />
+  </a>
+</nav>
+
+<script>
+  /*
+   * The phone's <select> drives the same radios the rails do, so there is one
+   * filter state rather than two that can disagree. Changing it fires the
+   * radio's own `change`, which is what the rail's indicator listens for.
+   */
+  const select = document.querySelector<HTMLSelectElement>("#topic-filter-mobile");
+
+  select?.addEventListener("change", () => {
+    const radio = document.querySelector<HTMLInputElement>(
+      `.TopicsAside input[value="${CSS.escape(select.value)}"]`,
+    );
+    if (!radio) return;
+    radio.checked = true;
+    radio.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+</script>

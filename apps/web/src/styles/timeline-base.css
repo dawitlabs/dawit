@@ -1,0 +1,127 @@
+/*
+ * The reset the timeline register needs.
+ *
+ * `foundation.css` is not reused here: every rule in it resolves a
+ * `--color-*` or `--font-*` token from the old palette, and importing it
+ * without that palette gives invalid values rather than defaults, which fails
+ * silently and looks like a specificity problem. This sheet is the subset
+ * that is actually about resetting the browser.
+ */
+
+@layer reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  * {
+    margin: 0;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    font-variant-numeric: tabular-nums;
+    accent-color: var(--link);
+    scrollbar-color: var(--scrollthumb-color) transparent;
+  }
+
+  body {
+    min-block-size: 100vh;
+    min-block-size: 100dvh;
+    line-height: var(--font-lineheight-3);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  img,
+  picture,
+  video,
+  canvas,
+  svg {
+    display: block;
+    max-inline-size: 100%;
+  }
+
+  input,
+  button,
+  textarea,
+  select {
+    font: inherit;
+    color: inherit;
+  }
+
+  button {
+    border: none;
+    background: none;
+    cursor: pointer;
+    /* Drops the 300ms double-tap delay without taking pinch-zoom away. */
+    touch-action: manipulation;
+  }
+
+  :where(a) {
+    color: var(--link);
+
+    &:visited {
+      color: var(--link-visited);
+    }
+  }
+
+  /*
+   * A link that sits on the page rather than inside a card needs the darker
+   * step: indigo-7 measures 4.20:1 there. See timeline-tokens.css.
+   *
+   * These are navigation rather than prose, so they drop the underline: they
+   * are a rail of chips and years, and each one is already distinguished by
+   * position, weight and a hover state rather than by colour alone. Links
+   * inside a card keep theirs.
+   */
+  :where(.Nav, .Timeline, .TopicsAside) :where(a) {
+    color: var(--link-on-document);
+    text-decoration: none;
+  }
+
+  .Timeline > a {
+    color: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
+  }
+
+  :is(.visually-hidden, .sr-only) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  /*
+   * Reduced motion means no motion here rather than less of it: the feed's
+   * scroll-driven fades and the theme sweep are decoration, and a reader who
+   * has asked for stillness gets the page without them.
+   */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

@@ -1,0 +1,42 @@
+---
+import type { FeedGroup } from "../../lib/feed";
+
+/**
+ * The year rail: one link per divider in the feed.
+ *
+ * These are anchors rather than radios because they jump rather than filter.
+ * `--_age` runs 0 at the newest group to 1 at the oldest, and the stylesheet
+ * interpolates the font size across it, so the rail recedes into the archive
+ * instead of listing years at one weight.
+ */
+type Props = {
+  groups: readonly FeedGroup[];
+};
+
+const { groups } = Astro.props;
+
+/**
+ * Guarded because a single-group feed would divide by zero and render the
+ * one year at the smallest size, which is the opposite of what it means.
+ */
+const lastIndex = Math.max(1, groups.length - 1);
+---
+
+<nav class="Timeline" aria-label="Jump to a point in the feed">
+  {
+    groups.map((group, index) => (
+      <a
+        href={`#${group.id}`}
+        data-group={group.id.startsWith("y") ? "year" : group.id}
+        style={`--_age: ${index / lastIndex}`}
+      >
+        <span class="TimelineLabel">{group.railLabel}</span>
+        {/* The count duplicates what the divider already states in words,
+            so it is decoration here rather than a second announcement. */}
+        <span class="TimelineCount" aria-hidden="true">
+          {group.entries.length}
+        </span>
+      </a>
+    ))
+  }
+</nav>

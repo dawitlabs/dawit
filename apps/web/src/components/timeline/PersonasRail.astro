@@ -1,0 +1,56 @@
+---
+import type { Persona } from "../../data/personas";
+
+/**
+ * The persona rail: one avatar per identity that posts here, each a radio
+ * that filters the feed down to it.
+ *
+ * It renders nothing while the site has a single identity. A filter with one
+ * option is a control that cannot change anything, and a rail of one avatar
+ * next to the feed reads as a decoration rather than as a filter. Add a
+ * second persona in `src/data/personas.ts` and the rail appears.
+ */
+type Props = {
+  entries: readonly { persona: Persona; count: number }[];
+};
+
+const { entries } = Astro.props;
+const isUseful = entries.length > 1;
+---
+
+{
+  isUseful && (
+    <fieldset class="PersonasAside">
+      <legend>Filter the feed by author</legend>
+
+      <label for="persona-all">
+        <input type="radio" name="persona" id="persona-all" value="all" checked />
+        <span class="PersonaAvatar">
+          {/* The "everyone" row has no avatar of its own, so it takes a
+              neutral disc rather than borrowing somebody's face. */}
+          <img src="/personas/all.svg" alt="" width="20" height="20" />
+        </span>
+        <span class="visually-hidden">Everyone</span>
+        <span class="PersonaCount" aria-hidden="true">
+          {entries.reduce((total, entry) => total + entry.count, 0)}
+        </span>
+      </label>
+
+      {entries.map(({ persona, count }) => (
+        <label for={`persona-${persona.id}`}>
+          <input
+            type="radio"
+            name="persona"
+            id={`persona-${persona.id}`}
+            value={persona.id}
+          />
+          <span class="PersonaAvatar">
+            <img src={persona.avatar} alt="" width="20" height="20" />
+          </span>
+          <span class="visually-hidden">{persona.label}</span>
+          <span class="PersonaCount" aria-hidden="true">{count}</span>
+        </label>
+      ))}
+    </fieldset>
+  )
+}

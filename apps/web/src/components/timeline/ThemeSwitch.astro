@@ -1,0 +1,133 @@
+---
+/**
+ * The sun-and-moon theme toggle.
+ *
+ * The attribute this writes is applied before first paint by the inline
+ * script in the layout's head, so the page never flashes the wrong theme.
+ * This component owns the button and the click only.
+ *
+ * `aria-label` ships as the theme the button will switch *to*, and the script
+ * keeps it in step. Labelling it with the current theme would describe the
+ * state rather than the action, which is not what a button's name is for.
+ */
+---
+
+<button
+  class="ThemeSwitch icon-button"
+  id="theme-toggle"
+  type="button"
+  title="Toggle light and dark"
+  aria-label="Toggle light and dark"
+>
+  {/* One shape for both states: the mask bites a crescent out of the sun. */}
+  <svg
+    class="sun-and-moon"
+    aria-hidden="true"
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+  >
+    <mask class="moon" id="moon-mask">
+      <rect x="0" y="0" width="100%" height="100%" fill="white"></rect>
+      <circle cx="24" cy="10" r="6" fill="black"></circle>
+    </mask>
+    <circle
+      class="sun"
+      cx="12"
+      cy="12"
+      r="6"
+      mask="url(#moon-mask)"
+      fill="currentColor"></circle>
+    <g class="sun-beams" stroke="currentColor">
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </g>
+  </svg>
+</button>
+
+<script>
+  /* Same key the older layout writes, so a reader's choice carries across both. */
+  const STORAGE_KEY = "theme";
+
+  type Theme = "light" | "dark";
+
+  function current(): Theme {
+    return document.documentElement.dataset["theme"] === "dark" ? "dark" : "light";
+  }
+
+  /**
+   * Keeps the browser's own chrome (the iOS status bar, the Android tab bar)
+   * on the theme that is actually applied. The <meta> tags' media queries
+   * answer the OS preference, which is the thing the reader has just
+   * overridden, so they have to be written rather than left alone.
+   */
+  function reflect(theme: Theme): void {
+    document.documentElement.dataset["theme"] = theme;
+    const toggle = document.querySelector("#theme-toggle");
+    toggle?.setAttribute("aria-label", `Switch to ${theme === "dark" ? "light" : "dark"}`);
+
+    const chrome = theme === "dark" ? "#030507" : "#e9ecef";
+    for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
+      meta.content = chrome;
+    }
+  }
+
+  function apply(theme: Theme): void {
+    localStorage.setItem(STORAGE_KEY, theme);
+    reflect(theme);
+    document.dispatchEvent(new CustomEvent("theme-change", { detail: theme }));
+  }
+
+  /**
+   * The new theme arrives as a circle growing from the button. The radius is
+   * the distance to the furthest corner, so the circle always finishes by
+   * covering the viewport rather than stopping short on a wide screen.
+   */
+  function handleClick(event: MouseEvent): void {
+    const next: Theme = current() === "light" ? "dark" : "light";
+    const button = event.currentTarget;
+    if (!(button instanceof HTMLElement)) return;
+
+    const supportsTypedTransitions =
+      typeof ViewTransition !== "undefined" && "types" in ViewTransition.prototype;
+    const prefersReducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (!supportsTypedTransitions || prefersReducedMotion) {
+      apply(next);
+      return;
+    }
+
+    const { left, top, width, height } = button.getBoundingClientRect();
+    const x = left + width / 2;
+    const y = top + height / 2;
+    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+
+    const root = document.documentElement;
+    root.style.setProperty("--theme-reveal-x", `${x}px`);
+    root.style.setProperty("--theme-reveal-y", `${y}px`);
+    root.style.setProperty("--theme-reveal-r", `${radius}px`);
+    root.setAttribute("data-theme-vt", "");
+
+    document
+      .startViewTransition({ update: () => apply(next), types: ["theme"] })
+      .finished.finally(() => root.removeAttribute("data-theme-vt"));
+  }
+
+  reflect(current());
+  document.querySelector("#theme-toggle")?.addEventListener("click", handleClick as EventListener);
+
+  /*
+   * A reader who has never pressed the button follows their OS. One who has
+   * pressed it keeps their choice, so the OS change is ignored for them.
+   */
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", ({ matches }) => {
+    if (localStorage.getItem(STORAGE_KEY)) return;
+    reflect(matches ? "dark" : "light");
+  });
+</script>

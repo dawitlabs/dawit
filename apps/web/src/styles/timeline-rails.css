@@ -1,0 +1,556 @@
+/*
+ * The three sticky rails that filter the feed: personas, years and topics.
+ *
+ * Each rail is a <fieldset> of radio inputs, or a list of anchors in the
+ * year rail's case. Filtering is CSS: the checked radio is read with :has()
+ * and the feed hides what does not match, so a reader with no JavaScript gets
+ * a working filter and the counts stay honest.
+ *
+ * Every rail is hidden below its breakpoint and replaced by the <select> in
+ * the nav. Three rails of checkboxes do not fit a 375px screen, and stacking
+ * them above the feed would push the first post off it.
+ */
+
+@layer components {
+  /*
+   * The count bubble that hangs off a rail row. The mask cuts a notch out of
+   * its bottom-left corner so it reads as a speech tail pointing at the row
+   * it belongs to, which is what lets it sit over the row without a border.
+   */
+  .TimelineCount,
+  .PersonaCount {
+    --bg: var(--surface-1);
+    --s: 5px;
+
+    display: inline-flex;
+    place-content: center;
+    place-items: center;
+    align-self: start;
+    min-inline-size: 3ch;
+    margin: calc(var(--s) * -1);
+    margin-inline-start: 0;
+    padding-block: 2px 1px;
+    padding-inline: 0.9ch 1ch;
+    border: var(--s) solid #0000;
+    border-radius: var(--radius-round);
+    border-bottom-left-radius: 0;
+    background: border-box linear-gradient(var(--bg) 0 0);
+    color: var(--text-2);
+    font-size: 0.75em;
+    text-align: center;
+    text-decoration: none;
+    mask:
+      radial-gradient(100% 100% at 0 0, #0000 99%, #000 102%) 0 calc(100% - var(--s)) / var(--s)
+        var(--s) no-repeat border-box,
+      linear-gradient(#000 0 0) padding-box;
+    transform-origin: bottom left;
+    translate: 0 -1ch;
+    transition: transform 1s var(--ease-spring-4);
+  }
+
+  /*
+   * The persona rail: one avatar per identity that posts here, each a radio
+   * that filters the feed to that identity.
+   */
+  .PersonasAside {
+    display: none;
+    align-self: start;
+    gap: var(--size-1);
+    padding: 0;
+    border: none;
+    place-content: start;
+
+    & > legend {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    @media (min-width: 1024px) {
+      display: inline-grid;
+      position: sticky;
+      inset-block-start: calc(var(--nav-height) + var(--size-6));
+      /* Hangs the rail against the first card rather than the viewport top. */
+      margin-block-start: calc(25vh - 50%);
+      min-inline-size: 8ch;
+      padding-inline-start: var(--size-2);
+    }
+
+    @media (height <= 700px) {
+      inset-block-start: 0;
+      max-block-size: max(100vh, 100dvh);
+      overflow: hidden auto;
+      padding-block: var(--size-5);
+      scrollbar-width: thin;
+    }
+
+    /* Dim the rest of the rail while one row is under the pointer. */
+    @media (hover) {
+      &:is(:hover, :has(:checked)) > label:not(:hover, :focus-visible, :has(:checked)) {
+        opacity: 0.5;
+      }
+    }
+
+    & > label {
+      display: inline-flex;
+      place-items: center;
+      position: relative;
+      gap: var(--size-1);
+      border-radius: var(--radius-round);
+      cursor: pointer;
+      transition:
+        opacity 0.2s var(--ease-3),
+        outline-offset 145ms var(--ease-2) 0.2s;
+
+      /* A persona with nothing left in the filtered feed. */
+      &.is-dimmed {
+        opacity: 0.25;
+        pointer-events: none;
+      }
+
+      & > input[type="radio"] {
+        position: absolute;
+        inline-size: 0;
+        block-size: 0;
+        opacity: 0;
+        overflow: hidden;
+
+        &:focus {
+          outline: none;
+        }
+      }
+
+      &:has(:focus-visible) {
+        outline: 1px solid var(--link);
+        outline-offset: 5px;
+      }
+
+      &:has(:checked, :focus-visible) > .PersonaAvatar > img {
+        box-shadow: 0 0 0 2px var(--link);
+      }
+
+      & > .PersonaAvatar {
+        display: contents;
+      }
+
+      & > .PersonaAvatar > img {
+        display: inline-block;
+        aspect-ratio: var(--ratio-square);
+        inline-size: 20px;
+        block-size: 20px;
+        border-radius: var(--radius-round);
+        background: var(--surface-3);
+        object-fit: cover;
+      }
+
+      & > .PersonaCount {
+        min-inline-size: 2.5ch;
+        font-size: max(50%, var(--font-size-0));
+      }
+
+      /* Only the hovered or selected row shows its count. */
+      @media (hover) {
+        &:not(:first-of-type):not(:hover, :focus-visible, :has(:checked)) > .PersonaCount {
+          transform: scale(0);
+          transition: transform 0.3s var(--ease-3);
+        }
+      }
+
+      &:has(:checked, :focus-visible) > .PersonaCount {
+        --bg: var(--link);
+
+        color: #fff;
+      }
+    }
+  }
+
+  [data-theme="dark"] .PersonasAside > label:has(:checked, :focus-visible) > .PersonaCount {
+    --bg: oklch(from var(--link) l c h / 20%);
+
+    color: #fff;
+  }
+
+  /*
+   * The year rail. Years further from today render smaller, driven by --_age
+   * set per anchor, so the rail reads as a perspective line into the archive.
+   */
+  .Timeline {
+    --_year-size-max: var(--font-size-1);
+    --_year-size-min: 0.7rem;
+
+    align-self: start;
+    gap: var(--size-2);
+    overflow-x: hidden;
+    place-content: start;
+    font-size: var(--font-size-1);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+    text-transform: capitalize;
+
+    /* On a phone it becomes a snapping horizontal strip above the feed. */
+    @media (max-width: 767.98px) {
+      display: flex;
+      gap: var(--size-6);
+      max-inline-size: 100vw;
+      overflow-x: auto;
+      padding-block: var(--size-2);
+      padding-inline: var(--size-inline-1);
+      scroll-padding-inline: var(--size-inline-1);
+      scroll-snap-type: x mandatory;
+      scrollbar-width: thin;
+
+      & > a {
+        font-size: var(--font-size-7);
+        font-weight: 100;
+        scroll-snap-align: start;
+      }
+
+      /*
+       * The bubble is anchored to a rail row's top-left corner, which only
+       * exists while the rail is a vertical column. In the horizontal strip
+       * it detaches and floats over the year it belongs to, so it goes.
+       */
+      & .TimelineCount {
+        display: none;
+      }
+    }
+
+    @media (min-width: 768px) {
+      display: none;
+    }
+
+    @media (min-width: 1024px) {
+      display: inline-grid;
+      position: sticky;
+      inset-block-start: calc(var(--nav-height) + var(--size-2));
+      margin-block-start: var(--size-11);
+      min-inline-size: 9ch;
+
+      & > a {
+        font-size: calc(
+          var(--_year-size-max) + (var(--_year-size-min) - var(--_year-size-max)) * var(--_age, 0)
+        );
+      }
+    }
+
+    @media (height <= 700px) {
+      inset-block-start: 0;
+      max-block-size: max(100vh, 100dvh);
+      overflow: hidden auto;
+      padding-block: var(--size-5);
+      scrollbar-width: thin;
+    }
+
+    & > a {
+      display: inline-flex;
+      place-items: end;
+      gap: var(--size-1);
+      block-size: 1.2lh;
+      border-radius: var(--radius-round);
+      color: var(--text-2);
+      transform-origin: left center;
+      transition:
+        opacity 0.2s var(--ease-3),
+        transform 0.12s var(--ease-3),
+        outline-offset 145ms var(--ease-2) 0.2s;
+
+      @media (prefers-reduced-motion: no-preference) {
+        &:active {
+          transform: scale(0.94);
+        }
+      }
+
+      &.is-dimmed {
+        opacity: 0.25;
+        pointer-events: none;
+      }
+
+      &.is-target {
+        color: var(--text-1);
+        opacity: 1;
+      }
+
+      &:is(:hover, :focus-visible) {
+        color: var(--text-1);
+        opacity: 1;
+        text-decoration: none;
+      }
+
+      /* The relative groups outrank the years, so they carry more weight. */
+      &[data-group="today"] {
+        font-weight: var(--font-weight-9);
+      }
+
+      &[data-group="week"] {
+        font-weight: var(--font-weight-7);
+      }
+
+      &[data-group="month"] {
+        font-weight: var(--font-weight-5);
+      }
+
+      &:is([data-group="today"], .is-target, :focus-visible) > .TimelineCount {
+        --bg: var(--link);
+
+        color: #fff;
+      }
+
+      @media (hover) {
+        &:not(:first-of-type):not(:hover, :focus-visible, .is-target) > .TimelineCount {
+          transform: scale(0);
+          transition: transform 0.3s var(--ease-3);
+        }
+      }
+    }
+
+    @media (hover) {
+      &:hover > a:not(:hover, :focus-visible) {
+        opacity: 0.5;
+      }
+    }
+  }
+
+  [data-theme="dark"]
+    .Timeline
+    > a:is([data-group="today"], .is-target, :focus-visible)
+    > .TimelineCount {
+    --bg: oklch(from var(--link) l c h / 20%);
+
+    color: #fff;
+  }
+
+  .TimelineDivider:target {
+    scroll-margin-block-start: var(--nav-height);
+  }
+
+  /*
+   * The topic rail. The sliding pill behind the active row is one absolutely
+   * positioned element translated by row index, rather than a background on
+   * each row: one element can spring between positions, eleven cannot.
+   */
+  .TopicsAside {
+    display: none;
+    align-items: center;
+    align-self: start;
+    grid-template-columns: [icon] auto [label] 1fr [count] auto;
+    padding: 0;
+    border: none;
+
+    @media (min-width: 768px) {
+      display: grid;
+      position: sticky;
+      inset-block-start: calc(var(--nav-height) - var(--size-2));
+      inset-inline-start: calc(var(--size-inline-1) - var(--size-3));
+      margin-block-start: calc(var(--size-9) + var(--size-2));
+    }
+
+    @media (height <= 700px) {
+      inset-block-start: 0;
+      max-block-size: max(100vh, 100dvh);
+      overflow: hidden auto;
+      padding-block-end: var(--size-2);
+      padding-inline-end: var(--size-2);
+      scrollbar-width: thin;
+    }
+
+    & > * {
+      grid-column: span 3;
+    }
+
+    & > legend {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    &:hover > label:not(:hover) {
+      opacity: 0.5;
+    }
+
+    & > label {
+      display: grid;
+      grid-template-columns: subgrid;
+      align-items: center;
+      position: relative;
+      gap: var(--size-3);
+      block-size: 1.5lh;
+      margin: 0;
+      margin-inline-start: calc(var(--size-4) * -1);
+      padding-inline-start: var(--size-4);
+      border-radius: var(--radius-round);
+      color: var(--text-1);
+      font-size: var(--font-size-3);
+      cursor: pointer;
+      outline-offset: 0;
+      transform-origin: left center;
+      transition:
+        opacity 0.2s var(--ease-3),
+        transform 0.12s var(--ease-3),
+        outline-offset 145ms var(--ease-2) 0.2s;
+
+      @supports (corner-shape: superellipse(1.75)) {
+        corner-shape: superellipse(1.75);
+      }
+
+      /* A topic with nothing left in the filtered feed collapses away. */
+      &.is-empty {
+        block-size: 0;
+        scale: 0;
+        transform-origin: left center;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition:
+          opacity 0.2s var(--ease-3),
+          transform 0.12s var(--ease-3),
+          scale 0.3s var(--ease-spring-2),
+          block-size 0.3s var(--ease-3),
+          outline-offset 145ms var(--ease-2) 0.2s;
+
+        &:active {
+          transform: scale(0.96);
+        }
+      }
+
+      & > input[type="radio"] {
+        position: absolute;
+        inline-size: 0;
+        block-size: 0;
+        opacity: 0;
+        overflow: hidden;
+
+        &:focus {
+          outline: none;
+        }
+      }
+
+      &:has(:focus-visible) {
+        outline: 1px solid var(--link);
+        outline-offset: 5px;
+      }
+
+      /*
+       * The icons are Lucide, which draws with strokes, so the row tint sets
+       * `stroke` rather than `fill`. A filled set swapped in later needs the
+       * same nine rules against `fill`.
+       */
+      &:is(:hover, :focus-visible, :target, :has(:checked)) {
+        color: var(--text-1);
+        text-decoration: none;
+
+        & > .TopicCount {
+          color: var(--text-1);
+        }
+
+        &:first-of-type > svg {
+          stroke: var(--link);
+        }
+        &:nth-of-type(2) > svg {
+          stroke: var(--neon-cyan);
+        }
+        &:nth-of-type(3) > svg {
+          stroke: var(--neon-pink);
+        }
+        &:nth-of-type(4) > svg {
+          stroke: var(--neon-blue);
+        }
+        &:nth-of-type(5) > svg {
+          stroke: var(--neon-purple);
+        }
+        &:nth-of-type(6) > svg {
+          stroke: var(--neon-green);
+        }
+        &:nth-of-type(7) > svg {
+          stroke: var(--neon-orange);
+        }
+        &:nth-of-type(8) > svg {
+          stroke: var(--neon-red);
+        }
+        &:nth-of-type(9) > svg {
+          stroke: var(--neon-yellow);
+        }
+      }
+
+      & > svg {
+        inline-size: 24px;
+        block-size: 24px;
+        flex-shrink: 0;
+        fill: none;
+        stroke: var(--text-2);
+      }
+
+      & > .TopicCount {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-inline-size: 5ch;
+        block-size: calc(100% - 0.5lh);
+        padding-inline: 1.25ch;
+        border-radius: var(--radius-round);
+        background: var(--surface-document);
+        color: var(--text-2);
+        font-size: var(--font-size-1);
+
+        @supports (corner-shape: superellipse(1.75)) {
+          corner-shape: superellipse(1.75);
+        }
+
+        @media (height > 700px) {
+          margin-inline-end: 0.25lh;
+        }
+      }
+    }
+
+    & .TopicIndicator {
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline: 0;
+      block-size: 1.5lh;
+      border: 1px solid #0000;
+      border-radius: var(--radius-round);
+      background: var(--surface-1);
+      font-size: var(--font-size-3);
+      transform: translateY(calc(var(--y, 0) * 1.5lh));
+
+      @supports (corner-shape: superellipse(1.75)) {
+        corner-shape: superellipse(1.75);
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition: transform 0.6s var(--ease-spring-2);
+      }
+    }
+  }
+
+  /* The phone's replacement for all three rails. */
+  .TopicsAsideMobile {
+    appearance: none;
+    margin-inline-end: auto;
+    padding-inline: 0 1.75rem;
+    border: none;
+    color: var(--text-1);
+    font: inherit;
+
+    @supports (field-sizing: content) {
+      field-sizing: content;
+    }
+
+    &:not(:focus-visible) {
+      background-color: #0000;
+    }
+
+    @media (min-width: 768px) {
+      display: none;
+    }
+
+    & option {
+      background: var(--surface-document);
+    }
+  }
+}

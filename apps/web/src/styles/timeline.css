@@ -1,0 +1,621 @@
+/*
+ * The timeline register's shell: the nav, the four-column home grid, the three
+ * filter rails and the feed.
+ *
+ * Geometry here was measured off the reference's rendered page rather than
+ * read off its class names, so each value is what a browser computed, not what
+ * a stylesheet claimed. The load-bearing ones:
+ *
+ *   feed column      60ch, capped by --size-content-3
+ *   card             50px avatar column + 1fr, --size-inline-1 padding
+ *   card corner      1rem, or a 4rem squircle where corner-shape exists
+ *   divider          weight 100 at 2rem, rising to 2.5rem past 480px
+ *   card title       weight 900 at 1.5rem
+ *   card body        weight 300 at 1.25rem, tracked 1px
+ *
+ * The type is system-ui at weights 100 to 900, which is the reference's own
+ * stack. The site's vendored Geist is clamped to 400-800 and so cannot render
+ * either end of that range; see docs/decisions.md.
+ */
+
+@layer components {
+  /*
+   * The page is the document surface and the cards float on it. Setting this
+   * on :root rather than body matters: the body is a grid track here, and a
+   * background on it would stop at the content rather than fill the viewport.
+   */
+  :root {
+    background: var(--surface-document);
+    color: var(--text-1);
+    font-family: system-ui, sans-serif;
+  }
+
+  #skip-link {
+    position: absolute;
+    opacity: 0;
+    transition: opacity 0.3s var(--ease-3);
+
+    &:focus {
+      opacity: 1;
+    }
+  }
+
+  .inline-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    place-items: center;
+    gap: var(--size-2);
+  }
+
+  .truncate {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* The nav floats over the feed, so only its buttons take the pointer. */
+  .Nav {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: var(--layer-2);
+    display: flex;
+    align-items: center;
+    justify-content: end;
+    gap: var(--size-3);
+    padding-block: var(--size-3);
+    padding-inline: var(--size-inline-1);
+    pointer-events: none;
+    view-transition-name: site-nav;
+
+    & > * {
+      pointer-events: auto;
+    }
+
+    & > a:first-child {
+      margin-inline-start: calc(var(--size-2) * -1);
+
+      @media (min-width: 768px) {
+        margin-inline-end: auto;
+      }
+    }
+
+    & > a:last-of-type {
+      margin-inline-end: calc(var(--size-2) * -1);
+    }
+  }
+
+  /*
+   * The glow on hover is the reference's signature on these buttons: an
+   * enormous soft box-shadow in the link colour that blooms and settles. Each
+   * nth button takes a different hue so the row reads as a spectrum.
+   */
+  .icon-button {
+    --_shadow-size: 0;
+    --_shadow-color: var(--link);
+
+    display: inline-flex;
+    place-items: center;
+    justify-content: center;
+    aspect-ratio: var(--ratio-square);
+    padding: var(--size-2);
+    border-radius: var(--radius-round);
+    color: var(--text-1);
+    box-shadow: 0 0 var(--_shadow-size) var(--_shadow-color);
+    transition:
+      outline-offset 145ms var(--ease-2),
+      box-shadow 0.5s var(--ease-out-4);
+
+    &:hover:not(:active) {
+      --_shadow-size: 5em;
+    }
+
+    &:active {
+      --_shadow-size: 1.5em;
+    }
+
+    &:nth-of-type(2n) {
+      --_shadow-color: var(--neon-pink);
+    }
+
+    &:nth-of-type(3n) {
+      --_shadow-color: var(--neon-cyan);
+    }
+
+    &:nth-of-type(4n) {
+      --_shadow-color: var(--neon-green);
+    }
+
+    & svg {
+      inline-size: 24px;
+      block-size: 24px;
+    }
+
+    &.site-mark > svg {
+      inline-size: 28px;
+      block-size: 28px;
+    }
+  }
+
+  .filled-icon {
+    fill: var(--text-2);
+  }
+
+  .rss-button .rss-arc {
+    opacity: 1;
+    transition: opacity 0.3s var(--ease-2);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .rss-button:is(:hover, :focus-visible) .rss-arc-inner {
+      animation: rss-broadcast-inner 1.4s ease-in-out infinite;
+    }
+
+    .rss-button:is(:hover, :focus-visible) .rss-arc-outer {
+      animation: rss-broadcast-outer 1.4s ease-in-out infinite;
+    }
+  }
+
+  @keyframes rss-broadcast-inner {
+    0%,
+    10% {
+      opacity: 0;
+    }
+    25%,
+    70% {
+      opacity: 1;
+    }
+    85%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes rss-broadcast-outer {
+    0%,
+    40% {
+      opacity: 0;
+    }
+    55%,
+    70% {
+      opacity: 1;
+    }
+    85%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  /*
+   * One column on a phone, feed plus topics on a tablet, and the full four
+   * columns past 1024px. The rails are dropped rather than stacked on small
+   * screens because each one is a filter, and the mobile <select> replaces
+   * all three.
+   */
+  .Home {
+    display: grid;
+    grid-template-columns: [feed] 1fr;
+    justify-content: center;
+    gap: var(--size-inline-1);
+
+    @media (min-width: 768px) {
+      grid-template-columns:
+        [aside] max-content
+        [feed] minmax(0, var(--size-content-3));
+      margin-block-start: var(--size-5);
+
+      & .PostList {
+        grid-column: feed;
+      }
+
+      & .TopicsAside {
+        grid-column: aside;
+        grid-row: 1;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      grid-template-columns:
+        [personas] min-content
+        [timeline] min-content
+        [aside] max-content
+        [feed] minmax(0, var(--size-content-3));
+      gap: var(--size-2);
+      margin-block-start: var(--size-9);
+      margin-inline: auto;
+
+      & .PersonasAside {
+        grid-column: personas;
+      }
+
+      & .Timeline {
+        grid-column: timeline;
+      }
+
+      & .TopicsAside {
+        grid-column: aside;
+        grid-row: 1;
+      }
+
+      & .PostList {
+        margin-inline-start: var(--size-9);
+      }
+    }
+
+    @media (height <= 500px) {
+      margin-block-start: 0;
+    }
+  }
+
+  .PostList {
+    display: flex;
+    flex-direction: column;
+    gap: var(--size-fluid-3);
+    inline-size: 100%;
+    max-inline-size: var(--size-content-3);
+    margin-inline: auto;
+    /*
+     * The feed holds the page open so the sticky rails have something to
+     * stick against even when the filter leaves two cards on screen.
+     */
+    min-block-size: 100vh;
+    padding-block-end: var(--size-10);
+    padding-inline: var(--size-inline-1);
+    list-style-type: none;
+
+    @media (min-width: 768px) {
+      flex-basis: var(--size-content-2);
+      inline-size: auto;
+    }
+
+    @media (min-width: 1024px) {
+      flex-basis: var(--size-content-3);
+      padding-inline: 0;
+    }
+
+    & > dd {
+      max-inline-size: inherit;
+      margin-inline-start: 0;
+      padding-inline-start: 0;
+    }
+
+    /*
+     * Cards fade and shrink as they leave the top of the viewport. This is a
+     * scroll-driven animation, so it costs no script and does nothing at all
+     * where the timeline is unsupported.
+     */
+    @media (prefers-reduced-motion: no-preference) {
+      @supports (animation-timeline: view()) {
+        & > dd {
+          animation:
+            fade-in var(--ease-in-3) both,
+            scale-down var(--ease-in-5) reverse both;
+          animation-range: 0 15%;
+          animation-timeline: view();
+          transform-origin: top center;
+        }
+      }
+    }
+  }
+
+  @keyframes fade-in {
+    to {
+      opacity: 1;
+    }
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes scale-down {
+    to {
+      scale: 0.85;
+    }
+    from {
+      scale: 1;
+    }
+  }
+
+  .TimelineDivider {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--size-2);
+    font-size: var(--font-size-5);
+    font-weight: 100;
+    line-height: 1;
+
+    @media (min-width: 480px) {
+      font-size: var(--font-size-6);
+    }
+
+    &:not(:first-child) {
+      margin-block-start: var(--size-10);
+      scroll-margin-block-start: calc(var(--nav-height) + var(--size-10));
+    }
+
+    @media (min-width: 1024px) {
+      &:not(:first-child) {
+        margin-block-start: var(--size-6);
+        scroll-margin-block-start: calc(var(--nav-height) + var(--size-9));
+      }
+    }
+
+    & > .total {
+      font-weight: var(--font-weight-7);
+    }
+  }
+
+  .Pic > source {
+    display: none;
+  }
+
+  .Persona > img {
+    aspect-ratio: var(--ratio-square);
+    inline-size: 50px;
+    border-radius: var(--radius-round);
+    background: var(--surface-3);
+    object-fit: cover;
+  }
+
+  .PostItem {
+    --_avatar-column-size: 50px;
+
+    display: grid;
+    grid-template-columns: var(--_avatar-column-size) minmax(1ch, 1fr);
+    gap: var(--size-2) var(--size-inline-1);
+    max-inline-size: max-content;
+    padding: var(--size-inline-1);
+    border: 0 solid transparent;
+    border-radius: var(--radius-3);
+    background: var(--surface-1);
+    box-shadow: var(--shadow-5);
+    font-size: var(--font-size-2);
+    /*
+     * The feed is every post the site has ever published, so the cards below
+     * the fold are skipped until they are near the viewport. The intrinsic
+     * size keeps the scrollbar honest while they are skipped.
+     */
+    content-visibility: auto;
+    contain-intrinsic-block-size: 75vb;
+
+    @supports (corner-shape: squircle) {
+      border-radius: var(--radius-5);
+      corner-shape: squircle;
+    }
+
+    @media (min-width: 768px) {
+      font-size: var(--font-size-3);
+      padding-block: var(--size-inline-1) var(--size-4);
+    }
+
+    /* A forced-colours user loses the shadow, so the card needs an edge. */
+    @media (forced-colors: active) {
+      border-width: var(--border-size-1);
+    }
+
+    & > * {
+      grid-column: 2;
+    }
+
+    & > .Persona {
+      grid-column: 1;
+      grid-row: span 2;
+      align-self: start;
+      z-index: 1;
+
+      /* The avatar rides down the card as a long note scrolls past it. */
+      @media (min-width: 480px) {
+        position: sticky;
+        inset-block-start: var(--size-inline-1);
+        align-self: end;
+      }
+    }
+
+    & > header {
+      align-items: baseline;
+      justify-content: space-between;
+      color: var(--text-2);
+
+      @media (max-width: 479.98px) {
+        gap: var(--size-1);
+      }
+
+      & time {
+        font-size: var(--font-size-0);
+      }
+
+      & .username {
+        color: var(--text-1);
+        font-weight: var(--font-weight-7);
+      }
+    }
+
+    & h2 {
+      max-inline-size: 100%;
+      margin-block: var(--size-3) calc(var(--size-2) * -1);
+      font-size: var(--font-size-4);
+      font-weight: var(--font-weight-9);
+      text-wrap: balance;
+    }
+
+    & h3 {
+      font-size: var(--font-size-2);
+    }
+
+    & > section {
+      display: grid;
+      grid-column: span 2;
+      gap: var(--size-3);
+      margin-block-start: var(--size-3);
+      font-weight: var(--font-weight-3);
+      letter-spacing: 1px;
+
+      @media (min-width: 480px) {
+        grid-column: 2;
+      }
+
+      & :is(img, video) {
+        border-radius: var(--radius-3);
+      }
+    }
+
+    & > footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: end;
+      gap: var(--size-3);
+      margin-block-start: var(--size-3);
+
+      & .post-social-totals {
+        display: flex;
+        place-items: center;
+        gap: var(--size-1);
+        color: var(--text-2);
+      }
+
+      & .post-social-totals > .count {
+        font-weight: var(--font-weight-2);
+      }
+    }
+
+    & > figure {
+      margin-block: var(--size-3);
+
+      & + footer {
+        margin-block-start: 0;
+      }
+    }
+
+    /* A figure spans the gutter, so the card's padding is cancelled on it. */
+    &:has(figure) {
+      & > figure,
+      & > footer,
+      & > p {
+        grid-column: span 2;
+      }
+
+      & > figure {
+        margin-inline: calc(var(--size-inline-1) * -1);
+      }
+    }
+
+    &:has(> figure) h2 {
+      grid-column: -1 / 1;
+    }
+
+    & a {
+      word-break: break-word;
+    }
+
+    & small {
+      font-size: var(--font-size-1);
+    }
+
+    & hr {
+      block-size: 1px;
+      margin-block: var(--size-4);
+      background-color: var(--surface-2);
+    }
+
+    & :is(ul, ol) {
+      padding: 0;
+    }
+
+    & li {
+      padding: 0;
+      list-style-type: circle;
+
+      &::marker {
+        color: var(--gray-6);
+      }
+    }
+
+    & :not(pre) > code {
+      padding-inline: var(--size-1);
+      white-space: normal;
+    }
+
+    & code,
+    & pre {
+      background: var(--gray-0);
+    }
+
+    [data-theme="dark"] & code,
+    [data-theme="dark"] & pre {
+      background: var(--gray-11);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) & code,
+      :root:not([data-theme="light"]) & pre {
+        background: var(--gray-11);
+      }
+    }
+
+    & blockquote {
+      padding-block-end: 0;
+      padding-inline-start: 0;
+      border: none;
+
+      /*
+       * The quote mark is decoration, so it is given an empty alternative
+       * text: a screen reader announcing "right double quotation mark" before
+       * every pull quote is noise.
+       */
+      &::before {
+        content: "❞";
+        content: "❞" / "";
+        display: flex;
+        color: var(--surface-4);
+        font-size: var(--font-size-8);
+        line-height: 0.5;
+      }
+    }
+
+    & iframe {
+      aspect-ratio: var(--ratio-widescreen);
+      max-inline-size: 100%;
+    }
+  }
+
+  .Tags {
+    gap: var(--size-2);
+  }
+
+  .Tag {
+    display: inline-flex;
+    place-items: center;
+    gap: var(--size-2);
+    padding-inline: var(--size-2);
+    border: var(--border-size-1) solid var(--surface-3);
+    border-radius: var(--radius-round);
+    color: var(--text-2);
+    font-size: var(--font-size-0);
+    letter-spacing: var(--font-letterspacing-3);
+    text-transform: uppercase;
+
+    /*
+     * The kind chip gets a lit dot. It is never the only signal: the chip
+     * carries the word as well, so a reader who cannot see the colour still
+     * reads "NOTE" or "ARTICLE".
+     */
+    &[data-topic="note"],
+    &[data-topic="article"] {
+      &::before {
+        --_color: var(--neon-cyan);
+
+        content: "";
+        display: inline-block;
+        inline-size: 1ex;
+        block-size: 1ex;
+        border-radius: var(--radius-round);
+        background: var(--_color);
+        box-shadow: 0 0 10px hsl(from var(--_color) h s l / 75%);
+      }
+    }
+
+    &[data-topic="article"]::before {
+      --_color: var(--neon-pink);
+    }
+  }
+}

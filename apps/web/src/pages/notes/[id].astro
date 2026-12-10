@@ -1,0 +1,53 @@
+---
+import type { GetStaticPaths } from "astro";
+import { getCollection } from "astro:content";
+import PostCard from "../../components/timeline/PostCard.astro";
+import TimelineLayout from "../../layouts/TimelineLayout.astro";
+import { feedEntries, type FeedEntry } from "../../lib/feed";
+import { site } from "../../site";
+
+/**
+ * A note's permalink.
+ *
+ * It renders the same card the feed does rather than a second layout for the
+ * same content: a note is short enough that its page is the card, and keeping
+ * one component means the permalink cannot drift from the feed.
+ */
+export const getStaticPaths = (async () => {
+  const notes = await getCollection("notes", ({ data }) =>
+    import.meta.env.DEV ? true : !data.draft,
+  );
+  return notes.map((note) => ({ params: { id: note.id } }));
+}) satisfies GetStaticPaths;
+
+const { id } = Astro.params;
+
+const entries = await feedEntries();
+const entry: FeedEntry | undefined = entries.find(
+  (candidate) => candidate.kind === "note" && candidate.id === id,
+);
+
+if (entry === undefined) {
+  return Astro.redirect("/404");
+}
+
+/**
+ * A note has no title, so the document needs one built from its text. The
+ * body's first line is the nearest thing it has to a headline.
+ */
+const firstLine =
+  entry.kind === "note" ? ((entry.note.body ?? "").trim().split("\n")[0] ?? "") : "";
+const summary = firstLine.replace(/[#*`_>]/g, "").trim();
+const title = summary.length > 70 ? `${summary.slice(0, 69)}…` : summary || "Note";
+---
+
+<TimelineLayout title={title} description={summary || site.description}>
+  <main class="Home" id="main">
+    <dl class="PostList">
+      <dt class="visually-hidden">Note</dt>
+      <dd>
+        <PostCard entry={entry} />
+      </dd>
+    </dl>
+  </main>
+</TimelineLayout>

@@ -1,0 +1,151 @@
+---
+import SearchDialog from "../components/SearchDialog.astro";
+import type { MarkName } from "../components/timeline/SiteMark.astro";
+import TimelineNav from "../components/timeline/TimelineNav.astro";
+import type { Topic } from "../lib/feed";
+import { isIndexable, site } from "../site";
+import "../styles/timeline-global.css";
+
+/**
+ * The shell for the timeline register: the floating nav, the feed, and
+ * nothing between them.
+ *
+ * It does not extend `BaseLayout`. That layout loads `global.css`, whose
+ * tokens the timeline's components do not use, and the two palettes cannot
+ * both be live without one resolving to invalid values. Pages still on the
+ * old register keep using BaseLayout until they are converted.
+ */
+type Props = {
+  title: string;
+  description: string;
+  /** Drives the phone's filter control in the nav. */
+  topics?: readonly Topic[];
+  mark?: MarkName;
+};
+
+const { title, description, topics = [], mark = "moth" } = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, site.url).href;
+const fullTitle = title === site.title ? title : `${title} | ${site.title}`;
+
+const personId = new URL("/about/#author", site.url).href;
+const siteId = new URL("/#website", site.url).href;
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": personId,
+      name: site.author.name,
+      url: new URL("/about/", site.url).href,
+      sameAs: [site.author.github],
+    },
+    {
+      "@type": "WebSite",
+      "@id": siteId,
+      name: site.name,
+      headline: title,
+      description,
+      url: canonical,
+      inLanguage: site.locale,
+      author: { "@id": personId },
+    },
+  ],
+};
+---
+
+<!doctype html>
+<html lang={site.locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+
+    <!-- Layer order, pinned ahead of the first stylesheet. See docs/gotchas.md. -->
+    <style is:inline>
+      @layer tokens, reset, base, layout, components, utilities;
+    </style>
+
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="color-scheme" content="dark light" />
+
+    <meta
+      name="robots"
+      content={isIndexable ? "index, follow" : "noindex, nofollow"}
+    />
+
+    <meta name="theme-color" content="#e9ecef" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#030507" media="(prefers-color-scheme: dark)" />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={site.title}
+      href={new URL("/rss.xml", site.url).href}
+    />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content={site.name} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    {/*
+      Inline and before the first paint, so the page never shows the other
+      theme for a frame. `is:inline` keeps Astro from moving it into the
+      bundle, which would run after the first paint and defeat the point.
+    */}
+    <script is:inline>
+      try {
+        const stored = localStorage.getItem("theme");
+        const theme =
+          stored === "light" || stored === "dark"
+            ? stored
+            : matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light";
+        document.documentElement.dataset.theme = theme;
+        const chrome = theme === "dark" ? "#030507" : "#e9ecef";
+        for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
+          meta.setAttribute("content", chrome);
+        }
+      } catch {
+        /* Storage throws when cookies are blocked; the media query covers it. */
+      }
+    </script>
+
+    <noscript>
+      <!-- The search button opens a dialog that scripting drives, so with
+           scripting off it is not offered. -->
+      <style is:inline>
+        .SearchButton {
+          display: none;
+        }
+      </style>
+    </noscript>
+
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+  </head>
+
+  <body>
+    <a id="skip-link" href="#main">Skip to content</a>
+
+    <TimelineNav topics={topics} mark={mark} />
+
+    <slot />
+
+    <SearchDialog />
+
+    <script>
+      /* The dialog ships inert; this is what gives the nav's button its job. */
+      import { initSearch } from "../lib/search";
+
+      initSearch();
+    </script>
+  </body>
+</html>

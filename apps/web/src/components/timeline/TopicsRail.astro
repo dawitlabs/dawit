@@ -1,0 +1,88 @@
+---
+/*
+ * Raw, not the Svelte compiler output this plugin emits by default: these are
+ * rendered by Astro, which has no Svelte runtime in a .astro template.
+ */
+import IconArticles from "~icons/lucide/file-text?raw";
+import IconAll from "~icons/lucide/house?raw";
+import IconNotes from "~icons/lucide/message-square-text?raw";
+import IconTag from "~icons/lucide/tag?raw";
+
+import type { Topic } from "../../lib/feed";
+
+/**
+ * The topic rail.
+ *
+ * Each row is a radio inside a <fieldset>, so the whole filter is one control
+ * group a keyboard already knows how to drive: arrow keys move between
+ * topics, and the selection survives without script. What the feed does about
+ * it is the generated CSS in the page, not anything here.
+ *
+ * The pill behind the active row is a single element translated by row index
+ * rather than a background on each row, because one element can spring
+ * between positions and eleven separate backgrounds can only cross-fade.
+ */
+type Props = {
+  topics: readonly Topic[];
+  /** Which row is selected on load. Always the first, which is "all". */
+  selected?: string;
+};
+
+const { topics, selected = "all" } = Astro.props;
+
+/** The three rows that are not tags get their own glyph; every tag shares one. */
+function glyphFor(topicId: string): typeof IconTag {
+  if (topicId === "all") return IconAll;
+  if (topicId === "notes") return IconNotes;
+  if (topicId === "articles") return IconArticles;
+  return IconTag;
+}
+---
+
+<fieldset class="TopicsAside" id="topics">
+  <legend>Filter the feed by topic</legend>
+
+  {/* Sits behind the rows and is moved by script; inert without it. */}
+  <div class="TopicIndicator" aria-hidden="true" data-topic-indicator></div>
+
+  {
+    topics.map((topic, index) => (
+      <label for={`topic-${topic.id}`} data-topic-row={topic.id} data-index={index}>
+        <input
+          type="radio"
+          name="topic"
+          id={`topic-${topic.id}`}
+          value={topic.id}
+          checked={topic.id === selected}
+        />
+        <Fragment set:html={glyphFor(topic.id)} />
+        <span>{topic.label}</span>
+        {/* The count is decoration beside a label that already names the
+            topic, so it is hidden from the accessibility tree rather than
+            read out as a bare number after every row. */}
+        <span class="TopicCount" aria-hidden="true">{topic.count}</span>
+      </label>
+    ))
+  }
+</fieldset>
+
+<script>
+  /*
+   * Moves the pill to the checked row. The row's index is written on the
+   * label, so this never measures the DOM and cannot be thrown off by a
+   * reflow or by a row that has collapsed to zero height.
+   */
+  const rail = document.querySelector<HTMLFieldSetElement>(".TopicsAside");
+  const indicator = rail?.querySelector<HTMLElement>("[data-topic-indicator]");
+
+  function moveIndicator(): void {
+    if (!rail || !indicator) return;
+    const checked = rail.querySelector<HTMLInputElement>("input:checked");
+    const row = checked?.closest<HTMLElement>("[data-index]");
+    if (!row) return;
+    indicator.style.setProperty("--y", row.dataset["index"] ?? "0");
+  }
+
+  rail?.addEventListener("change", moveIndicator);
+  moveIndicator();
+</script>
