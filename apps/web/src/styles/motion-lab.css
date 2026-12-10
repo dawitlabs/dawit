@@ -337,3 +337,62 @@
     font-size: var(--font-size-heading-lg);
   }
 }
+
+@layer components {
+  /*
+   * The motion lab predates the current design and names its spacing, type
+   * and colour in the old token package's vocabulary. That package is no
+   * longer loaded on any page, so without this block every value here
+   * resolves to nothing and the page paints as unstyled text.
+   *
+   * It is declared on the lab's own root rather than globally: these names
+   * are dead everywhere else on the site, and reviving them in :root would
+   * invite new code to use them again.
+   */
+  .lab {
+    --space-2: var(--size-1);
+    --space-4: var(--size-2);
+    --space-5: var(--size-3);
+    --space-6: var(--size-3);
+    --space-8: var(--size-5);
+    --space-10: var(--size-6);
+    --space-12: var(--size-7);
+    --space-16: var(--size-8);
+    --space-24: var(--size-10);
+
+    --font-size-caption: var(--font-size-0);
+    --font-size-small: var(--font-size-0);
+    --font-size-body: var(--font-size-1);
+    --font-size-body-lg: var(--font-size-2);
+    --font-size-heading-lg: var(--font-size-4);
+    --font-size-display-md: var(--font-size-6);
+    --font-weight-medium: var(--font-weight-5);
+    --font-family-mono: var(--font-mono);
+    --letter-spacing-caption: var(--font-letterspacing-3);
+    --letter-spacing-display: var(--font-letterspacing-0);
+
+    --color-surface: var(--surface-1);
+    --color-border: var(--surface-3);
+    --color-border-strong: var(--text-2);
+    --color-fg-primary: var(--text-1);
+    --color-fg-secondary: var(--text-2);
+    --color-fg-muted: var(--text-2);
+    --color-fg-on-accent: var(--gray-0);
+    --color-accent-blue-graphic: var(--neon-blue);
+    --color-accent-green-graphic: var(--neon-green);
+    --color-accent-amber-graphic: var(--neon-yellow);
+    --color-accent-orange-graphic: var(--neon-orange);
+
+    --radius-card: var(--radius-3);
+    --radius-input: var(--radius-2);
+    --radius-full: var(--radius-round);
+    --icon-size-lg: 2rem;
+    --target-min: 44px;
+    --tile: 1fr;
+
+    /* The old layout gave it a reading column; this layout does not. */
+    max-inline-size: var(--size-content-4, 70rem);
+    margin-inline: auto;
+    padding-inline: var(--size-inline-1);
+  }
+}

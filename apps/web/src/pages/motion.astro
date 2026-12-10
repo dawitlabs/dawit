@@ -6,11 +6,10 @@ import {
   CODROPS_TRANSITIONS,
   MAGIC_CSS,
 } from "../data/motion-catalog";
-import BaseLayout from "../layouts/BaseLayout.astro";
+import TimelineLayout from "../layouts/TimelineLayout.astro";
 
 /* The demos are built out of the homepage's own cards and pills, so the sheet
    that defines them is a dependency of this page too. */
-import "../styles/home.css";
 
 import "animate.css";
 import "magic.css/dist/magic.min.css";
@@ -139,9 +138,10 @@ const ICONS = [
 ];
 ---
 
-<BaseLayout
+<TimelineLayout
   title="Motion lab"
   description="Every motion library installed in this repository, running, with what each one costs."
+  pageType="detail"
 >
   <div class="bleed">
     <div class="wide-shell lab">
@@ -495,7 +495,7 @@ const ICONS = [
       </section>
     </div>
   </div>
-</BaseLayout>
+</TimelineLayout>
 
 <script>
   import { initMotionLab } from "../lib/motion-lab";

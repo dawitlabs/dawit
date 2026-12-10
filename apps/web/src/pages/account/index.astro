@@ -11,13 +11,12 @@ import { getCollection } from "astro:content";
 
 import AccountForms from "../../components/AccountForms.svelte";
 import ResendConfirmation from "../../components/ResendConfirmation.svelte";
-import BaseLayout from "../../layouts/BaseLayout.astro";
+import TimelineLayout from "../../layouts/TimelineLayout.astro";
 import { hasAnySignInMethod, signInMethods } from "../../lib/server/auth";
 import { isParticipationEnabled } from "../../lib/server/db";
 import { listRead, listSaved } from "../../lib/server/library";
 import { getNotifyOnReply } from "../../lib/server/notifications";
 import { getViewer } from "../../lib/server/participation";
-import "../../styles/participation.css";
 
 export const prerender = false;
 
@@ -47,10 +46,10 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
 });
 ---
 
-<BaseLayout
+<TimelineLayout
   title="Account"
   description="Sign in to comment on and react to the writing here."
-  noindex={true}
+  pageType="detail"
 >
   {
     !available && (
@@ -184,4 +183,4 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
       />
     )
   }
-</BaseLayout>
+</TimelineLayout>
