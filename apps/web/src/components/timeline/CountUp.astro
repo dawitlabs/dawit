@@ -1,0 +1,58 @@
+---
+/**
+ * A number that rolls up to itself on first paint.
+ *
+ * Each digit is a reel of 0-9 translated so the right one shows. The roll is
+ * a CSS transition out of `@starting-style`, so there is no script: the reel
+ * is rendered already translated, the starting style puts it at zero, and the
+ * browser animates between the two the first time it paints.
+ *
+ * The digits are decoration. The real number is in a visually hidden span, so
+ * a screen reader reads "497" rather than counting ten digits ten times.
+ */
+type Props = {
+  value: number;
+  /** Rendered in the hidden span when the figure needs a unit. */
+  label?: string | undefined;
+};
+
+const { value, label } = Astro.props;
+
+const text = new Intl.NumberFormat("en-GB").format(value);
+
+/**
+ * Separators ride along as their own cells so a four-figure count keeps its
+ * comma in place while the digits either side of it roll.
+ */
+const cells = [...text].map((character, index) => ({
+  character,
+  index,
+  isDigit: character >= "0" && character <= "9",
+}));
+
+const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+---
+
+<count-up>
+  <span class="visually-hidden">{label ? `${text} ${label}` : text}</span>
+
+  <span class="count-up-odometer" aria-hidden="true">
+    {
+      cells.map((cell) =>
+        cell.isDigit ? (
+          <span class="count-up-digit">
+            <span class="count-up-reel" style={`--n: ${cell.character}; --i: ${cell.index}`}>
+              {DIGITS.map((digit) => (
+                <span>{digit}</span>
+              ))}
+            </span>
+          </span>
+        ) : (
+          <span class="count-up-separator" style={`--i: ${cell.index}`}>
+            {cell.character}
+          </span>
+        ),
+      )
+    }
+  </span>
+</count-up>

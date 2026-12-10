@@ -6,6 +6,7 @@ import { defineConfig, envField } from "astro/config";
 import icons from "unplugin-icons/vite";
 
 import { syntaxDark, syntaxLight } from "./src/shiki-theme.js";
+import { rehypeLinkIcons } from "./src/rehype/link-icons.js";
 import { rehypeScrollableRegions } from "./src/rehype/scrollable-regions.js";
 
 /** Lightning CSS encodes browser targets as (major << 16) | (minor << 8). */
@@ -85,7 +86,7 @@ export default defineConfig({
     // remark/rehype pipeline is opt-in via @astrojs/markdown-remark, and it
     // is what this project needs: the content engine is built on unified.
     processor: unified({
-      rehypePlugins: [rehypeScrollableRegions],
+      rehypePlugins: [rehypeScrollableRegions, rehypeLinkIcons],
     }),
     syntaxHighlight: "shiki",
     shikiConfig: {

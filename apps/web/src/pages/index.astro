@@ -1,5 +1,6 @@
 ---
 import PersonasRail from "../components/timeline/PersonasRail.astro";
+import SiteMark from "../components/timeline/SiteMark.astro";
 import PostCard from "../components/timeline/PostCard.astro";
 import TopicsRail from "../components/timeline/TopicsRail.astro";
 import YearRail from "../components/timeline/YearRail.astro";
@@ -88,6 +89,16 @@ const postWord = (count: number): string => (count === 1 ? "post" : "posts");
           </>
         ))
       }
+      {/*
+        Shown by the script below when a filter leaves nothing. It lives in
+        the list rather than after it so it lands where the posts would have,
+        and it is a <dd> because a <dl> may hold nothing else.
+      */}
+      <dd class="EmptyState" hidden data-empty-state>
+        <SiteMark name="moth" size={72} />
+        <p>Nothing here with those filters.</p>
+        <button type="button" data-clear-filters>Show everything</button>
+      </dd>
     </dl>
   </main>
 
@@ -147,6 +158,12 @@ const postWord = (count: number): string => (count === 1 ? "post" : "posts");
       }
     }
 
+    const empty = document.querySelector<HTMLElement>("[data-empty-state]");
+    if (empty) {
+      const anyShown = groups.some((group) => group.cards.some(isVisible));
+      empty.hidden = anyShown;
+    }
+
     /*
      * A topic row that cannot match anything under the current persona filter
      * collapses rather than disappearing, so the rail keeps its shape and the
@@ -174,6 +191,17 @@ const postWord = (count: number): string => (count === 1 ? "post" : "posts");
    * reading the finished state rather than predicting it.
    */
   home?.addEventListener("change", () => requestAnimationFrame(sync));
+
+  /* Clearing puts every rail back to its "everything" row. */
+  document.querySelector("[data-clear-filters]")?.addEventListener("click", () => {
+    for (const input of document.querySelectorAll<HTMLInputElement>(
+      '.Home input[type="radio"][value="all"]',
+    )) {
+      input.checked = true;
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+  });
+
   sync();
 </script>
 

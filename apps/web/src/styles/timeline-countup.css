@@ -1,0 +1,70 @@
+/*
+ * The rolling counter.
+ *
+ * Each digit is a column of 0-9 inside a one-line-tall window, shifted up by
+ * `(1 - n)` lines so the right digit lands in it. The roll itself is a
+ * transition out of `@starting-style`: the reel renders already shifted, the
+ * starting style puts it at zero, and the browser animates between them on
+ * first paint. No script, and nothing to re-run.
+ *
+ * Digits are staggered by their position, so a four-figure number settles
+ * left to right rather than all at once.
+ */
+
+@layer components {
+  count-up {
+    --count-up-duration: 1s;
+    --count-up-stagger: 60ms;
+
+    display: inline-flex;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .count-up-odometer {
+    display: flex;
+  }
+
+  .count-up-digit {
+    block-size: 1lh;
+    overflow: clip;
+  }
+
+  .count-up-reel {
+    display: grid;
+    translate: 0 calc((1 - var(--n)) * 1lh);
+
+    & > * {
+      block-size: 1lh;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition-property: translate;
+      transition-duration: var(--count-up-duration);
+      transition-delay: calc(var(--i) * var(--count-up-stagger));
+      transition-timing-function: var(--ease-out-5);
+
+      @starting-style {
+        translate: 0 0;
+      }
+    }
+  }
+
+  .count-up-separator {
+    opacity: 1;
+    filter: blur(0);
+    translate: 0 0;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition-property: opacity, filter, translate;
+      transition-duration: var(--count-up-duration);
+      transition-delay: calc(var(--i) * var(--count-up-stagger));
+      transition-timing-function: var(--ease-3);
+
+      @starting-style {
+        opacity: 0;
+        filter: blur(4px);
+        translate: 0 4px;
+      }
+    }
+  }
+}

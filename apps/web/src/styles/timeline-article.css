@@ -513,3 +513,29 @@
     inline-size: 100%;
   }
 }
+
+@layer components {
+  /*
+   * The mark on an outbound link. Sized to the text it sits in and nudged
+   * onto the baseline, so a link keeps its line height and a paragraph of
+   * them does not grow taller than one without.
+   */
+  .LinkIcon {
+    display: inline-flex;
+    place-items: center;
+    inline-size: 1em;
+    block-size: 1em;
+    margin-inline-end: 0.15em;
+    vertical-align: -0.125em;
+
+    & > svg {
+      inline-size: 100%;
+      block-size: 100%;
+    }
+  }
+
+  /* The mark replaces the gap a wrapped link would otherwise break at. */
+  a.has-link-icon {
+    white-space: normal;
+  }
+}

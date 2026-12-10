@@ -1,5 +1,6 @@
 ---
 import type { FeedGroup } from "../../lib/feed";
+import CountUp from "./CountUp.astro";
 
 /**
  * The year rail: one link per divider in the feed.
@@ -31,10 +32,8 @@ const lastIndex = Math.max(1, groups.length - 1);
         style={`--_age: ${index / lastIndex}`}
       >
         <span class="TimelineLabel">{group.railLabel}</span>
-        {/* The count duplicates what the divider already states in words,
-            so it is decoration here rather than a second announcement. */}
-        <span class="TimelineCount" aria-hidden="true">
-          {group.entries.length}
+        <span class="TimelineCount">
+          <CountUp value={group.entries.length} label={`posts in ${group.railLabel}`} />
         </span>
       </a>
     ))

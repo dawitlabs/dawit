@@ -17,6 +17,7 @@ import IconTooling from "~icons/lucide/wrench?raw";
 import IconTypescript from "~icons/lucide/braces?raw";
 
 import type { Topic } from "../../lib/feed";
+import CountUp from "./CountUp.astro";
 
 /**
  * The topic rail.
@@ -87,10 +88,12 @@ function glyphFor(topicId: string): typeof IconTag {
         />
         <Fragment set:html={glyphFor(topic.id)} />
         <span>{topic.label}</span>
-        {/* The count is decoration beside a label that already names the
-            topic, so it is hidden from the accessibility tree rather than
-            read out as a bare number after every row. */}
-        <span class="TopicCount" aria-hidden="true">{topic.count}</span>
+        {/* CountUp carries its own hidden text, so the chip is not hidden
+            wholesale: the figure is announced once, in words, and the rolling
+            digits beside it are the part marked decorative. */}
+        <span class="TopicCount">
+          <CountUp value={topic.count} label={`${topic.label} posts`} />
+        </span>
       </label>
     ))
   }

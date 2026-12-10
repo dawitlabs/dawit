@@ -1,0 +1,63 @@
+/*
+ * Syntax highlighting.
+ *
+ * Shiki runs with `defaultColor: false`, so it emits only custom properties
+ * and sets no colour itself. The theme is selected here, which is what lets a
+ * prerendered page switch themes with no JavaScript at all.
+ *
+ * Light is the base and dark is the override, matching the token layer: this
+ * register follows the reader's system preference unless they have chosen
+ * otherwise, so the base case has to be the light one. The sheet this was
+ * ported from had the opposite polarity, because that design treated dark as
+ * the publication's identity rather than as a preference.
+ */
+
+@layer components {
+  .astro-code,
+  .astro-code span {
+    color: var(--shiki-light);
+    font-style: var(--shiki-light-font-style);
+    font-weight: var(--shiki-light-font-weight);
+  }
+
+  .astro-code {
+    background-color: var(--shiki-light-bg);
+  }
+
+  [data-theme="dark"] .astro-code,
+  [data-theme="dark"] .astro-code span {
+    color: var(--shiki-dark);
+    font-style: var(--shiki-dark-font-style);
+    font-weight: var(--shiki-dark-font-weight);
+  }
+
+  [data-theme="dark"] .astro-code {
+    background-color: var(--shiki-dark-bg);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .astro-code,
+    :root:not([data-theme="light"]) .astro-code span {
+      color: var(--shiki-dark);
+      font-style: var(--shiki-dark-font-style);
+      font-weight: var(--shiki-dark-font-weight);
+    }
+
+    :root:not([data-theme="light"]) .astro-code {
+      background-color: var(--shiki-dark-bg);
+    }
+  }
+
+  /*
+   * A code block in a feed card runs to the card's edge, the way the
+   * reference's do, so the card reads as a window onto the code rather than
+   * a frame around it.
+   */
+  .PostItem .astro-code {
+    margin-inline: calc(var(--size-inline-1) * -1);
+    padding: var(--size-4) var(--size-inline-1);
+    border-radius: 0;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+}
