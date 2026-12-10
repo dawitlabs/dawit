@@ -306,3 +306,77 @@ export const pageEvent = pgTable(
     index("page_event_source_at_idx").on(table.utmSource, table.createdAt),
   ],
 );
+
+/**
+ * A note: a short post written in the admin and published straight to the
+ * feed, with no rebuild in between.
+ *
+ * Articles stay as markdown in the repository, where git is their history and
+ * a pull request is their review. Notes are the opposite kind of writing —
+ * frequent, short, and worth nothing if publishing one takes a build — so
+ * they live here and the feed reads them at request time.
+ *
+ * The body is stored twice for the same reason a comment is: the source is
+ * what the author edits, and the HTML is sanitized once on write, so the
+ * number of times the sanitizer has to be right is the number of notes rather
+ * than the number of page views.
+ */
+export const note = pgTable(
+  "note",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+
+    /*
+     * The note's address. Generated from the first line on first publish and
+     * then frozen: a slug that followed an edit would break every link to the
+     * note that already exists.
+     */
+    slug: text("slug").notNull(),
+
+    body: text("body").notNull(),
+    bodyHtml: text("body_html").notNull(),
+
+    /** Which of the site's identities posted it. See src/data/personas.ts. */
+    persona: text("persona").notNull(),
+
+    /*
+     * Postgres arrays rather than a join table. A note's tags are read on
+     * every feed render and written only with the note itself, so the join
+     * would cost a query per render to save a normalisation nobody queries
+     * across.
+     */
+    tags: text("tags")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+
+    /** What the note is about, when it is about something elsewhere. */
+    link: text("link"),
+
+    status: text("status").notNull().default("draft"),
+
+    /*
+     * When it should appear, which is not the same as when it was written: a
+     * note can be composed now and dated for later, and the feed filters on
+     * this rather than on `createdAt`.
+     */
+    publishedAt: timestamp("published_at", { withTimezone: true }),
+
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("note_slug_idx").on(table.slug),
+    check("note_status_known", sql`${table.status} in ('draft', 'published')`),
+    /*
+     * The feed's only query: published notes, newest first. A published note
+     * always has a date, which the check enforces rather than the code
+     * remembering to.
+     */
+    index("note_published_idx").on(table.status, table.publishedAt.desc()),
+    check(
+      "note_published_has_date",
+      sql`${table.status} = 'draft' or ${table.publishedAt} is not null`,
+    ),
+  ],
+);

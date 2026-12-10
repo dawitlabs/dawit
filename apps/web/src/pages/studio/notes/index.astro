@@ -1,0 +1,49 @@
+---
+import NoteList from "../../../components/admin/NoteList.svelte";
+import { allNotes } from "../../../lib/server/notes";
+import { requireAdmin } from "../../../lib/server/studio";
+import StudioShell from "../../../layouts/StudioShell.astro";
+
+export const prerender = false;
+
+const denied = await requireAdmin(Astro.request, Astro.url.pathname);
+if (denied) return denied;
+
+const notes = await allNotes();
+
+/* Dates are formatted here, where the build's locale is known and fixed. */
+const format = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: "UTC",
+});
+
+const rows = notes.map((note) => ({
+  id: note.id,
+  slug: note.slug,
+  title: note.body.split("\n").find((line) => line.trim() !== "")?.slice(0, 90) ?? "(empty)",
+  status: note.status,
+  tags: [...note.tags],
+  when: format.format(note.publishedAt ?? note.updatedAt),
+}));
+---
+
+<StudioShell title="Notes" current="notes">
+  <div class="StudioHead">
+    <h1>Notes</h1>
+    <p>{notes.length} in all</p>
+  </div>
+
+  {
+    rows.length === 0 ? (
+      <p class="StudioEmpty">
+        Nothing written yet. <a href="/studio">Compose the first note.</a>
+      </p>
+    ) : (
+      <NoteList client:load rows={rows} />
+    )
+  }
+</StudioShell>

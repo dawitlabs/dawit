@@ -1,5 +1,16 @@
 ---
-import type { GetStaticPaths } from "astro";
+/*
+ * Server-rendered: a topic feed now includes notes from the database, so it cannot
+ * be baked at build time. The response is cached at the edge for a minute,
+ * which keeps a note visible within a minute of publishing without asking
+ * the database on every request.
+ */
+export const prerender = false;
+
+Astro.response.headers.set(
+  "cache-control",
+  "public, s-maxage=60, stale-while-revalidate=600",
+);
 
 import PostCard from "../../components/timeline/PostCard.astro";
 import TimelineLayout from "../../layouts/TimelineLayout.astro";
@@ -12,12 +23,6 @@ import { feedEntries, groupFeed } from "../../lib/feed";
  * offering the same filter again beside it would let a reader select a topic
  * that contradicts the one in the address bar.
  */
-export const getStaticPaths = (async () => {
-  const entries = await feedEntries();
-  const tags = new Set(entries.flatMap((entry) => entry.topics));
-  return [...tags].map((tag) => ({ params: { tag } }));
-}) satisfies GetStaticPaths;
-
 const { tag } = Astro.params;
 
 const entries = (await feedEntries()).filter((entry) => entry.topics.includes(tag ?? ""));

@@ -1,0 +1,60 @@
+---
+import { readReaders } from "../../lib/server/admin";
+import { requireAdmin } from "../../lib/server/studio";
+import StudioShell from "../../layouts/StudioShell.astro";
+
+export const prerender = false;
+
+const denied = await requireAdmin(Astro.request, Astro.url.pathname);
+if (denied) return denied;
+
+const readers = await readReaders();
+
+const format = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+const verified = readers.filter((reader) => reader.verified).length;
+---
+
+<StudioShell title="Readers" current="readers">
+  <div class="StudioHead">
+    <h1>Readers</h1>
+    <p>{readers.length} accounts · {verified} verified</p>
+  </div>
+
+  {
+    readers.length === 0 ? (
+      <p class="StudioEmpty">Nobody has signed up yet.</p>
+    ) : (
+      <ul class="StudioList">
+        {readers.map((reader) => (
+          <li class="StudioRow">
+            <span class="StudioRow-title">{reader.name}</span>
+
+            <div class="StudioRow-actions">
+              <span class="StudioTag" data-status={reader.verified ? "published" : "draft"}>
+                {reader.verified ? "verified" : "unverified"}
+              </span>
+            </div>
+
+            <div class="StudioRow-meta">
+              {/*
+                The address is shown because this is the owner's own view of
+                their own members, and it is the only way to tell two readers
+                with the same display name apart.
+              */}
+              <span>{reader.email}</span>
+              <span>joined {format.format(reader.joined)}</span>
+              <span>{reader.comments} {reader.comments === 1 ? "comment" : "comments"}</span>
+              <span>{reader.likes} {reader.likes === 1 ? "like" : "likes"}</span>
+            </div>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</StudioShell>

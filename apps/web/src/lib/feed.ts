@@ -1,8 +1,9 @@
-import { getCollection, type CollectionEntry } from "astro:content";
+import { getCollection } from "astro:content";
 import { defaultPersona, personaById, type Persona } from "../data/personas";
 import { articleHref, readingMinutes, type Article } from "./articles";
+import { publishedNotes, type NoteRecord } from "./server/notes";
 
-export type Note = CollectionEntry<"notes">;
+export type Note = NoteRecord;
 
 /**
  * One post in the feed. A note carries its body and renders inline; an
@@ -48,18 +49,6 @@ export type Topic = {
 
 const DAY_MS = 86_400_000;
 
-/**
- * Drafts render while developing and never in a production build, matching
- * how articles already behave. A seeded note is a draft until its author
- * rewrites it, so none of them can reach production by accident.
- */
-async function publishedNotes(): Promise<Note[]> {
-  const entries = await getCollection("notes", ({ data }) =>
-    import.meta.env.DEV ? true : !data.draft,
-  );
-  return entries.toSorted((a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime());
-}
-
 function entryFromArticle(article: Article): FeedEntry {
   return {
     kind: "article",
@@ -78,11 +67,13 @@ function entryFromArticle(article: Article): FeedEntry {
 function entryFromNote(note: Note): FeedEntry {
   return {
     kind: "note",
-    id: note.id,
-    href: note.data.link ?? `/notes/${note.id}/`,
-    persona: personaById(note.data.persona),
-    publishedAt: note.data.publishedAt,
-    topics: note.data.tags,
+    id: note.slug,
+    /* A note about something elsewhere links there; otherwise to itself. */
+    href: note.link ?? `/notes/${note.slug}/`,
+    persona: personaById(note.persona),
+    /* A published note always has a date; the table's check enforces it. */
+    publishedAt: note.publishedAt ?? new Date(),
+    topics: note.tags,
     note,
   };
 }

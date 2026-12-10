@@ -2,7 +2,6 @@
 import IconComment from "~icons/lucide/message-circle?raw";
 import IconShare from "~icons/lucide/share-2?raw";
 
-import { render } from "astro:content";
 import { entryTopicList, type FeedEntry } from "../../lib/feed";
 import { hasAnySignInMethod } from "../../lib/server/auth";
 import { isParticipationEnabled } from "../../lib/server/db";
@@ -27,11 +26,11 @@ type Props = {
 const { entry } = Astro.props;
 const { persona } = entry;
 
-/**
- * Notes carry their body; the markdown is rendered here rather than in the
- * page so that a card is the only thing that knows a note has one.
+/*
+ * A note's HTML was sanitized once when it was saved, so the card serves it
+ * rather than compiling markdown on every render. See lib/server/note-markup.
  */
-const Body = entry.kind === "note" ? (await render(entry.note)).Content : null;
+const noteHtml = entry.kind === "note" ? entry.note.bodyHtml : null;
 
 const isoDate = entry.publishedAt.toISOString();
 
@@ -95,7 +94,7 @@ const shareTitle = entry.kind === "article" ? entry.title : `${persona.name} on 
   }
 
   <section class="e-content">
-    {entry.kind === "note" && Body !== null ? <Body /> : null}
+    {noteHtml !== null ? <Fragment set:html={noteHtml} /> : null}
     {entry.kind === "article" ? <p class="p-summary">{entry.summary}</p> : null}
   </section>
 

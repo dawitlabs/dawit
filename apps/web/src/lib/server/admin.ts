@@ -2,7 +2,7 @@ import { ADMIN_EMAILS } from "astro:env/server";
 import { and, count, countDistinct, desc, gte, isNotNull, sql } from "drizzle-orm";
 
 import { getDatabase } from "./db";
-import { pageEvent } from "./db/schema";
+import { pageEvent, user } from "./db/schema";
 import { getViewer } from "./participation";
 
 /*
@@ -110,4 +110,53 @@ export async function readOverview(): Promise<Overview | null> {
     campaigns: campaigns.map((row) => ({ label: row.label, views: row.views })),
     outbound: outbound.map((row) => ({ host: row.host, clicks: row.clicks })),
   };
+}
+
+/** One reader, as the studio lists them. */
+export type ReaderRow = {
+  name: string;
+  email: string;
+  verified: boolean;
+  comments: number;
+  likes: number;
+  joined: Date;
+};
+
+/**
+ * Everyone with an account, newest first.
+ *
+ * The counts come from two correlated subqueries rather than two joins: a
+ * join against both comment and reaction multiplies the rows together, which
+ * reports a reader with three comments and two likes as having six of each.
+ */
+export async function readReaders(limit = 200): Promise<ReaderRow[]> {
+  const db = getDatabase();
+  if (!db) return [];
+
+  const rows = await db
+    .select({
+      name: user.name,
+      email: user.email,
+      verified: user.emailVerified,
+      joined: user.createdAt,
+      comments: sql<number>`(
+        select count(*)::int from "comment" where "comment"."author_id" = "user"."id"
+      )`,
+      likes: sql<number>`(
+        select count(*)::int from "reaction"
+        where "reaction"."user_id" = "user"."id" and "reaction"."kind" = 'like'
+      )`,
+    })
+    .from(user)
+    .orderBy(desc(user.createdAt))
+    .limit(limit);
+
+  return rows.map((row) => ({
+    name: row.name,
+    email: row.email,
+    verified: row.verified,
+    comments: row.comments,
+    likes: row.likes,
+    joined: row.joined,
+  }));
 }

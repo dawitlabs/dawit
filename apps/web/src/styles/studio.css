@@ -1,0 +1,552 @@
+/*
+ * The studio.
+ *
+ * The same tokens, type and card shapes as the public site, on a two-column
+ * shell: a rail that never scrolls away and a working column that does. The
+ * point of sharing the register is the composer's preview — it renders a real
+ * feed card, and a preview made of different parts is a guess.
+ */
+
+@layer components {
+  .Studio {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-block-size: 100dvh;
+
+    @media (min-width: 900px) {
+      grid-template-columns: 15rem minmax(0, 1fr);
+    }
+  }
+
+  .StudioNav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--size-3);
+    padding: var(--size-3) var(--size-4);
+    border-block-end: var(--border-size-1) solid var(--surface-3);
+
+    @media (min-width: 900px) {
+      flex-direction: column;
+      align-items: stretch;
+      position: sticky;
+      inset-block-start: 0;
+      block-size: 100dvh;
+      padding: var(--size-5) var(--size-4);
+      border-block-end: none;
+      border-inline-end: var(--border-size-1) solid var(--surface-3);
+    }
+
+    & > ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--size-1);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+
+      @media (min-width: 900px) {
+        flex-direction: column;
+        flex: 1;
+      }
+    }
+
+    & a {
+      display: flex;
+      align-items: center;
+      gap: var(--size-2);
+      padding: var(--size-2) var(--size-3);
+      border-radius: var(--radius-round);
+      color: var(--text-2);
+      font-size: var(--font-size-1);
+      text-decoration: none;
+      white-space: nowrap;
+
+      &:is(:hover, :focus-visible) {
+        background: var(--surface-1);
+        color: var(--text-1);
+      }
+
+      /* The page you are on, marked by the attribute that already says so. */
+      &[aria-current="page"] {
+        background: var(--surface-1);
+        color: var(--text-1);
+        font-weight: var(--font-weight-5);
+      }
+
+      & svg {
+        inline-size: 18px;
+        block-size: 18px;
+        flex-shrink: 0;
+      }
+    }
+
+    & .StudioNav-mark {
+      padding-inline: var(--size-1);
+    }
+
+    & .StudioNav-out {
+      font-size: var(--font-size-0);
+    }
+  }
+
+  .StudioMain {
+    min-inline-size: 0;
+    padding: var(--size-5) var(--size-4) var(--size-10);
+
+    @media (min-width: 900px) {
+      padding: var(--size-8) var(--size-7) var(--size-12);
+    }
+  }
+
+  .StudioHead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--size-3);
+    margin-block-end: var(--size-6);
+
+    & h1 {
+      font-size: var(--font-size-6);
+      font-weight: var(--font-weight-9);
+      line-height: 1;
+    }
+
+    & p {
+      color: var(--text-2);
+      font-size: var(--font-size-1);
+    }
+  }
+
+  /* A figure and its label, used for every count in the studio. */
+  .StudioFigures {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: var(--size-3);
+    margin: 0 0 var(--size-7);
+
+    & > div {
+      display: grid;
+      gap: var(--size-1);
+      padding: var(--size-4) var(--size-5);
+      border-radius: var(--radius-3);
+      background: var(--surface-1);
+      box-shadow: var(--shadow-5);
+
+      @supports (corner-shape: squircle) {
+        border-radius: var(--radius-4);
+        corner-shape: squircle;
+      }
+    }
+
+    & dt {
+      color: var(--text-2);
+      font-size: var(--font-size-0);
+      letter-spacing: var(--font-letterspacing-3);
+      text-transform: uppercase;
+    }
+
+    & dd {
+      margin: 0;
+      font-size: var(--font-size-5);
+      font-weight: var(--font-weight-9);
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+  }
+
+  /* A row in any of the studio's lists. */
+  .StudioList {
+    display: grid;
+    gap: var(--size-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .StudioRow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--size-2) var(--size-4);
+    padding: var(--size-4) var(--size-5);
+    border-radius: var(--radius-3);
+    background: var(--surface-1);
+    box-shadow: var(--shadow-5);
+
+    @supports (corner-shape: squircle) {
+      border-radius: var(--radius-4);
+      corner-shape: squircle;
+    }
+
+    & .StudioRow-title {
+      font-weight: var(--font-weight-5);
+      overflow-wrap: anywhere;
+    }
+
+    & .StudioRow-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--size-1) var(--size-3);
+      grid-column: 1 / -1;
+      color: var(--text-2);
+      font-size: var(--font-size-0);
+    }
+
+    & .StudioRow-actions {
+      display: flex;
+      gap: var(--size-2);
+    }
+  }
+
+  .StudioTag {
+    display: inline-flex;
+    place-items: center;
+    gap: var(--size-1);
+    padding-inline: var(--size-2);
+    border: var(--border-size-1) solid var(--surface-3);
+    border-radius: var(--radius-round);
+    color: var(--text-2);
+    font-size: var(--font-size-0);
+    letter-spacing: var(--font-letterspacing-3);
+    text-transform: uppercase;
+
+    &[data-status="published"] {
+      border-color: transparent;
+      background: color-mix(in oklch, var(--neon-green) 22%, var(--surface-1));
+      color: var(--text-1);
+    }
+
+    &[data-status="draft"] {
+      border-color: transparent;
+      background: color-mix(in oklch, var(--neon-orange) 22%, var(--surface-1));
+      color: var(--text-1);
+    }
+  }
+
+  /* Buttons */
+
+  .StudioButton {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--size-2);
+    padding: var(--size-2) var(--size-5);
+    border: var(--border-size-1) solid var(--surface-3);
+    border-radius: var(--radius-round);
+    background: var(--surface-1);
+    color: var(--text-1);
+    font-size: var(--font-size-1);
+    cursor: pointer;
+    transition:
+      border-color 0.2s var(--ease-3),
+      color 0.2s var(--ease-3),
+      scale 0.12s var(--ease-3);
+
+    &:is(:hover, :focus-visible) {
+      border-color: var(--link);
+      color: var(--link);
+    }
+
+    &:active {
+      scale: 0.97;
+    }
+
+    &:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    &[data-variant="primary"] {
+      border-color: transparent;
+      background: var(--link);
+      color: #fff;
+      font-weight: var(--font-weight-5);
+
+      &:is(:hover, :focus-visible) {
+        color: #fff;
+        filter: brightness(1.1);
+      }
+    }
+
+    &[data-variant="danger"] {
+      color: var(--red-6);
+
+      &:is(:hover, :focus-visible) {
+        border-color: var(--red-6);
+        color: var(--red-6);
+      }
+    }
+  }
+
+  .StudioEmpty {
+    padding: var(--size-8);
+    border: var(--border-size-1) dashed var(--surface-3);
+    border-radius: var(--radius-3);
+    color: var(--text-2);
+    text-align: center;
+  }
+
+  .StudioError {
+    padding: var(--size-3) var(--size-4);
+    border-radius: var(--radius-2);
+    background: color-mix(in oklch, var(--red-6) 16%, var(--surface-1));
+    color: var(--text-1);
+    font-size: var(--font-size-1);
+
+    &:empty {
+      display: none;
+    }
+  }
+}
+
+@layer components {
+  /* The composer: write on the left, see the real card on the right. */
+  .Composer {
+    display: grid;
+    gap: var(--size-6);
+    align-items: start;
+
+    @media (min-width: 1100px) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 28rem);
+      gap: var(--size-8);
+    }
+  }
+
+  .Composer-form {
+    display: grid;
+    gap: var(--size-4);
+    min-inline-size: 0;
+  }
+
+  .Composer-field {
+    display: grid;
+    gap: var(--size-2);
+
+    & > span {
+      color: var(--text-2);
+      font-size: var(--font-size-0);
+      letter-spacing: var(--font-letterspacing-3);
+      text-transform: uppercase;
+    }
+
+    & textarea,
+    & input[type="url"] {
+      inline-size: 100%;
+      padding: var(--size-3) var(--size-4);
+      border: var(--border-size-1) solid var(--surface-3);
+      border-radius: var(--radius-3);
+      background: var(--surface-1);
+      color: var(--text-1);
+      font: inherit;
+      font-weight: var(--font-weight-3);
+
+      &:focus-visible {
+        border-color: var(--link);
+        outline: none;
+      }
+    }
+
+    & textarea {
+      min-block-size: 10lh;
+      line-height: var(--font-lineheight-3);
+      resize: vertical;
+    }
+  }
+
+  .Composer-hint {
+    margin-block-start: calc(var(--size-3) * -1);
+    color: var(--text-2);
+    font-size: var(--font-size-0);
+
+    & kbd {
+      padding: 0.1em 0.4em;
+      border: 1px solid var(--surface-3);
+      border-block-end-width: 2px;
+      border-radius: var(--radius-2);
+      font-family: var(--font-monospace-code, ui-monospace, monospace);
+      font-size: 0.85em;
+    }
+  }
+
+  .Composer-personas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--size-2);
+    margin: 0;
+    padding: 0;
+    border: none;
+
+    & > legend {
+      margin-block-end: var(--size-2);
+      padding: 0;
+      color: var(--text-2);
+      font-size: var(--font-size-0);
+      letter-spacing: var(--font-letterspacing-3);
+      text-transform: uppercase;
+    }
+
+    & label {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--size-2);
+      padding: var(--size-1) var(--size-3) var(--size-1) var(--size-1);
+      border: var(--border-size-1) solid var(--surface-3);
+      border-radius: var(--radius-round);
+      cursor: pointer;
+      font-size: var(--font-size-1);
+
+      &.is-chosen {
+        border-color: var(--link);
+        background: color-mix(in oklch, var(--link) 12%, var(--surface-1));
+      }
+
+      &:has(:focus-visible) {
+        outline: 2px solid var(--link);
+        outline-offset: 2px;
+      }
+    }
+
+    & input {
+      position: absolute;
+      inline-size: 0;
+      block-size: 0;
+      opacity: 0;
+    }
+
+    & img {
+      inline-size: 28px;
+      block-size: 28px;
+      border-radius: var(--radius-round);
+      background: var(--surface-3);
+    }
+  }
+
+  .Composer-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--size-2);
+    padding: var(--size-2) var(--size-3);
+    border: var(--border-size-1) solid var(--surface-3);
+    border-radius: var(--radius-3);
+    background: var(--surface-1);
+
+    &:focus-within {
+      border-color: var(--link);
+    }
+
+    & input {
+      flex: 1;
+      min-inline-size: 8ch;
+      border: none;
+      background: none;
+      color: var(--text-1);
+      font: inherit;
+      font-size: var(--font-size-1);
+
+      &:focus-visible {
+        outline: none;
+      }
+    }
+
+    & .StudioTag button {
+      padding: 0;
+      border: none;
+      background: none;
+      color: inherit;
+      font-size: 1.1em;
+      line-height: 1;
+      cursor: pointer;
+
+      &:is(:hover, :focus-visible) {
+        color: var(--red-6);
+      }
+    }
+  }
+
+  .Composer-suggest {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--size-1);
+
+    & button {
+      padding: var(--size-1) var(--size-2);
+      border: none;
+      border-radius: var(--radius-round);
+      background: none;
+      color: var(--text-2);
+      font-size: var(--font-size-0);
+      cursor: pointer;
+
+      &:is(:hover, :focus-visible) {
+        background: var(--surface-1);
+        color: var(--link);
+      }
+    }
+  }
+
+  .Composer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--size-3);
+  }
+
+  .Composer-saved {
+    color: var(--text-2);
+    font-size: var(--font-size-1);
+  }
+
+  .Composer-preview {
+    position: sticky;
+    inset-block-start: var(--size-5);
+    display: grid;
+    gap: var(--size-3);
+    min-inline-size: 0;
+  }
+
+  .Composer-previewLabel {
+    color: var(--text-2);
+    font-size: var(--font-size-0);
+    letter-spacing: var(--font-letterspacing-3);
+    text-transform: uppercase;
+  }
+
+  .Composer-placeholder {
+    color: var(--text-2);
+  }
+
+  /* The preview card is not in a feed, so it sizes to its column. */
+  .Composer-preview .PostItem {
+    max-inline-size: 100%;
+    content-visibility: visible;
+  }
+}
+
+@layer components {
+  .StudioNote {
+    max-inline-size: 60ch;
+    margin-block-end: var(--size-5);
+    padding: var(--size-4) var(--size-5);
+    border-inline-start: var(--border-size-2) solid var(--surface-3);
+    color: var(--text-2);
+    font-size: var(--font-size-1);
+  }
+
+  /* A hidden comment reads as set aside rather than gone. */
+  .StudioRow.is-hidden {
+    opacity: 0.55;
+  }
+
+  .ModeratedBody {
+    font-weight: var(--font-weight-3);
+
+    & > * + * {
+      margin-block-start: var(--size-2);
+    }
+
+    & :is(pre, code) {
+      font-size: 0.9em;
+    }
+  }
+}

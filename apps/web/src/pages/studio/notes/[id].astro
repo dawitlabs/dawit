@@ -1,0 +1,51 @@
+---
+import Composer from "../../../components/admin/Composer.svelte";
+import { personas } from "../../../data/personas";
+import { allNotes, noteById } from "../../../lib/server/notes";
+import { requireAdmin } from "../../../lib/server/studio";
+import StudioShell from "../../../layouts/StudioShell.astro";
+
+export const prerender = false;
+
+const denied = await requireAdmin(Astro.request, Astro.url.pathname);
+if (denied) return denied;
+
+const { id } = Astro.params;
+const note = id ? await noteById(id) : null;
+
+if (note === null) {
+  return new Response(null, { status: 404 });
+}
+
+const notes = await allNotes();
+const knownTags = [...new Set(notes.flatMap((entry) => entry.tags))].toSorted();
+---
+
+<StudioShell title="Edit note" current="notes">
+  <div class="StudioHead">
+    <h1>Edit</h1>
+    <p>
+      {
+        note.status === "published" ? (
+          <a href={`/notes/${note.slug}/`}>View it on the site</a>
+        ) : (
+          "Draft, not yet on the site"
+        )
+      }
+    </p>
+  </div>
+
+  <Composer
+    client:load
+    personas={[...personas]}
+    knownTags={knownTags}
+    note={{
+      id: note.id,
+      body: note.body,
+      persona: note.persona,
+      tags: [...note.tags],
+      link: note.link,
+      status: note.status,
+    }}
+  />
+</StudioShell>

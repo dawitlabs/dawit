@@ -1,6 +1,4 @@
 ---
-import type { GetStaticPaths } from "astro";
-import { getCollection } from "astro:content";
 import PostCard from "../../components/timeline/PostCard.astro";
 import TimelineLayout from "../../layouts/TimelineLayout.astro";
 import { feedEntries, type FeedEntry } from "../../lib/feed";
@@ -13,12 +11,12 @@ import { site } from "../../site";
  * same content: a note is short enough that its page is the card, and keeping
  * one component means the permalink cannot drift from the feed.
  */
-export const getStaticPaths = (async () => {
-  const notes = await getCollection("notes", ({ data }) =>
-    import.meta.env.DEV ? true : !data.draft,
-  );
-  return notes.map((note) => ({ params: { id: note.id } }));
-}) satisfies GetStaticPaths;
+/*
+ * Server-rendered, not prerendered: notes live in the database now, so the
+ * set of pages is not known at build time and a note published from the
+ * admin has to be reachable the moment it is saved.
+ */
+export const prerender = false;
 
 const { id } = Astro.params;
 
@@ -35,8 +33,7 @@ if (entry === undefined) {
  * A note has no title, so the document needs one built from its text. The
  * body's first line is the nearest thing it has to a headline.
  */
-const firstLine =
-  entry.kind === "note" ? ((entry.note.body ?? "").trim().split("\n")[0] ?? "") : "";
+const firstLine = entry.kind === "note" ? (entry.note.body.trim().split("\n")[0] ?? "") : "";
 const summary = firstLine.replace(/[#*`_>]/g, "").trim();
 const title = summary.length > 70 ? `${summary.slice(0, 69)}…` : summary || "Note";
 ---

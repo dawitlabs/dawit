@@ -29,6 +29,13 @@
       "when": 1796825662205,
       "tag": "0003_nasty_meltdown",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796906094940,
+      "tag": "0004_wealthy_gargoyle",
+      "breakpoints": true
     }
   ]
 }

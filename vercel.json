@@ -64,14 +64,14 @@
   ],
   "redirects": [
     {
-      "source": "/((?!studio/analytics|api/|_astro/|fonts/|account).*)",
+      "source": "/((?!studio|studio/|api/|_astro/|fonts/|account|favicon|marks/|personas/).*)",
       "has": [
         {
           "type": "host",
           "value": "admin.dawit.dev"
         }
       ],
-      "destination": "/studio/analytics",
+      "destination": "/studio",
       "permanent": false
     }
   ]

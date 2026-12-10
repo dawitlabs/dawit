@@ -1,0 +1,78 @@
+---
+import { publishedArticles, readingMinutes } from "../../lib/articles";
+import { requireAdmin } from "../../lib/server/studio";
+import StudioShell from "../../layouts/StudioShell.astro";
+
+export const prerender = false;
+
+const denied = await requireAdmin(Astro.request, Astro.url.pathname);
+if (denied) return denied;
+
+/*
+ * Articles are files, not rows. The studio lists them and links to where
+ * each one is edited — the repository — rather than offering a box that
+ * cannot save: Vercel's filesystem is read-only at runtime, so an editor
+ * here would have to commit to GitHub, and that needs a token this
+ * deployment has not been given.
+ */
+const REPO = "https://github.com/dawitlabs/dawit";
+const articles = await publishedArticles();
+
+const format = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+---
+
+<StudioShell title="Articles" current="articles">
+  <div class="StudioHead">
+    <h1>Articles</h1>
+    <p>{articles.length} in the repository</p>
+  </div>
+
+  <p class="StudioNote">
+    Articles live in git, where a change has a diff and a history. Editing one
+    here would mean committing from the server, which needs a repository token
+    this deployment does not hold. Until it does, each one opens where it is
+    written.
+  </p>
+
+  <ul class="StudioList">
+    {
+      articles.map((article) => (
+        <li class="StudioRow">
+          <a
+            class="StudioRow-title"
+            href={`/writing/${article.id}/`}
+          >
+            {article.data.title}
+          </a>
+
+          <div class="StudioRow-actions">
+            <a
+              class="StudioButton"
+              href={`${REPO}/edit/main/apps/web/src/content/articles/${article.id}.md`}
+              rel="noopener"
+            >
+              Edit on GitHub
+            </a>
+          </div>
+
+          <div class="StudioRow-meta">
+            <span class="StudioTag" data-status={article.data.draft ? "draft" : "published"}>
+              {article.data.draft ? "draft" : "published"}
+            </span>
+            <span>{format.format(article.data.publishedAt)}</span>
+            <span>{readingMinutes(article)} min</span>
+            <span>{article.data.category}</span>
+            {article.data.tags.map((tag) => (
+              <span>#{tag}</span>
+            ))}
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</StudioShell>

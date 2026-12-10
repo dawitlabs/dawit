@@ -1,5 +1,5 @@
 import { createMarkdownProcessor } from "@astrojs/markdown-remark";
-import { and, asc, count, eq, inArray } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray } from "drizzle-orm";
 import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 
 import { getDatabase } from "./db";
@@ -305,4 +305,69 @@ export async function deleteOwnComment(id: string, authorId: string): Promise<bo
     .returning({ id: comment.id });
 
   return deleted.length > 0;
+}
+
+/** One comment as the studio lists it: whose, where, and what it says. */
+export type ModerationRow = {
+  id: string;
+  articleSlug: string;
+  bodyHtml: string;
+  status: string;
+  createdAt: Date;
+  author: { name: string; email: string };
+};
+
+/**
+ * The newest comments across the whole site, for moderation.
+ *
+ * Deliberately not viewer-scoped: this is the owner's view, and a hidden
+ * comment has to be listed or it could never be restored. The gate is on the
+ * route that calls it.
+ */
+export async function recentComments(limit = 100): Promise<ModerationRow[]> {
+  const db = getDatabase();
+  if (!db) return [];
+
+  const rows = await db
+    .select({
+      id: comment.id,
+      articleSlug: comment.articleSlug,
+      bodyHtml: comment.bodyHtml,
+      status: comment.status,
+      createdAt: comment.createdAt,
+      name: user.name,
+      email: user.email,
+    })
+    .from(comment)
+    .innerJoin(user, eq(user.id, comment.authorId))
+    .orderBy(desc(comment.createdAt))
+    .limit(limit);
+
+  return rows.map((row) => ({
+    id: row.id,
+    articleSlug: row.articleSlug,
+    bodyHtml: row.bodyHtml,
+    status: row.status,
+    createdAt: row.createdAt,
+    author: { name: row.name, email: row.email },
+  }));
+}
+
+/**
+ * Hides or restores a comment.
+ *
+ * Hidden rather than deleted: the thread keeps its shape, a reply does not
+ * lose its parent, and a moderation decision made in a hurry can be undone.
+ */
+export async function setCommentStatus(id: string, status: "visible" | "hidden"): Promise<boolean> {
+  const db = getDatabase();
+  if (!db) return false;
+
+  const rows = await db
+    .update(comment)
+    .set({ status })
+    .where(eq(comment.id, id))
+    .returning({ id: comment.id });
+
+  return rows.length > 0;
 }

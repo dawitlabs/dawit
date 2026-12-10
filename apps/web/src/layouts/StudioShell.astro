@@ -1,0 +1,110 @@
+---
+import IconArticles from "~icons/lucide/file-text?raw";
+import IconChart from "~icons/lucide/chart-no-axes-column?raw";
+import IconComments from "~icons/lucide/message-circle?raw";
+import IconCompose from "~icons/lucide/pen-line?raw";
+import IconNotes from "~icons/lucide/message-square-text?raw";
+import IconOut from "~icons/lucide/external-link?raw";
+import IconReaders from "~icons/lucide/users?raw";
+
+import SiteMark from "../components/timeline/SiteMark.astro";
+import { site } from "../site";
+import "../styles/timeline-global.css";
+import "../styles/studio.css";
+
+/**
+ * The studio's shell.
+ *
+ * It wears the site's own register rather than a separate admin skin: the
+ * composer shows a real feed card as its preview, and a preview is only
+ * worth anything if it is made of the same parts the reader will get.
+ *
+ * Never indexed, and never prerendered: every page behind here reads the
+ * database and is gated per request.
+ */
+type Props = {
+  title: string;
+  /** Which nav entry is the page you are on. */
+  current: "compose" | "notes" | "articles" | "comments" | "readers" | "analytics";
+};
+
+const { title, current } = Astro.props;
+
+const nav = [
+  { id: "compose", label: "Compose", href: "/studio", icon: IconCompose },
+  { id: "notes", label: "Notes", href: "/studio/notes", icon: IconNotes },
+  { id: "articles", label: "Articles", href: "/studio/articles", icon: IconArticles },
+  { id: "comments", label: "Comments", href: "/studio/comments", icon: IconComments },
+  { id: "readers", label: "Readers", href: "/studio/readers", icon: IconReaders },
+  { id: "analytics", label: "Analytics", href: "/studio/analytics", icon: IconChart },
+] as const;
+---
+
+<!doctype html>
+<html lang={site.locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <!-- Layer order, pinned ahead of the first stylesheet. See docs/gotchas.md. -->
+    <style is:inline>
+      @layer tokens, reset, base, layout, components, utilities;
+    </style>
+
+    <title>{title} · studio</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="color-scheme" content="dark light" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+    <script is:inline>
+      try {
+        const stored = localStorage.getItem("theme");
+        document.documentElement.dataset.theme =
+          stored === "light" || stored === "dark"
+            ? stored
+            : matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light";
+      } catch {
+        /* Storage throws when cookies are blocked; the media query covers it. */
+      }
+    </script>
+  </head>
+
+  <body data-page-type="detail">
+    <a id="skip-link" href="#studio-main">Skip to content</a>
+
+    <div class="Studio">
+      <nav class="StudioNav" aria-label="Studio">
+        <a class="StudioNav-mark" href="/studio" aria-label="Studio home">
+          <SiteMark name="moth" size={28} />
+        </a>
+
+        <ul>
+          {
+            nav.map((entry) => (
+              <li>
+                <a
+                  href={entry.href}
+                  aria-current={entry.id === current ? "page" : undefined}
+                >
+                  <Fragment set:html={entry.icon} />
+                  <span>{entry.label}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+
+        <a class="StudioNav-out" href="/" rel="noopener">
+          <Fragment set:html={IconOut} />
+          <span>View the site</span>
+        </a>
+      </nav>
+
+      <main class="StudioMain" id="studio-main">
+        <slot />
+      </main>
+    </div>
+  </body>
+</html>

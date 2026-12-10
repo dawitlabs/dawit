@@ -1,4 +1,17 @@
 ---
+/*
+ * Server-rendered: the archive now includes notes from the database, so it cannot
+ * be baked at build time. The response is cached at the edge for a minute,
+ * which keeps a note visible within a minute of publishing without asking
+ * the database on every request.
+ */
+export const prerender = false;
+
+Astro.response.headers.set(
+  "cache-control",
+  "public, s-maxage=60, stale-while-revalidate=600",
+);
+
 import PostCard from "../../components/timeline/PostCard.astro";
 import TopicsRail from "../../components/timeline/TopicsRail.astro";
 import YearRail from "../../components/timeline/YearRail.astro";

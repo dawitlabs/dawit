@@ -1,0 +1,47 @@
+---
+import CommentModeration from "../../components/admin/CommentModeration.svelte";
+import { recentComments } from "../../lib/server/comments";
+import { requireAdmin } from "../../lib/server/studio";
+import StudioShell from "../../layouts/StudioShell.astro";
+
+export const prerender = false;
+
+const denied = await requireAdmin(Astro.request, Astro.url.pathname);
+if (denied) return denied;
+
+const comments = await recentComments();
+
+const format = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: "UTC",
+});
+
+const rows = comments.map((row) => ({
+  id: row.id,
+  articleSlug: row.articleSlug,
+  bodyHtml: row.bodyHtml,
+  status: row.status === "hidden" ? ("hidden" as const) : ("visible" as const),
+  author: row.author.name,
+  when: format.format(row.createdAt),
+}));
+
+const hidden = rows.filter((row) => row.status === "hidden").length;
+---
+
+<StudioShell title="Comments" current="comments">
+  <div class="StudioHead">
+    <h1>Comments</h1>
+    <p>{rows.length} recent · {hidden} hidden</p>
+  </div>
+
+  {
+    rows.length === 0 ? (
+      <p class="StudioEmpty">No comments yet.</p>
+    ) : (
+      <CommentModeration client:load rows={rows} />
+    )
+  }
+</StudioShell>
