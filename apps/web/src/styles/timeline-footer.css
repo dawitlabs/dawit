@@ -25,6 +25,14 @@
       "callback socials card2"
       "callback socials card3";
 
+    /* Two columns of cards once there is room, as the reference has. */
+    @media (min-width: 1100px) {
+      grid-template-areas:
+        "callback socials card1 card2"
+        "callback socials card3 card3";
+      align-items: start;
+    }
+
     @media (width < 500px) {
       gap: var(--size-5);
       padding-block: var(--size-5) var(--size-10);
@@ -246,6 +254,66 @@
       &::after {
         display: none;
       }
+    }
+  }
+}
+
+@layer components {
+  /*
+   * The glyph beside each footer link, and the slash in front of a bare
+   * route. Both are sized in `lh` so they ride the text rather than setting
+   * the row's height themselves.
+   */
+  .SiteFooter .Card li {
+    gap: 1ch;
+  }
+
+  .LinkGlyph {
+    display: inline-flex;
+    place-content: center;
+    aspect-ratio: 1;
+    block-size: 0.9lh;
+    padding: 0.1lh;
+    border-radius: var(--radius-2);
+    background: var(--surface-document);
+    color: var(--text-2);
+    flex-shrink: 0;
+
+    & > svg {
+      inline-size: 100%;
+      block-size: 100%;
+    }
+  }
+
+  .Slash {
+    display: inline-flex;
+    place-content: center;
+    aspect-ratio: 1;
+    block-size: 0.9lh;
+    border-radius: var(--radius-2);
+    background: var(--surface-document);
+    color: var(--text-2);
+    font-family: var(--font-monospace-code, ui-monospace, monospace);
+    font-size: 0.8em;
+    flex-shrink: 0;
+  }
+
+  /*
+   * A route's row lights up as one object, ring included, rather than only
+   * its text. The ring is a spread-only shadow so it costs no layout.
+   */
+  .SlashList li {
+    --_bg: oklch(from var(--surface-4) l c h / 0%);
+
+    border-radius: 5px;
+    background-color: var(--_bg);
+    box-shadow: 0 0 0 10px var(--_bg);
+    transition:
+      background-color 0.2s var(--ease-3),
+      box-shadow 0.2s var(--ease-3);
+
+    &:is(:hover, :has(:focus-visible)) {
+      --_bg: oklch(from var(--surface-4) l c h / 10%);
     }
   }
 }

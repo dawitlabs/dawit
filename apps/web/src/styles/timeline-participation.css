@@ -407,49 +407,82 @@
     font-size: var(--font-size-0);
   }
 
-  /* Prev and next, under the article. */
-
+  /*
+   * Prev and next, as a pair of cards.
+   *
+   * They lift on hover and settle on press, which is the reference's one
+   * piece of hover theatre on an otherwise still page: the cards are the last
+   * thing before the footer, so the lift is what says the article has ended
+   * and there is somewhere else to go.
+   */
   .PostsPagination {
-    display: grid;
-    gap: var(--size-3);
-    margin-block-start: var(--size-9);
+    margin-block: var(--size-9);
 
-    @media (min-width: 640px) {
-      grid-template-columns: 1fr 1fr;
+    & > ul {
+      display: flex;
+      flex-wrap: wrap;
+      place-content: center;
+      place-items: stretch;
+      gap: var(--size-3);
+      margin: 0;
+      padding: 0;
+      list-style: none;
     }
 
-    & > a {
+    & li {
+      display: flex;
+      padding: 0;
+    }
+
+    & a {
       display: grid;
+      align-content: start;
       gap: var(--size-1);
-      padding: var(--size-4) var(--size-5);
+      padding-block: var(--size-5);
+      padding-inline: var(--size-6);
       border-radius: var(--radius-3);
-      background: var(--surface-1);
-      box-shadow: var(--shadow-5);
+      background: var(--surface-2);
+      box-shadow: var(--shadow-2);
       color: var(--text-1);
-      font-weight: var(--font-weight-5);
       text-decoration: none;
-      text-wrap: balance;
+      transition:
+        box-shadow 0.3s var(--ease-3),
+        transform 0.3s var(--ease-3);
 
       @supports (corner-shape: squircle) {
-        border-radius: var(--radius-4);
+        border-radius: var(--radius-5);
         corner-shape: squircle;
       }
 
       &:is(:hover, :focus-visible) {
-        color: var(--link);
+        box-shadow: var(--shadow-4);
+        transform: translateY(-10px);
       }
 
-      & > span {
-        color: var(--text-2);
-        font-size: var(--font-size-0);
-        font-weight: var(--font-weight-4);
-        letter-spacing: var(--font-letterspacing-3);
-        text-transform: uppercase;
+      &:active {
+        box-shadow: var(--shadow-2);
+        transform: translateY(-4px);
+        transition-duration: 0.1s;
       }
 
-      &[rel="next"] {
-        text-align: end;
+      @media (prefers-reduced-motion: reduce) {
+        &:is(:hover, :focus-visible, :active) {
+          transform: none;
+        }
       }
+    }
+
+    & .dir,
+    & .when {
+      color: var(--text-2);
+      font-size: var(--font-size-0);
+    }
+
+    & .meta {
+      max-inline-size: var(--size-content-2);
+      min-inline-size: 10ch;
+      font-weight: var(--font-weight-7);
+      text-wrap: balance;
     }
   }
 }

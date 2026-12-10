@@ -202,6 +202,7 @@ const structuredData = {
 
     <script>
       /* The palette ships inert; this is what gives the nav's button its job. */
+      import { initLightbox } from "../lib/lightbox";
       import { initSearch } from "../lib/site-search";
       import { initShare } from "../lib/share";
       import { initTooltips } from "../lib/tooltip";
@@ -209,6 +210,7 @@ const structuredData = {
       initSearch();
       initTooltips();
       initShare();
+      initLightbox();
     </script>
   </body>
 </html>

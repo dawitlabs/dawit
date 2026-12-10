@@ -1,0 +1,100 @@
+/*
+ * The media preview.
+ *
+ * Clicking an image opens it over the page at its own size. The dialog and
+ * the thumbnail share a view-transition name while it opens, so the image
+ * appears to grow out of the place it was sitting rather than fading in over
+ * it, and shrink back into it on close.
+ */
+
+@layer components {
+  /* Only an image that can actually be opened says so. */
+  .BlogDetail article :is(img, video),
+  .PostItem section :is(img, video) {
+    cursor: zoom-in;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .BlogDetail article :is(img, video),
+    .PostItem section :is(img, video) {
+      cursor: auto;
+    }
+  }
+
+  #lightbox {
+    display: none;
+    place-content: center;
+    position: fixed;
+    inset: 0;
+    inline-size: 100vw;
+    block-size: 100dvh;
+    max-inline-size: 100%;
+    max-block-size: 100dvh;
+    margin: 0;
+    padding: 3vw;
+    border: none;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    overflow: clip;
+    contain: layout;
+
+    &[open] {
+      display: grid;
+    }
+
+    &::backdrop {
+      background-color: #000b;
+      backdrop-filter: none;
+    }
+
+    & > header {
+      display: flex;
+      place-content: end;
+      padding: var(--size-2);
+
+      & > button {
+        padding-block: var(--size-2);
+        padding-inline: var(--size-5);
+        border: none;
+        border-radius: var(--radius-2);
+        background: none;
+        color: #fff;
+        cursor: pointer;
+        transition: background-color 0.2s var(--ease-3);
+
+        &:is(:hover, :focus-visible) {
+          background-color: hsl(from var(--surface-1) h s l / 25%);
+        }
+
+        &:focus-visible {
+          border-radius: var(--radius-round);
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+          transition-property: background-color, outline-offset, scale;
+
+          &:active {
+            scale: 95%;
+          }
+        }
+      }
+    }
+
+    & figure {
+      display: flex;
+      place-content: center;
+      margin: 0;
+    }
+
+    & :is(img, video) {
+      inline-size: auto;
+      block-size: auto;
+      max-inline-size: 94vw;
+      max-block-size: 80dvh;
+      object-fit: contain;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+  }
+}

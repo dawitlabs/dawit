@@ -1,7 +1,12 @@
 ---
 import IconGithub from "~icons/simple-icons/github?raw";
+import IconChart from "~icons/lucide/chart-no-axes-column?raw";
+import IconFile from "~icons/lucide/file-text?raw";
 import IconMail from "~icons/lucide/mail?raw";
+import IconNote from "~icons/lucide/message-square-text?raw";
 import IconRss from "~icons/lucide/rss?raw";
+import IconSparkle from "~icons/lucide/sparkles?raw";
+import IconUser from "~icons/lucide/user?raw";
 
 import { site } from "../../site";
 
@@ -16,27 +21,34 @@ const sections = [
   {
     title: "Writing",
     links: [
-      { label: "Everything", href: "/" },
-      { label: "Articles", href: "/writing/" },
-      { label: "Feed", href: "/rss.xml" },
+      { label: "Everything", href: "/", icon: IconNote },
+      { label: "Articles", href: "/writing/", icon: IconFile },
+      { label: "Feed", href: "/rss.xml", icon: IconRss },
     ],
   },
   {
     title: "This site",
     links: [
-      { label: "About", href: "/about/" },
-      { label: "Motion lab", href: "/motion/" },
-      { label: "Measurements", href: "/studio/analytics/" },
+      { label: "About", href: "/about/", icon: IconUser },
+      { label: "Motion lab", href: "/motion/", icon: IconSparkle },
+      { label: "Measurements", href: "/studio/analytics/", icon: IconChart },
     ],
   },
-  {
-    title: "Small print",
-    links: [
-      { label: "Privacy", href: "/privacy/" },
-      { label: "Terms", href: "/terms/" },
-    ],
-  },
-];
+] as const;
+
+/**
+ * The slash list: the site's bare routes, written the way they are typed.
+ * The reference keeps these apart from the linked sections above, because
+ * these are addresses rather than destinations with names.
+ */
+const slashes = [
+  { label: "rss", href: "/rss.xml" },
+  { label: "writing", href: "/writing/" },
+  { label: "about", href: "/about/" },
+  { label: "404", href: "/404" },
+  { label: "privacy", href: "/privacy/" },
+  { label: "terms", href: "/terms/" },
+] as const;
 
 /** Only accounts the site already claims in `site.ts`. */
 const socials = [
@@ -73,6 +85,9 @@ const socials = [
         <ul>
           {section.links.map((link) => (
             <li>
+              {/* The glyph is decoration beside a label that already names
+                  the destination, so it is not announced. */}
+              <span class="LinkGlyph" aria-hidden="true" set:html={link.icon} />
               <a href={link.href}>{link.label}</a>
             </li>
           ))}
@@ -80,4 +95,20 @@ const socials = [
       </nav>
     ))
   }
+
+  <nav class="Card SlashList" aria-label="Pages" style="grid-area: card3">
+    <p>Slashers</p>
+    <ul>
+      {
+        slashes.map((slash) => (
+          <li>
+            <span class="Slash" aria-hidden="true">
+              /
+            </span>
+            <a href={slash.href}>{slash.label}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
 </footer>

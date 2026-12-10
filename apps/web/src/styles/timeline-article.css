@@ -522,15 +522,22 @@
    */
   .LinkIcon {
     display: inline-flex;
-    place-items: center;
-    inline-size: 1em;
-    block-size: 1em;
+    place-content: center;
+    aspect-ratio: 1;
+    block-size: 0.8lh;
     margin-inline-end: 0.15em;
-    vertical-align: -0.125em;
+    padding-block: 0.1lh;
+    border-radius: var(--radius-2);
+    /* A chip, so a brand mark keeps its own colours against a surface
+       rather than floating on whatever the paragraph's background is. */
+    background: light-dark(#fff, var(--surface-2));
+    color: var(--text-2);
+    vertical-align: -0.15em;
 
     & > svg {
       inline-size: 100%;
       block-size: 100%;
+      fill: currentColor;
     }
   }
 

@@ -63,6 +63,24 @@ const persona = personaById("dawit");
 const minutes = readingMinutes(article);
 const canLike = isParticipationEnabled && hasAnySignInMethod;
 
+
+/**
+ * How far the neighbour sits from this article, in the words the reference
+ * uses. Relative to *this* post rather than to today, so the pair reads as a
+ * position in the archive and does not go stale the way "3 days ago" would on
+ * a page that is never rebuilt.
+ */
+function relativeTo(other: Date, current: Date): string {
+  const days = Math.round(Math.abs(other.getTime() - current.getTime()) / 86_400_000);
+  if (days === 0) return "Same day";
+  if (days === 1) return "1 day apart";
+  if (days < 31) return `${days} days apart`;
+  const months = Math.round(days / 30);
+  if (months < 12) return months === 1 ? "1 month apart" : `${months} months apart`;
+  const years = Math.round(days / 365);
+  return years === 1 ? "1 year apart" : `${years} years apart`;
+}
+
 const dateFormat = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
   month: "long",
@@ -135,18 +153,26 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
       {
         (newer ?? older) && (
           <nav class="PostsPagination" aria-label="More writing">
-            {older && (
-              <a href={articleHref(older)} rel="prev">
-                <span>Older</span>
-                {older.data.title}
-              </a>
-            )}
-            {newer && (
-              <a href={articleHref(newer)} rel="next">
-                <span>Newer</span>
-                {newer.data.title}
-              </a>
-            )}
+            <ul>
+              {older && (
+                <li>
+                  <a href={articleHref(older)} rel="prev">
+                    <span class="dir">Previously</span>
+                    <span class="meta">{older.data.title}</span>
+                    <span class="when">{relativeTo(older.data.publishedAt, data.publishedAt)}</span>
+                  </a>
+                </li>
+              )}
+              {newer && (
+                <li>
+                  <a href={articleHref(newer)} rel="next">
+                    <span class="dir">Next</span>
+                    <span class="meta">{newer.data.title}</span>
+                    <span class="when">{relativeTo(newer.data.publishedAt, data.publishedAt)}</span>
+                  </a>
+                </li>
+              )}
+            </ul>
           </nav>
         )
       }
