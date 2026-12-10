@@ -1,0 +1,515 @@
+/*
+ * The article page.
+ *
+ * Three columns past 1280px — a gutter, a 45rem measure, and the table of
+ * contents — and one column below it. The prose is set at weight 100 with
+ * generous leading, which is the reference's defining move: it reads as a
+ * printed page rather than as a screen of UI text, and it is only possible
+ * because the type is `system-ui` rather than a clamped variable font.
+ */
+
+@layer components {
+  .BlogMeta {
+    display: grid;
+    grid-template-columns: auto minmax(0, var(--size-content-3));
+    column-gap: var(--size-8);
+    row-gap: var(--size-2);
+    max-inline-size: max-content;
+    margin-block: var(--size-10) var(--size-fluid-3);
+    margin-inline: auto;
+    padding-inline: var(--size-inline-1);
+
+    & > * {
+      grid-column: 2;
+
+      @media (max-width: 767.98px) {
+        grid-column: -1 / 1;
+      }
+    }
+
+    /*
+     * The avatar hangs above the first row and carries a ring in the page
+     * colour, so it reads as sitting on the page rather than in the text.
+     */
+    & > .Persona {
+      --_avatar-size: calc(var(--size-content-1) * 0.5);
+
+      grid-column: 1;
+      grid-row: span 3;
+
+      @media (min-width: 768px) {
+        --_avatar-size: calc(var(--size-content-1) * 0.75);
+      }
+
+      @media (max-width: 767.98px) {
+        display: none;
+      }
+
+      & > img {
+        inline-size: var(--_avatar-size);
+        block-size: auto;
+        margin-block-start: calc(var(--_avatar-size) / 2 * -1);
+        box-shadow: 0 0 0 var(--size-2) var(--surface-document);
+      }
+    }
+
+    & > h1 {
+      line-height: 1.4cap;
+      padding-block-end: 0.25ch;
+      font-size: var(--font-size-8);
+      font-weight: var(--font-weight-9);
+      text-wrap: balance;
+      word-break: break-word;
+
+      @media (max-width: 479.98px) {
+        font-size: var(--font-size-7);
+      }
+
+      @media (max-width: 359.98px) {
+        font-size: var(--font-size-6);
+      }
+    }
+
+    & .read-time {
+      display: flex;
+      gap: var(--size-2);
+      margin-block-start: var(--size-3);
+      color: var(--text-2);
+      font-size: var(--font-size-0);
+    }
+
+    & .date-time {
+      display: grid;
+      align-items: baseline;
+      column-gap: var(--size-4);
+      margin-block-start: var(--size-3);
+      color: var(--text-2);
+      font-size: var(--font-size-0);
+
+      /*
+       * Named elements, not `> *`. An island in this row makes Astro inject
+       * its own <style> and <script> as siblings, and those default to
+       * `display: none`; a universal `display: flex` here overrides that and
+       * renders their source as visible text on the page.
+       */
+      & > :is(time, span, div, p) {
+        display: flex;
+        place-items: center;
+        gap: var(--size-2);
+      }
+    }
+
+    & > p {
+      max-inline-size: var(--size-content-2);
+      color: var(--text-2);
+    }
+  }
+
+  .BlogDetail {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    justify-items: start;
+    gap: var(--size-8);
+    max-inline-size: 50rem;
+    margin-inline: auto;
+    padding-block-end: var(--size-fluid-3);
+    padding-inline: var(--size-inline-1);
+    overflow-x: clip;
+
+    @media (min-width: 1280px) {
+      grid-template-columns: var(--size-content-1) 45rem var(--size-content-1);
+      max-inline-size: max-content;
+      margin-block-start: var(--size-10);
+      margin-inline: auto;
+      padding-inline: 0;
+
+      & > aside {
+        grid-column: 3;
+        padding-inline-end: 0;
+      }
+
+      & > article {
+        grid-column: 2;
+      }
+    }
+
+    /* The nav floats over the page, so an anchored heading clears it. */
+    & :target {
+      scroll-margin-block-start: calc(var(--nav-height) + var(--size-5));
+    }
+
+    & > article {
+      display: grid;
+      grid-row: 1;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--size-7);
+      max-inline-size: 100%;
+
+      & > * {
+        max-inline-size: 100%;
+      }
+
+      & p {
+        line-height: var(--font-lineheight-4);
+        font-weight: var(--font-weight-3);
+        letter-spacing: 0.5px;
+      }
+
+      /*
+       * The opening paragraph is the lede: larger, thinner, its first line
+       * set heavier and its first letter dropped two lines. `initial-letter`
+       * is behind @supports because without it the rule would simply enlarge
+       * the letter and push the line apart.
+       */
+      & > p:first-of-type {
+        font-size: var(--font-size-4);
+        font-weight: 100;
+
+        &::first-line {
+          font-weight: var(--font-weight-6);
+        }
+
+        @supports (initial-letter: 2) {
+          &::first-letter {
+            initial-letter: 2;
+            margin-inline-end: var(--size-2);
+            font-weight: var(--font-weight-8);
+          }
+        }
+      }
+
+      & :is(img, video) {
+        justify-self: center;
+        border-radius: var(--radius-3);
+      }
+
+      & h2 {
+        font-size: var(--font-size-5);
+        font-weight: var(--font-weight-9);
+      }
+
+      & h3 {
+        font-size: var(--font-size-4);
+        font-weight: var(--font-weight-7);
+      }
+
+      /*
+       * Negative, on purpose: a heading belongs to the text under it, and
+       * the gap the grid gives every child would otherwise float it midway
+       * between its own section and the one before.
+       */
+      & :is(h2, h3, h4, h5, h6) {
+        margin-block-end: calc(var(--size-5) * -1);
+        text-wrap: balance;
+
+        &:not(:first-child) {
+          margin-block-start: var(--size-fluid-3);
+        }
+      }
+
+      /* The heading's own link is a quiet hash until the heading is hovered. */
+      & :is(h2, h3, h4, h5, h6) > a[href^="#"] {
+        padding-inline-start: 0;
+        background-image: none;
+        text-decoration: none;
+        transition:
+          opacity 0.2s var(--ease-3),
+          outline-offset 0.25s var(--ease-2);
+      }
+
+      & :is(h2, h3, h4, h5, h6):not(:hover, :focus-within) > a[href^="#"] {
+        opacity: 0.15;
+      }
+
+      & > pre {
+        max-inline-size: 100%;
+        padding: var(--size-4);
+        border-radius: var(--radius-3);
+        box-shadow: var(--shadow-2);
+        line-height: var(--font-lineheight-4);
+        overflow-x: auto;
+        scrollbar-width: thin;
+
+        @media (prefers-reduced-motion: no-preference) {
+          scroll-behavior: smooth;
+        }
+      }
+
+      [data-theme="light"] & > pre {
+        box-shadow: var(--shadow-5);
+      }
+
+      & :not(pre) > code {
+        padding-inline: var(--size-1);
+        background: var(--gray-0);
+        border-radius: var(--radius-2);
+        white-space: normal;
+      }
+
+      [data-theme="dark"] & :not(pre) > code {
+        background: var(--gray-11);
+      }
+
+      & blockquote {
+        padding-inline-start: var(--size-4);
+        border-inline-start: var(--border-size-2) solid var(--surface-3);
+        color: var(--text-2);
+      }
+
+      & :is(ul, ol) {
+        display: grid;
+        gap: var(--size-2);
+        padding-inline-start: var(--size-5);
+      }
+
+      & hr {
+        inline-size: 100%;
+        block-size: 1px;
+        border: none;
+        background: var(--surface-3);
+      }
+
+      /* Media lifts as it enters, which is scroll-driven and costs no script. */
+      @supports (animation-timeline: view()) {
+        @media (prefers-reduced-motion: no-preference) {
+          & :is(video, img) {
+            animation: promote-media linear both;
+            animation-range: entry 10% entry 80%;
+            animation-timeline: view();
+          }
+        }
+      }
+    }
+  }
+
+  @keyframes promote-media {
+    from {
+      opacity: 0.4;
+      scale: 0.94;
+    }
+    to {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+
+  .TableOfContents {
+    display: none;
+    flex-direction: column;
+    align-items: start;
+    position: sticky;
+    inset-block-start: 0;
+    gap: var(--size-2);
+    max-block-size: max(100vh, 100dvb);
+    margin-block-start: var(--size-10);
+    padding-block: var(--nav-height);
+    padding-inline-end: var(--size-2);
+    overflow: hidden auto;
+    overscroll-behavior-y: contain;
+    scrollbar-width: thin;
+
+    @media (min-width: 1280px) {
+      display: flex;
+    }
+
+    @media (height >= 768px) {
+      margin-block: 0;
+    }
+
+    & > h2 {
+      max-inline-size: var(--size-header-3);
+      font-size: var(--font-size-3);
+      font-weight: var(--font-weight-7);
+    }
+
+    & > a {
+      display: flex;
+      align-items: center;
+      position: relative;
+      padding-inline-start: 2ch;
+      color: var(--text-2);
+      text-decoration: none;
+      opacity: 0.5;
+      transition: opacity 0.2s var(--ease-3);
+
+      &.H3 {
+        margin-inline-start: var(--size-3);
+      }
+
+      &:is(:hover, :focus-visible) {
+        color: var(--text-1);
+        opacity: 1;
+      }
+    }
+
+    /*
+     * Where `scroll-target-group` is unsupported the marker becomes a bar
+     * beside each entry, grown and shrunk by that heading's own view
+     * timeline. The per-heading timeline names are generated by the page,
+     * because the count depends on the article.
+     */
+    @supports not (scroll-target-group: auto) {
+      & > a::before {
+        content: "";
+        display: inline-block;
+        align-self: start;
+        inline-size: var(--size-1);
+        block-size: 1lh;
+        margin-inline: 0.25ch var(--size-2);
+        border-radius: var(--radius-round);
+        background: var(--neon-pink);
+        transform: scaleY(0);
+
+        @media (prefers-reduced-motion: no-preference) {
+          animation: scroll-spy linear both;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          transform: scaleY(1);
+        }
+      }
+
+      [data-theme="dark"] & > a::before {
+        background: var(--neon-yellow);
+      }
+    }
+  }
+
+  @keyframes scroll-spy {
+    entry 0% {
+      transform: scaleY(0);
+      transform-origin: top center;
+    }
+    entry 100% {
+      transform: scaleY(1);
+      transform-origin: top center;
+    }
+    exit 0% {
+      transform: scaleY(1);
+      transform-origin: bottom center;
+    }
+    exit 100% {
+      transform: scaleY(0);
+      transform-origin: bottom center;
+    }
+  }
+}
+
+@layer components {
+  /*
+   * The 404.
+   *
+   * It leads with the code and the path that failed, because the first thing
+   * a reader needs is confirmation they typed what they think they typed.
+   * The ways on come after a rule, so they read as a separate offer.
+   */
+  .NotFound {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--size-3) var(--size-7);
+    max-inline-size: max-content;
+    margin-block-start: 15vh;
+    margin-inline: auto;
+    padding-inline: var(--size-inline-1);
+
+    @media (max-width: 599.98px) {
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: start;
+      margin-block-start: var(--size-9);
+    }
+
+    & > .NotFound-mark {
+      grid-row: 1 / span 3;
+      inline-size: 140px;
+      block-size: 140px;
+      opacity: 0.9;
+
+      @media (max-width: 599.98px) {
+        grid-row: auto;
+        inline-size: 84px;
+        block-size: 84px;
+      }
+    }
+
+    & > h1 {
+      font-size: var(--font-size-8);
+      font-weight: var(--font-weight-9);
+      line-height: 1;
+    }
+
+    & > .NotFound-path {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--size-2);
+      color: var(--text-2);
+
+      & code {
+        padding: 0.1em 0.5em;
+        border-radius: var(--radius-2);
+        background: var(--surface-1);
+        color: var(--text-1);
+        font-family: var(--font-monospace-code, ui-monospace, monospace);
+        font-size: var(--font-size-1);
+      }
+    }
+
+    & > .NotFound-ways {
+      display: grid;
+      gap: var(--size-3);
+      justify-items: start;
+      padding-block-start: var(--size-4);
+      border-block-start: var(--border-size-1) solid var(--surface-3);
+
+      & a {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--size-2);
+      }
+    }
+  }
+}
+
+@layer components {
+  /* A definition list set as rows, for the about page's colophon. */
+  .Colophon {
+    display: grid;
+    gap: var(--size-5);
+
+    & > div {
+      display: grid;
+      gap: var(--size-1);
+
+      @media (min-width: 768px) {
+        grid-template-columns: 12ch minmax(0, 1fr);
+        gap: var(--size-5);
+      }
+    }
+
+    & dt {
+      color: var(--text-2);
+      font-size: var(--font-size-0);
+      letter-spacing: var(--font-letterspacing-3);
+      text-transform: uppercase;
+    }
+
+    & dd {
+      margin: 0;
+      font-weight: var(--font-weight-3);
+      letter-spacing: 0.5px;
+      line-height: var(--font-lineheight-4);
+    }
+  }
+}
+
+@layer components {
+  /* The comments entry sits apart from the article's own headings. */
+  .TableOfContents > .TocComments {
+    margin-block-start: var(--size-3);
+    padding-block-start: var(--size-3);
+    border-block-start: var(--border-size-1) solid var(--surface-3);
+    inline-size: 100%;
+  }
+}

@@ -19,7 +19,11 @@
 @import "./timeline.css";
 @import "./timeline-rails.css";
 @import "./timeline-theme-switch.css";
-
-/* Both go when the search dialog is rebuilt as the reference's .SiteSearch. */
-@import "./timeline-search-bridge.css";
-@import "./search.css";
+@import "./timeline-search.css";
+@import "./timeline-footer.css";
+@import "./timeline-like.css";
+@import "./timeline-toast.css";
+@import "./timeline-article.css";
+@import "./timeline-participation.css";
+@import "./timeline-transitions.css";
+@import "./timeline-tooltip.css";

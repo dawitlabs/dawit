@@ -1,0 +1,124 @@
+/*
+ * Tooltips.
+ *
+ * Built on anchor positioning and the popover API, and hidden outright where
+ * either is missing: a tooltip that cannot position itself is worse than no
+ * tooltip, because it lands in the corner of the page over other content.
+ * Everything it says is also in the trigger's accessible name, so nothing is
+ * lost when it does not render.
+ */
+
+@layer components {
+  nerdy-tooltip {
+    display: none;
+  }
+
+  @supports (position-area: block-start) and (position-try-fallbacks: flip-block) {
+    nerdy-tooltip {
+      --tip-arrow: 6px;
+      --tip-gap: calc(5px + var(--tip-arrow));
+      --tip-gutter: var(--size-2);
+      --tip-nudge: 4px;
+
+      position: fixed;
+      position-area: block-start;
+      position-try-fallbacks: flip-block;
+      position-visibility: anchors-visible;
+      justify-self: anchor-center;
+      inset: auto;
+      inline-size: max-content;
+      max-inline-size: min(32ch, 100vw - 2 * var(--tip-gutter));
+      margin: var(--tip-gap) var(--tip-gutter);
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      overflow: visible;
+      pointer-events: none;
+      transition:
+        display allow-discrete 0.12s,
+        overlay allow-discrete 0.12s;
+
+      &:popover-open {
+        display: block;
+      }
+    }
+
+    .NerdyTooltip-body {
+      --tip-edge: color-mix(in oklab, var(--text-1) 12%, var(--surface-1));
+      --tip-arrow-side: calc(var(--tip-arrow) * sqrt(2));
+
+      display: grid;
+      justify-items: center;
+      position: relative;
+      padding: calc(var(--size-1) - 1px) calc(var(--size-2) - 1px);
+      border: 1px solid var(--tip-edge);
+      border-radius: var(--radius-2);
+      background: var(--surface-1);
+      color: var(--text-1);
+      font-size: var(--font-size-0);
+      line-height: 1.3;
+      text-align: center;
+      overflow-wrap: anywhere;
+      opacity: 0;
+      translate: 0 var(--tip-nudge);
+      filter: drop-shadow(0 1px 1px hsl(var(--shadow-color) / var(--shadow-strength-5)))
+        drop-shadow(0 5px 8px hsl(var(--shadow-color) / var(--shadow-strength-8)));
+      transition: opacity 0.12s linear;
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition:
+          opacity 0.2s var(--ease-3),
+          translate 0.2s var(--ease-out-4);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        --tip-nudge: 0px;
+      }
+
+      /* A rotated square behind the body, which is the arrow. */
+      &::after {
+        content: "";
+        position: absolute;
+        inset-block-start: calc(100% + 1px - var(--tip-arrow-side) / 2);
+        inset-inline-start: 50%;
+        z-index: -1;
+        aspect-ratio: 1;
+        inline-size: var(--tip-arrow-side);
+        margin-inline-start: calc(var(--tip-arrow-side) / -2);
+        border-inline-end: 1px solid var(--tip-edge);
+        border-block-end: 1px solid var(--tip-edge);
+        background: var(--surface-1);
+        box-sizing: border-box;
+        rotate: 45deg;
+      }
+
+      @media (forced-colors: active) {
+        --tip-edge: CanvasText;
+
+        filter: none;
+      }
+    }
+
+    nerdy-tooltip:popover-open .NerdyTooltip-body {
+      opacity: 1;
+      translate: 0 0;
+    }
+
+    @starting-style {
+      nerdy-tooltip:popover-open .NerdyTooltip-body {
+        opacity: 0;
+        translate: 0 var(--tip-nudge);
+      }
+    }
+
+    .NerdyTooltip-name {
+      font-weight: var(--font-weight-6);
+    }
+
+    .NerdyTooltip-sub {
+      color: var(--text-2);
+      white-space: pre-line;
+    }
+  }
+}

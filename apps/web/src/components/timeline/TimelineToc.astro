@@ -1,0 +1,124 @@
+---
+import type { MarkdownHeading } from "astro";
+
+/**
+ * The article's table of contents, with a scroll-spy that tracks the heading
+ * the reader is in.
+ *
+ * Two implementations, picked by the browser. Where `scroll-target-group` is
+ * supported the whole thing is declarative: the list marks its own current
+ * target and an anchor-positioned marker springs between entries. Where it is
+ * not, each entry's bar is grown by that heading's own view timeline, which
+ * needs one named timeline per heading — generated here, because how many
+ * there are depends on the article.
+ */
+type Props = {
+  headings: readonly MarkdownHeading[];
+  /** Adds the comments entry at the foot of the list, as the reference does. */
+  commentsHref?: string | undefined;
+};
+
+const { headings, commentsHref } = Astro.props;
+
+/** Only the two levels that structure an article; h4 and below are detail. */
+const entries = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+
+/**
+ * `view-timeline-name` goes on the heading and the matching bar reads it.
+ * The names have to agree, so both sides are built from one list here rather
+ * than from two hand-written blocks that could drift.
+ */
+const timelineNames = entries.map((heading) => `--toc-${heading.slug}`);
+
+const spyRules =
+  entries.length === 0
+    ? ""
+    : [
+        `.BlogDetail { timeline-scope: ${timelineNames.join(", ")}; }`,
+        /* An attribute selector, not `#slug`: a slug may start with a digit,
+           which is not a valid CSS id selector, and `CSS.escape` does not
+           exist in the build's Node runtime. */
+        ...entries.map(
+          (heading) =>
+            `[id="${heading.slug}"] { view-timeline-name: --toc-${heading.slug}; }`,
+        ),
+        "@supports not (scroll-target-group: auto) {",
+        ...entries.map(
+          (heading) =>
+            `  .TableOfContents > a[href="#${heading.slug}"]::before { animation-timeline: --toc-${heading.slug}; }`,
+        ),
+        "}",
+      ].join("\n");
+---
+
+{
+  entries.length > 0 && (
+    <aside class="TableOfContents" aria-labelledby="toc-heading">
+      <h2 id="toc-heading">Table of contents</h2>
+      {entries.map((heading) => (
+        <a href={`#${heading.slug}`} class={heading.depth === 3 ? "H3" : "H2"}>
+          {heading.text}
+        </a>
+      ))}
+      {commentsHref && (
+        <a href={commentsHref} class="H2 TocComments">
+          Comments
+        </a>
+      )}
+    </aside>
+  )
+}
+
+{spyRules !== "" && <style is:global set:html={spyRules} />}
+
+{/*
+  `is:inline` keeps this out of the bundle, and that is the point: Lightning
+  CSS does not recognise `:target-current` and fails the build on it, even
+  though every browser that supports `scroll-target-group` understands it.
+  Leaving the rules unprocessed is what lets the declarative scroll-spy ship.
+
+  Where the selector is unsupported this block simply never matches, and the
+  bar fallback in timeline-article.css takes over.
+*/}
+<style is:inline>
+  @supports (scroll-target-group: auto) {
+    .TableOfContents {
+      scroll-target-group: auto;
+    }
+
+    .TableOfContents > a:target-current {
+      anchor-name: --toc-active;
+      color: var(--text-1);
+      opacity: 1;
+    }
+
+    .TableOfContents::after {
+      content: "";
+      position: absolute;
+      position-anchor: --toc-active;
+      top: anchor(top, 0);
+      left: anchor(left, 0);
+      inline-size: 0.75em;
+      block-size: anchor-size(block);
+      background: var(--neon-pink);
+      mask-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='%23000' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' viewBox='0 0 24 24'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E");
+      mask-position: center;
+      mask-repeat: no-repeat;
+      mask-size: contain;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    [data-theme="dark"] .TableOfContents::after {
+      background: var(--neon-yellow);
+    }
+
+    .TableOfContents:has(> a:target-current)::after {
+      opacity: 1;
+      transition:
+        top 1s var(--ease-spring-4),
+        left 1s var(--ease-spring-4),
+        opacity 0.3s var(--ease-3);
+    }
+  }
+</style>

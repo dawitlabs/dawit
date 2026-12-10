@@ -1,57 +1,70 @@
 ---
-import EntryCard from "../../components/home/EntryCard.astro";
-import { artworkFor } from "../../data/article-figures";
-import BaseLayout from "../../layouts/BaseLayout.astro";
-import {
-  articleHref,
-  groupByYear,
-  publishedArticles,
-  readingMinutes,
-} from "../../lib/articles";
-import "../../styles/home.css";
+import PostCard from "../../components/timeline/PostCard.astro";
+import TopicsRail from "../../components/timeline/TopicsRail.astro";
+import YearRail from "../../components/timeline/YearRail.astro";
+import TimelineLayout from "../../layouts/TimelineLayout.astro";
+import { feedEntries, feedTopics, groupFeed } from "../../lib/feed";
 
-const articles = await publishedArticles();
-const years = groupByYear(articles);
-const count = articles.length;
+/**
+ * The archive: the same feed as the homepage, with the notes left out.
+ *
+ * It is not a separate design. On a site whose homepage is the publication,
+ * an archive that looked different would be a second reading experience for
+ * the same posts, and the rails already do the filtering this page is for.
+ */
+const entries = (await feedEntries()).filter((entry) => entry.kind === "article");
+const groups = groupFeed(entries);
+const topics = feedTopics(entries);
+
+const postWord = (value: number): string => (value === 1 ? "article" : "articles");
+
+/* The same CSS-only filter the homepage uses; see src/pages/index.astro. */
+const filterRules = topics
+  .filter((topic) => topic.id !== "all")
+  .map(
+    (topic) =>
+      `.Home:has(#topic-${topic.id}:checked) .PostList > dd:not(:has(> [data-topics~="${topic.id}"])) { display: none; }`,
+  )
+  .concat(
+    `.Home:has(.TopicsAside input:not([value="all"]):checked) .TimelineDivider > :is(.total, .separator) { display: none; }`,
+  )
+  .join("\n");
 ---
 
-<BaseLayout
+<TimelineLayout
   title="Writing"
   description="Complete archive of technical writing on dawit.dev."
+  topics={topics}
 >
-  <section class="lede lede--page">
-    <h1 class="lede__title">Writing</h1>
-    <p class="lede__sub">
-      {count}&nbsp;{count === 1 ? "article" : "articles"} on systems, performance and
-      architecture.
-    </p>
-  </section>
+  <main class="Home" id="main">
+    <h1 class="sr-only">Writing</h1>
 
-  {
-    years.map(([year, yearArticles]) => (
-      <section class="archive" aria-labelledby={`year-${year}`}>
-        {/* The year heads its own section, so it is the section's heading
-            rather than a paragraph that looks like one. */}
-        <h2 class="archive__year" id={`year-${year}`}>
-          {year}
-        </h2>
+    <YearRail groups={groups} />
+    <TopicsRail topics={topics} />
 
-        <ul class="archive__grid" role="list">
-          {yearArticles.map((article) => (
-            <li>
-              <EntryCard
-                href={articleHref(article)}
-                title={article.data.title}
-                description={article.data.description}
-                category={article.data.category}
-                date={article.data.publishedAt}
-                minutes={readingMinutes(article)}
-                artwork={artworkFor(article.id)}
-              />
-            </li>
-          ))}
-        </ul>
-      </section>
-    ))
-  }
-</BaseLayout>
+    <dl class="PostList" id="feed">
+      {
+        groups.map((group) => (
+          <>
+            <dt class="TimelineDivider" id={group.id}>
+              <span class="total">
+                {group.entries.length} {postWord(group.entries.length)}
+              </span>
+              <span class="separator" aria-hidden="true">
+                |
+              </span>
+              <span class="occurance">{group.occurrence}</span>
+            </dt>
+            {group.entries.map((entry) => (
+              <dd>
+                <PostCard entry={entry} />
+              </dd>
+            ))}
+          </>
+        ))
+      }
+    </dl>
+  </main>
+
+  <style is:global set:html={filterRules}></style>
+</TimelineLayout>

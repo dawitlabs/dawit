@@ -1,0 +1,236 @@
+/*
+ * The like button.
+ *
+ * The heart is two paths: an outline, and a clip of the same shape holding a
+ * "liquid" that rises as the post is liked. The liquid is two sine paths
+ * drifting at different speeds in opposite directions, which is what makes a
+ * flat fill read as a surface. `--surface-y` is the only thing that moves it,
+ * so the whole state change is one transform on one element.
+ *
+ * The waves are paused until the button is hovered or pressed. An animation
+ * running forever on a card in an endless feed is work the reader never
+ * asked for, times the number of cards on screen.
+ */
+
+@layer components {
+  .LikeButton {
+    --like-icon-size: var(--size-6);
+    --like-liquid: var(--neon-pink);
+    --like-liquid-2: var(--neon-purple);
+    --like-wave-period: 14px;
+
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .like-button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--size-1);
+    padding: var(--size-1) var(--size-2);
+    border: none;
+    border-radius: var(--radius-round);
+    background: none;
+    box-shadow: none;
+    color: var(--text-2);
+    font-size: inherit;
+    font-weight: var(--font-weight-2);
+    line-height: 1;
+    cursor: pointer;
+    overflow: visible;
+    transition:
+      color 0.3s var(--ease-3),
+      outline-offset 145ms var(--ease-2);
+
+    &:is(:hover, :focus-visible, :active) {
+      color: var(--like-liquid);
+    }
+
+    &:focus-visible {
+      outline: var(--border-size-2) solid var(--like-liquid);
+      outline-offset: var(--size-1);
+    }
+
+    &[disabled] {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+  }
+
+  .like-shake {
+    display: inline-flex;
+    align-items: center;
+    gap: inherit;
+  }
+
+  .like-count {
+    font-variant-numeric: tabular-nums;
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  .like-heart-wrap {
+    display: inline-flex;
+    position: relative;
+    inline-size: var(--like-icon-size);
+    block-size: var(--like-icon-size);
+  }
+
+  .like-heart {
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+  }
+
+  .like-heart-outline {
+    fill: currentColor;
+    transition: fill 0.3s var(--ease-3);
+  }
+
+  .like-button[aria-pressed="true"] .like-heart-outline {
+    fill: var(--like-liquid);
+  }
+
+  .like-liquid {
+    transform: translateY(calc(var(--surface-y) * 1px));
+  }
+
+  .like-wave {
+    fill: var(--like-liquid);
+  }
+
+  .like-wave-back {
+    fill: var(--like-liquid-2);
+    opacity: 0.55;
+  }
+
+  /* A ghost of the filled state, shown while the pointer is over it. */
+  .like-liquid-preview {
+    opacity: 0;
+    transition: opacity 0.25s var(--ease-3);
+  }
+
+  .like-button:is(:hover, :focus-visible) .like-liquid-preview {
+    opacity: 0.3;
+  }
+
+  .like-fx {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .like-particle,
+  .like-ring {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    border-radius: var(--radius-round);
+    translate: -50% -50%;
+    pointer-events: none;
+  }
+
+  .like-particle {
+    inline-size: var(--particle-size, 3px);
+    block-size: var(--particle-size, 3px);
+    background: var(--like-liquid);
+
+    &.like-tone-1 {
+      background: var(--like-liquid-2);
+    }
+
+    &.like-tone-2 {
+      background: var(--neon-cyan);
+    }
+  }
+
+  .like-ring {
+    inline-size: var(--like-icon-size);
+    block-size: var(--like-icon-size);
+    border: var(--border-size-2) solid var(--like-liquid);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .like-liquid {
+      transition: transform 0.55s var(--ease-out-4);
+    }
+
+    .like-wave-front,
+    .like-wave-back {
+      animation-play-state: paused;
+    }
+
+    .like-wave-front {
+      animation: like-wave-drift 4.5s linear infinite;
+    }
+
+    .like-wave-back {
+      animation: like-wave-drift 7s linear infinite reverse;
+    }
+
+    .like-button:is(:hover, :focus-visible) .like-wave-front,
+    .like-button:is(:hover, :focus-visible) .like-wave-back,
+    .like-button[aria-pressed="true"] .like-wave-front,
+    .like-button[aria-pressed="true"] .like-wave-back {
+      animation-play-state: running;
+    }
+
+    .like-button:is(:hover, :focus-visible) .like-heart {
+      filter: drop-shadow(0 0 0.35em color-mix(in oklab, var(--like-liquid) 60%, transparent));
+    }
+
+    .like-button.is-shaking .like-shake {
+      animation: like-shake 0.5s var(--ease-spring-2);
+    }
+  }
+
+  @keyframes like-wave-drift {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(var(--like-wave-period));
+    }
+  }
+
+  @keyframes like-shake {
+    20% {
+      rotate: -9deg;
+    }
+    45% {
+      rotate: 7deg;
+    }
+    70% {
+      rotate: -4deg;
+    }
+    to {
+      rotate: 0deg;
+    }
+  }
+
+  @keyframes like-particle-fly {
+    from {
+      opacity: 1;
+      translate: -50% -50%;
+      scale: 1;
+    }
+    to {
+      opacity: 0;
+      translate: calc(-50% + var(--dx)) calc(-50% + var(--dy));
+      scale: 0.4;
+    }
+  }
+
+  @keyframes like-ring-pop {
+    from {
+      opacity: 0.8;
+      scale: 0.4;
+    }
+    to {
+      opacity: 0;
+      scale: 2.2;
+    }
+  }
+}

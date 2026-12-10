@@ -1,0 +1,63 @@
+/*
+ * Toasts.
+ *
+ * The group is fixed to the bottom of the viewport and lets the pointer
+ * through; only a toast itself is interactive, and nothing here is, so the
+ * page underneath stays usable while one is up.
+ */
+
+@layer components {
+  .gui-toast-group {
+    display: grid;
+    position: fixed;
+    inset-block-end: 0;
+    inset-inline: 0;
+    z-index: var(--layer-1);
+    justify-content: center;
+    justify-items: center;
+    gap: var(--size-2);
+    padding-block-end: 5vh;
+    pointer-events: none;
+  }
+
+  .gui-toast {
+    --_duration: 3s;
+    --_travel-distance: 0;
+
+    max-inline-size: min(25ch, 90vw);
+    padding-block: var(--size-2);
+    padding-inline: var(--size-3);
+    border-radius: var(--radius-round);
+    background: var(--surface-2);
+    color: var(--text-1);
+    font-weight: var(--font-weight-5);
+    text-align: center;
+    animation:
+      toast-fade-in 0.3s ease,
+      toast-slide-in 0.7s var(--ease-spring-4),
+      toast-fade-out 0.7s ease var(--_duration);
+    will-change: transform;
+
+    @media (prefers-reduced-motion: no-preference) {
+      --_travel-distance: 5vh;
+    }
+  }
+
+  @keyframes toast-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes toast-fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes toast-slide-in {
+    from {
+      transform: translateY(var(--_travel-distance, 10px));
+    }
+  }
+}

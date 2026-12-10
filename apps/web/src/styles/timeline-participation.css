@@ -1,0 +1,455 @@
+/*
+ * Comments and reactions, in the timeline register.
+ *
+ * This replaces `participation.css` rather than recolouring it: that sheet is
+ * written against the previous design's token names, and mapping them would
+ * leave the shapes, radii and weights of the old design underneath a new
+ * palette. The markup is unchanged; only this file styles it.
+ */
+
+@layer components {
+  .participation {
+    display: grid;
+    gap: var(--size-5);
+    margin-block-start: var(--size-9);
+  }
+
+  .participation__heading,
+  .comments__heading {
+    font-size: var(--font-size-6);
+    font-weight: var(--font-weight-9);
+    line-height: 1;
+    text-wrap: balance;
+
+    /* The reference's section marks: a quiet hash after the count. */
+    &::after {
+      content: " #";
+      color: var(--link);
+      font-weight: 100;
+    }
+  }
+
+  .participation__note {
+    color: var(--text-2);
+    font-size: var(--font-size-1);
+  }
+
+  /* `&--warn` would be Sass; CSS nesting cannot concatenate onto `&`. */
+  .participation__note--warn {
+    color: var(--red-6);
+  }
+
+  .participation__controls,
+  .participation__who {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--size-3);
+    color: var(--text-2);
+    font-size: var(--font-size-1);
+  }
+
+  .participation__retry,
+  .comments__locked-action,
+  .signin__button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--size-2);
+    padding: var(--size-2) var(--size-4);
+    border: var(--border-size-1) solid var(--surface-3);
+    border-radius: var(--radius-round);
+    background: var(--surface-1);
+    color: var(--text-1);
+    font-size: var(--font-size-1);
+    font-weight: var(--font-weight-5);
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      border-color 0.2s var(--ease-3),
+      color 0.2s var(--ease-3);
+
+    &:is(:hover, :focus-visible) {
+      border-color: var(--link);
+      color: var(--link);
+    }
+  }
+
+  .signin__button--quiet {
+    border-color: transparent;
+    background: none;
+  }
+
+  .signin__heading {
+    font-size: var(--font-size-3);
+    font-weight: var(--font-weight-7);
+  }
+
+  .signin__mark {
+    inline-size: 20px;
+    block-size: 20px;
+  }
+
+  /* Reactions */
+
+  .reactions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--size-2);
+  }
+
+  .reactions__button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--size-2);
+    padding: var(--size-1) var(--size-3);
+    border: var(--border-size-1) solid var(--surface-3);
+    border-radius: var(--radius-round);
+    background: var(--surface-1);
+    color: var(--text-2);
+    font-size: var(--font-size-0);
+    letter-spacing: var(--font-letterspacing-3);
+    text-transform: uppercase;
+    cursor: pointer;
+    transition:
+      border-color 0.2s var(--ease-3),
+      color 0.2s var(--ease-3),
+      scale 0.12s var(--ease-3);
+
+    &:is(:hover, :focus-visible) {
+      border-color: var(--link);
+      color: var(--text-1);
+    }
+
+    &:active {
+      scale: 0.96;
+    }
+
+    &[aria-pressed="true"] {
+      border-color: var(--link);
+      background: color-mix(in oklch, var(--link) 16%, var(--surface-1));
+      color: var(--text-1);
+    }
+  }
+
+  .reactions__count {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .reactions__skeleton,
+  .comments__skeleton,
+  .comments__loading {
+    color: var(--text-2);
+    font-size: var(--font-size-1);
+  }
+
+  /* Comments */
+
+  .comments {
+    display: grid;
+    gap: var(--size-5);
+  }
+
+  .comments__count {
+    color: var(--text-2);
+  }
+
+  .comments__list {
+    display: grid;
+    gap: var(--size-3);
+    padding: 0;
+    list-style: none;
+  }
+
+  .comments__item {
+    margin: 0;
+  }
+
+  /*
+   * A comment is a speech bubble, not a card.
+   *
+   * The thread alternates sides and the avatar is tucked into the bubble's
+   * near corner, half outside it, which is what makes a column of replies
+   * read as a conversation. The surface is translucent so the page's ambient
+   * wash shows through, and firms up on hover.
+   */
+  .comment {
+    display: grid;
+    position: relative;
+    gap: var(--size-2);
+    max-inline-size: 90%;
+    margin-block-end: 2ex;
+    place-self: flex-start;
+    padding: var(--size-4) var(--size-5);
+    border: 1px solid color-mix(in srgb, var(--surface-2), #0000 75%);
+    border-radius: var(--radius-4);
+    background-color: color-mix(in srgb, var(--surface-1), #0000 75%);
+    transition:
+      background-color 0.2s var(--ease-3),
+      box-shadow 0.2s var(--ease-3);
+
+    @supports (corner-shape: squircle) {
+      border-radius: var(--radius-5);
+      corner-shape: squircle;
+    }
+
+    &:is(:hover, :focus-within) {
+      background-color: color-mix(in srgb, var(--surface-1), #0000 10%);
+      box-shadow: var(--shadow-4);
+    }
+  }
+
+  .comments__list {
+    display: grid;
+    justify-items: start;
+  }
+
+  /* Every other bubble takes the other side, with its avatar to match. */
+  .comments__item:nth-child(2n) .comment {
+    place-self: flex-end;
+
+    & .comment__avatar {
+      inset-inline: auto 0;
+      translate: 50% -50%;
+    }
+  }
+
+  .comment__avatar {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    inline-size: var(--size-7);
+    block-size: var(--size-7);
+    overflow: clip;
+    border: 1px solid var(--surface-2);
+    border-radius: var(--radius-round);
+    background: var(--surface-1);
+    box-shadow: var(--shadow-2);
+    line-height: 0;
+    object-fit: cover;
+    translate: -50% -50%;
+  }
+
+  .comment__avatar--letter {
+    color: var(--text-1);
+    font-size: var(--font-size-1);
+    font-weight: var(--font-weight-7);
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  .comment__head {
+    display: flex;
+    margin-block-start: var(--size-2);
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--size-1) var(--size-2);
+    color: var(--text-2);
+    font-size: var(--font-size-0);
+  }
+
+  .comment__author {
+    color: var(--text-1);
+    font-weight: var(--font-weight-7);
+    font-size: var(--font-size-1);
+  }
+
+  .comment__date,
+  .comment__edited {
+    color: var(--text-2);
+    font-size: var(--font-size-0);
+  }
+
+  .comment__body {
+    font-weight: var(--font-weight-3);
+    letter-spacing: 0.5px;
+    overflow-wrap: anywhere;
+
+    & p + p {
+      margin-block-start: var(--size-3);
+    }
+  }
+
+  .comment__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--size-3);
+  }
+
+  .comment__action {
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--text-2);
+    font-size: var(--font-size-0);
+    cursor: pointer;
+
+    &:is(:hover, :focus-visible) {
+      color: var(--link);
+    }
+  }
+
+  /* The form */
+
+  .comment-form {
+    display: grid;
+    gap: var(--size-3);
+    padding: var(--size-4);
+    border-radius: var(--radius-3);
+    background: var(--surface-1);
+    box-shadow: var(--shadow-5);
+
+    @supports (corner-shape: squircle) {
+      border-radius: var(--radius-4);
+      corner-shape: squircle;
+    }
+  }
+
+  .comment-form__label {
+    color: var(--text-2);
+    font-size: var(--font-size-0);
+    letter-spacing: var(--font-letterspacing-3);
+    text-transform: uppercase;
+  }
+
+  .comment-form__input {
+    min-block-size: 6lh;
+    padding: var(--size-3);
+    border: var(--border-size-1) solid var(--surface-3);
+    border-radius: var(--radius-3);
+    background: var(--surface-document);
+    color: var(--text-1);
+    font: inherit;
+    font-weight: var(--font-weight-3);
+    resize: vertical;
+
+    &:focus-visible {
+      border-color: var(--link);
+      outline: none;
+    }
+  }
+
+  .comment-form__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--size-3);
+  }
+
+  .comment-form__help {
+    color: var(--text-2);
+    font-size: var(--font-size-0);
+  }
+
+  .comment-form__error {
+    color: var(--red-6);
+    font-size: var(--font-size-0);
+  }
+
+  .comment-form__replying {
+    display: flex;
+    align-items: center;
+    gap: var(--size-2);
+    color: var(--text-2);
+    font-size: var(--font-size-0);
+  }
+
+  .comment-form__submit {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--size-2);
+    padding: var(--size-2) var(--size-5);
+    border: none;
+    border-radius: var(--radius-round);
+    background: var(--link);
+    color: #fff;
+    font-weight: var(--font-weight-5);
+    cursor: pointer;
+    transition:
+      filter 0.2s var(--ease-3),
+      scale 0.12s var(--ease-3);
+
+    &:is(:hover, :focus-visible):not(:disabled) {
+      filter: brightness(1.1);
+    }
+
+    &:active:not(:disabled) {
+      scale: 0.97;
+    }
+
+    &:disabled {
+      background: var(--surface-3);
+      color: var(--text-2);
+      cursor: not-allowed;
+    }
+  }
+
+  .comments__locked {
+    display: grid;
+    gap: var(--size-2);
+    padding: var(--size-5);
+    border: var(--border-size-1) dashed var(--surface-3);
+    border-radius: var(--radius-3);
+    color: var(--text-2);
+    text-align: center;
+    justify-items: center;
+  }
+
+  .comments__locked-count {
+    color: var(--text-1);
+    font-weight: var(--font-weight-7);
+  }
+
+  .comments__locked-note {
+    font-size: var(--font-size-0);
+  }
+
+  /* Prev and next, under the article. */
+
+  .PostsPagination {
+    display: grid;
+    gap: var(--size-3);
+    margin-block-start: var(--size-9);
+
+    @media (min-width: 640px) {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    & > a {
+      display: grid;
+      gap: var(--size-1);
+      padding: var(--size-4) var(--size-5);
+      border-radius: var(--radius-3);
+      background: var(--surface-1);
+      box-shadow: var(--shadow-5);
+      color: var(--text-1);
+      font-weight: var(--font-weight-5);
+      text-decoration: none;
+      text-wrap: balance;
+
+      @supports (corner-shape: squircle) {
+        border-radius: var(--radius-4);
+        corner-shape: squircle;
+      }
+
+      &:is(:hover, :focus-visible) {
+        color: var(--link);
+      }
+
+      & > span {
+        color: var(--text-2);
+        font-size: var(--font-size-0);
+        font-weight: var(--font-weight-4);
+        letter-spacing: var(--font-letterspacing-3);
+        text-transform: uppercase;
+      }
+
+      &[rel="next"] {
+        text-align: end;
+      }
+    }
+  }
+}

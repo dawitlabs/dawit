@@ -1,0 +1,61 @@
+/*
+ * Cross-document view transitions.
+ *
+ * `navigation: auto` makes same-origin navigations animate without any
+ * script: the browser keeps the old frame, paints the new one, and
+ * cross-fades between them. The nav keeps its name across the swap, so it
+ * stays put while the page under it changes rather than fading with it.
+ *
+ * Deliberately not naming the feed's cards. A name has to be unique in a
+ * document, and an endless feed can have several cards on screen at once, so
+ * naming them per card is how a transition silently stops working the day a
+ * second one is visible. The page-level crossfade reads the same and cannot
+ * break that way.
+ */
+
+@layer components {
+  @view-transition {
+    navigation: auto;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    ::view-transition-old(root) {
+      animation: vt-out 0.18s var(--ease-in-3) both;
+    }
+
+    ::view-transition-new(root) {
+      animation: vt-in 0.3s var(--ease-out-4) both;
+    }
+  }
+
+  /*
+   * The theme sweep names the root itself, so while that is running the
+   * navigation animation must not also claim it.
+   */
+  html[data-theme-vt] ::view-transition-group(root) {
+    animation: none;
+  }
+
+  @keyframes vt-out {
+    to {
+      opacity: 0;
+      scale: 0.995;
+    }
+  }
+
+  @keyframes vt-in {
+    from {
+      opacity: 0;
+      scale: 1.005;
+    }
+  }
+
+  /* A reader who asked for stillness gets an instant swap, not a slow one. */
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation: none !important;
+    }
+  }
+}

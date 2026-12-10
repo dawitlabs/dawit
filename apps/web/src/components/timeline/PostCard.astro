@@ -1,6 +1,9 @@
 ---
 import { render } from "astro:content";
 import { entryTopicList, type FeedEntry } from "../../lib/feed";
+import { hasAnySignInMethod } from "../../lib/server/auth";
+import { isParticipationEnabled } from "../../lib/server/db";
+import LikeButton from "./LikeButton.svelte";
 
 /**
  * One card in the feed.
@@ -43,6 +46,13 @@ const readableDate = entry.publishedAt.toLocaleDateString("en-GB", {
 });
 
 const kindLabel = entry.kind === "note" ? "note" : "article";
+
+/*
+ * The like writes through the same endpoint the article page uses, so it is
+ * only offered where that endpoint can accept it. Where it cannot, the
+ * button is absent rather than present and dead.
+ */
+const canLike = isParticipationEnabled && hasAnySignInMethod;
 ---
 
 <article
@@ -91,6 +101,7 @@ const kindLabel = entry.kind === "note" ? "note" : "article";
         </span>
       )
     }
+    {canLike && <LikeButton client:visible articleSlug={entry.id} canParticipate={true} />}
     <a class="u-url" href={entry.href}>
       {entry.kind === "note" ? "Permalink" : "Read it"}
     </a>

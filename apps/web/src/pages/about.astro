@@ -1,5 +1,5 @@
 ---
-import BaseLayout from "../layouts/BaseLayout.astro";
+import TimelineLayout from "../layouts/TimelineLayout.astro";
 import { site } from "../site";
 
 /**
@@ -25,7 +25,7 @@ const colophon = [
   {
     term: "Set in",
     detail:
-      "Geist Sans and Geist Mono, subset and self-hosted, under the SIL Open Font License 1.1.",
+      "The system interface font, at weights 100 through 900. No web font is downloaded for a page of this site, which is both the fastest option and the only one that offers the hairline and black weights the design is built on. Geist Sans and Geist Mono are still vendored, subset and self-hosted under the SIL Open Font License 1.1, and serve the pages not yet moved to this design.",
   },
   {
     term: "Written in",
@@ -40,35 +40,36 @@ const colophon = [
 ] as const;
 ---
 
-<BaseLayout
+<TimelineLayout
   title="About"
   description="Who writes dawit.dev, and how the site itself is built."
+  pageType="detail"
 >
-  <section class="page-intro">
-    <h1 class="page-intro__title">About</h1>
+  <section class="BlogMeta block-stack">
+    <h1>About</h1>
   </section>
 
-  <section class="about">
-    {site.intro.map((paragraph) => <p class="about__paragraph">{paragraph}</p>)}
+  <div class="BlogDetail">
+    <article id="main">
+      {site.intro.map((paragraph) => <p>{paragraph}</p>)}
 
-    <p class="about__paragraph">
-      Elsewhere: <a href={site.author.github} rel="me noopener">GitHub</a> and <a
-        href="/rss.xml">RSS</a
-      >.
-    </p>
-  </section>
+      <p>
+        Elsewhere: <a href={site.author.github} rel="me noopener">GitHub</a> and{" "}
+        <a href="/rss.xml">RSS</a>.
+      </p>
 
-  <section class="home-section" aria-labelledby="colophon">
-    <h2 class="section-label" id="colophon">Colophon</h2>
-    <dl class="colophon">
-      {
-        colophon.map((entry) => (
-          <div class="colophon__row">
-            <dt class="colophon__term">{entry.term}</dt>
-            <dd class="colophon__detail">{entry.detail}</dd>
-          </div>
-        ))
-      }
-    </dl>
-  </section>
-</BaseLayout>
+      <h2 id="colophon">Colophon</h2>
+
+      <dl class="Colophon">
+        {
+          colophon.map((entry) => (
+            <div>
+              <dt>{entry.term}</dt>
+              <dd>{entry.detail}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </article>
+  </div>
+</TimelineLayout>

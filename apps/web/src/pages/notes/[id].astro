@@ -41,7 +41,8 @@ const summary = firstLine.replace(/[#*`_>]/g, "").trim();
 const title = summary.length > 70 ? `${summary.slice(0, 69)}…` : summary || "Note";
 ---
 
-<TimelineLayout title={title} description={summary || site.description}>
+<TimelineLayout title={title} description={summary || site.description}
+  pageType="detail">
   <main class="Home" id="main">
     <dl class="PostList">
       <dt class="visually-hidden">Note</dt>

@@ -1,0 +1,251 @@
+/*
+ * The footer.
+ *
+ * It is a full viewport tall and arrives through a blurred gradient, so the
+ * feed appears to dissolve into it rather than stop. Two stacked pseudo
+ * elements do that: `::before` is a gradient from transparent to the page
+ * colour, `::after` is a blur masked by the same ramp, so content behind the
+ * top of the footer defocuses before it fades.
+ */
+
+@layer components {
+  .SiteFooter {
+    display: grid;
+    place-content: center;
+    place-items: center;
+    position: relative;
+    isolation: isolate;
+    gap: var(--size-8);
+    min-block-size: 100svh;
+    padding-block: var(--size-9) var(--size-12);
+    padding-inline: var(--size-5);
+    container-type: inline-size;
+    grid-template-areas:
+      "callback socials card1"
+      "callback socials card2"
+      "callback socials card3";
+
+    @media (width < 500px) {
+      gap: var(--size-5);
+      padding-block: var(--size-5) var(--size-10);
+      grid-template-areas:
+        "card1"
+        "card2"
+        "card3"
+        "socials"
+        "callback";
+    }
+
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+    }
+
+    &::before {
+      --_bg: var(--surface-document);
+
+      z-index: -2;
+      background: linear-gradient(
+        #0000 5%,
+        oklch(from var(--_bg) l c h / 30%) 20%,
+        oklch(from var(--_bg) l c h / 60%) 30%,
+        oklch(from var(--_bg) l c h / 80%) 40%,
+        var(--_bg) 50%,
+        var(--_bg)
+      );
+    }
+
+    &::after {
+      z-index: -1;
+      backdrop-filter: blur(40px);
+      mask-image: linear-gradient(#0000, #0008 10%, #000c 20%, #000 30%, #000);
+    }
+
+    & > .Card {
+      display: grid;
+      place-content: center start;
+      gap: var(--size-3);
+      min-inline-size: 30ch;
+      padding-block: var(--size-7);
+      padding-inline: var(--size-8);
+      border-radius: var(--radius-4);
+      background: var(--surface-1);
+
+      @supports (corner-shape: squircle) {
+        border-radius: var(--radius-5);
+        corner-shape: squircle;
+      }
+
+      @container (width < 360px) {
+        min-inline-size: 100%;
+      }
+
+      & > p {
+        color: var(--text-2);
+        font-size: var(--font-size-0);
+        font-weight: var(--font-weight-7);
+        text-transform: uppercase;
+        letter-spacing: var(--font-letterspacing-3);
+      }
+
+      & ul {
+        display: grid;
+        gap: var(--size-3);
+        justify-items: start;
+        padding: 0;
+        list-style-type: none;
+      }
+
+      & li {
+        display: flex;
+        align-items: center;
+        gap: 1ch;
+        padding: 0;
+        font-size: var(--font-size-1);
+
+        & > a {
+          text-decoration: none;
+
+          &:not(:hover, :active) {
+            color: var(--text-1);
+          }
+
+          &:hover {
+            text-decoration: underline;
+          }
+
+          @media (width >= 380px) {
+            white-space: nowrap;
+          }
+        }
+      }
+    }
+
+    /* The site's name, set on its side down the left edge. */
+    & > .Callback {
+      grid-area: callback;
+      place-self: center;
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+
+      & p {
+        display: grid;
+        grid-auto-flow: column;
+        gap: var(--size-3);
+        color: var(--text-2);
+        font-family: var(--font-monospace-code, ui-monospace, monospace);
+        font-size: var(--font-size-0);
+        letter-spacing: -0.25ch;
+        line-height: 1ch;
+        text-transform: uppercase;
+      }
+
+      @media (width < 500px) {
+        display: grid;
+        place-items: center;
+        min-inline-size: 15ch;
+        writing-mode: horizontal-tb;
+      }
+    }
+
+    & > .Socials {
+      display: flex;
+      flex-direction: column;
+      gap: var(--size-5);
+      grid-area: socials;
+      inline-size: var(--size-8);
+      place-self: center;
+
+      & a {
+        display: inline-flex;
+        place-content: center;
+        place-items: center;
+        color: var(--text-2);
+
+        &:hover {
+          color: var(--text-1);
+        }
+      }
+
+      & svg {
+        inline-size: 24px;
+        block-size: 24px;
+      }
+
+      @media (width < 500px) {
+        flex-direction: row;
+        inline-size: auto;
+      }
+    }
+  }
+
+  /*
+   * Each social mark pops from oversized as it scrolls in, and each card
+   * rises. Scroll-driven, so neither costs a frame of script.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .SiteFooter .Socials a {
+        animation: social-scroll-effect linear both;
+        animation-range: 5% 30%;
+        animation-timeline: view();
+      }
+
+      .SiteFooter .Card,
+      .SiteFooter .Card li {
+        animation: card-scroll-effect linear both;
+        animation-range: entry 0 entry 100%;
+        animation-timeline: view();
+      }
+    }
+  }
+
+  @keyframes social-scroll-effect {
+    0% {
+      opacity: 0;
+      transform: scale(5);
+    }
+  }
+
+  @keyframes card-scroll-effect {
+    0% {
+      opacity: 0;
+      transform: translateY(50px);
+    }
+  }
+
+  /* A printed page needs the address, not a viewport-tall gradient. */
+  @media print {
+    .SiteFooter {
+      display: block;
+      min-block-size: 0;
+      padding-block: var(--size-5) 0;
+      font-size: var(--font-size-0);
+      text-align: center;
+
+      & > :not(.Callback) {
+        display: none;
+      }
+
+      & > .Callback {
+        place-self: auto;
+        writing-mode: horizontal-tb;
+        text-orientation: mixed;
+
+        & p {
+          display: flex;
+          justify-content: center;
+          letter-spacing: normal;
+          line-height: normal;
+        }
+      }
+
+      &::before,
+      &::after {
+        display: none;
+      }
+    }
+  }
+}

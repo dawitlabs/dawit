@@ -1,5 +1,5 @@
 ---
-import BaseLayout from "../layouts/BaseLayout.astro";
+import TimelineLayout from "../layouts/TimelineLayout.astro";
 import { site } from "../site";
 
 /*
@@ -10,19 +10,20 @@ import { site } from "../site";
 const updated = "7 December 2026";
 ---
 
-<BaseLayout
+<TimelineLayout
   title="Terms"
   description="The terms for using dawit.dev, commenting on it, and reusing what is written here."
+  pageType="detail"
 >
-  <section class="page-intro">
-    <h1 class="page-intro__title">Terms</h1>
-    <p class="page-intro__lede">
+  <section class="BlogMeta block-stack">
+    <h1>Terms</h1>
+    <p>
       A personal site written by one person. These are the few things worth stating
       plainly.
     </p>
   </section>
 
-  <div class="prose">
+  <div class="BlogDetail"><article id="main">
     <h2>Reading</h2>
     <p>
       Read anything here, link to it, and quote it. No account, no permission and no
@@ -76,5 +77,5 @@ const updated = "7 December 2026";
       Anything unclear: <a href={`mailto:${site.author.contact}`}>{site.author.contact}</a
       >.
     </p>
-  </div>
-</BaseLayout>
+  </article></div>
+</TimelineLayout>

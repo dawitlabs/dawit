@@ -1,5 +1,6 @@
 ---
-import SearchDialog from "../components/SearchDialog.astro";
+import SiteFooter from "../components/timeline/SiteFooter.astro";
+import SiteSearch from "../components/timeline/SiteSearch.astro";
 import type { MarkName } from "../components/timeline/SiteMark.astro";
 import TimelineNav from "../components/timeline/TimelineNav.astro";
 import type { Topic } from "../lib/feed";
@@ -21,9 +22,41 @@ type Props = {
   /** Drives the phone's filter control in the nav. */
   topics?: readonly Topic[];
   mark?: MarkName;
+  /** Set on an article page, so the document reports an article, not a page. */
+  type?: "website" | "article";
+  publishedAt?: Date | undefined;
+  updatedAt?: Date | undefined;
+  /** A site-root path to this page's own share card. */
+  image?: string | undefined;
+  imageAlt?: string | undefined;
+  /**
+   * `detail` lights the ambient wash behind the page. A feed does not take
+   * it: several hundred cards over a gradient is noise, one article over it
+   * is the reference's reading page.
+   */
+  pageType?: "feed" | "detail";
 };
 
-const { title, description, topics = [], mark = "moth" } = Astro.props;
+const {
+  title,
+  description,
+  topics = [],
+  mark = "moth",
+  type = "website",
+  publishedAt,
+  updatedAt,
+  image = "/og.png",
+  imageAlt,
+  pageType = "feed",
+} = Astro.props;
+
+/*
+ * Absolute, because the services that render a share card fetch the HTML with
+ * no current document to resolve a relative path against: a relative path
+ * works in a browser and ships a blank grey card on Slack and iMessage.
+ */
+const socialImage = new URL(image, site.url).href;
+const socialImageAlt = imageAlt ?? `${site.wordmark}. ${site.description}`;
 
 const canonical = new URL(Astro.url.pathname, site.url).href;
 const fullTitle = title === site.title ? title : `${title} | ${site.title}`;
@@ -41,16 +74,36 @@ const structuredData = {
       url: new URL("/about/", site.url).href,
       sameAs: [site.author.github],
     },
-    {
-      "@type": "WebSite",
-      "@id": siteId,
-      name: site.name,
-      headline: title,
-      description,
-      url: canonical,
-      inLanguage: site.locale,
-      author: { "@id": personId },
-    },
+    type === "article"
+      ? {
+          "@type": "BlogPosting",
+          "@id": `${canonical}#article`,
+          headline: title,
+          description,
+          url: canonical,
+          inLanguage: site.locale,
+          isPartOf: { "@id": siteId },
+          mainEntityOfPage: { "@type": "WebPage", "@id": canonical },
+          image: [socialImage],
+          author: { "@id": personId },
+          ...(publishedAt ? { datePublished: publishedAt.toISOString() } : {}),
+          /* Falls back to the publication date rather than being omitted: a
+             crawler reading no dateModified assumes the page is as old as its
+             last crawl, and these articles are revised in place. */
+          ...(publishedAt || updatedAt
+            ? { dateModified: (updatedAt ?? publishedAt)?.toISOString() }
+            : {}),
+        }
+      : {
+          "@type": "WebSite",
+          "@id": siteId,
+          name: site.name,
+          headline: title,
+          description,
+          url: canonical,
+          inLanguage: site.locale,
+          author: { "@id": personId },
+        },
   ],
 };
 ---
@@ -88,12 +141,16 @@ const structuredData = {
       href={new URL("/rss.xml", site.url).href}
     />
 
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={type} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:site_name" content={site.name} />
+    <meta property="og:image" content={socialImage} />
+    <meta property="og:image:alt" content={socialImageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={socialImage} />
+    <meta name="twitter:image:alt" content={socialImageAlt} />
 
     {/*
       Inline and before the first paint, so the page never shows the other
@@ -132,20 +189,24 @@ const structuredData = {
     <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
   </head>
 
-  <body>
+  <body data-page-type={pageType}>
     <a id="skip-link" href="#main">Skip to content</a>
 
     <TimelineNav topics={topics} mark={mark} />
 
     <slot />
 
-    <SearchDialog />
+    <SiteFooter />
+
+    <SiteSearch />
 
     <script>
-      /* The dialog ships inert; this is what gives the nav's button its job. */
-      import { initSearch } from "../lib/search";
+      /* The palette ships inert; this is what gives the nav's button its job. */
+      import { initSearch } from "../lib/site-search";
+      import { initTooltips } from "../lib/tooltip";
 
       initSearch();
+      initTooltips();
     </script>
   </body>
 </html>

@@ -1,0 +1,82 @@
+---
+/**
+ * The search palette.
+ *
+ * Rendered on every page and inert until `lib/site-search.ts` wires it up,
+ * which is also why the nav's trigger is hidden when scripting is off: a
+ * control that cannot do its job should not be offered.
+ *
+ * The results list is a `listbox` and the input is its `combobox`, so the
+ * arrow keys, the selected option and the announcement all come from the
+ * platform rather than from script pretending to be it.
+ */
+---
+
+<dialog class="SiteSearch" id="site-search" aria-label="Search the site">
+  <div class="SiteSearch-panel">
+    <search class="SiteSearch-bar">
+      <label class="sr-only" id="site-search-label" for="site-search-input">
+        Search posts and notes
+      </label>
+
+      <svg class="SearchIcon" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="11" cy="11" r="6.75"></circle>
+        <path d="m16.5 16.5 4 4"></path>
+      </svg>
+
+      {/* `aria-expanded` ships false and is maintained by site-search.ts: the
+          listbox is empty until the corpus has loaded, and a combobox that
+          claims to be open over nothing sends a screen reader looking for
+          options that are not there. */}
+      <input
+        id="site-search-input"
+        type="search"
+        role="combobox"
+        placeholder="Search…"
+        autocomplete="off"
+        spellcheck="false"
+        aria-expanded="false"
+        aria-controls="site-search-results"
+        aria-autocomplete="list"
+        aria-labelledby="site-search-label"
+      />
+
+      {/* The key cap is the hint on a keyboard; the × is the control on a
+          touch screen. One button, and CSS picks which face it wears. */}
+      <button class="SiteSearch-close" type="button" data-search-close>
+        <kbd>esc</kbd>
+        <span class="sr-only">Close search</span>
+        <svg class="SiteSearch-x" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18"></path>
+        </svg>
+      </button>
+
+      <button class="SiteSearch-go" type="button" disabled data-search-go>
+        <span class="sr-only">Open the first result</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20">
+          <path d="M4 12h14M13 6l6 6-6 6"></path>
+        </svg>
+      </button>
+    </search>
+
+    <div class="SiteSearch-body">
+      {/* Polite, not assertive: the count changes on every keystroke and an
+          assertive region would interrupt the reader mid-word. */}
+      <p class="SiteSearch-status" id="site-search-status" role="status" aria-live="polite"></p>
+
+      <div
+        class="SiteSearch-results"
+        id="site-search-results"
+        role="listbox"
+        aria-labelledby="site-search-label"
+      >
+      </div>
+    </div>
+
+    <footer class="SiteSearch-keys">
+      <span><kbd>↑</kbd><kbd>↓</kbd> move</span>
+      <span><kbd>⏎</kbd> open</span>
+      <span><kbd>esc</kbd> close</span>
+    </footer>
+  </div>
+</dialog>

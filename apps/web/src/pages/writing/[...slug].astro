@@ -1,21 +1,19 @@
 ---
-
-import { categoryColor } from "../../data/category-accent";
 import { render } from "astro:content";
 
-import FormattedDate from "../../components/FormattedDate.astro";
-import TableOfContents from "../../components/TableOfContents.astro";
-import "../../styles/participation.css";
-import ArticleArtwork from "../../components/home/ArticleArtwork.astro";
-import { artworkFor } from "../../data/article-figures";
-import BaseLayout from "../../layouts/BaseLayout.astro";
 import Participation from "../../components/Participation.astro";
+import LikeButton from "../../components/timeline/LikeButton.svelte";
+import TimelineToc from "../../components/timeline/TimelineToc.astro";
+import { personaById } from "../../data/personas";
+import TimelineLayout from "../../layouts/TimelineLayout.astro";
 import {
   articleHref,
   publishedArticles,
   readingMinutes,
   type Article,
 } from "../../lib/articles";
+import { hasAnySignInMethod } from "../../lib/server/auth";
+import { isParticipationEnabled } from "../../lib/server/db";
 
 export async function getStaticPaths() {
   const articles = await publishedArticles();
@@ -39,6 +37,7 @@ type Props = {
   newer: Article | undefined;
   older: Article | undefined;
 };
+
 const { article, newer, older } = Astro.props;
 const { Content, headings } = await render(article);
 const { data } = article;
@@ -51,13 +50,6 @@ const { data } = article;
  * share of it falls back to a 404 that renders as an empty grey rectangle on
  * Slack and iMessage. Failing the build is the only point at which anyone
  * finds out.
- *
- * Resolved by `import.meta.glob`, which Vite evaluates against the source tree
- * at transform time and compiles to a plain object. An `existsSync` on a path
- * built from `import.meta.url` did the same job until this page was bundled by
- * an adapter: the module then lives under .vercel/output, so the relative path
- * pointed at a directory that does not exist and every article failed the
- * check it was passing the day before.
  */
 const shareCards = import.meta.glob("../../../public/og/*.png");
 const socialImage = `/og/${article.id}.png`;
@@ -66,10 +58,20 @@ if (!(`../../../public${socialImage}` in shareCards)) {
     `${article.id}: no share card at public${socialImage}. Run: python3 -I tooling/og/card.py`,
   );
 }
-import "../../styles/home.css";
+
+const persona = personaById("dawit");
+const minutes = readingMinutes(article);
+const canLike = isParticipationEnabled && hasAnySignInMethod;
+
+const dateFormat = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
 ---
 
-<BaseLayout
+<TimelineLayout
   title={data.title}
   description={data.description}
   type="article"
@@ -77,115 +79,80 @@ import "../../styles/home.css";
   updatedAt={data.updatedAt}
   image={socialImage}
   imageAlt={`${data.category}: ${data.title}`}
-  articleSlug={article.id}
+  pageType="detail"
 >
   {/*
-    The article spans the shell and lays out its own copy of the shell's
-    columns, so the contents can sit in the rail the grid already reserves
-    and the prose keeps exactly the measure it had.
+    The masthead, then the body. The heading comes before the contents in
+    source order because that is the order a screen reader and the Tab key
+    follow: a list of a page's sections before the page has said what it is
+    reads as a menu with no title.
   */}
-  <article class="article bleed">
-    {/*
-      Header, then contents, then body, as three children of the same grid.
-      The header is not inside the body because source order is the order a
-      screen reader and the Tab key follow: with the contents first the card
-      sat above the title on a phone, which put a list of a page's sections
-      before the page had said what it was.
-    */}
-    <header class="article-header">
-        <p class="section-label" style={`color:${categoryColor(data.category)}`}>
-          {data.category}
-        </p>
-        <h1 class="article-header__title">{data.title}</h1>
-        <div class="article-header__meta">
-          <FormattedDate date={data.publishedAt} />
-          <span class="meta-dot" aria-hidden="true"></span>
-          {/* A non-breaking space: the figure and its unit are one token and
-              must not be split across a line. */}
-          <span>{readingMinutes(article)}&nbsp;min read</span>
-          {
-            data.updatedAt && (
-              <>
-                <span class="meta-dot" aria-hidden="true" />
-                <span>
-                  Updated <FormattedDate date={data.updatedAt} />
-                </span>
-              </>
-            )
-          }
-        </div>
+  <section class="BlogMeta block-stack">
+    <picture class="Pic Persona">
+      <img src={persona.avatar} alt="" width="50" height="50" />
+    </picture>
 
-        {/*
-          The article's own figure, at the size the design spends its colour
-          at. Decorative: the heading, category and standfirst below carry the
-          meaning, so it is hidden from assistive technology.
-        */}
-        <div class="article-header__art">
-          <ArticleArtwork kind={artworkFor(article.id)} />
-        </div>
-    </header>
+    <span class="read-time">{minutes}&nbsp;min read</span>
 
-    <div class="article__rail">
-      <TableOfContents headings={headings} />
+    <h1>{data.title}</h1>
+
+    <div class="Tags inline-wrap">
+      <span class="Tag" data-topic="article">{data.category}</span>
+      {data.tags.map((tag) => <a class="Tag" href={`/tags/${tag}/`}>{tag}</a>)}
     </div>
 
-    <div class="article__body">
-      <div class="prose">
-        <Content />
-      </div>
-
+    <div class="date-time">
+      <time datetime={data.publishedAt.toISOString()}>
+        {dateFormat.format(data.publishedAt)}
+      </time>
       {
-        data.tags.length > 0 && (
-          <footer class="article-footer" aria-labelledby="tags">
-            <h2 class="section-label" id="tags">
-              Tags
-            </h2>
-            {/* A list, not a joined string. `.tag-row` already declared a flex
-                gap that a single text node gave it nothing to space out, so the
-                two literal spaces between tags were doing the work the design
-                had asked the gap for. */}
-            <ul class="tag-row" role="list">
-              {data.tags.map((tag) => (
-                <li>
-                  <a class="tag" href={`/tags/${tag}/`}>
-                    #{tag}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </footer>
+        data.updatedAt && (
+          <span>
+            Updated <time datetime={data.updatedAt.toISOString()}>
+              {dateFormat.format(data.updatedAt)}
+            </time>
+          </span>
         )
       }
-      <Participation articleSlug={article.id} />
+      {canLike && <LikeButton client:visible articleSlug={article.id} canParticipate={true} />}
     </div>
-  </article>
 
-  {
-    (newer ?? older) && (
-      <nav class="article-next bleed" aria-label="More writing">
-        <div class="article-next__inner">
-          {older && (
-            <a class="article-next__link" href={articleHref(older)} rel="prev">
-              <span class="article-next__label">Older</span>
-              <span class="article-next__title">{older.data.title}</span>
-            </a>
-          )}
-          {newer && (
-            <a
-              class="article-next__link article-next__link--newer"
-              href={articleHref(newer)}
-              rel="next"
-            >
-              <span class="article-next__label">Newer</span>
-              <span class="article-next__title">{newer.data.title}</span>
-            </a>
-          )}
-        </div>
-      </nav>
-    )
-  }
+    <p>{data.description}</p>
+  </section>
 
-</BaseLayout>
+  <div class="BlogDetail">
+    <article>
+      <Content />
+    </article>
+
+    <TimelineToc headings={headings} commentsHref="#comments" />
+  </div>
+
+  <div class="BlogDetail">
+    <article>
+      <Participation articleSlug={article.id} />
+
+      {
+        (newer ?? older) && (
+          <nav class="PostsPagination" aria-label="More writing">
+            {older && (
+              <a href={articleHref(older)} rel="prev">
+                <span>Older</span>
+                {older.data.title}
+              </a>
+            )}
+            {newer && (
+              <a href={articleHref(newer)} rel="next">
+                <span>Newer</span>
+                {newer.data.title}
+              </a>
+            )}
+          </nav>
+        )
+      }
+    </article>
+  </div>
+</TimelineLayout>
 
 <script>
   import { enhanceArticle } from "../../lib/article-enhancements";

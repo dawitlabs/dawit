@@ -1,5 +1,5 @@
 ---
-import BaseLayout from "../layouts/BaseLayout.astro";
+import TimelineLayout from "../layouts/TimelineLayout.astro";
 import { site } from "../site";
 
 /**
@@ -15,19 +15,20 @@ import { site } from "../site";
 const updated = "7 December 2026";
 ---
 
-<BaseLayout
+<TimelineLayout
   title="Privacy"
   description="What dawit.dev stores, who else can see it, and how to have it removed."
+  pageType="detail"
 >
-  <section class="page-intro">
-    <h1 class="page-intro__title">Privacy</h1>
-    <p class="page-intro__lede">
+  <section class="BlogMeta block-stack">
+    <h1>Privacy</h1>
+    <p>
       Reading this site is anonymous. Signing in is not, and this page says exactly what
       changes when you do.
     </p>
   </section>
 
-  <div class="prose">
+  <div class="BlogDetail"><article id="main">
     <h2>Reading</h2>
     <p>
       Nothing is collected when you read. There is no analytics, no tracking pixel, no
@@ -162,5 +163,5 @@ const updated = "7 December 2026";
         >{site.author.contact}</a
       >.
     </p>
-  </div>
-</BaseLayout>
+  </article></div>
+</TimelineLayout>

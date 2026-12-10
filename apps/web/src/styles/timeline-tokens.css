@@ -79,8 +79,10 @@
     --size-11: 7.5rem;
     --size-12: 10rem;
     --size-fluid-3: clamp(1.5rem, 3vw, 2rem);
+    --size-content-1: 20ch;
     --size-content-2: 45ch;
     --size-content-3: 60ch;
+    --size-header-3: 35ch;
 
     --font-size-0: 0.75rem;
     --font-size-1: 1rem;
@@ -227,6 +229,15 @@
     --shadow-strength: 1%;
 
     /*
+     * The ambient wash behind a reading page. Light carries three circles
+     * (blue, magenta, green); dark drops the green and deepens the other two,
+     * because on a near-black canvas three overlapping hues read as mud.
+     */
+    --glow-1: rgb(5 88 255 / 15%);
+    --glow-2: rgb(128 0 74 / 15%);
+    --glow-3: rgb(74 128 0 / 15%);
+
+    /*
      * Indigo-7 measures 4.98:1 on a white card and 4.20:1 on the page, so a
      * link that sits on the page rather than in a card fails AA at the
      * reference's own value. Indigo-8 is the next step down the same ramp and
@@ -252,6 +263,9 @@
     --scrollthumb-color: var(--gray-6);
     --shadow-color: 220 40% 2%;
     --shadow-strength: 10%;
+    --glow-1: rgb(0 0 255 / 15%);
+    --glow-2: rgb(255 0 0 / 13%);
+    --glow-3: transparent;
   }
 
   /*
@@ -276,6 +290,9 @@
       --scrollthumb-color: var(--gray-6);
       --shadow-color: 220 40% 2%;
       --shadow-strength: 10%;
+      --glow-1: rgb(0 0 255 / 15%);
+      --glow-2: rgb(255 0 0 / 13%);
+      --glow-3: transparent;
     }
   }
 }

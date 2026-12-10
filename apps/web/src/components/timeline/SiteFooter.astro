@@ -1,0 +1,83 @@
+---
+import IconGithub from "~icons/simple-icons/github?raw";
+import IconMail from "~icons/lucide/mail?raw";
+import IconRss from "~icons/lucide/rss?raw";
+
+import { site } from "../../site";
+
+/**
+ * The footer.
+ *
+ * Every link here points at a route that exists. The reference's footer
+ * carries five cards and a webring; this one carries what the site actually
+ * has, because a card of dead links is worse than a shorter footer.
+ */
+const sections = [
+  {
+    title: "Writing",
+    links: [
+      { label: "Everything", href: "/" },
+      { label: "Articles", href: "/writing/" },
+      { label: "Feed", href: "/rss.xml" },
+    ],
+  },
+  {
+    title: "This site",
+    links: [
+      { label: "About", href: "/about/" },
+      { label: "Motion lab", href: "/motion/" },
+      { label: "Measurements", href: "/studio/analytics/" },
+    ],
+  },
+  {
+    title: "Small print",
+    links: [
+      { label: "Privacy", href: "/privacy/" },
+      { label: "Terms", href: "/terms/" },
+    ],
+  },
+];
+
+/** Only accounts the site already claims in `site.ts`. */
+const socials = [
+  { label: "GitHub", href: site.author.github, icon: IconGithub },
+  { label: "Email", href: `mailto:${site.author.contact}`, icon: IconMail },
+  { label: "RSS", href: "/rss.xml", icon: IconRss },
+];
+---
+
+<footer class="SiteFooter">
+  <div class="Callback">
+    <p>
+      <span>{site.name}</span>
+      <span>{new Date().getUTCFullYear()}</span>
+    </p>
+  </div>
+
+  <nav class="Socials" aria-label="Elsewhere">
+    {
+      socials.map((social) => (
+        <a href={social.href} aria-label={social.label} rel="me">
+          <Fragment set:html={social.icon} />
+        </a>
+      ))
+    }
+  </nav>
+
+  {
+    sections.map((section, index) => (
+      /* The area is set here rather than with :nth-of-type, because the
+         socials rail is a <nav> too and would be counted as the first one. */
+      <nav class="Card" aria-label={section.title} style={`grid-area: card${index + 1}`}>
+        <p>{section.title}</p>
+        <ul>
+          {section.links.map((link) => (
+            <li>
+              <a href={link.href}>{link.label}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    ))
+  }
+</footer>
