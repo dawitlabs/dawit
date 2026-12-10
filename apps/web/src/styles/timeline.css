@@ -634,3 +634,93 @@
     }
   }
 }
+
+@layer components {
+  /*
+   * Media bleeds to the card's edge.
+   *
+   * The card's padding is cancelled on the figure and the card clips, so the
+   * image meets the squircle corners instead of floating inside a frame. The
+   * avatar then sits over the image rather than beside it, which is what
+   * makes a media card read as one object.
+   */
+  .PostItem {
+    overflow: clip;
+
+    &:has(> figure:first-of-type, > .PostMedia) {
+      padding-block-start: 0;
+
+      & > .Persona {
+        z-index: 2;
+        margin-block-start: var(--size-inline-1);
+      }
+    }
+
+    & > .PostMedia {
+      grid-column: 1 / -1;
+      margin-inline: calc(var(--size-inline-1) * -1);
+      margin-block-start: calc(var(--size-inline-1) * -1);
+
+      & :is(img, video) {
+        inline-size: 100%;
+        block-size: auto;
+        border-radius: 0;
+        object-fit: cover;
+      }
+    }
+
+    /* The article's title is a link, so it takes the link colour. */
+    & h2.p-name > a {
+      color: var(--link);
+      text-decoration: none;
+
+      &:is(:hover, :focus-visible) {
+        text-decoration: underline;
+      }
+    }
+  }
+
+  .share-button {
+    display: inline-flex;
+    place-items: center;
+    padding: var(--size-1);
+    border: none;
+    background: none;
+    color: var(--text-2);
+    cursor: pointer;
+
+    & > svg {
+      inline-size: var(--size-6);
+      block-size: var(--size-6);
+      transform-origin: center;
+    }
+
+    &:is(:hover, :focus-visible) {
+      color: var(--text-1);
+
+      & > svg {
+        transform: rotate(-15deg) scale(1.15);
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      & > svg {
+        transition: transform 0.4s var(--ease-elastic-3);
+      }
+    }
+  }
+
+  .PostItem > footer > .post-social-totals {
+    color: var(--text-2);
+    text-decoration: none;
+
+    & > svg {
+      inline-size: var(--size-6);
+      block-size: var(--size-6);
+    }
+
+    &:is(:hover, :focus-visible) {
+      color: var(--text-1);
+    }
+  }
+}

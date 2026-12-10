@@ -448,41 +448,56 @@
           color: var(--text-1);
         }
 
-        &:first-of-type > svg {
-          stroke: var(--link);
-        }
-        &:nth-of-type(2) > svg {
-          stroke: var(--neon-cyan);
-        }
-        &:nth-of-type(3) > svg {
-          stroke: var(--neon-pink);
-        }
-        &:nth-of-type(4) > svg {
-          stroke: var(--neon-blue);
-        }
-        &:nth-of-type(5) > svg {
-          stroke: var(--neon-purple);
-        }
-        &:nth-of-type(6) > svg {
-          stroke: var(--neon-green);
-        }
-        &:nth-of-type(7) > svg {
-          stroke: var(--neon-orange);
-        }
-        &:nth-of-type(8) > svg {
-          stroke: var(--neon-red);
-        }
-        &:nth-of-type(9) > svg {
-          stroke: var(--neon-yellow);
+        & > svg {
+          color: var(--_row-hue, var(--link));
         }
       }
 
+      /*
+       * `color`, not `stroke`. Lucide's paths carry `stroke="currentColor"`
+       * as a presentation attribute, so a stroke set on the parent <svg>
+       * never reaches them: `currentColor` resolves against the path's own
+       * inherited colour, and the parent's stroke is simply not consulted.
+       *
+       * Grey at rest, the row's hue once hovered or selected, which is what
+       * the reference does. Lighting every row at rest would put cyan and
+       * yellow glyphs on a near-white page.
+       */
       & > svg {
         inline-size: 24px;
         block-size: 24px;
         flex-shrink: 0;
         fill: none;
-        stroke: var(--text-2);
+        color: var(--text-2);
+        transition: color 0.2s var(--ease-3);
+      }
+
+      &:first-of-type {
+        --_row-hue: var(--link);
+      }
+      &:nth-of-type(2) {
+        --_row-hue: var(--neon-cyan);
+      }
+      &:nth-of-type(3) {
+        --_row-hue: var(--neon-pink);
+      }
+      &:nth-of-type(4) {
+        --_row-hue: var(--neon-blue);
+      }
+      &:nth-of-type(5) {
+        --_row-hue: var(--neon-purple);
+      }
+      &:nth-of-type(6) {
+        --_row-hue: var(--neon-green);
+      }
+      &:nth-of-type(7) {
+        --_row-hue: var(--neon-orange);
+      }
+      &:nth-of-type(8) {
+        --_row-hue: var(--neon-red);
+      }
+      &:nth-of-type(9) {
+        --_row-hue: var(--neon-yellow);
       }
 
       & > .TopicCount {
@@ -512,11 +527,18 @@
       inset-block-start: 0;
       inset-inline: 0;
       block-size: 1.5lh;
+      /*
+       * It sits over whichever row the pointer is on, so without this it
+       * swallows the click it is pointing at: the row highlights on hover and
+       * then does nothing when pressed.
+       */
+      pointer-events: none;
       border: 1px solid #0000;
       border-radius: var(--radius-round);
       background: var(--surface-1);
       font-size: var(--font-size-3);
-      transform: translateY(calc(var(--y, 0) * 1.5lh));
+      /* A measured offset in px, set by the rail's script; see TopicsRail. */
+      transform: translateY(var(--y, 0px));
 
       @supports (corner-shape: superellipse(1.75)) {
         corner-shape: superellipse(1.75);
