@@ -35,6 +35,8 @@ type Props = {
    * is the reference's reading page.
    */
   pageType?: "feed" | "detail";
+  /** Set on an article page, so a view is attributed to it. */
+  articleSlug?: string | undefined;
 };
 
 const {
@@ -48,6 +50,7 @@ const {
   image = "/og.png",
   imageAlt,
   pageType = "feed",
+  articleSlug,
 } = Astro.props;
 
 /*
@@ -189,20 +192,25 @@ const structuredData = {
     <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
   </head>
 
-  <body data-page-type={pageType}>
+  <body data-page-type={pageType} data-article-slug={articleSlug}>
     <a id="skip-link" href="#main">Skip to content</a>
 
-    <TimelineNav topics={topics} mark={mark} />
+    {/* The page's own inline size, for layouts that ask about it. */}
+    <cq-document-vi>
+      <TimelineNav topics={topics} mark={mark} />
 
-    <slot />
+      <slot />
 
-    <SiteFooter />
+      <SiteFooter />
+    </cq-document-vi>
 
     <SiteSearch />
 
     <script>
       /* The palette ships inert; this is what gives the nav's button its job. */
+      import { initAnalytics } from "../lib/analytics";
       import { initLightbox } from "../lib/lightbox";
+      import { initOverscrollEffects } from "../lib/overscroll-effect";
       import { initSearch } from "../lib/site-search";
       import { initShare } from "../lib/share";
       import { initTooltips } from "../lib/tooltip";
@@ -211,6 +219,8 @@ const structuredData = {
       initTooltips();
       initShare();
       initLightbox();
+      initOverscrollEffects();
+      initAnalytics(document.body.dataset.articleSlug ?? null);
     </script>
   </body>
 </html>

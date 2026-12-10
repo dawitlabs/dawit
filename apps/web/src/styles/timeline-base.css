@@ -19,6 +19,17 @@
     margin: 0;
   }
 
+  /*
+   * A document-level container, so a layout can ask about the page's own
+   * inline size rather than the viewport's. It is an element rather than a
+   * rule on :root because a container needs a box of its own, and giving one
+   * to the root would make every page a containing block for anything fixed.
+   */
+  cq-document-vi {
+    display: block;
+    container: cq-document-vi / inline-size;
+  }
+
   html {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;

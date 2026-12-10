@@ -12,7 +12,7 @@ import { site } from "../site";
  * promised that the code does not do: account deletion is described as an
  * email request because there is no route for it yet.
  */
-const updated = "7 December 2026";
+const updated = "10 December 2026";
 ---
 
 <TimelineLayout
@@ -31,9 +31,16 @@ const updated = "7 December 2026";
   <div class="BlogDetail"><article id="main">
     <h2>Reading</h2>
     <p>
-      Nothing is collected when you read. There is no analytics, no tracking pixel, no
-      advertising and no third-party script on any article. No account is needed to read
-      anything, and none of the writing is withheld from people who have not signed in.
+      There is no advertising and no third-party script on any article. No account is
+      needed to read anything, and none of the writing is withheld from people who have
+      not signed in.
+    </p>
+    <p>
+      The site counts its own page views so that an article can show how many times it
+      has been read. What is stored is the path, the time, and a visitor value that is a
+      one-way hash of your address and browser rotated daily, which means the same
+      reader cannot be followed from one day to the next and no record can be traced
+      back to a person. No cookie is involved and nothing is sent to anybody else.
     </p>
     <p>
       Your light or dark preference is kept in your own browser, under the key
@@ -93,8 +100,13 @@ const updated = "7 December 2026";
       Comments are visible to anyone signed in. Your name and picture appear beside
       them. A reader without an account is shown how many comments an article has and
       nothing else, so the conversation is not indexed by search engines and is not
-      readable from the page source. Reactions are not public individually: only the
-      totals are shown, and no one is told who pressed what.
+      readable from the page source.
+    </p>
+    <p>
+      Liking an article is public. Your name and picture appear in the row of readers
+      who liked it, the same way they appear beside a comment. Remove the like and you
+      are removed from that row immediately. If you would rather not appear there, do
+      not press it.
     </p>
     <p>
       What you saved and what you finished reading are yours alone. They appear on your

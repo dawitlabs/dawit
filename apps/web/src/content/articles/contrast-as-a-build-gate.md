@@ -6,7 +6,7 @@ category: "Design systems"
 tags: ["accessibility", "design-systems", "testing", "css"]
 ---
 
-A monochrome design system removes hue as a tool. Everything that would normally be carried by colour has to be carried by grey value, weight and spacing instead. That makes contrast the single most load-bearing property in the palette, and it makes eyeballing it a bad idea.
+A monochrome design system removes hue as a tool. Everything that would normally be carried by colour has to be carried by grey value, weight and spacing instead. That makes [contrast](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) the single most load-bearing property in the palette, and it makes eyeballing it a bad idea.
 
 ## The specification had a hole
 
@@ -18,6 +18,19 @@ Reusing it fails. Against the dark canvas `#101010`:
 #737373 on #101010 -> 4.01:1   (AA normal text needs 4.5:1)
 #737373 on #171717 -> 3.78:1
 ```
+
+<figure class="MediaScroller">
+<svg viewBox="0 0 320 180" role="img" aria-label="Four grey swatches on the dark canvas: #737373 and #8F8F8F, each shown as text and as a block.">
+  <rect width="320" height="180" fill="#101010"/>
+  <rect x="24" y="30" width="120" height="54" rx="8" fill="#737373"/>
+  <rect x="176" y="30" width="120" height="54" rx="8" fill="#8F8F8F"/>
+  <text x="84" y="104" fill="#737373" font-family="monospace" font-size="13" text-anchor="middle">#737373</text>
+  <text x="236" y="104" fill="#8F8F8F" font-family="monospace" font-size="13" text-anchor="middle">#8F8F8F</text>
+  <text x="84" y="128" fill="#A3A3A3" font-family="monospace" font-size="12" text-anchor="middle">4.01:1</text>
+  <text x="236" y="128" fill="#A3A3A3" font-family="monospace" font-size="12" text-anchor="middle">5.88:1</text>
+  <text x="160" y="158" fill="#737373" font-family="monospace" font-size="11" text-anchor="middle">AA needs 4.5:1</text>
+</svg>
+</figure>
 
 Both below the threshold, the second meaningfully so. Nothing about looking at those two swatches suggests a problem. The grey reads as unmistakably muted, which is exactly the job it was given.
 

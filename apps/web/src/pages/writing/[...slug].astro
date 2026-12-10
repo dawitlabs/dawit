@@ -2,10 +2,14 @@
 import { render } from "astro:content";
 
 import Participation from "../../components/Participation.astro";
+import IconGithub from "~icons/simple-icons/github?raw";
+
+import ArticleStats from "../../components/timeline/ArticleStats.svelte";
 import LikeButton from "../../components/timeline/LikeButton.svelte";
 import TimelineToc from "../../components/timeline/TimelineToc.astro";
 import { personaById } from "../../data/personas";
 import TimelineLayout from "../../layouts/TimelineLayout.astro";
+import { site } from "../../site";
 import {
   articleHref,
   publishedArticles,
@@ -98,6 +102,7 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
   image={socialImage}
   imageAlt={`${data.category}: ${data.title}`}
   pageType="detail"
+  articleSlug={article.id}
 >
   {/*
     The masthead, then the body. The heading comes before the contents in
@@ -148,7 +153,29 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
 
   <div class="BlogDetail">
     <article>
+      {/*
+        `client:idle`, not `client:visible`: this renders nothing until its
+        figures arrive, so the island has zero height and the intersection
+        that `client:visible` waits for never fires. It would never hydrate,
+        never fetch, and never gain the size that would let it hydrate.
+      */}
+      <ArticleStats client:idle articleSlug={article.id} />
+
       <Participation articleSlug={article.id} />
+
+      {/*
+        Where the conversation continues off this page. Only accounts the
+        site actually has: the reference lists three, and a row of dead icons
+        would be worse than a shorter one.
+      */}
+      <div class="join-convo">
+        <span>Join the conversation on</span>
+        <div>
+          <a href={site.author.github} rel="me noopener" aria-label="GitHub">
+            <Fragment set:html={IconGithub} />
+          </a>
+        </div>
+      </div>
 
       {
         (newer ?? older) && (

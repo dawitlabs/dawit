@@ -6,7 +6,7 @@ category: "Tooling"
 tags: ["typescript", "astro", "svelte", "dependencies"]
 ---
 
-`npm view typescript version` returns `7.0.2`. This repository pins `6.0.3`. That gap is deliberate, and the reasoning is worth writing down because "use the latest" is the default instinct and it is wrong here.
+[`npm view typescript version`](https://www.npmjs.com/package/typescript) returns `7.0.2`. This repository pins `6.0.3`. That gap is deliberate, and the reasoning is worth writing down because "use the latest" is the default instinct and it is wrong here.
 
 ## The toolchain has not opted in
 

@@ -1,3 +1,4 @@
+import { and, countDistinct, eq } from "drizzle-orm";
 import { createHash } from "node:crypto";
 
 import { BETTER_AUTH_SECRET } from "astro:env/server";
@@ -61,4 +62,23 @@ export async function recordEvent(event: IncomingEvent, visitor: string): Promis
     outboundHost: hostOf(event.outbound),
     visitor,
   });
+}
+
+/**
+ * How many distinct visitors have viewed an article.
+ *
+ * Distinct rather than total rows, because `visitor` is a daily-rotating
+ * hash: counting rows would count one reader once per day they return, which
+ * is a different number from the one the page claims to show.
+ */
+export async function getViewCount(articleSlug: string): Promise<number> {
+  const db = getDatabase();
+  if (db === null) return 0;
+
+  const rows = await db
+    .select({ total: countDistinct(pageEvent.visitor) })
+    .from(pageEvent)
+    .where(and(eq(pageEvent.articleSlug, articleSlug), eq(pageEvent.kind, "view")));
+
+  return rows[0]?.total ?? 0;
 }

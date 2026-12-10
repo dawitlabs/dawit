@@ -57,6 +57,9 @@ const SLUGS: Record<string, string> = {
   "www.typescriptlang.org": "typescript",
   "developer.apple.com": "apple",
   "chromestatus.com": "googlechrome",
+  "rollupjs.org": "rollupdotjs",
+  "esbuild.github.io": "esbuild",
+  "rolldown.rs": "rolldown",
 };
 
 /** The globe, for a host with no mark of its own. */

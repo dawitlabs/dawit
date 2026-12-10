@@ -1,7 +1,7 @@
-import { and, count, eq } from "drizzle-orm";
+import { and, count, desc, eq } from "drizzle-orm";
 
 import { getDatabase } from "./db";
-import { reaction, REACTION_KINDS } from "./db/schema";
+import { reaction, REACTION_KINDS, user } from "./db/schema";
 
 export type ReactionKind = (typeof REACTION_KINDS)[number];
 
@@ -90,4 +90,42 @@ export async function setReaction(input: {
   }
 
   return getReactionState(input.articleSlug, input.userId);
+}
+
+/** One reader in the row of people who liked an article. */
+export type Liker = {
+  readonly name: string;
+  readonly image: string | null;
+};
+
+/**
+ * How many readers liked an article, and the first few of them by name.
+ *
+ * Public, and the privacy notice says so: liking is the one reaction that
+ * puts a reader's name beside an article. The cap exists because the row is
+ * a row of faces, not a directory; the total is counted separately so that
+ * "and 584 more" is right however many faces are shown.
+ */
+export async function getLikers(
+  articleSlug: string,
+  limit = 18,
+): Promise<{ total: number; likers: Liker[] }> {
+  const db = getDatabase();
+  if (db === null) return { total: 0, likers: [] };
+
+  const [totals, rows] = await Promise.all([
+    db
+      .select({ total: count() })
+      .from(reaction)
+      .where(and(eq(reaction.articleSlug, articleSlug), eq(reaction.kind, "like"))),
+    db
+      .select({ name: user.name, image: user.image })
+      .from(reaction)
+      .innerJoin(user, eq(user.id, reaction.userId))
+      .where(and(eq(reaction.articleSlug, articleSlug), eq(reaction.kind, "like")))
+      .orderBy(desc(reaction.createdAt))
+      .limit(limit),
+  ]);
+
+  return { total: totals[0]?.total ?? 0, likers: rows };
 }

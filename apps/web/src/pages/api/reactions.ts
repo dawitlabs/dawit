@@ -2,7 +2,13 @@ import type { APIRoute } from "astro";
 import { z } from "zod";
 
 import { authorizeWrite, getViewer } from "../../lib/server/participation";
-import { getReactionState, isReactionKind, setReaction } from "../../lib/server/reactions";
+import {
+  getLikers,
+  getReactionState,
+  isReactionKind,
+  setReaction,
+} from "../../lib/server/reactions";
+import { getViewCount } from "../../lib/server/analytics";
 import { REACTION_KINDS } from "../../lib/server/db/schema";
 
 export const prerender = false;
@@ -32,7 +38,18 @@ export const GET: APIRoute = async ({ request, url }) => {
   const viewer = await getViewer(request);
   const viewerId = viewer.state === "signed-in" ? viewer.user.id : null;
 
-  return json(await getReactionState(parsed.data, viewerId), 200, {
+  /*
+   * The card's whole footer in one round trip: the counts, this reader's own
+   * state, who else liked it, and how many have read it. Four requests per
+   * card would be four round trips on a feed that can hold hundreds.
+   */
+  const [state, likes, views] = await Promise.all([
+    getReactionState(parsed.data, viewerId),
+    getLikers(parsed.data),
+    getViewCount(parsed.data),
+  ]);
+
+  return json({ ...state, likers: likes.likers, likeTotal: likes.total, views }, 200, {
     // Carries which reactions are this reader's own, so it is theirs alone.
     "cache-control": "private, no-store",
   });

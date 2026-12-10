@@ -1,0 +1,77 @@
+/*
+ * Horizontal media galleries.
+ *
+ * A snapping scroller with a spacer at each end, so the first and last items
+ * can come to rest in the middle rather than pinned against an edge. The
+ * spacers are `<overscroll-effect>` elements, which is the reference's name
+ * for them.
+ */
+
+@layer components {
+  .MediaScroller {
+    display: flex;
+    gap: var(--size-3);
+    aspect-ratio: var(--ratio-widescreen);
+    padding-block-end: var(--size-3);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+    scrollbar-color: var(--surface-2) #0000;
+    transition: scrollbar-color 0.3s ease;
+
+    @media (prefers-reduced-motion: no-preference) {
+      scroll-behavior: smooth;
+    }
+
+    &:is(:focus-visible, :focus-within) {
+      outline: none;
+      scrollbar-color: var(--link) #0000;
+    }
+
+    @media (hover) {
+      &:hover {
+        scrollbar-color: var(--text-2) #0000;
+      }
+    }
+
+    & > :is(img, video, picture, figure) {
+      flex-shrink: 0;
+      block-size: 100%;
+      inline-size: auto;
+      margin: 0;
+      border-radius: var(--radius-3);
+      object-fit: cover;
+      scroll-snap-align: center;
+
+      @supports (corner-shape: squircle) {
+        border-radius: var(--radius-5);
+        corner-shape: squircle;
+      }
+    }
+
+    & > overscroll-effect {
+      flex-shrink: 0;
+      inline-size: 25%;
+    }
+  }
+
+  /* Inside a card it runs to the card's edge, past the avatar column. */
+  .PostItem .MediaScroller {
+    --_inline-offset: var(--size-inline-1);
+
+    grid-column: span 2;
+    margin-block-start: var(--size-3);
+    margin-inline: calc(var(--size-inline-1) * -1);
+    padding-inline-start: var(--_inline-offset);
+    scroll-padding-inline: var(--_inline-offset);
+
+    @media (min-width: 480px) {
+      --_inline-offset: calc(var(--size-inline-1) * 2 + var(--_avatar-column-size));
+    }
+  }
+
+  overscroll-effect {
+    display: block;
+  }
+}

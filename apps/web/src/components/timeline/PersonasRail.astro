@@ -5,17 +5,17 @@ import type { Persona } from "../../data/personas";
  * The persona rail: one avatar per identity that posts here, each a radio
  * that filters the feed down to it.
  *
- * It renders nothing while the site has a single identity. A filter with one
- * option is a control that cannot change anything, and a rail of one avatar
- * next to the feed reads as a decoration rather than as a filter. Add a
- * second persona in `src/data/personas.ts` and the rail appears.
+ * It renders whenever there is anything to show, which is what the reference
+ * does. With one identity the filter cannot change the feed, but the rail is
+ * part of the page's shape rather than a control that earns its place by
+ * being useful, and hiding it left a hole where the reference has a column.
  */
 type Props = {
   entries: readonly { persona: Persona; count: number }[];
 };
 
 const { entries } = Astro.props;
-const isUseful = entries.length > 1;
+const isUseful = entries.length > 0;
 ---
 
 {
