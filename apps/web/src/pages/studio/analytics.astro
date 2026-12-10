@@ -1,6 +1,7 @@
 ---
-import { readOverview } from "../../lib/server/admin";
+import { asPeriod, PERIODS, readOverview } from "../../lib/server/admin";
 import { requireAdmin } from "../../lib/server/studio";
+import Panel from "../../components/admin/Panel.astro";
 import StudioShell from "../../layouts/StudioShell.astro";
 
 export const prerender = false;
@@ -8,130 +9,159 @@ export const prerender = false;
 const denied = await requireAdmin(Astro.request, Astro.url.pathname);
 if (denied) return denied;
 
-const overview = await readOverview();
-const rate = (reads: number, views: number): string =>
-  views === 0 ? "—" : `${Math.round((reads / views) * 100)}%`;
+const days = asPeriod(Astro.url.searchParams.get("days"));
+const overview = await readOverview(days);
+
+const rate = (reads: number, views: number): number =>
+  views === 0 ? 0 : Math.round((reads / views) * 100);
+
+/*
+ * A change against nothing is not a percentage. Coming from zero the only
+ * honest statement is that there was none before, so the tile says "new"
+ * rather than an infinity dressed up as growth.
+ */
+const change = (now: number, before: number): { pct: number; up: boolean } | "new" | null => {
+  if (before === 0) return now === 0 ? null : "new";
+  const pct = Math.round(((now - before) / before) * 100);
+  return { pct: Math.abs(pct), up: pct >= 0 };
+};
+
+const CHART_W = 720;
+const CHART_H = 160;
+
+/*
+ * The chart is drawn here rather than fetched: the series is at most ninety
+ * numbers that the page already has, so shipping a charting library to redraw
+ * them in the browser would cost more than the page itself.
+ */
+const chart = (series: { day: string; views: number }[]) => {
+  const first = series[0];
+  const last = series[series.length - 1];
+  if (first === undefined || last === undefined || series.length < 2) return null;
+  const peak = Math.max(...series.map((d) => d.views), 1);
+  const step = CHART_W / (series.length - 1);
+  const points = series.map((d, i) => ({
+    x: Math.round(i * step * 100) / 100,
+    y: Math.round((CHART_H - (d.views / peak) * CHART_H) * 100) / 100,
+  }));
+  const line = points.map((p, i) => `${i === 0 ? "M" : "L"}${p.x} ${p.y}`).join(" ");
+  return {
+    line,
+    area: `${line} L${CHART_W} ${CHART_H} L0 ${CHART_H} Z`,
+    peak,
+    from: first.day,
+    to: last.day,
+  };
+};
+
+const figures =
+  overview === null
+    ? []
+    : [
+        { label: "Views", value: overview.views, delta: change(overview.views, overview.previous.views) },
+        { label: "Readers", value: overview.readers, delta: change(overview.readers, overview.previous.readers) },
+        { label: "Finished", value: overview.reads, delta: change(overview.reads, overview.previous.reads) },
+        {
+          label: "Finish rate",
+          value: `${rate(overview.reads, overview.views)}%`,
+          delta: change(
+            rate(overview.reads, overview.views),
+            rate(overview.previous.reads, overview.previous.views),
+          ),
+        },
+      ];
+
+const drawn = overview === null ? null : chart(overview.daily);
+const dateLabel = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
+const edge = (iso: string) => dateLabel.format(new Date(`${iso}T00:00:00Z`));
 ---
 
 <StudioShell title="Analytics" current="analytics">
   <div class="StudioHead">
     <h1>Analytics</h1>
-    <p>The last 30 days. No cookies, no third party.</p>
+    <nav class="Period" aria-label="Period">
+      {
+        PERIODS.map((option) => (
+          <a
+            href={`?days=${option}`}
+            aria-current={option === days ? "page" : undefined}
+          >
+            {option} days
+          </a>
+        ))
+      }
+    </nav>
   </div>
 
-  <section class="studio">
-
-    {
-      overview === null ? (
-        <p class="studio__empty">No database is configured, so nothing is being measured.</p>
-      ) : overview.views === 0 ? (
-        <p class="studio__empty">
-          Nothing recorded yet. Views appear here as readers arrive.
-        </p>
-      ) : (
-        <>
-          <dl class="studio__figures">
-            <div>
-              <dt>Views</dt>
-              <dd>{overview.views}</dd>
-            </div>
-            <div>
-              <dt>Readers</dt>
-              <dd>{overview.readers}</dd>
-            </div>
-            <div>
-              <dt>Finished</dt>
-              <dd>{overview.reads}</dd>
-            </div>
-            <div>
-              <dt>Completion</dt>
-              <dd>{rate(overview.reads, overview.views)}</dd>
-            </div>
-          </dl>
-
-          <div class="studio__grid">
-            <section class="studio__panel">
-              <h2>Where readers come from</h2>
-              {overview.sources.length === 0 ? (
-                <p class="studio__none">Nothing yet.</p>
+  {
+    overview === null ? (
+      <p class="studio__empty">No database is configured, so nothing is being measured.</p>
+    ) : overview.views === 0 ? (
+      <p class="studio__empty">
+        Nothing recorded in the last {days} days. Views appear here as readers arrive.
+      </p>
+    ) : (
+      <>
+        <dl class="Figures">
+          {figures.map((figure) => (
+            <div class="Figures__tile">
+              <dt>{figure.label}</dt>
+              <dd>{figure.value}</dd>
+              {figure.delta === "new" ? (
+                <p class="Figures__delta Figures__delta--new">new</p>
+              ) : figure.delta === null ? (
+                <p class="Figures__delta Figures__delta--flat">no change</p>
               ) : (
-                <table class="studio__table">
-                  <thead>
-                    <tr><th scope="col">Source</th><th scope="col">Views</th></tr>
-                  </thead>
-                  <tbody>
-                    {overview.sources.map((row) => (
-                      <tr><td>{row.label}</td><td>{row.views}</td></tr>
-                    ))}
-                  </tbody>
-                </table>
+                <p
+                  class:list={["Figures__delta", figure.delta.up ? "is-up" : "is-down"]}
+                >
+                  {figure.delta.up ? "↑" : "↓"} {figure.delta.pct}%
+                  <span> vs previous {days} days</span>
+                </p>
               )}
-            </section>
+            </div>
+          ))}
+        </dl>
 
-            <section class="studio__panel">
-              <h2>Articles</h2>
-              {overview.articles.length === 0 ? (
-                <p class="studio__none">Nothing yet.</p>
-              ) : (
-                <table class="studio__table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Article</th><th scope="col">Views</th>
-                      <th scope="col">Finished</th><th scope="col">Rate</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {overview.articles.map((row) => (
-                      <tr>
-                        <td><a href={`/writing/${row.slug}/`}>{row.slug}</a></td>
-                        <td>{row.views}</td>
-                        <td>{row.reads}</td>
-                        <td>{rate(row.reads, row.views)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              )}
-            </section>
+        {drawn && (
+          <figure class="Chart">
+            <svg
+              viewBox={`0 0 ${CHART_W} ${CHART_H}`}
+              preserveAspectRatio="none"
+              role="img"
+              aria-label={`Daily views over the last ${days} days, peaking at ${drawn.peak}.`}
+            >
+              <path class="Chart__area" d={drawn.area} />
+              <path class="Chart__line" d={drawn.line} vector-effect="non-scaling-stroke" />
+            </svg>
+            <figcaption>
+              <span>{edge(drawn.from)}</span>
+              <span>Peak {drawn.peak} views in a day</span>
+              <span>{edge(drawn.to)}</span>
+            </figcaption>
+          </figure>
+        )}
 
-            <section class="studio__panel">
-              <h2>Campaigns</h2>
-              {overview.campaigns.length === 0 ? (
-                <p class="studio__none">No campaign links used yet.</p>
-              ) : (
-                <table class="studio__table">
-                  <thead>
-                    <tr><th scope="col">Campaign</th><th scope="col">Views</th></tr>
-                  </thead>
-                  <tbody>
-                    {overview.campaigns.map((row) => (
-                      <tr><td>{row.label}</td><td>{row.views}</td></tr>
-                    ))}
-                  </tbody>
-                </table>
-              )}
-            </section>
-
-            <section class="studio__panel">
-              <h2>Links followed out</h2>
-              {overview.outbound.length === 0 ? (
-                <p class="studio__none">No outbound clicks yet.</p>
-              ) : (
-                <table class="studio__table">
-                  <thead>
-                    <tr><th scope="col">Destination</th><th scope="col">Clicks</th></tr>
-                  </thead>
-                  <tbody>
-                    {overview.outbound.map((row) => (
-                      <tr><td>{row.host}</td><td>{row.clicks}</td></tr>
-                    ))}
-                  </tbody>
-                </table>
-              )}
-            </section>
-          </div>
-        </>
-      )
-    }
-  </section>
+        <div class="Panels">
+          <Panel title="Sources" empty="Nothing referred a visit yet." rows={
+            overview.sources.map((row) => ({ label: row.label, value: row.views }))
+          } />
+          <Panel title="Articles" empty="No article has been opened yet." rows={
+            overview.articles.map((row) => ({
+              label: row.slug,
+              value: row.views,
+              href: `/writing/${row.slug}/`,
+              note: `${rate(row.reads, row.views)}% finished`,
+            }))
+          } />
+          <Panel title="Campaigns" empty="No tagged link has been followed." rows={
+            overview.campaigns.map((row) => ({ label: row.label, value: row.views }))
+          } />
+          <Panel title="Outbound" empty="No link out has been clicked." rows={
+            overview.outbound.map((row) => ({ label: row.host, value: row.clicks }))
+          } />
+        </div>
+      </>
+    )
+  }
 </StudioShell>

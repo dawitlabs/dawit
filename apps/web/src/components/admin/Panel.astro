@@ -1,0 +1,39 @@
+---
+/**
+ * One ranked list in the analytics grid.
+ *
+ * The bar is sized against the panel's own largest row rather than a figure
+ * shared across panels: each list answers a different question, and scaling
+ * outbound clicks against page views would leave every outbound bar a sliver
+ * for no reason a reader could see.
+ */
+type Row = { label: string; value: number; href?: string; note?: string };
+
+type Props = { title: string; empty: string; rows: Row[] };
+
+const { title, empty, rows }: Props = Astro.props;
+const peak = Math.max(...rows.map((row) => row.value), 1);
+---
+
+<section class="Panel">
+  <h2>{title}</h2>
+  {
+    rows.length === 0 ? (
+      <p class="Panel__empty">{empty}</p>
+    ) : (
+      <ol class="Panel__rows">
+        {rows.map((row) => (
+          <li>
+            {/* The bar is decoration over the row; the figure beside it is the value. */}
+            <span class="Panel__bar" style={`--fill:${(row.value / peak) * 100}%`} aria-hidden="true" />
+            <span class="Panel__label">
+              {row.href ? <a href={row.href}>{row.label}</a> : row.label}
+              {row.note && <small>{row.note}</small>}
+            </span>
+            <span class="Panel__value">{row.value}</span>
+          </li>
+        ))}
+      </ol>
+    )
+  }
+</section>

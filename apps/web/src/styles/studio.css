@@ -550,3 +550,245 @@
     }
   }
 }
+
+@layer components {
+  /* The period switch, which is three links rather than a control: each window
+     is a URL the owner can bookmark or share with themselves. */
+  .Period {
+    display: flex;
+    gap: var(--size-1);
+    padding: var(--size-1);
+    border-radius: var(--radius-round);
+    background: var(--surface-2);
+
+    & a {
+      padding: var(--size-2) var(--size-4);
+      border-radius: var(--radius-round);
+      color: var(--text-2);
+      font-size: var(--font-size-0);
+      text-decoration: none;
+      white-space: nowrap;
+      transition:
+        background 0.2s var(--ease-3),
+        color 0.2s var(--ease-3);
+
+      &:is(:hover, :focus-visible) {
+        color: var(--text-1);
+      }
+
+      /* Marked by weight and surface as well as colour, never colour alone. */
+      &[aria-current="page"] {
+        background: var(--surface-1);
+        box-shadow: var(--shadow-2);
+        color: var(--text-1);
+        font-weight: var(--font-weight-6);
+      }
+    }
+  }
+
+  .Figures {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: var(--size-3);
+    margin: 0 0 var(--size-5);
+  }
+
+  .Figures__tile {
+    display: grid;
+    gap: var(--size-1);
+    padding: var(--size-4) var(--size-5);
+    border-radius: var(--radius-3);
+    background: var(--surface-1);
+    box-shadow: var(--shadow-5);
+
+    @supports (corner-shape: squircle) {
+      border-radius: var(--radius-4);
+      corner-shape: squircle;
+    }
+
+    & dt {
+      color: var(--text-2);
+      font-size: var(--font-size-0);
+      letter-spacing: var(--font-letterspacing-3);
+      text-transform: uppercase;
+    }
+
+    & dd {
+      margin: 0;
+      font-size: var(--font-size-5);
+      font-weight: var(--font-weight-7);
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+  }
+
+  .Figures__delta {
+    margin: 0;
+    color: var(--text-2);
+    font-size: var(--font-size-0);
+
+    /* The arrow carries the direction, so the colour is never the only signal. */
+    &.is-up {
+      color: var(--neon-green);
+    }
+    &.is-down {
+      color: var(--neon-orange);
+    }
+
+    & span {
+      color: var(--text-2);
+    }
+  }
+
+  .Chart {
+    margin: 0 0 var(--size-5);
+    padding: var(--size-5);
+    border-radius: var(--radius-3);
+    background: var(--surface-1);
+    box-shadow: var(--shadow-5);
+
+    @supports (corner-shape: squircle) {
+      border-radius: var(--radius-4);
+      corner-shape: squircle;
+    }
+
+    & svg {
+      display: block;
+      inline-size: 100%;
+      block-size: 10rem;
+    }
+  }
+
+  .Chart__area {
+    fill: var(--link);
+    opacity: 0.22;
+  }
+
+  .Chart__line {
+    fill: none;
+    stroke: var(--link);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .Chart figcaption {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--size-3);
+    margin-block-start: var(--size-3);
+    color: var(--text-2);
+    font-size: var(--font-size-0);
+  }
+
+  .Panels {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--size-3);
+
+    /* Two columns, never three: auto-fit found room for a third and left the
+       fourth panel alone on a row of its own. */
+    @media (width >= 60rem) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .Panel {
+    padding: var(--size-5);
+    border-radius: var(--radius-3);
+    background: var(--surface-1);
+    box-shadow: var(--shadow-5);
+
+    @supports (corner-shape: squircle) {
+      border-radius: var(--radius-4);
+      corner-shape: squircle;
+    }
+
+    & h2 {
+      margin-block-end: var(--size-3);
+      font-size: var(--font-size-1);
+      font-weight: var(--font-weight-6);
+    }
+  }
+
+  .Panel__empty {
+    margin: 0;
+    color: var(--text-2);
+    font-size: var(--font-size-0);
+  }
+
+  .Panel__rows {
+    display: grid;
+    gap: var(--size-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: none;
+
+    & li {
+      position: relative;
+      display: grid;
+      /* A fixed figure column, so the numbers line up down the panel: `auto`
+         sizes each row independently and leaves them on a ragged edge. */
+      grid-template-columns: minmax(0, 1fr) minmax(4ch, max-content);
+      align-items: center;
+      gap: var(--size-3);
+      padding: var(--size-2) var(--size-3);
+      border-radius: var(--radius-2);
+      isolation: isolate;
+    }
+  }
+
+  /* Sized by the row's share of its own panel's largest value. */
+  .Panel__bar {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: -1;
+    inline-size: var(--fill);
+    border-radius: var(--radius-2);
+    background: var(--link);
+    opacity: 0.14;
+  }
+
+  .Panel__label {
+    display: grid;
+    min-inline-size: 0;
+
+    & a {
+      color: inherit;
+      text-decoration: none;
+
+      &:is(:hover, :focus-visible) {
+        text-decoration: underline;
+      }
+    }
+
+    /* The slug or host is the row's identity: clip it rather than wrap it, so
+       every row keeps the same height and the bars stay a readable column. */
+    & > :first-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    & small {
+      color: var(--text-2);
+      font-size: var(--font-size-0);
+    }
+  }
+
+  .Panel__value {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--font-weight-6);
+  }
+
+  .StudioHead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--size-3);
+  }
+}

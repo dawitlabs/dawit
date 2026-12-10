@@ -1,5 +1,5 @@
 import { ADMIN_EMAILS } from "astro:env/server";
-import { and, count, countDistinct, desc, gte, isNotNull, sql } from "drizzle-orm";
+import { and, count, countDistinct, desc, gte, isNotNull, lt, sql } from "drizzle-orm";
 
 import { getDatabase } from "./db";
 import { pageEvent, user } from "./db/schema";
@@ -32,35 +32,66 @@ export async function isAdmin(request: Request): Promise<boolean> {
   return allowed.has(viewer.user.email.toLowerCase());
 }
 
+/** The windows the studio offers. Validated here so the value can be interpolated. */
+export const PERIODS = [7, 30, 90] as const;
+export type Period = (typeof PERIODS)[number];
+
+export const asPeriod = (value: string | null): Period =>
+  PERIODS.find((days) => String(days) === value) ?? 30;
+
 export type Overview = {
+  days: Period;
   views: number;
   readers: number;
   reads: number;
+  /** The same three totals one window earlier, for the change against it. */
+  previous: { views: number; readers: number; reads: number };
+  /** One entry per day across the window, gaps filled with zero. */
+  daily: { day: string; views: number }[];
   sources: { label: string; views: number }[];
   articles: { slug: string; views: number; reads: number }[];
   campaigns: { label: string; views: number }[];
   outbound: { host: string; clicks: number }[];
 };
 
-const DAYS = 30;
-
 const isKind = (kind: string) => sql`${pageEvent.kind} = ${kind}`;
 
-export async function readOverview(): Promise<Overview | null> {
+const countViews = count(sql`case when ${pageEvent.kind} = 'view' then 1 end`);
+const countReads = count(sql`case when ${pageEvent.kind} = 'read' then 1 end`);
+
+export async function readOverview(days: Period = 30): Promise<Overview | null> {
   const db = getDatabase();
   if (!db) return null;
 
-  const since = sql`now() - interval '${sql.raw(String(DAYS))} days'`;
-  const recent = and(gte(pageEvent.createdAt, since));
+  const window = sql`now() - interval '${sql.raw(String(days))} days'`;
+  const windowBefore = sql`now() - interval '${sql.raw(String(days * 2))} days'`;
+  const recent = and(gte(pageEvent.createdAt, window));
 
   const [totals] = await db
-    .select({
-      views: count(sql`case when ${pageEvent.kind} = 'view' then 1 end`),
-      reads: count(sql`case when ${pageEvent.kind} = 'read' then 1 end`),
-      readers: countDistinct(pageEvent.visitor),
-    })
+    .select({ views: countViews, reads: countReads, readers: countDistinct(pageEvent.visitor) })
     .from(pageEvent)
     .where(recent);
+
+  /* The window before this one, so each figure can be shown against it. */
+  const [earlier] = await db
+    .select({ views: countViews, reads: countReads, readers: countDistinct(pageEvent.visitor) })
+    .from(pageEvent)
+    .where(and(gte(pageEvent.createdAt, windowBefore), lt(pageEvent.createdAt, window)));
+
+  /*
+   * generate_series supplies the days, not the rows: a day nobody visited has
+   * no row to group, and a chart that simply skips it draws a slope between
+   * the days either side as though the traffic had been spread across it.
+   */
+  const buckets = await db.execute<{ day: string; views: number }>(sql`
+    select to_char(d, 'YYYY-MM-DD') as day,
+           count(e.id)::int as views
+    from generate_series(date_trunc('day', ${window}), date_trunc('day', now()), interval '1 day') d
+    left join ${pageEvent} e
+      on date_trunc('day', e.created_at) = d and e.kind = 'view'
+    group by d
+    order by d
+  `);
 
   const sources = await db
     .select({
@@ -102,9 +133,16 @@ export async function readOverview(): Promise<Overview | null> {
     .limit(10);
 
   return {
+    days,
     views: totals?.views ?? 0,
     reads: totals?.reads ?? 0,
     readers: totals?.readers ?? 0,
+    previous: {
+      views: earlier?.views ?? 0,
+      reads: earlier?.reads ?? 0,
+      readers: earlier?.readers ?? 0,
+    },
+    daily: buckets.rows.map((row) => ({ day: row.day, views: Number(row.views) })),
     sources: sources.map((row) => ({ label: row.label, views: row.views })),
     articles: articles.map((row) => ({ slug: row.slug ?? "", views: row.views, reads: row.reads })),
     campaigns: campaigns.map((row) => ({ label: row.label, views: row.views })),
