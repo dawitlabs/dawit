@@ -1,4 +1,7 @@
 import { createMarkdownProcessor } from "@astrojs/markdown-remark";
+
+import { syntaxDark, syntaxLight } from "../../shiki-theme.js";
+import rehypeRaw from "rehype-raw";
 import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 
 import { rehypeLinkIcons } from "../../rehype/link-icons";
@@ -23,6 +26,7 @@ const NOTE_SCHEMA = {
   ...defaultSchema,
   tagNames: [
     "p",
+    "span",
     "br",
     "strong",
     "em",
@@ -51,6 +55,18 @@ const NOTE_SCHEMA = {
     img: ["src", "alt", "width", "height", "loading", "decoding"],
     video: ["src", "controls", "poster", "width", "height", "muted", "loop", "playsinline"],
     source: ["src", "type"],
+    /*
+     * Shiki with `defaultColor: false` paints by writing custom properties
+     * into a style attribute, so highlighting only survives sanitization if
+     * that attribute does. The pattern allows those properties and nothing
+     * else: a note cannot smuggle a position, a background image or a
+     * transform through the one attribute that would otherwise accept them.
+     */
+    span: [["style", /^(?:--shiki-[a-z-]+:\s*[#\w(),.%\s-]+;?\s*)+$/i]],
+    pre: [
+      ["className", /^(?:astro-code|language-[a-z0-9+#-]+|\s)+$/],
+      ["style", /^(?:--shiki-[a-z-]+:\s*[#\w(),.%\s-]+;?\s*)+$/i],
+    ],
     code: [["className", /^language-[a-z0-9+#-]+$/]],
     figure: [["className", /^MediaScroller$/]],
   },
@@ -65,26 +81,39 @@ let processor: Awaited<ReturnType<typeof createMarkdownProcessor>> | undefined;
 async function getProcessor() {
   processor ??= await createMarkdownProcessor({
     /*
-     * Highlighting is off for the same reason comments have it off: Shiki
-     * would run per note per render and emit inline colours, and a note's
-     * code block is styled by the same rules as an article's. The language
-     * class survives sanitization, so a fence still says what it is.
+     * Notes are highlighted like articles, by the same themes.
+     *
+     * This was off, on the reasoning that the language class survives
+     * sanitization so a fence still says what it is. True, and it still
+     * renders every token one colour, which is not what a code block in a
+     * note is for. The processor is memoised below, so Shiki loads once per
+     * server instance rather than once per note, and `defaultColor: false`
+     * emits custom properties instead of inline colours, so the existing
+     * code rules keep styling it.
      */
-    syntaxHighlight: false,
+    shikiConfig: {
+      themes: { light: syntaxLight, dark: syntaxDark },
+      defaultColor: false,
+      wrap: false,
+    },
     /*
-     * Sanitize first, then add the link marks.
+     * Raw first, then sanitize, then the link marks.
      *
-     * The other order looks safer and does not work: the marks carry their
-     * icon as a raw node, and `rehype-sanitize` drops raw nodes, so the mark
-     * survived as an empty <svg> with its path gone. Allowing raw SVG through
-     * the schema instead would let a pasted note carry arbitrary SVG, which
-     * is a far worse trade for an icon.
+     * `rehype-sanitize` drops raw nodes rather than inspecting them, so
+     * without `rehype-raw` the HTML the composer inserts for a carousel or a
+     * video disappears and the schema's own `figure`, `video` and `source`
+     * entries are unreachable. Raw turns those nodes into real elements, and
+     * sanitize then holds them to the schema, which is the point: the
+     * allowlist decides, not the author.
      *
-     * Adding them afterwards is safe because nothing in a mark comes from the
-     * note: the URL's host only selects which icon from a fixed local set,
-     * and `data-site` is that set's own slug or the literal "generic".
+     * The marks still come last. They carry their icon as a raw node of
+     * their own, and running raw before them would not help, because they do
+     * not exist yet at that point in the pipeline. Adding them after
+     * sanitize is safe because nothing in a mark comes from the note: the
+     * URL's host only selects which icon from a fixed local set, and
+     * `data-site` is that set's own slug or the literal "generic".
      */
-    rehypePlugins: [[rehypeSanitize, NOTE_SCHEMA], rehypeLinkIcons],
+    rehypePlugins: [rehypeRaw, [rehypeSanitize, NOTE_SCHEMA], rehypeLinkIcons],
   });
   return processor;
 }

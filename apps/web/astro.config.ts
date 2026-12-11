@@ -83,6 +83,15 @@ export default defineConfig({
       RESEND_API_KEY: envField.string({ context: "server", access: "secret", optional: true }),
       MAIL_FROM_ADDRESS: envField.string({ context: "server", access: "public", optional: true }),
       ADMIN_EMAILS: envField.string({ context: "server", access: "secret", optional: true }),
+      R2_ACCOUNT_ID: envField.string({ context: "server", access: "secret", optional: true }),
+      R2_ACCESS_KEY_ID: envField.string({ context: "server", access: "secret", optional: true }),
+      R2_SECRET_ACCESS_KEY: envField.string({
+        context: "server",
+        access: "secret",
+        optional: true,
+      }),
+      R2_BUCKET: envField.string({ context: "server", access: "secret", optional: true }),
+      R2_PUBLIC_URL: envField.string({ context: "server", access: "secret", optional: true }),
     },
   },
 

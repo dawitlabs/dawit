@@ -1,6 +1,10 @@
 <script lang="ts">
   import { untrack } from "svelte";
 
+  import { type Block, filterBlocks } from "../../lib/blocks";
+  import { caretPoint } from "../../lib/caret";
+  import SlashMenu from "./SlashMenu.svelte";
+
   /**
    * The note composer.
    *
@@ -61,6 +65,131 @@
    * round trip, and a request per character would queue behind itself and
    * show an older body than the one on screen.
    */
+  /*
+   * The slash menu's state. `slashAt` is where the slash itself sits, so the
+   * query is whatever has been typed after it and picking a block can replace
+   * both in one edit.
+   */
+  let field = $state<HTMLTextAreaElement | undefined>();
+  let slashAt = $state(-1);
+  let slashPoint = $state({ x: 0, y: 0 });
+  let slashIndex = $state(0);
+
+  const slashQuery = $derived(
+    slashAt === -1 ? "" : body.slice(slashAt + 1, field?.selectionStart ?? slashAt + 1),
+  );
+  const slashItems = $derived(slashAt === -1 ? [] : filterBlocks(slashQuery));
+  const slashOpen = $derived(slashAt !== -1);
+
+  function closeSlash(): void {
+    slashAt = -1;
+    slashIndex = 0;
+  }
+
+  /** Replaces the slash and everything typed after it with the block. */
+  function pick(block: Block): void {
+    if (field === undefined || slashAt === -1) return;
+    const end = field.selectionStart;
+    const { text, caret } = block.insert();
+    body = body.slice(0, slashAt) + text + body.slice(end);
+    const at = slashAt + caret;
+    closeSlash();
+    /* After Svelte has written the new value back into the field. */
+    requestAnimationFrame(() => {
+      field?.focus();
+      field?.setSelectionRange(at, at);
+    });
+  }
+
+  /** Splices text in at the caret and leaves the caret after it. */
+  function insertAtCaret(text: string): void {
+    if (field === undefined) return;
+    const start = field.selectionStart;
+    const end = field.selectionEnd;
+    body = body.slice(0, start) + text + body.slice(end);
+    const at = start + text.length;
+    requestAnimationFrame(() => {
+      field?.focus();
+      field?.setSelectionRange(at, at);
+    });
+  }
+
+  let uploading = $state(0);
+  let uploadError = $state("");
+
+  /**
+   * Drag a file in, or paste one, and it is stored and written into the note.
+   *
+   * Each upload is its own request rather than one batch: a batch fails whole
+   * when one file is the wrong type, and the three that were fine would have
+   * to be dropped again.
+   */
+  async function upload(files: File[]): Promise<void> {
+    const wanted = files.filter((file) => file.type.startsWith("image/") || file.type.startsWith("video/"));
+    if (wanted.length === 0) return;
+
+    uploadError = "";
+    uploading += wanted.length;
+    for (const file of wanted) {
+      try {
+        const sending = new FormData();
+        sending.append("file", file);
+        const response = await fetch("/api/admin/media", { method: "POST", body: sending });
+        const payload = (await response.json()) as { url?: string; type?: string; error?: string };
+        if (!response.ok || !payload.url) {
+          uploadError = payload.error ?? "That upload failed.";
+          continue;
+        }
+        insertAtCaret(
+          payload.type?.startsWith("video/")
+            ? `\n<video controls muted loop playsinline src="${payload.url}"></video>\n`
+            : `\n![](${payload.url})\n`,
+        );
+      } catch {
+        uploadError = "That upload could not reach the server.";
+      } finally {
+        uploading -= 1;
+      }
+    }
+  }
+
+  function onDrop(event: DragEvent): void {
+    const files = [...(event.dataTransfer?.files ?? [])];
+    if (files.length === 0) return;
+    event.preventDefault();
+    void upload(files);
+  }
+
+  function onPaste(event: ClipboardEvent): void {
+    const files = [...(event.clipboardData?.files ?? [])];
+    if (files.length === 0) return;
+    /* Only when the clipboard really holds a file; pasted text is untouched. */
+    event.preventDefault();
+    void upload(files);
+  }
+
+  function onBodyInput(): void {
+    if (field === undefined) return;
+    const at = field.selectionStart;
+
+    if (slashAt !== -1) {
+      /* A space ends it, the way it does in Notion, and so does deleting
+         back past the slash that opened it. */
+      if (at <= slashAt || body.slice(slashAt, at).includes(" ")) closeSlash();
+      else slashIndex = 0;
+      return;
+    }
+
+    /* Only at the start of a line or after a space, so a URL cannot open it. */
+    const typed = body[at - 1];
+    const before = at >= 2 ? body[at - 2] : "\n";
+    if (typed === "/" && (before === undefined || before === "\n" || before === " ")) {
+      slashAt = at - 1;
+      slashIndex = 0;
+      slashPoint = caretPoint(field);
+    }
+  }
+
   let previewTimer: ReturnType<typeof setTimeout> | undefined;
 
   $effect(() => {
@@ -162,6 +291,31 @@
 
   /** Cmd or Ctrl with Enter publishes, which is the shortcut this earns. */
   function onBodyKey(event: KeyboardEvent): void {
+    /* The menu takes the keys it needs first; everything else reaches the
+       note, because the query is typed into the note itself. */
+    if (slashOpen) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeSlash();
+        return;
+      }
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        const step = event.key === "ArrowDown" ? 1 : -1;
+        const total = slashItems.length;
+        if (total > 0) slashIndex = (slashIndex + step + total) % total;
+        return;
+      }
+      if (event.key === "Enter" && !event.metaKey && !event.ctrlKey) {
+        const chosen = slashItems[slashIndex];
+        if (chosen !== undefined) {
+          event.preventDefault();
+          pick(chosen);
+          return;
+        }
+      }
+    }
+
     if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
       event.preventDefault();
       void save(true);
@@ -185,16 +339,44 @@
     <label class="Composer-field">
       <span>Note</span>
       <textarea
+        bind:this={field}
         bind:value={body}
         onkeydown={onBodyKey}
+        oninput={onBodyInput}
+        onblur={closeSlash}
+        ondragover={(event) => event.preventDefault()}
+        ondrop={onDrop}
+        onpaste={onPaste}
         rows="10"
-        placeholder="What happened?"
+        placeholder="What happened? Press / to insert"
         aria-describedby="composer-hint"
       ></textarea>
     </label>
     <p class="Composer-hint" id="composer-hint">
-      Markdown. <kbd>Ctrl</kbd> + <kbd>Enter</kbd> publishes.
+      Markdown. <kbd>/</kbd> inserts a block. Drop or paste an image.
+      <kbd>Ctrl</kbd> + <kbd>Enter</kbd> publishes.
     </p>
+
+    {#if uploading > 0}
+      <p class="Composer-upload" role="status">
+        Uploading {uploading}
+        {uploading === 1 ? "file" : "files"}…
+      </p>
+    {/if}
+    {#if uploadError}
+      <p class="Composer-upload Composer-upload--failed" role="alert">{uploadError}</p>
+    {/if}
+
+    {#if slashOpen}
+      <SlashMenu
+        items={slashItems}
+        index={slashIndex}
+        x={slashPoint.x}
+        y={slashPoint.y}
+        query={slashQuery}
+        onpick={pick}
+      />
+    {/if}
 
     <div class="Composer-field">
       <span id="tags-label">Topics</span>
