@@ -7,6 +7,7 @@ import {
   index,
   integer,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   uniqueIndex,
@@ -204,6 +205,25 @@ export const comment = pgTable(
       sql`${table.parentId} is null or ${table.parentId} <> ${table.id}`,
     ),
   ],
+);
+
+/*
+ * A reader liking a comment. The composite key is what makes the like button
+ * idempotent: a double tap or a replayed request is still one row, so a
+ * client cannot inflate a count by sending the same like again.
+ */
+export const commentLike = pgTable(
+  "comment_like",
+  {
+    commentId: uuid("comment_id")
+      .notNull()
+      .references(() => comment.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.commentId, table.userId] })],
 );
 
 export const REACTION_KINDS = ["like", "useful", "disagree"] as const;

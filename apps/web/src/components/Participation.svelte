@@ -9,6 +9,8 @@
    * from the cookie on every write and never trusts anything this component
    * sends. See docs/architecture/SECURITY_ARCHITECTURE.md.
    */
+  import { tick } from "svelte";
+
   import { authClient, loadSession, type SessionUser } from "../lib/auth-client";
   import IconGithub from "~icons/simple-icons/github";
   import IconGoogle from "~icons/simple-icons/google";
@@ -87,7 +89,7 @@
 
   async function toggleSaved(): Promise<void> {
     if (!user) {
-      explainSignIn();
+      void explainSignIn();
       return;
     }
 
@@ -113,11 +115,13 @@
 
   /**
    * Called when a signed out reader presses something that needs an account.
-   * Moves focus to the explanation rather than only revealing it, so the
-   * reason reaches somebody using a screen reader too.
+   * The sign-in options appear only then, and focus moves to them rather than
+   * only revealing them, so the reason reaches somebody using a screen reader
+   * too.
    */
-  function explainSignIn(): void {
+  async function explainSignIn(): Promise<void> {
     prompted = true;
+    await tick();
     promptRegion?.focus();
   }
 
@@ -167,7 +171,7 @@
     {/if}
 
     <div class="participation__controls">
-      <Reactions {articleSlug} {canParticipate} onDenied={explainSignIn} />
+      <Reactions {articleSlug} {canParticipate} onDenied={() => void explainSignIn()} />
 
       <button
         type="button"
@@ -187,7 +191,7 @@
       </p>
     {/if}
 
-    {#if !user}
+    {#if !user && prompted}
       <div
         class="signin"
         class:signin--prompted={prompted}
@@ -196,9 +200,7 @@
         role="group"
         aria-labelledby="signin-heading"
       >
-        <p class="signin__heading" id="signin-heading">
-          Reading needs no account. Taking part does.
-        </p>
+        <p class="signin__heading" id="signin-heading">Sign in to like, save or comment.</p>
 
         <div class="signin__methods">
           {#if methods.github}
@@ -232,6 +234,11 @@
       </div>
     {/if}
 
-    <CommentThread {articleSlug} {canParticipate} onDenied={explainSignIn} />
+    <CommentThread
+      {articleSlug}
+      signedIn={user !== null}
+      {canParticipate}
+      onDenied={() => void explainSignIn()}
+    />
   {/if}
 </section>

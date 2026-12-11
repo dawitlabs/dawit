@@ -1,10 +1,12 @@
 import { createMarkdownProcessor } from "@astrojs/markdown-remark";
-import { and, asc, count, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, type SQL, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 
+import { adminEmails } from "./admin";
 import { trustedAvatar } from "./avatar";
 import { getDatabase } from "./db";
-import { comment, MAX_COMMENT_DEPTH, user } from "./db/schema";
+import { comment, commentLike, MAX_COMMENT_DEPTH, user } from "./db/schema";
 
 /**
  * What a comment may contain.
@@ -83,74 +85,113 @@ async function renderCommentBody(body: string): Promise<string> {
 export type CommentView = {
   id: string;
   bodyHtml: string;
+  /** The markdown source, only for the viewer's own comments, so they can edit it. */
+  body: string | null;
   depth: number;
   parentId: string | null;
   createdAt: Date;
   editedAt: Date | null;
-  author: { id: string; name: string; image: string | null };
+  author: { name: string; image: string | null; isOwner: boolean };
   isMine: boolean;
+  likes: number;
+  likedByMe: boolean;
+  likedByOwner: boolean;
 };
 
+const author = alias(user, "author");
+
+/*
+ * Whether the user row under `table` is the site owner: listed in ADMIN_EMAILS
+ * and verified, the same rule `isAdmin` applies. The address is compared in
+ * the database so that no email ever leaves it.
+ */
+const isOwner = (table: "author" | "liker"): SQL =>
+  adminEmails.length === 0
+    ? sql`false`
+    : sql`(${sql.identifier(table)}.email_verified and lower(${sql.identifier(table)}.email) in ${adminEmails})`;
+
 /**
- * One article's visible thread, oldest first.
+ * Visible comments matching `filter`, oldest first, shaped for one viewer.
  *
  * Ordered by `(created_at, id)` to match the index and to give a stable
- * sequence when two comments share a timestamp. A reply always follows its
- * parent, because a reply cannot be created before the comment it answers.
+ * sequence when two comments share a timestamp. The like columns are
+ * correlated subqueries on the like table's primary key, so a thread is one
+ * query however many comments it has. They name `"comment"."id"` in full
+ * because Drizzle renders an interpolated column without its table, which
+ * inside a subquery would resolve to the like table's own columns.
  */
-export async function listComments(
-  articleSlug: string,
-  viewerId: string | null,
-): Promise<CommentView[]> {
+async function selectViews(filter: SQL, viewerId: string | null): Promise<CommentView[]> {
   const db = getDatabase();
   if (!db) return [];
 
   const rows = await db
     .select({
       id: comment.id,
+      body: comment.body,
       bodyHtml: comment.bodyHtml,
       depth: comment.depth,
       parentId: comment.parentId,
       createdAt: comment.createdAt,
       editedAt: comment.editedAt,
-      authorId: user.id,
-      authorName: user.name,
-      authorImage: user.image,
+      authorId: author.id,
+      authorName: author.name,
+      authorImage: author.image,
+      authorIsOwner: sql<boolean>`${isOwner("author")}`,
+      likes: sql<number>`(select count(*)::int from comment_like cl where cl.comment_id = "comment"."id")`,
+      likedByMe: viewerId
+        ? sql<boolean>`exists (select 1 from comment_like cl where cl.comment_id = "comment"."id" and cl.user_id = ${viewerId})`
+        : sql<boolean>`false`,
+      likedByOwner: sql<boolean>`exists (select 1 from comment_like cl join "user" liker on liker.id = cl.user_id where cl.comment_id = "comment"."id" and ${isOwner("liker")})`,
     })
     .from(comment)
-    .innerJoin(user, eq(comment.authorId, user.id))
-    .where(and(eq(comment.articleSlug, articleSlug), eq(comment.status, "visible")))
+    .innerJoin(author, eq(comment.authorId, author.id))
+    .where(and(filter, eq(comment.status, "visible")))
     .orderBy(asc(comment.createdAt), asc(comment.id));
 
-  return rows.map((row) => ({
-    id: row.id,
-    bodyHtml: row.bodyHtml,
-    depth: row.depth,
-    parentId: row.parentId,
-    createdAt: row.createdAt,
-    editedAt: row.editedAt,
-    author: { id: row.authorId, name: row.authorName, image: trustedAvatar(row.authorImage) },
-    isMine: viewerId !== null && row.authorId === viewerId,
-  }));
+  return rows.map((row) => {
+    const isMine = viewerId !== null && row.authorId === viewerId;
+    return {
+      id: row.id,
+      bodyHtml: row.bodyHtml,
+      body: isMine ? row.body : null,
+      depth: row.depth,
+      parentId: row.parentId,
+      createdAt: row.createdAt,
+      editedAt: row.editedAt,
+      author: {
+        name: row.authorName,
+        image: trustedAvatar(row.authorImage),
+        isOwner: row.authorIsOwner,
+      },
+      isMine,
+      likes: row.likes,
+      likedByMe: row.likedByMe,
+      likedByOwner: row.likedByOwner,
+    };
+  });
 }
 
-/**
- * How many visible comments an article has.
- *
- * Separate from `listComments` because a signed-out reader is shown the size
- * of the conversation and not its contents, and the cheapest honest answer to
- * "how many" is a count in the index rather than a page of rows thrown away.
- */
-export async function countComments(articleSlug: string): Promise<number> {
+/** One article's visible thread, oldest first. A reply always follows its parent. */
+export function listComments(articleSlug: string, viewerId: string | null): Promise<CommentView[]> {
+  return selectViews(eq(comment.articleSlug, articleSlug), viewerId);
+}
+
+/** One visible comment by id, shaped for rendering. */
+async function getComment(id: string, viewerId: string | null): Promise<CommentView | null> {
+  return (await selectViews(eq(comment.id, id), viewerId))[0] ?? null;
+}
+
+/** The article a visible comment belongs to, or null when there is no such comment. */
+export async function commentArticle(id: string): Promise<string | null> {
   const db = getDatabase();
-  if (!db) return 0;
+  if (!db) return null;
 
   const [row] = await db
-    .select({ total: count() })
+    .select({ articleSlug: comment.articleSlug })
     .from(comment)
-    .where(and(eq(comment.articleSlug, articleSlug), eq(comment.status, "visible")));
+    .where(and(eq(comment.id, id), eq(comment.status, "visible")));
 
-  return row?.total ?? 0;
+  return row?.articleSlug ?? null;
 }
 
 export type CreateResult =
@@ -247,41 +288,6 @@ export async function createComment(input: {
   return { ok: true, comment: view };
 }
 
-/** One comment by id, shaped for rendering. */
-async function getComment(id: string, viewerId: string | null): Promise<CommentView | null> {
-  const db = getDatabase();
-  if (!db) return null;
-
-  const [row] = await db
-    .select({
-      id: comment.id,
-      bodyHtml: comment.bodyHtml,
-      depth: comment.depth,
-      parentId: comment.parentId,
-      createdAt: comment.createdAt,
-      editedAt: comment.editedAt,
-      authorId: user.id,
-      authorName: user.name,
-      authorImage: user.image,
-    })
-    .from(comment)
-    .innerJoin(user, eq(comment.authorId, user.id))
-    .where(and(eq(comment.id, id), eq(comment.status, "visible")));
-
-  if (!row) return null;
-
-  return {
-    id: row.id,
-    bodyHtml: row.bodyHtml,
-    depth: row.depth,
-    parentId: row.parentId,
-    createdAt: row.createdAt,
-    editedAt: row.editedAt,
-    author: { id: row.authorId, name: row.authorName, image: trustedAvatar(row.authorImage) },
-    isMine: viewerId !== null && row.authorId === viewerId,
-  };
-}
-
 /**
  * Removes a comment the viewer wrote.
  *
@@ -306,6 +312,73 @@ export async function deleteOwnComment(id: string, authorId: string): Promise<bo
     .returning({ id: comment.id });
 
   return deleted.length > 0;
+}
+
+/**
+ * Replaces the text of a comment the viewer wrote.
+ *
+ * Ownership is in the WHERE clause for the reason `deleteOwnComment` gives.
+ * The source is re-rendered through the same sanitizing pipeline as a new
+ * comment, so an edit is no way around it.
+ */
+export async function editOwnComment(input: {
+  id: string;
+  authorId: string;
+  body: string;
+}): Promise<CommentView | null> {
+  const db = getDatabase();
+  if (!db) return null;
+
+  const bodyHtml = await renderCommentBody(input.body);
+  const now = new Date();
+  const updated = await db
+    .update(comment)
+    .set({ body: input.body, bodyHtml, editedAt: now, updatedAt: now })
+    .where(
+      and(
+        eq(comment.id, input.id),
+        eq(comment.authorId, input.authorId),
+        eq(comment.status, "visible"),
+      ),
+    )
+    .returning({ id: comment.id });
+
+  if (updated.length === 0) return null;
+  return getComment(input.id, input.authorId);
+}
+
+type LikeState = Pick<CommentView, "likes" | "likedByMe" | "likedByOwner">;
+
+/**
+ * Likes or unlikes a comment, converging on `active` however often it is sent.
+ *
+ * The comment must be visible and on the article the request names, so a
+ * like cannot be attached to a hidden comment or counted under another page.
+ * Null when it is neither.
+ */
+export async function setCommentLike(input: {
+  commentId: string;
+  articleSlug: string;
+  userId: string;
+  active: boolean;
+}): Promise<LikeState | null> {
+  const db = getDatabase();
+  if (!db) return null;
+  if ((await commentArticle(input.commentId)) !== input.articleSlug) return null;
+
+  if (input.active) {
+    await db
+      .insert(commentLike)
+      .values({ commentId: input.commentId, userId: input.userId })
+      .onConflictDoNothing();
+  } else {
+    await db
+      .delete(commentLike)
+      .where(and(eq(commentLike.commentId, input.commentId), eq(commentLike.userId, input.userId)));
+  }
+
+  const view = await getComment(input.commentId, input.userId);
+  return view && { likes: view.likes, likedByMe: view.likedByMe, likedByOwner: view.likedByOwner };
 }
 
 /** One comment as the studio lists it: whose, where, and what it says. */

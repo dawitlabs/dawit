@@ -2,9 +2,10 @@ import type { APIRoute } from "astro";
 import { z } from "zod";
 
 import {
-  countComments,
+  commentArticle,
   createComment,
   deleteOwnComment,
+  editOwnComment,
   listComments,
 } from "../../lib/server/comments";
 import { notifyReply } from "../../lib/server/notifications";
@@ -34,10 +35,13 @@ const slug = z
 
 const createBody = z.object({
   articleSlug: slug,
-  body: z.string().min(1).max(4000),
+  /* Whitespace alone passes min(1) and then fails the table's check as a 500. */
+  body: z.string().max(4000).regex(/\S/, "empty"),
   parentId: z.uuid().nullish(),
   idempotencyKey: z.string().min(8).max(100).nullish(),
 });
+
+const editBody = z.object({ id: z.uuid(), body: z.string().max(4000).regex(/\S/, "empty") });
 
 const deleteBody = z.object({ id: z.uuid() });
 
@@ -46,27 +50,15 @@ export const GET: APIRoute = async ({ request, url }) => {
   if (!parsed.success) return json({ error: "Unknown article." }, 400);
 
   /*
-   * The thread is for account holders; its size is for everyone.
-   *
-   * A signed-out reader gets the count and nothing else, so the page can say
-   * how much conversation is there without reproducing it. The bodies are not
-   * fetched at all rather than fetched and hidden, because markup withheld by
-   * a component is markup that shipped: it is in the response, and View
-   * Source is all it takes to read what the gate claimed to be holding back.
+   * The thread is public: anyone can read it, and only writing needs an
+   * account. The viewer is still resolved, to mark which comments are theirs.
    */
   const viewer = await getViewer(request);
-
-  if (viewer.state === "anonymous") {
-    return json({ locked: true, total: await countComments(parsed.data) }, 200, {
-      "cache-control": "private, no-store",
-    });
-  }
-
-  const viewerId = viewer.user.id;
+  const viewerId = viewer.state === "signed-in" ? viewer.user.id : null;
   const comments = await listComments(parsed.data, viewerId);
 
   return json(
-    { locked: false, comments, total: comments.length },
+    { comments, total: comments.length },
     200,
     /*
      * Never shared. The response embeds whether each comment belongs to the
@@ -132,6 +124,37 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   return json({ comment: result.comment }, 201);
+};
+
+export const PATCH: APIRoute = async ({ request }) => {
+  const parsed = editBody.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return json({ error: "That comment could not be read." }, 400);
+
+  // The gate needs the article, and an edit names only the comment.
+  const articleSlug = await commentArticle(parsed.data.id);
+  if (!articleSlug) return json({ error: "Not found." }, 404);
+
+  /* Not rate limited: the limit counts new comments, and fixing one adds nothing. */
+  const gate = await authorizeWrite(request, { articleSlug, checkRateLimit: false });
+  if (!gate.allowed) {
+    const headers =
+      gate.denial.reason === "rate-limited"
+        ? { "retry-after": String(gate.denial.retryAfterSeconds) }
+        : {};
+    return json(
+      { error: gate.denial.message, reason: gate.denial.reason },
+      gate.denial.status,
+      headers,
+    );
+  }
+
+  // Ownership is proven by the update itself, as with DELETE below.
+  const updated = await editOwnComment({
+    id: parsed.data.id,
+    authorId: gate.user.id,
+    body: parsed.data.body,
+  });
+  return updated ? json({ comment: updated }) : json({ error: "Not found." }, 404);
 };
 
 export const DELETE: APIRoute = async ({ request }) => {

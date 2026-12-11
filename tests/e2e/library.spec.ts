@@ -37,42 +37,46 @@ test.afterAll(async () => {
   await closeDatabase();
 });
 
-test.describe("the comment gate", () => {
-  test("a signed-out reader is given the count and never the words", async ({ request }) => {
+test.describe("reading comments", () => {
+  test("a signed-out reader is given the whole visible thread", async ({ request }) => {
     const response = await request.get(`/api/comments?article=${ARTICLE}`);
     expect(response.status()).toBe(200);
 
-    const body = (await response.json()) as { locked: boolean; total: number; comments?: unknown };
+    const body = (await response.json()) as {
+      total: number;
+      comments: Array<{ isMine: boolean; body: string | null }>;
+    };
 
-    expect(body.locked).toBe(true);
-    expect(typeof body.total).toBe("number");
-
+    expect(Array.isArray(body.comments)).toBe(true);
+    expect(body.total).toBe(body.comments.length);
     /*
-     * The assertion that matters is the absence, not the flag. A build that
-     * sends the bodies alongside `locked: true` would satisfy every other
-     * check here while shipping the thread to anyone who opens the network
-     * tab, which is the failure this gate exists to prevent.
+     * Reading is open, but nothing in it belongs to an anonymous reader: no
+     * comment is theirs, no markdown source is sent, and no address at all.
      */
-    expect(body.comments).toBeUndefined();
-    expect(JSON.stringify(body)).not.toContain("bodyHtml");
+    for (const comment of body.comments) {
+      expect(comment.isMine).toBe(false);
+      expect(comment.body).toBeNull();
+    }
+    expect(JSON.stringify(body)).not.toContain('"email"');
   });
 
-  test("a signed-in reader is given the thread itself", async ({ request }) => {
+  test("a signed-in reader is given the same thread", async ({ request }) => {
     const response = await request.get(`/api/comments?article=${ARTICLE}`, {
       headers: { cookie: reader.cookie },
     });
     expect(response.status()).toBe(200);
 
-    const body = (await response.json()) as { locked: boolean; comments: unknown[] };
-    expect(body.locked).toBe(false);
+    const body = (await response.json()) as { comments: unknown[] };
     expect(Array.isArray(body.comments)).toBe(true);
   });
 
-  test("the page a signed-out reader is served carries no comment text", async ({ page }) => {
+  test("a signed-out reader is offered a way in, not a wall", async ({ page }) => {
     await page.goto(`/writing/${ARTICLE}/`);
     await page.locator(".participation").scrollIntoViewIfNeeded();
-    await expect(page.locator(".comments__locked")).toBeVisible();
-    await expect(page.locator(".comment__body")).toHaveCount(0);
+    await expect(page.locator(".comments__signin")).toBeVisible();
+    await expect(page.locator(".signin"), "sign-in options wait until they are needed").toHaveCount(
+      0,
+    );
   });
 });
 

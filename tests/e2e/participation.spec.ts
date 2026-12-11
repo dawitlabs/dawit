@@ -76,11 +76,15 @@ test.describe("who may do what", () => {
 
     await expect(page.locator(".participation__heading")).toBeVisible();
     await expect(page.locator(".reactions__button").first()).toBeVisible();
-    await expect(page.locator(".signin")).toBeVisible();
+    await expect(page.locator(".signin"), "sign-in options wait until asked").toHaveCount(0);
+    await expect(page.locator(".comments__signin")).toBeVisible();
     await expect(page.locator(".comment-form"), "no box for someone who cannot post").toHaveCount(
       0,
     );
-    await expect(page.locator(".comment__action"), "nothing to press on a comment").toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: /^(Edit|Delete)$/ }),
+      "nothing of anyone's to change",
+    ).toHaveCount(0);
 
     const before = await countComments(ARTICLE);
 

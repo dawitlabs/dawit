@@ -18,6 +18,9 @@ const allowed = new Set(
     .filter(Boolean),
 );
 
+/** The allowlist, lowercased, for queries that mark the owner's own rows. */
+export const adminEmails: readonly string[] = [...allowed];
+
 /**
  * Whether this request may read the site's measurements.
  *
