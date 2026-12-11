@@ -146,6 +146,7 @@ function createAuth() {
      */
     rateLimit: {
       enabled: true,
+      storage: "database",
       window: 60,
       max: 30,
       customRules: {
