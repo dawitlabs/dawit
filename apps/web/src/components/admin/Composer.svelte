@@ -1,7 +1,15 @@
 <script lang="ts">
   import { untrack } from "svelte";
 
-  import { type Block, filterBlocks } from "../../lib/blocks";
+  import {
+    type Block,
+    filterBlocks,
+    IMAGE_TYPES,
+    type MediaPick,
+    mediaMarkup,
+    type Upload,
+    VIDEO_TYPES,
+  } from "../../lib/blocks";
   import { caretPoint } from "../../lib/caret";
   import SlashMenu from "./SlashMenu.svelte";
 
@@ -86,10 +94,22 @@
     slashIndex = 0;
   }
 
-  /** Replaces the slash and everything typed after it with the block. */
+  /**
+   * Replaces the slash and everything typed after it with the block. A media
+   * block removes the slash and opens the file picker instead: what lands in
+   * the note is the uploaded file, never a URL typed by hand.
+   */
   function pick(block: Block): void {
     if (field === undefined || slashAt === -1) return;
     const end = field.selectionStart;
+    if ("pick" in block) {
+      body = body.slice(0, slashAt) + body.slice(end);
+      const at = slashAt;
+      closeSlash();
+      requestAnimationFrame(() => field?.setSelectionRange(at, at));
+      openPicker(block.pick);
+      return;
+    }
     const { text, caret } = block.insert();
     body = body.slice(0, slashAt) + text + body.slice(end);
     const at = slashAt + caret;
@@ -124,12 +144,14 @@
    * when one file is the wrong type, and the three that were fine would have
    * to be dropped again.
    */
-  async function upload(files: File[]): Promise<void> {
+  async function upload(files: File[], options = { carousel: false }): Promise<void> {
     const wanted = files.filter((file) => file.type.startsWith("image/") || file.type.startsWith("video/"));
     if (wanted.length === 0) return;
 
     uploadError = "";
     uploading += wanted.length;
+    const stored: Upload[] = [];
+    /* One at a time, so the files land in the note in the order they were given. */
     for (const file of wanted) {
       try {
         const sending = new FormData();
@@ -140,17 +162,33 @@
           uploadError = payload.error ?? "That upload failed.";
           continue;
         }
-        insertAtCaret(
-          payload.type?.startsWith("video/")
-            ? `\n<video controls muted loop playsinline src="${payload.url}"></video>\n`
-            : `\n![](${payload.url})\n`,
-        );
+        stored.push({ url: payload.url, type: payload.type ?? file.type });
       } catch {
         uploadError = "That upload could not reach the server.";
       } finally {
         uploading -= 1;
       }
     }
+    if (stored.length > 0) insertAtCaret(mediaMarkup(stored, options));
+  }
+
+  let picker = $state<HTMLInputElement | undefined>();
+  let pickCarousel = false;
+
+  /** The upload button and the media blocks both open the same hidden input. */
+  function openPicker(choice: MediaPick): void {
+    if (picker === undefined) return;
+    picker.accept = choice.accept;
+    picker.multiple = choice.multiple;
+    pickCarousel = choice.carousel;
+    picker.click();
+  }
+
+  function onPicked(): void {
+    const files = [...(picker?.files ?? [])];
+    /* Cleared so choosing the same file twice still fires a change. */
+    if (picker) picker.value = "";
+    void upload(files, { carousel: pickCarousel });
   }
 
   function onDrop(event: DragEvent): void {
@@ -353,9 +391,34 @@
       ></textarea>
     </label>
     <p class="Composer-hint" id="composer-hint">
-      Markdown. <kbd>/</kbd> inserts a block. Drop or paste an image.
+      Markdown. <kbd>/</kbd> inserts a block. Drop, paste or upload images and video.
       <kbd>Ctrl</kbd> + <kbd>Enter</kbd> publishes.
     </p>
+
+    <div class="Composer-media">
+      <button
+        type="button"
+        class="StudioButton"
+        onclick={() => openPicker({ accept: `${IMAGE_TYPES},${VIDEO_TYPES}`, multiple: true, carousel: false })}
+      >
+        Upload image or video
+      </button>
+      <button
+        type="button"
+        class="StudioButton"
+        onclick={() => openPicker({ accept: IMAGE_TYPES, multiple: true, carousel: true })}
+      >
+        Upload a carousel
+      </button>
+      <input
+        bind:this={picker}
+        class="visually-hidden"
+        type="file"
+        tabindex="-1"
+        aria-hidden="true"
+        onchange={onPicked}
+      />
+    </div>
 
     {#if uploading > 0}
       <p class="Composer-upload" role="status">

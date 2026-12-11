@@ -1250,3 +1250,11 @@
     overflow-wrap: anywhere;
   }
 }
+
+@layer components {
+  .Composer-media {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--size-2);
+  }
+}

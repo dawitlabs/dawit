@@ -7,7 +7,7 @@
  * it, so a heading puts the caret after the hashes and a link puts it inside
  * the brackets without the component knowing anything about either.
  */
-export type Block = {
+type BlockBase = {
   id: string;
   label: string;
   /** What to type instead, shown on the right the way Notion shows it. */
@@ -15,8 +15,45 @@ export type Block = {
   group: "Basic blocks" | "Media";
   /** Extra words that should match this block when filtering. */
   keywords?: string[];
-  insert: () => { text: string; caret: number };
 };
+
+/** What the file picker is opened with for a media block. */
+export type MediaPick = { accept: string; multiple: boolean; carousel: boolean };
+
+/**
+ * A block either writes markdown at the caret or asks for files: an image, a
+ * video or a carousel is uploaded, never typed in as a URL.
+ */
+export type Block = BlockBase &
+  ({ insert: () => { text: string; caret: number } } | { pick: MediaPick });
+
+export const IMAGE_TYPES = "image/png,image/jpeg,image/webp,image/avif,image/gif";
+export const VIDEO_TYPES = "video/mp4,video/webm";
+
+/** A file the server stored, as /api/admin/media answers. */
+export type Upload = { url: string; type: string };
+
+/**
+ * The markdown for uploaded files: one image or video each, or, for a
+ * carousel, the images wrapped in the `figure.MediaScroller` the public side
+ * already styles and lightboxes. A video cannot sit in a carousel, so it is
+ * placed after it.
+ */
+export function mediaMarkup(uploads: readonly Upload[], options: { carousel: boolean }): string {
+  const one = (upload: Upload): string =>
+    upload.type.startsWith("video/")
+      ? `<video controls muted loop playsinline src="${upload.url}"></video>`
+      : `![](${upload.url})`;
+  const images = uploads.filter((upload) => upload.type.startsWith("image/"));
+  if (!options.carousel || images.length < 2) return `\n${uploads.map(one).join("\n\n")}\n`;
+  const videos = uploads.filter((upload) => upload.type.startsWith("video/"));
+  const figure = [
+    '<figure class="MediaScroller">',
+    ...images.map((image) => `  <img src="${image.url}" alt="" />`),
+    "</figure>",
+  ].join("\n");
+  return `\n${[figure, ...videos.map(one)].join("\n\n")}\n`;
+}
 
 const plain =
   (text: string, caret = text.length) =>
@@ -85,37 +122,26 @@ export const BLOCKS: Block[] = [
   {
     id: "image",
     label: "Image",
-    hint: "![]()",
+    hint: "upload",
     group: "Media",
     keywords: ["picture", "photo", "png", "jpg", "upload"],
-    insert: afterFirst("![](https://)", "!["),
+    pick: { accept: IMAGE_TYPES, multiple: true, carousel: false },
   },
   {
     id: "video",
     label: "Video",
-    hint: "<video>",
+    hint: "upload",
     group: "Media",
-    keywords: ["mp4", "clip", "movie"],
-    insert: afterFirst('<video controls muted loop playsinline src="https://"></video>\n', 'src="'),
+    keywords: ["mp4", "clip", "movie", "upload"],
+    pick: { accept: VIDEO_TYPES, multiple: false, carousel: false },
   },
   {
     id: "carousel",
     label: "Carousel",
-    hint: "scroller",
+    hint: "2+ images",
     group: "Media",
-    keywords: ["gallery", "slider", "swipe", "images"],
-    /*
-     * The public side already styles and lightboxes `figure.MediaScroller`,
-     * and the note schema already allows it, so a carousel is this markup and
-     * nothing more. The caret lands on the first image's URL.
-     */
-    insert: afterFirst(
-      '<figure class="MediaScroller">\n' +
-        '  <img src="https://" alt="" />\n' +
-        '  <img src="https://" alt="" />\n' +
-        "</figure>\n",
-      'src="',
-    ),
+    keywords: ["gallery", "slider", "swipe", "images", "upload"],
+    pick: { accept: IMAGE_TYPES, multiple: true, carousel: true },
   },
   {
     id: "bookmark",
