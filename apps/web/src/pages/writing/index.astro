@@ -12,6 +12,7 @@ Astro.response.headers.set(
   "public, s-maxage=60, stale-while-revalidate=600",
 );
 
+import { cspHash } from "../../lib/csp";
 import PostCard from "../../components/timeline/PostCard.astro";
 import TopicsRail from "../../components/timeline/TopicsRail.astro";
 import YearRail from "../../components/timeline/YearRail.astro";
@@ -42,6 +43,7 @@ const filterRules = topics
     `.Home:has(.TopicsAside input:not([value="all"]):checked) .TimelineDivider > :is(.total, .separator) { display: none; }`,
   )
   .join("\n");
+Astro.csp?.insertStyleHash(cspHash(filterRules));
 ---
 
 <TimelineLayout

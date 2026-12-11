@@ -1,4 +1,5 @@
 ---
+import { cspHash } from "../lib/csp";
 import IconArticles from "~icons/lucide/file-text?raw";
 import IconChart from "~icons/lucide/chart-no-axes-column?raw";
 import IconComments from "~icons/lucide/message-circle?raw";
@@ -38,6 +39,21 @@ const nav = [
   { id: "readers", label: "Readers", href: "/studio/readers", icon: IconReaders },
   { id: "analytics", label: "Analytics", href: "/studio/analytics", icon: IconChart },
 ] as const;
+
+const LAYER_ORDER = `@layer tokens, reset, base, layout, components, utilities;`;
+Astro.csp?.insertStyleHash(cspHash(LAYER_ORDER));
+const THEME_SCRIPT = `try {
+  const stored = localStorage.getItem("theme");
+  document.documentElement.dataset.theme =
+    stored === "light" || stored === "dark"
+      ? stored
+      : matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light";
+} catch {
+  /* Storage throws when cookies are blocked; the media query covers it. */
+}`;
+Astro.csp?.insertScriptHash(cspHash(THEME_SCRIPT));
 ---
 
 <!doctype html>
@@ -47,28 +63,14 @@ const nav = [
     <meta name="viewport" content="width=device-width, initial-scale=1" />
 
     <!-- Layer order, pinned ahead of the first stylesheet. See docs/gotchas.md. -->
-    <style is:inline>
-      @layer tokens, reset, base, layout, components, utilities;
-    </style>
+    <style is:inline set:html={LAYER_ORDER}></style>
 
     <title>{title} · studio</title>
     <meta name="robots" content="noindex, nofollow" />
     <meta name="color-scheme" content="dark light" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 
-    <script is:inline>
-      try {
-        const stored = localStorage.getItem("theme");
-        document.documentElement.dataset.theme =
-          stored === "light" || stored === "dark"
-            ? stored
-            : matchMedia("(prefers-color-scheme: dark)").matches
-              ? "dark"
-              : "light";
-      } catch {
-        /* Storage throws when cookies are blocked; the media query covers it. */
-      }
-    </script>
+    <script is:inline set:html={THEME_SCRIPT}></script>
   </head>
 
   <body data-page-type="detail">

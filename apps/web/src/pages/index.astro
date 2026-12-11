@@ -12,6 +12,7 @@ Astro.response.headers.set(
   "public, s-maxage=60, stale-while-revalidate=600",
 );
 
+import { cspHash } from "../lib/csp";
 import PersonasRail from "../components/timeline/PersonasRail.astro";
 import SiteMark from "../components/timeline/SiteMark.astro";
 import PostCard from "../components/timeline/PostCard.astro";
@@ -59,6 +60,7 @@ const filterRules = [
   `.Home:has(.TopicsAside input:not([value="all"]):checked) .TimelineDivider > :is(.total, .separator) { display: none; }`,
   `.Home:has(.PersonasAside input:not([value="all"]):checked) .TimelineDivider > :is(.total, .separator) { display: none; }`,
 ].join("\n");
+Astro.csp?.insertStyleHash(cspHash(filterRules));
 
 const postWord = (count: number): string => (count === 1 ? "post" : "posts");
 ---

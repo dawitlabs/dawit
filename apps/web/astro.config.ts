@@ -42,6 +42,20 @@ export default defineConfig({
   integrations: [svelte()],
 
   /*
+   * A Content-Security-Policy with a hash for every script and stylesheet
+   * Astro emits, so a script that reaches a page any other way does not run.
+   * Inline style attributes are allowed: the feed and studio set custom
+   * properties through them, and a style attribute cannot run code.
+   */
+  security: {
+    csp: {
+      styleDirective: {
+        resources: ["'self'", { resource: "'unsafe-inline'", kind: "attribute" }],
+      },
+    },
+  },
+
+  /*
    * Typed and validated at startup rather than read from `process.env` at the
    * point of use. Every one of these is optional, because the reading path has
    * to build and deploy without any of them: a missing `DATABASE_URL` turns

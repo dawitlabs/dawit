@@ -1,4 +1,5 @@
 ---
+import { cspHash } from "../lib/csp";
 import SiteFooter from "../components/timeline/SiteFooter.astro";
 import SiteSearch from "../components/timeline/SiteSearch.astro";
 import type { MarkName } from "../components/timeline/SiteMark.astro";
@@ -112,6 +113,30 @@ const structuredData = {
         },
   ],
 };
+
+const LAYER_ORDER = `@layer tokens, reset, base, layout, components, utilities;`;
+Astro.csp?.insertStyleHash(cspHash(LAYER_ORDER));
+const THEME_SCRIPT = `try {
+  const stored = localStorage.getItem("theme");
+  const theme =
+    stored === "light" || stored === "dark"
+      ? stored
+      : matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light";
+  document.documentElement.dataset.theme = theme;
+  const chrome = theme === "dark" ? "#030507" : "#e9ecef";
+  for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
+    meta.setAttribute("content", chrome);
+  }
+} catch {
+  /* Storage throws when cookies are blocked; the media query covers it. */
+}`;
+Astro.csp?.insertScriptHash(cspHash(THEME_SCRIPT));
+const NOSCRIPT_STYLE = `.SearchButton {
+  display: none;
+}`;
+Astro.csp?.insertStyleHash(cspHash(NOSCRIPT_STYLE));
 ---
 
 <!doctype html>
@@ -121,9 +146,7 @@ const structuredData = {
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 
     <!-- Layer order, pinned ahead of the first stylesheet. See docs/gotchas.md. -->
-    <style is:inline>
-      @layer tokens, reset, base, layout, components, utilities;
-    </style>
+    <style is:inline set:html={LAYER_ORDER}></style>
 
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
@@ -163,33 +186,12 @@ const structuredData = {
       theme for a frame. `is:inline` keeps Astro from moving it into the
       bundle, which would run after the first paint and defeat the point.
     */}
-    <script is:inline>
-      try {
-        const stored = localStorage.getItem("theme");
-        const theme =
-          stored === "light" || stored === "dark"
-            ? stored
-            : matchMedia("(prefers-color-scheme: dark)").matches
-              ? "dark"
-              : "light";
-        document.documentElement.dataset.theme = theme;
-        const chrome = theme === "dark" ? "#030507" : "#e9ecef";
-        for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
-          meta.setAttribute("content", chrome);
-        }
-      } catch {
-        /* Storage throws when cookies are blocked; the media query covers it. */
-      }
-    </script>
+    <script is:inline set:html={THEME_SCRIPT}></script>
 
     <noscript>
       <!-- The search button opens a dialog that scripting drives, so with
            scripting off it is not offered. -->
-      <style is:inline>
-        .SearchButton {
-          display: none;
-        }
-      </style>
+      <style is:inline set:html={NOSCRIPT_STYLE}></style>
     </noscript>
 
     <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
