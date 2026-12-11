@@ -1,0 +1,106 @@
+/*
+ * The /glass/ lab, and the only stylesheet on the site that runs Tailwind.
+ *
+ * The vendored Liquid Glass components are written in Tailwind v4 classes, so
+ * they get its theme variables and utilities here, and nothing else: no
+ * preflight, because this page keeps the site's own reset, and no scanning
+ * beyond the two folders that hold those classes. The theme variables go in
+ * the site's `tokens` layer and the utilities in its `utilities` layer, so
+ * the layer order pinned in TimelineLayout holds on this page too.
+ */
+@import "tailwindcss/theme.css" layer(tokens);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+
+@source "../components/liquid-glass";
+@source "../components/glass-lab";
+
+/* The site writes the theme on the root before first paint. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@layer components {
+  /* A glass surface draws on a canvas larger than its element, for the light
+     around it; at the edge of a phone that canvas would widen the page. */
+  .glass-lab {
+    max-inline-size: 64rem;
+    margin-inline: auto;
+    padding-inline: var(--size-inline-1);
+    padding-block-end: var(--size-10);
+    overflow-x: clip;
+  }
+
+  .glass-lab__section {
+    padding-block: var(--size-8);
+    border-block-start: var(--border-size-1) solid var(--surface-3);
+  }
+
+  .glass-lab__heading {
+    font-size: var(--font-size-3);
+    font-weight: var(--font-weight-6);
+  }
+
+  .glass-lab__verb {
+    color: var(--text-2);
+    font-weight: var(--font-weight-4);
+  }
+
+  .glass-lab__copy {
+    max-inline-size: var(--size-content-3);
+    margin-block-start: var(--size-2);
+    color: var(--text-2);
+  }
+
+  /* What the glass bends: the site's own share cards over its palette. */
+  .glass-lab__stage {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--size-3);
+    min-block-size: 16rem;
+    margin-block-start: var(--size-5);
+    padding: var(--size-8) var(--size-3);
+  }
+
+  .glass-lab__backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(12rem, 1fr));
+    align-content: center;
+    gap: var(--size-3);
+    padding: var(--size-3);
+    border-radius: var(--radius-3);
+    overflow: clip;
+    background: linear-gradient(
+      120deg,
+      var(--indigo-7),
+      var(--purple-6),
+      var(--red-6),
+      var(--orange-6),
+      var(--yellow-3)
+    );
+  }
+
+  .glass-lab__backdrop[data-turned] {
+    background: linear-gradient(300deg, var(--green-9), var(--indigo-8), var(--purple-7));
+  }
+
+  .glass-lab__card {
+    inline-size: 100%;
+    aspect-ratio: 1200 / 630;
+    object-fit: cover;
+    border-radius: var(--radius-2);
+  }
+
+  .glass-lab__words {
+    grid-column: 1 / -1;
+    font-size: var(--font-size-6);
+    font-weight: var(--font-weight-8);
+    line-height: 1;
+    color: var(--gray-0);
+    white-space: nowrap;
+  }
+}

@@ -1,7 +1,9 @@
 import { unified } from "@astrojs/markdown-remark";
+import react from "@astrojs/react";
 import svelte from "@astrojs/svelte";
 import node from "@astrojs/node";
 import vercel from "@astrojs/vercel";
+import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, envField } from "astro/config";
 import icons from "unplugin-icons/vite";
 
@@ -11,6 +13,9 @@ import { rehypeScrollableRegions } from "./src/rehype/scrollable-regions.js";
 
 /** Lightning CSS encodes browser targets as (major << 16) | (minor << 8). */
 const version = (major: number, minor = 0): number => (major << 16) | (minor << 8);
+
+const GLASS_LAB_MODULES =
+  /\/node_modules\/(?:react|react-dom|scheduler|@ui-sdk\/[^/]+|@astrojs\/react)\/|\/src\/components\/(?:liquid-glass|glass-lab)\//;
 
 export default defineConfig({
   site: process.env["PUBLIC_SITE_URL"] ?? "http://localhost:4321",
@@ -39,7 +44,15 @@ export default defineConfig({
    */
   adapter: process.env["PREVIEW_ADAPTER"] === "node" ? node({ mode: "standalone" }) : vercel(),
 
-  integrations: [svelte()],
+  /*
+   * React exists for one page: /glass/, the lab for the vendored Liquid Glass
+   * components. `include` keeps its JSX transform to those folders, so nothing
+   * else is compiled as React.
+   */
+  integrations: [
+    svelte(),
+    react({ include: ["**/components/liquid-glass/**", "**/components/glass-lab/**"] }),
+  ],
 
   /*
    * A Content-Security-Policy with a hash for every script and stylesheet
@@ -120,7 +133,8 @@ export default defineConfig({
   },
 
   vite: {
-    plugins: [icons({ compiler: "svelte" })],
+    // Tailwind runs only on stylesheets that import it, which is the /glass/ lab's alone.
+    plugins: [icons({ compiler: "svelte" }), tailwindcss()],
     css: {
       transformer: "lightningcss",
       lightningcss: {
@@ -135,6 +149,25 @@ export default defineConfig({
       },
     },
     build: { cssMinify: "lightningcss" },
+
+    /*
+     * Everything only /glass/ runs, React included, goes in chunks named
+     * `glass-lab`, so the size budget for public pages can leave them out by
+     * name.
+     */
+    environments: {
+      client: {
+        build: {
+          rolldownOptions: {
+            output: {
+              codeSplitting: {
+                groups: [{ name: "glass-lab", test: GLASS_LAB_MODULES }],
+              },
+            },
+          },
+        },
+      },
+    },
 
     // Opt-in hook for the dev-server benchmark. Vite 8 documents bundledDev
     // as highly experimental and notes that HMR boundaries are computed in

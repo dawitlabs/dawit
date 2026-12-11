@@ -30,6 +30,21 @@ catalog:
   "magic.css": "1.4.8"
   "@animxyz/core": "0.6.7"
 
+  # --- Liquid Glass lab (/glass/ only) ---
+  # Resolved from the npm registry on 2026-12-11. React and Tailwind exist for
+  # the vendored Liquid Glass components in src/components/liquid-glass, which
+  # need React 19 and Tailwind v4 utilities; no other page loads either.
+  # @ui-sdk/* are pinned to the exact versions the Liquid Glass registry names.
+  react: "19.3.1"
+  "react-dom": "19.3.1"
+  "@types/react": "19.3.3"
+  "@types/react-dom": "19.3.0"
+  "@astrojs/react": "7.1.10"
+  tailwindcss: "4.3.5"
+  "@tailwindcss/vite": "4.3.5"
+  "@ui-sdk/core": "0.1.0-beta.13"
+  "@ui-sdk/react": "0.1.0-beta.13"
+
   # --- Data, identity and delivery ---
   # Resolved from the npm registry on 2026-12-06.
   # `pg` rather than the Neon serverless driver: the same driver then runs

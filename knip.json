@@ -7,7 +7,9 @@
     },
     "apps/web": {
       "entry": ["src/pages/**/*.{astro,ts}"],
-      "project": ["src/**/*.{astro,svelte,ts}"],
+      "project": ["src/**/*.{astro,svelte,ts,tsx}"],
+      "ignore": ["src/components/liquid-glass/**"],
+      "ignoreDependencies": ["tailwindcss"],
       "astro": true
     },
     "packages/design-tokens": {

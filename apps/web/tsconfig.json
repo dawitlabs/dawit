@@ -4,6 +4,7 @@
   "exclude": ["dist", ".astro/cache"],
   "compilerOptions": {
     "types": ["astro/client"],
-    "jsx": "preserve"
+    "jsx": "react-jsx",
+    "jsxImportSource": "react"
   }
 }

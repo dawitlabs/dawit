@@ -195,6 +195,8 @@ Astro.csp?.insertStyleHash(cspHash(NOSCRIPT_STYLE));
     </noscript>
 
     <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+
+    <slot name="head" />
   </head>
 
   <body data-page-type={pageType} data-article-slug={articleSlug}>
