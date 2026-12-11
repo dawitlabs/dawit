@@ -37,6 +37,8 @@ type Props = {
   pageType?: "feed" | "detail";
   /** Set on an article page, so a view is attributed to it. */
   articleSlug?: string | undefined;
+  /** A page that is served but should not compete in search, such as a one-post topic. */
+  noindex?: boolean;
 };
 
 const {
@@ -51,6 +53,7 @@ const {
   imageAlt,
   pageType = "feed",
   articleSlug,
+  noindex = false,
 } = Astro.props;
 
 /*
@@ -129,7 +132,7 @@ const structuredData = {
 
     <meta
       name="robots"
-      content={isIndexable ? "index, follow" : "noindex, nofollow"}
+      content={!isIndexable ? "noindex, nofollow" : noindex ? "noindex, follow" : "index, follow"}
     />
 
     <meta name="theme-color" content="#e9ecef" media="(prefers-color-scheme: light)" />

@@ -14,7 +14,7 @@ Astro.response.headers.set(
 
 import PostCard from "../../components/timeline/PostCard.astro";
 import TimelineLayout from "../../layouts/TimelineLayout.astro";
-import { feedEntries, groupFeed } from "../../lib/feed";
+import { feedEntries, groupFeed, MIN_INDEXABLE_TAG_ENTRIES } from "../../lib/feed";
 
 /**
  * One topic's feed.
@@ -29,12 +29,16 @@ const entries = (await feedEntries()).filter((entry) => entry.topics.includes(ta
 const groups = groupFeed(entries);
 
 const count = entries.length;
+if (count === 0) {
+  return new Response(null, { status: 404 });
+}
 const postWord = count === 1 ? "post" : "posts";
 ---
 
 <TimelineLayout
   title={`#${tag}`}
   description={`Everything on dawit.dev tagged ${tag}.`}
+  noindex={count < MIN_INDEXABLE_TAG_ENTRIES}
 >
   <main class="Home" id="main">
     <h1 class="sr-only">Posts tagged {tag}</h1>

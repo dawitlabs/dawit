@@ -49,6 +49,12 @@ export type Topic = {
 
 const DAY_MS = 86_400_000;
 
+/**
+ * A topic page holding one post adds nothing to search that the post's own
+ * result does not, so the page noindexes itself and the sitemap leaves it out.
+ */
+export const MIN_INDEXABLE_TAG_ENTRIES = 2;
+
 function entryFromArticle(article: Article): FeedEntry {
   return {
     kind: "article",
