@@ -237,6 +237,7 @@
     background: var(--surface-1);
     color: var(--text-1);
     font-size: var(--font-size-1);
+    text-decoration: none;
     cursor: pointer;
     transition:
       border-color 0.2s var(--ease-3),
@@ -260,11 +261,12 @@
     &[data-variant="primary"] {
       border-color: transparent;
       background: var(--link);
-      color: #fff;
+      /* The card colour flips with the theme, so it stays readable on --link in both. */
+      color: var(--surface-1);
       font-weight: var(--font-weight-5);
 
       &:is(:hover, :focus-visible) {
-        color: #fff;
+        color: var(--surface-1);
         filter: brightness(1.1);
       }
     }
@@ -579,7 +581,7 @@
       /* Marked by weight and surface as well as colour, never colour alone. */
       &[aria-current="page"] {
         background: var(--surface-1);
-        box-shadow: var(--shadow-2);
+        box-shadow: var(--shadow-5);
         color: var(--text-1);
         font-weight: var(--font-weight-6);
       }
@@ -588,7 +590,8 @@
 
   .Figures {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    /* Two across on a phone rather than four tall tiles stacked. */
+    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
     gap: var(--size-3);
     margin: 0 0 var(--size-5);
   }
@@ -790,5 +793,338 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--size-3);
+  }
+}
+
+@layer components {
+  /* Overview, posts and the comment queue. */
+
+  .StudioHead-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--size-3);
+  }
+
+  .StudioButton svg {
+    inline-size: 1em;
+    block-size: 1em;
+    flex-shrink: 0;
+  }
+
+  /* beehiiv's dashboard: the numbers on the left, what happened on the right. */
+  .StudioOverview {
+    display: grid;
+    gap: var(--size-5);
+
+    @media (width >= 75rem) {
+      grid-template-columns: minmax(0, 1fr) 20rem;
+      align-items: start;
+    }
+  }
+
+  .StudioOverview-main {
+    display: grid;
+    gap: var(--size-3);
+    min-inline-size: 0;
+
+    & .Figures,
+    & .Chart {
+      margin: 0;
+    }
+  }
+
+  .StudioOverview-more {
+    margin: 0;
+    font-size: var(--font-size-1);
+  }
+
+  .StudioRail {
+    display: grid;
+    gap: var(--size-3);
+
+    & .Panel {
+      display: grid;
+      gap: var(--size-3);
+      justify-items: start;
+    }
+
+    & .Panel h2 {
+      margin: 0;
+    }
+  }
+
+  .StudioRail-list {
+    display: grid;
+    gap: var(--size-3);
+    inline-size: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    & li {
+      display: grid;
+      gap: var(--size-1);
+      padding-block-end: var(--size-3);
+      border-block-end: var(--border-size-1) solid var(--surface-2);
+      font-size: var(--font-size-1);
+    }
+
+    & li.is-hidden {
+      opacity: 0.6;
+    }
+
+    & a {
+      color: var(--text-1);
+      font-weight: var(--font-weight-5);
+      overflow-wrap: anywhere;
+      text-decoration: none;
+
+      &:is(:hover, :focus-visible) {
+        text-decoration: underline;
+      }
+    }
+
+    & li > span:last-child {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--size-2);
+      color: var(--text-2);
+      font-size: var(--font-size-0);
+    }
+  }
+
+  .StudioRail-quote {
+    color: var(--text-1);
+    overflow-wrap: anywhere;
+  }
+
+  /* Filters: one row of pills, the selected one marked by surface and weight. */
+  .StudioPosts-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--size-3);
+    margin-block-end: var(--size-4);
+  }
+
+  .StudioTabs {
+    display: inline-flex;
+    gap: var(--size-1);
+    max-inline-size: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-block-end: var(--size-4);
+    padding: var(--size-1);
+    border-radius: var(--radius-round);
+    background: var(--surface-2);
+
+    .StudioPosts-bar & {
+      margin: 0;
+    }
+
+    & button {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--size-2);
+      padding: var(--size-2) var(--size-4);
+      border: 0;
+      border-radius: var(--radius-round);
+      background: transparent;
+      color: var(--text-2);
+      font: inherit;
+      font-size: var(--font-size-1);
+      white-space: nowrap;
+      cursor: pointer;
+
+      @media (width < 30rem) {
+        padding-inline: var(--size-2);
+      }
+
+      &:is(:hover, :focus-visible) {
+        color: var(--text-1);
+      }
+
+      &[aria-pressed="true"] {
+        background: var(--surface-1);
+        box-shadow: var(--shadow-5);
+        color: var(--text-1);
+        font-weight: var(--font-weight-6);
+      }
+    }
+
+    & span {
+      color: var(--text-2);
+      font-size: var(--font-size-0);
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  .StudioSearch {
+    display: flex;
+    flex: 1 1 14rem;
+    align-items: center;
+    gap: var(--size-2);
+    max-inline-size: 22rem;
+    padding: var(--size-2) var(--size-4);
+    border: var(--border-size-1) solid var(--surface-3);
+    border-radius: var(--radius-round);
+    background: var(--surface-1);
+    color: var(--text-2);
+
+    &:focus-within {
+      border-color: var(--link);
+    }
+
+    & svg {
+      flex-shrink: 0;
+    }
+
+    & input {
+      flex: 1;
+      min-inline-size: 0;
+      border: 0;
+      background: transparent;
+      color: var(--text-1);
+      font: inherit;
+      outline: none;
+    }
+  }
+
+  /* beehiiv's post card: title, a line of context, then the numbers. */
+  .StudioPost,
+  .StudioQueue {
+    display: grid;
+    gap: var(--size-3);
+    padding: var(--size-4) var(--size-5);
+    border-radius: var(--radius-3);
+    background: var(--surface-1);
+    box-shadow: var(--shadow-5);
+
+    @supports (corner-shape: squircle) {
+      border-radius: var(--radius-4);
+      corner-shape: squircle;
+    }
+  }
+
+  .StudioPost {
+    @media (width >= 48rem) {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: start;
+    }
+  }
+
+  .StudioPost-body {
+    display: grid;
+    gap: var(--size-2);
+    min-inline-size: 0;
+  }
+
+  .StudioPost-title {
+    color: var(--text-1);
+    font-size: var(--font-size-2);
+    font-weight: var(--font-weight-6);
+    overflow-wrap: anywhere;
+    text-decoration: none;
+
+    &:is(:hover, :focus-visible) {
+      text-decoration: underline;
+    }
+  }
+
+  .StudioPost-excerpt {
+    display: -webkit-box;
+    margin: 0;
+    overflow: hidden;
+    color: var(--text-2);
+    font-size: var(--font-size-1);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .StudioPost-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--size-1) var(--size-3);
+    color: var(--text-2);
+    font-size: var(--font-size-0);
+  }
+
+  .StudioStats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--size-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    & li {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--size-1);
+      padding: var(--size-1) var(--size-3);
+      border-radius: var(--radius-round);
+      background: var(--surface-2);
+      color: var(--text-1);
+      font-size: var(--font-size-0);
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--font-weight-6);
+    }
+
+    & svg {
+      color: var(--text-2);
+    }
+
+    & span {
+      color: var(--text-2);
+      font-weight: var(--font-weight-4);
+    }
+  }
+
+  .StudioPost-actions,
+  .StudioQueue-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--size-2);
+  }
+
+  /* Reddit's mod queue: who and where on top, the comment, then the decision. */
+  .StudioQueue-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--size-1) var(--size-2);
+    margin: 0;
+    color: var(--text-2);
+    font-size: var(--font-size-0);
+
+    & strong {
+      color: var(--text-1);
+      font-weight: var(--font-weight-6);
+    }
+
+    & a {
+      color: var(--link);
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .StudioQueue-avatar {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    border-radius: var(--radius-round);
+    background: var(--surface-3);
+    color: var(--text-1);
+    font-weight: var(--font-weight-7);
+  }
+
+  .StudioQueue-body {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
   }
 }

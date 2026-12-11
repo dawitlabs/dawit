@@ -311,6 +311,7 @@ export async function deleteOwnComment(id: string, authorId: string): Promise<bo
 export type ModerationRow = {
   id: string;
   articleSlug: string;
+  body: string;
   bodyHtml: string;
   status: string;
   createdAt: Date;
@@ -332,6 +333,7 @@ export async function recentComments(limit = 100): Promise<ModerationRow[]> {
     .select({
       id: comment.id,
       articleSlug: comment.articleSlug,
+      body: comment.body,
       bodyHtml: comment.bodyHtml,
       status: comment.status,
       createdAt: comment.createdAt,
@@ -346,6 +348,7 @@ export async function recentComments(limit = 100): Promise<ModerationRow[]> {
   return rows.map((row) => ({
     id: row.id,
     articleSlug: row.articleSlug,
+    body: row.body,
     bodyHtml: row.bodyHtml,
     status: row.status,
     createdAt: row.createdAt,

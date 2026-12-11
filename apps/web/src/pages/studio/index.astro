@@ -1,8 +1,11 @@
 ---
-import Composer from "../../components/admin/Composer.svelte";
-import { personas } from "../../data/personas";
-import { allNotes } from "../../lib/server/notes";
+import { publishedArticles } from "../../lib/articles";
+import { asPeriod, PERIODS, readOverview } from "../../lib/server/admin";
+import { recentComments } from "../../lib/server/comments";
+import { allNotes, noteTitle } from "../../lib/server/notes";
 import { requireAdmin } from "../../lib/server/studio";
+import Panel from "../../components/admin/Panel.astro";
+import Traffic from "../../components/admin/Traffic.astro";
 import StudioShell from "../../layouts/StudioShell.astro";
 
 export const prerender = false;
@@ -10,25 +13,150 @@ export const prerender = false;
 const denied = await requireAdmin(Astro.request, Astro.url.pathname);
 if (denied) return denied;
 
-/*
- * The composer is the studio's front page, not a dashboard. On a site whose
- * feed is mostly notes, the thing reached for every day is the thing that
- * writes one, and a dashboard would put a wall of figures in front of it.
- */
-const notes = await allNotes();
+const days = asPeriod(Astro.url.searchParams.get("days"));
+const [overview, notes, articles, comments] = await Promise.all([
+  readOverview(days),
+  allNotes(),
+  publishedArticles(),
+  recentComments(5),
+]);
 
-/** Topics already in use, so a new note reaches for an existing one first. */
-const knownTags = [...new Set(notes.flatMap((note) => note.tags))].toSorted();
+const recent = [
+  ...articles.map((article) => ({
+    key: `article:${article.id}`,
+    title: article.data.title,
+    kind: "Article",
+    status: article.data.draft ? "draft" : "published",
+    date: article.data.publishedAt,
+    href: `/writing/${article.id}/`,
+  })),
+  ...notes.map((note) => ({
+    key: `note:${note.id}`,
+    title: noteTitle(note.body),
+    kind: "Note",
+    status: note.status,
+    date: note.publishedAt ?? note.updatedAt,
+    href: `/studio/notes/${note.id}`,
+  })),
+]
+  .toSorted((a, b) => b.date.getTime() - a.date.getTime())
+  .slice(0, 5);
 
-const published = notes.filter((note) => note.status === "published").length;
-const drafts = notes.length - published;
+const titles = new Map(articles.map((article) => [article.id, article.data.title]));
+const short = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+const rate = (reads: number, views: number): number =>
+  views === 0 ? 0 : Math.round((reads / views) * 100);
 ---
 
-<StudioShell title="Compose" current="compose">
+<StudioShell title="Overview" current="overview">
   <div class="StudioHead">
-    <h1>Compose</h1>
-    <p>{published} published · {drafts} {drafts === 1 ? "draft" : "drafts"}</p>
+    <div>
+      <h1>Overview</h1>
+      <p>How dawit.dev is doing over the last {days} days.</p>
+    </div>
+    <div class="StudioHead-actions">
+      <nav class="Period" aria-label="Period">
+        {
+          PERIODS.map((option) => (
+            <a href={`?days=${option}`} aria-current={option === days ? "page" : undefined}>
+              {option} days
+            </a>
+          ))
+        }
+      </nav>
+      <a class="StudioButton" data-variant="primary" href="/studio/compose">New note</a>
+    </div>
   </div>
 
-  <Composer client:load personas={[...personas]} knownTags={knownTags} />
+  <div class="StudioOverview">
+    <div class="StudioOverview-main">
+      {
+        overview === null ? (
+          <p class="StudioEmpty">No database is configured, so nothing is being measured.</p>
+        ) : overview.views === 0 ? (
+          <p class="StudioEmpty">
+            Nothing recorded in the last {days} days. Views appear here as readers arrive.
+          </p>
+        ) : (
+          <>
+            <Traffic overview={overview} />
+            <div class="Panels">
+              <Panel
+                title="Top articles"
+                empty="No article has been opened yet."
+                rows={overview.articles.slice(0, 5).map((row) => ({
+                  label: titles.get(row.slug) ?? row.slug,
+                  value: row.views,
+                  href: `/writing/${row.slug}/`,
+                  note: `${rate(row.reads, row.views)}% finished`,
+                }))}
+              />
+              <Panel
+                title="Top sources"
+                empty="Nothing referred a visit yet."
+                rows={overview.sources.slice(0, 5).map((row) => ({ label: row.label, value: row.views }))}
+              />
+            </div>
+            <p class="StudioOverview-more">
+              <a href={`/studio/analytics?days=${days}`}>Full analytics</a>
+            </p>
+          </>
+        )
+      }
+    </div>
+
+    <aside class="StudioRail" aria-label="Activity">
+      <section class="Panel">
+        <h2>Recent posts</h2>
+        {
+          recent.length === 0 ? (
+            <p class="Panel__empty">
+              Nothing published yet. <a href="/studio/compose">Write the first note.</a>
+            </p>
+          ) : (
+            <ul class="StudioRail-list">
+              {recent.map((post) => (
+                <li>
+                  <a href={post.href}>{post.title}</a>
+                  <span>
+                    {post.kind} · {short.format(post.date)}
+                    {post.status === "draft" && (
+                      <span class="StudioTag" data-status="draft">draft</span>
+                    )}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+        <a class="StudioButton" href="/studio/posts">All posts</a>
+      </section>
+
+      <section class="Panel">
+        <h2>Latest comments</h2>
+        {
+          comments.length === 0 ? (
+            <p class="Panel__empty">No comments yet.</p>
+          ) : (
+            <ul class="StudioRail-list">
+              {comments.map((row) => (
+                <li class:list={{ "is-hidden": row.status === "hidden" }}>
+                  <span class="StudioRail-quote">
+                    {row.body.replace(/```\w*|[`*_>#]/g, "").replace(/\s+/g, " ").trim().slice(0, 120)}
+                  </span>
+                  <span>
+                    {row.author.name} on{" "}
+                    <a href={`/writing/${row.articleSlug}/#comments`}>
+                      {titles.get(row.articleSlug) ?? row.articleSlug}
+                    </a>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+        <a class="StudioButton" href="/studio/comments">Moderate</a>
+      </section>
+    </aside>
+  </div>
 </StudioShell>

@@ -1,5 +1,6 @@
 ---
 import CommentModeration from "../../components/admin/CommentModeration.svelte";
+import { publishedArticles } from "../../lib/articles";
 import { recentComments } from "../../lib/server/comments";
 import { requireAdmin } from "../../lib/server/studio";
 import StudioShell from "../../layouts/StudioShell.astro";
@@ -9,7 +10,8 @@ export const prerender = false;
 const denied = await requireAdmin(Astro.request, Astro.url.pathname);
 if (denied) return denied;
 
-const comments = await recentComments();
+const [comments, articles] = await Promise.all([recentComments(), publishedArticles()]);
+const titles = new Map(articles.map((article) => [article.id, article.data.title]));
 
 const format = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
@@ -22,6 +24,7 @@ const format = new Intl.DateTimeFormat("en-GB", {
 const rows = comments.map((row) => ({
   id: row.id,
   articleSlug: row.articleSlug,
+  articleTitle: titles.get(row.articleSlug) ?? row.articleSlug,
   bodyHtml: row.bodyHtml,
   status: row.status === "hidden" ? ("hidden" as const) : ("visible" as const),
   author: row.author.name,
@@ -34,7 +37,7 @@ const hidden = rows.filter((row) => row.status === "hidden").length;
 <StudioShell title="Comments" current="comments">
   <div class="StudioHead">
     <h1>Comments</h1>
-    <p>{rows.length} recent · {hidden} hidden</p>
+    <p>The {rows.length} newest · {hidden} hidden</p>
   </div>
 
   {

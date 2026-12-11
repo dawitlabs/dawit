@@ -1,0 +1,94 @@
+---
+import PostList, { type PostRow } from "../../components/admin/PostList.svelte";
+import { publishedArticles } from "../../lib/articles";
+import { readPostStats } from "../../lib/server/admin";
+import { allNotes, noteTitle } from "../../lib/server/notes";
+import { requireAdmin } from "../../lib/server/studio";
+import StudioShell from "../../layouts/StudioShell.astro";
+
+export const prerender = false;
+
+const denied = await requireAdmin(Astro.request, Astro.url.pathname);
+if (denied) return denied;
+
+const REPO = "https://github.com/dawitlabs/dawit";
+const [articles, notes, stats] = await Promise.all([publishedArticles(), allNotes(), readPostStats()]);
+
+const format = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+const now = Date.now();
+const none = { views: 0, reads: 0, likes: 0, comments: 0 };
+
+const dated: Array<{ date: Date; row: PostRow }> = [
+  ...articles.map((article) => {
+    const counts = stats.get(article.id) ?? none;
+    return {
+      date: article.data.publishedAt,
+      row: {
+        key: `article:${article.id}`,
+        kind: "article" as const,
+        noteId: null,
+        title: article.data.title,
+        excerpt: article.data.description,
+        status: article.data.draft ? ("draft" as const) : ("published" as const),
+        when: format.format(article.data.publishedAt),
+        tags: [...article.data.tags],
+        views: counts.views,
+        finishRate: counts.views === 0 ? 0 : Math.round((counts.reads / counts.views) * 100),
+        likes: counts.likes,
+        comments: counts.comments,
+        viewHref: `/writing/${article.id}/`,
+        editHref: `${REPO}/edit/main/apps/web/src/content/articles/${article.id}.md`,
+      },
+    };
+  }),
+  ...notes.map((note) => {
+    const date = note.publishedAt ?? note.updatedAt;
+    const scheduled = note.status === "published" && date.getTime() > now;
+    const title = noteTitle(note.body);
+    const lines = note.body.trim().split("\n");
+    const rest = lines.slice(1).join(" ").replace(/\s+/g, " ").trim();
+    return {
+      date,
+      row: {
+        key: `note:${note.id}`,
+        kind: "note" as const,
+        noteId: note.id,
+        title,
+        excerpt: rest.slice(0, 160),
+        status: scheduled ? ("scheduled" as const) : note.status,
+        when: format.format(date),
+        tags: [...note.tags],
+        /* Notes are read in the feed, not opened, so they have no views to count. */
+        views: null,
+        finishRate: null,
+        likes: (stats.get(note.slug) ?? none).likes,
+        comments: null,
+        viewHref: note.status === "published" && !scheduled ? `/notes/${note.slug}/` : null,
+        editHref: `/studio/notes/${note.id}`,
+      },
+    };
+  }),
+];
+
+const rows = dated.toSorted((a, b) => b.date.getTime() - a.date.getTime()).map(({ row }) => row);
+const drafts = rows.filter((row) => row.status !== "published").length;
+---
+
+<StudioShell title="Posts" current="posts">
+  <div class="StudioHead">
+    <div>
+      <h1>Posts</h1>
+      <p>
+        {`${articles.length} ${articles.length === 1 ? "article" : "articles"} · ${notes.length} ${notes.length === 1 ? "note" : "notes"} · ${drafts} unpublished`}
+      </p>
+    </div>
+    <a class="StudioButton" data-variant="primary" href="/studio/compose">New note</a>
+  </div>
+
+  <PostList client:load rows={rows} />
+</StudioShell>

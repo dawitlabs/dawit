@@ -72,6 +72,17 @@ function toRecord(row: typeof note.$inferSelect): NoteRecord {
   };
 }
 
+/** A note has no title, so the studio shows its first non-empty line. */
+export function noteTitle(body: string): string {
+  return (
+    body
+      .split("\n")
+      .find((line) => line.trim() !== "")
+      ?.trim()
+      .slice(0, 90) ?? "(empty)"
+  );
+}
+
 /** Published notes, newest first. What the public feed reads. */
 export async function publishedNotes(): Promise<NoteRecord[]> {
   const db = getDatabase();

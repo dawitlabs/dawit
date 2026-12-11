@@ -148,7 +148,7 @@
 
       if (note === null) {
         /* A new note becomes an edit of itself, so the next save updates it. */
-        location.assign("/studio/notes");
+        location.assign("/studio/posts");
         return;
       }
 

@@ -2,7 +2,7 @@ import { ADMIN_EMAILS } from "astro:env/server";
 import { and, count, countDistinct, desc, gte, isNotNull, lt, sql } from "drizzle-orm";
 
 import { getDatabase } from "./db";
-import { pageEvent, user } from "./db/schema";
+import { comment, pageEvent, reaction, user } from "./db/schema";
 import { getViewer } from "./participation";
 
 /*
@@ -197,4 +197,52 @@ export async function readReaders(limit = 200): Promise<ReaderRow[]> {
     likes: row.likes,
     joined: row.joined,
   }));
+}
+
+/** Lifetime counts for one post, keyed by the slug its events and reactions carry. */
+export type PostStats = { views: number; reads: number; likes: number; comments: number };
+
+/**
+ * Every post's lifetime counts in three grouped queries, rather than three per
+ * post: the posts list shows them on every card.
+ */
+export async function readPostStats(): Promise<Map<string, PostStats>> {
+  const stats = new Map<string, PostStats>();
+  const db = getDatabase();
+  if (!db) return stats;
+
+  const [events, likes, comments] = await Promise.all([
+    db
+      .select({ slug: pageEvent.articleSlug, views: countViews, reads: countReads })
+      .from(pageEvent)
+      .where(isNotNull(pageEvent.articleSlug))
+      .groupBy(pageEvent.articleSlug),
+    db
+      .select({ slug: reaction.articleSlug, total: count() })
+      .from(reaction)
+      .where(sql`${reaction.kind} = 'like'`)
+      .groupBy(reaction.articleSlug),
+    db
+      .select({ slug: comment.articleSlug, total: count() })
+      .from(comment)
+      .where(sql`${comment.status} = 'visible'`)
+      .groupBy(comment.articleSlug),
+  ]);
+
+  const entry = (slug: string): PostStats => {
+    const existing = stats.get(slug);
+    if (existing) return existing;
+    const fresh = { views: 0, reads: 0, likes: 0, comments: 0 };
+    stats.set(slug, fresh);
+    return fresh;
+  };
+
+  for (const row of events) {
+    if (row.slug === null) continue;
+    Object.assign(entry(row.slug), { views: row.views, reads: row.reads });
+  }
+  for (const row of likes) entry(row.slug).likes = row.total;
+  for (const row of comments) entry(row.slug).comments = row.total;
+
+  return stats;
 }

@@ -1,0 +1,114 @@
+---
+import type { Overview } from "../../lib/server/admin";
+
+/**
+ * The four headline figures and the daily views chart, shared by the
+ * overview and the analytics page so the two cannot disagree.
+ */
+type Props = { overview: Overview };
+
+const { overview } = Astro.props;
+const { days } = overview;
+
+const rate = (reads: number, views: number): number =>
+  views === 0 ? 0 : Math.round((reads / views) * 100);
+
+/*
+ * A change against nothing is not a percentage. Coming from zero the only
+ * honest statement is that there was none before, so the tile says "new"
+ * rather than an infinity dressed up as growth.
+ */
+const change = (now: number, before: number): { pct: number; up: boolean } | "new" | null => {
+  if (before === 0) return now === 0 ? null : "new";
+  const pct = Math.round(((now - before) / before) * 100);
+  return { pct: Math.abs(pct), up: pct >= 0 };
+};
+
+const CHART_W = 720;
+const CHART_H = 160;
+
+/*
+ * The chart is drawn here rather than fetched: the series is at most ninety
+ * numbers that the page already has, so shipping a charting library to redraw
+ * them in the browser would cost more than the page itself.
+ */
+const chart = (series: { day: string; views: number }[]) => {
+  const first = series[0];
+  const last = series[series.length - 1];
+  if (first === undefined || last === undefined || series.length < 2) return null;
+  const peak = Math.max(...series.map((d) => d.views), 1);
+  const step = CHART_W / (series.length - 1);
+  const points = series.map((d, i) => ({
+    x: Math.round(i * step * 100) / 100,
+    y: Math.round((CHART_H - (d.views / peak) * CHART_H) * 100) / 100,
+  }));
+  const line = points.map((p, i) => `${i === 0 ? "M" : "L"}${p.x} ${p.y}`).join(" ");
+  return {
+    line,
+    area: `${line} L${CHART_W} ${CHART_H} L0 ${CHART_H} Z`,
+    peak,
+    from: first.day,
+    to: last.day,
+  };
+};
+
+const figures = [
+  { label: "Views", value: overview.views, delta: change(overview.views, overview.previous.views) },
+  { label: "Readers", value: overview.readers, delta: change(overview.readers, overview.previous.readers) },
+  { label: "Finished", value: overview.reads, delta: change(overview.reads, overview.previous.reads) },
+  {
+    label: "Finish rate",
+    value: `${rate(overview.reads, overview.views)}%`,
+    delta: change(
+      rate(overview.reads, overview.views),
+      rate(overview.previous.reads, overview.previous.views),
+    ),
+  },
+];
+
+const drawn = chart(overview.daily);
+const dateLabel = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
+const edge = (iso: string) => dateLabel.format(new Date(`${iso}T00:00:00Z`));
+---
+
+<dl class="Figures">
+  {
+    figures.map((figure) => (
+      <div class="Figures__tile">
+        <dt>{figure.label}</dt>
+        <dd>{figure.value}</dd>
+        {figure.delta === "new" ? (
+          <p class="Figures__delta Figures__delta--new">new</p>
+        ) : figure.delta === null ? (
+          <p class="Figures__delta Figures__delta--flat">no change</p>
+        ) : (
+          <p class:list={["Figures__delta", figure.delta.up ? "is-up" : "is-down"]}>
+            {figure.delta.up ? "↑" : "↓"} {figure.delta.pct}%
+            <span> vs previous {days} days</span>
+          </p>
+        )}
+      </div>
+    ))
+  }
+</dl>
+
+{
+  drawn && (
+    <figure class="Chart">
+      <svg
+        viewBox={`0 0 ${CHART_W} ${CHART_H}`}
+        preserveAspectRatio="none"
+        role="img"
+        aria-label={`Daily views over the last ${days} days, peaking at ${drawn.peak}.`}
+      >
+        <path class="Chart__area" d={drawn.area} />
+        <path class="Chart__line" d={drawn.line} vector-effect="non-scaling-stroke" />
+      </svg>
+      <figcaption>
+        <span>{edge(drawn.from)}</span>
+        <span>Peak {drawn.peak} views in a day</span>
+        <span>{edge(drawn.to)}</span>
+      </figcaption>
+    </figure>
+  )
+}

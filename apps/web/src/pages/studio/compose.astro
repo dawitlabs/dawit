@@ -1,0 +1,29 @@
+---
+import Composer from "../../components/admin/Composer.svelte";
+import { personas } from "../../data/personas";
+import { allNotes } from "../../lib/server/notes";
+import { requireAdmin } from "../../lib/server/studio";
+import StudioShell from "../../layouts/StudioShell.astro";
+
+export const prerender = false;
+
+const denied = await requireAdmin(Astro.request, Astro.url.pathname);
+if (denied) return denied;
+
+const notes = await allNotes();
+
+/** Topics already in use, so a new note reaches for an existing one first. */
+const knownTags = [...new Set(notes.flatMap((note) => note.tags))].toSorted();
+
+const published = notes.filter((note) => note.status === "published").length;
+const drafts = notes.length - published;
+---
+
+<StudioShell title="Compose" current="compose">
+  <div class="StudioHead">
+    <h1>Compose</h1>
+    <p>{published} published · {drafts} {drafts === 1 ? "draft" : "drafts"}</p>
+  </div>
+
+  <Composer client:load personas={[...personas]} knownTags={knownTags} />
+</StudioShell>

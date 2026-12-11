@@ -21,7 +21,7 @@ const notes = await allNotes();
 const knownTags = [...new Set(notes.flatMap((entry) => entry.tags))].toSorted();
 ---
 
-<StudioShell title="Edit note" current="notes">
+<StudioShell title="Edit note" current="posts">
   <div class="StudioHead">
     <h1>Edit</h1>
     <p>

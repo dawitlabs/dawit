@@ -1,33 +1,48 @@
-<script lang="ts">
-  import { untrack } from "svelte";
-
-  /**
-   * Comment moderation: hide one, or put it back.
-   *
-   * Nothing here deletes. A hidden comment keeps its place in the thread, so
-   * a reply does not lose its parent, and a decision made in a hurry can be
-   * undone. Deleting is the author's own right, on the article.
-   */
-  type Row = {
+<script lang="ts" module>
+  export type ModerationItem = {
     id: string;
     articleSlug: string;
+    articleTitle: string;
     bodyHtml: string;
     status: "visible" | "hidden";
     author: string;
     when: string;
   };
+</script>
 
-  type Props = { rows: Row[] };
+<script lang="ts">
+  import { untrack } from "svelte";
+  import IconEyeOff from "~icons/lucide/eye-off";
+  import IconRotate from "~icons/lucide/rotate-ccw";
+  import IconExternal from "~icons/lucide/external-link";
+
+  /**
+   * Comment moderation as a queue, after Reddit's mod queue: one filter for
+   * what readers can see and one for what has been hidden, and the action
+   * under each comment rather than at the end of a row.
+   *
+   * Nothing here deletes. A hidden comment keeps its place in the thread, so
+   * a reply does not lose its parent, and a decision made in a hurry can be
+   * undone. Deleting is the author's own right, on the article.
+   */
+  type Props = { rows: ModerationItem[] };
+  type Filter = "visible" | "hidden";
 
   const { rows }: Props = $props();
 
-  /* Seeded once and owned from then on: the list is edited in place, so a
-     re-render of the prop must not undo a row that was just removed. */
-  let items = $state<Row[]>(untrack(() => [...rows]));
+  /* Seeded once and owned from then on, so a moderated row moves between filters. */
+  let items = $state<ModerationItem[]>(untrack(() => [...rows]));
+  let filter = $state<Filter>("visible");
   let pending = $state<string | null>(null);
   let error = $state("");
 
-  async function toggle(row: Row): Promise<void> {
+  const counts = $derived({
+    visible: items.filter((row) => row.status === "visible").length,
+    hidden: items.filter((row) => row.status === "hidden").length,
+  });
+  const shown = $derived(items.filter((row) => row.status === filter));
+
+  async function toggle(row: ModerationItem): Promise<void> {
     const next = row.status === "hidden" ? "visible" : "hidden";
     pending = row.id;
     error = "";
@@ -53,42 +68,57 @@
   }
 </script>
 
+<div class="StudioTabs" role="group" aria-label="Show">
+  <button type="button" aria-pressed={filter === "visible"} onclick={() => (filter = "visible")}>
+    Live <span>{counts.visible}</span>
+  </button>
+  <button type="button" aria-pressed={filter === "hidden"} onclick={() => (filter = "hidden")}>
+    Hidden <span>{counts.hidden}</span>
+  </button>
+</div>
+
 <p class="StudioError" role="alert">{error}</p>
 
-<ul class="StudioList">
-  {#each items as row (row.id)}
-    <li class="StudioRow" class:is-hidden={row.status === "hidden"}>
-      <div class="StudioRow-title ModeratedBody">
-        <!-- Sanitized once when it was written; see lib/server/comments.ts. -->
-        {@html row.bodyHtml}
-      </div>
+{#if shown.length === 0}
+  <p class="StudioEmpty">
+    {filter === "hidden" ? "Nothing has been hidden." : "No live comments. The queue is clear."}
+  </p>
+{:else}
+  <ul class="StudioList">
+    {#each shown as row (row.id)}
+      <li class="StudioQueue">
+        <p class="StudioQueue-head">
+          <span class="StudioQueue-avatar" aria-hidden="true">{row.author.slice(0, 1).toUpperCase()}</span>
+          <strong>{row.author}</strong>
+          <span>on</span>
+          <a href={`/writing/${row.articleSlug}/#comments`}>{row.articleTitle}</a>
+          <span>· {row.when}</span>
+        </p>
 
-      <div class="StudioRow-actions">
-        <button
-          class="StudioButton"
-          data-variant={row.status === "hidden" ? undefined : "danger"}
-          type="button"
-          disabled={pending === row.id}
-          onclick={() => toggle(row)}
-        >
-          {#if pending === row.id}
-            Saving…
-          {:else if row.status === "hidden"}
-            Restore
-          {:else}
-            Hide
-          {/if}
-        </button>
-      </div>
+        <div class="StudioQueue-body ModeratedBody">
+          <!-- Sanitized once when it was written; see lib/server/comments.ts. -->
+          {@html row.bodyHtml}
+        </div>
 
-      <div class="StudioRow-meta">
-        <span class="StudioTag" data-status={row.status === "hidden" ? "draft" : "published"}>
-          {row.status}
-        </span>
-        <span>{row.author}</span>
-        <span>{row.when}</span>
-        <a href={`/writing/${row.articleSlug}/#comments`}>{row.articleSlug}</a>
-      </div>
-    </li>
-  {/each}
-</ul>
+        <div class="StudioQueue-actions">
+          <button
+            class="StudioButton"
+            data-variant={row.status === "hidden" ? "primary" : "danger"}
+            type="button"
+            disabled={pending === row.id}
+            onclick={() => toggle(row)}
+          >
+            {#if row.status === "hidden"}
+              <IconRotate aria-hidden="true" />{pending === row.id ? "Restoring…" : "Restore"}
+            {:else}
+              <IconEyeOff aria-hidden="true" />{pending === row.id ? "Hiding…" : "Hide"}
+            {/if}
+          </button>
+          <a class="StudioButton" href={`/writing/${row.articleSlug}/#comments`}>
+            <IconExternal aria-hidden="true" />Open thread
+          </a>
+        </div>
+      </li>
+    {/each}
+  </ul>
+{/if}
