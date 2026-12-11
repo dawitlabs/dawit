@@ -2,6 +2,7 @@ import { createMarkdownProcessor } from "@astrojs/markdown-remark";
 import { and, asc, count, desc, eq, inArray } from "drizzle-orm";
 import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 
+import { trustedAvatar } from "./avatar";
 import { getDatabase } from "./db";
 import { comment, MAX_COMMENT_DEPTH, user } from "./db/schema";
 
@@ -128,7 +129,7 @@ export async function listComments(
     parentId: row.parentId,
     createdAt: row.createdAt,
     editedAt: row.editedAt,
-    author: { id: row.authorId, name: row.authorName, image: row.authorImage },
+    author: { id: row.authorId, name: row.authorName, image: trustedAvatar(row.authorImage) },
     isMine: viewerId !== null && row.authorId === viewerId,
   }));
 }
@@ -276,7 +277,7 @@ async function getComment(id: string, viewerId: string | null): Promise<CommentV
     parentId: row.parentId,
     createdAt: row.createdAt,
     editedAt: row.editedAt,
-    author: { id: row.authorId, name: row.authorName, image: row.authorImage },
+    author: { id: row.authorId, name: row.authorName, image: trustedAvatar(row.authorImage) },
     isMine: viewerId !== null && row.authorId === viewerId,
   };
 }

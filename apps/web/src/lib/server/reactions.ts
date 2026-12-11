@@ -1,5 +1,6 @@
 import { and, count, desc, eq } from "drizzle-orm";
 
+import { trustedAvatar } from "./avatar";
 import { getDatabase } from "./db";
 import { reaction, REACTION_KINDS, user } from "./db/schema";
 
@@ -127,5 +128,8 @@ export async function getLikers(
       .limit(limit),
   ]);
 
-  return { total: totals[0]?.total ?? 0, likers: rows };
+  return {
+    total: totals[0]?.total ?? 0,
+    likers: rows.map((row) => ({ name: row.name, image: trustedAvatar(row.image) })),
+  };
 }

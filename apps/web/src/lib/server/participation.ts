@@ -96,7 +96,7 @@ let publishedSlugs: Set<string> | undefined;
  * the same filter the static build uses, so a comment cannot be attached to an
  * article that has not been published and then appear the moment it is.
  */
-async function isPublishedArticle(slug: string): Promise<boolean> {
+export async function isPublishedArticle(slug: string): Promise<boolean> {
   publishedSlugs ??= new Set(
     (await getCollection("articles", ({ data }) => import.meta.env.DEV || !data.draft)).map(
       (article) => article.id,

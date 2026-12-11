@@ -4,6 +4,7 @@ import { z } from "zod";
 import { recordEvent, visitorHash } from "../../lib/server/analytics";
 import { PAGE_EVENT_KINDS } from "../../lib/server/db/schema";
 import { isParticipationEnabled } from "../../lib/server/db";
+import { isPublishedArticle } from "../../lib/server/participation";
 
 export const prerender = false;
 
@@ -40,6 +41,9 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
 
   const parsed = body.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return done();
+  /* Otherwise any slug becomes a row, and an article's public view count is whatever a script sends. */
+  if (parsed.data.articleSlug && !(await isPublishedArticle(parsed.data.articleSlug)))
+    return done();
 
   const visitor = visitorHash(clientAddress ?? "", request.headers.get("user-agent") ?? "");
 

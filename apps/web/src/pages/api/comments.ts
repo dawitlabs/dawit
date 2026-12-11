@@ -126,7 +126,6 @@ export const POST: APIRoute = async ({ request }) => {
   if (parsed.data.parentId) {
     await notifyReply({
       parentId: parsed.data.parentId,
-      replierName: gate.user.name,
       replierId: gate.user.id,
       articleSlug: parsed.data.articleSlug,
     });

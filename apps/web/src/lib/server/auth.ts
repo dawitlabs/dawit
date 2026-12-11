@@ -66,6 +66,12 @@ function createAuth() {
     database: drizzleAdapter(db, { provider: "pg", schema }),
 
     /*
+     * Nothing on the site edits a profile, and this route stores any string as
+     * the avatar URL, which every reader's browser then loads.
+     */
+    disabledPaths: ["/update-user"],
+
+    /*
      * The reader is asked for a name and an email and nothing else. There is
      * no profile to fill in, because the only thing this identity does is
      * attach a name to a comment.

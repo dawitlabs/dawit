@@ -26,7 +26,6 @@ async function articleTitle(slug: string): Promise<string> {
  */
 export async function notifyReply(input: {
   parentId: string;
-  replierName: string;
   replierId: string;
   articleSlug: string;
 }): Promise<void> {
@@ -55,9 +54,10 @@ export async function notifyReply(input: {
 
     await sendAccountEmail({
       to: parent.email,
-      subject: `${input.replierName} replied to your comment`,
+      /* No reader-chosen name here: it would be any text a stranger typed, sent from this domain. */
+      subject: "New reply to your comment",
       heading: "You have a reply",
-      body: `${input.replierName} answered your comment on "${title}". You can turn these emails off in your account settings.`,
+      body: `Someone answered your comment on "${title}". You can turn these emails off in your account settings.`,
       action: {
         label: "Read the reply",
         url: `${site.url}/writing/${input.articleSlug}/#participation`,
