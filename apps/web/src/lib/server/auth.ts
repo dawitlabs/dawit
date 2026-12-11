@@ -40,21 +40,20 @@ export const signInMethods = {
 export const hasAnySignInMethod = hasGithub || hasGoogle || hasMail;
 
 /*
- * The registered domain the session cookie is scoped to, and the admin origin
- * that shares it. Both are derived from the site's own URL: hardcoding the
- * host here would scope a preview deployment's cookie to production.
+ * The admin origin, trusted to call the auth routes on its own host. Derived
+ * from the site's own URL: hardcoding the host here would trust production
+ * from a preview deployment.
  */
-const { cookieDomain, adminOrigin } = (() => {
+const adminOrigin = (() => {
   try {
     const { hostname, protocol } = new URL(site.url);
     const labels = hostname.split(".");
-    if (labels.length < 2 || hostname === "localhost") return {};
-    const apex = labels.slice(-2).join(".");
-    return { cookieDomain: `.${apex}`, adminOrigin: `${protocol}//admin.${apex}` };
+    if (labels.length < 2 || hostname === "localhost") return undefined;
+    return `${protocol}//admin.${labels.slice(-2).join(".")}`;
   } catch {
-    return {};
+    return undefined;
   }
-})() as { cookieDomain?: string; adminOrigin?: string };
+})();
 
 function createAuth() {
   const db = getDatabase();
@@ -165,15 +164,11 @@ function createAuth() {
     advanced: {
       cookiePrefix: "blog",
       /*
-       * The session has to be readable on the admin subdomain as well as the
-       * site, so the cookie is scoped to the registered domain rather than the
-       * exact host. Without this, signing in on dawit.dev leaves
-       * admin.dawit.dev anonymous, and the admin page answers 404 forever.
-       *
-       * It is set only when there is a subdomain to share with: on localhost a
-       * domain-scoped cookie is refused by the browser outright.
+       * Host-only on purpose. A cookie scoped to the registered domain went to
+       * every *.dawit.dev subdomain, including servers this site does not run,
+       * so each one received the admin's session. The admin host keeps its own
+       * session and is signed in to on its own /account page.
        */
-      ...(cookieDomain ? { crossSubDomainCookies: { enabled: true, domain: cookieDomain } } : {}),
       /*
        * `lax`, not `strict`. An OAuth callback is a top-level navigation from
        * the provider's origin, so a strict cookie is withheld on exactly the
