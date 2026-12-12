@@ -1,0 +1,20 @@
+---
+/** What is being written. A note goes out at once; an article is a page of its own. */
+type Props = { current: "note" | "article" };
+const { current } = Astro.props;
+
+const kinds = [
+  { id: "note", label: "Note", href: "/studio/compose" },
+  { id: "article", label: "Article", href: "/studio/article" },
+] as const;
+---
+
+<nav class="Period" aria-label="What to write">
+  {
+    kinds.map((kind) => (
+      <a href={kind.href} aria-current={kind.id === current ? "page" : undefined}>
+        {kind.label}
+      </a>
+    ))
+  }
+</nav>

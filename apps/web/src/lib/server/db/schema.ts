@@ -1,15 +1,16 @@
 import { sql } from "drizzle-orm";
 import {
-  type AnyPgColumn,
   bigint,
   boolean,
   check,
   index,
   integer,
+  jsonb,
   pgTable,
   primaryKey,
   text,
   timestamp,
+  type AnyPgColumn,
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
@@ -413,3 +414,28 @@ export const note = pgTable(
     ),
   ],
 );
+
+export type DraftContent = {
+  title: string;
+  description: string;
+  category: string;
+  tags: string[];
+  slug: string;
+  body: string;
+  featured: boolean;
+  /** When the article it revises was published, as ISO text. */
+  publishedAt: string | null;
+  updatedAt: string | null;
+  /** The repository's version of the file it revises, to notice a change made elsewhere. */
+  version: string | null;
+};
+
+/** An article being written. Published ones are files in the repository, which is public. */
+export const articleDraft = pgTable("article_draft", {
+  id: uuid("id").primaryKey(),
+  /** The published article this revises. One revision at a time. */
+  article: text("article").unique(),
+  content: jsonb("content").$type<DraftContent>().notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});

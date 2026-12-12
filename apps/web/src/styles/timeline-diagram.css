@@ -24,6 +24,11 @@
     --_rule: color-mix(in oklch, var(--surface-3) 45%, transparent);
   }
 
+  /* An article is as wide as its text, and a figure measured by its container adds nothing to that. */
+  .BlogDetail > article:has(> .Diagram) {
+    inline-size: 100%;
+  }
+
   .Diagram .Diagram-title {
     margin-block-end: var(--size-5);
     color: var(--text-2);

@@ -3,6 +3,7 @@ import PostList, { type PostRow } from "../../components/admin/PostList.svelte";
 import { publishedArticles } from "../../lib/articles";
 import { withoutDiagrams } from "../../lib/diagram";
 import { readPostStats } from "../../lib/server/admin";
+import { listDrafts } from "../../lib/server/article-drafts";
 import { allNotes, noteTitle } from "../../lib/server/notes";
 import { requireAdmin } from "../../lib/server/studio";
 import StudioShell from "../../layouts/StudioShell.astro";
@@ -12,8 +13,12 @@ export const prerender = false;
 const denied = await requireAdmin(Astro.request, Astro.url.pathname);
 if (denied) return denied;
 
-const REPO = "https://github.com/dawitlabs/dawit";
-const [articles, notes, stats] = await Promise.all([publishedArticles(), allNotes(), readPostStats()]);
+const [articles, notes, stats, articleDrafts] = await Promise.all([
+  publishedArticles(),
+  allNotes(),
+  readPostStats(),
+  listDrafts(),
+]);
 
 const format = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
@@ -33,6 +38,7 @@ const dated: Array<{ date: Date; row: PostRow }> = [
         key: `article:${article.id}`,
         kind: "article" as const,
         noteId: null,
+        draftId: null,
         title: article.data.title,
         excerpt: article.data.description,
         status: article.data.draft ? ("draft" as const) : ("published" as const),
@@ -43,7 +49,7 @@ const dated: Array<{ date: Date; row: PostRow }> = [
         likes: counts.likes,
         comments: counts.comments,
         viewHref: `/writing/${article.id}/`,
-        editHref: `${REPO}/edit/main/apps/web/src/content/articles/${article.id}.md`,
+        editHref: `/studio/article?slug=${article.id}`,
         mailHref: article.data.draft ? null : `/studio/mailout/${article.id}`,
       },
     };
@@ -60,6 +66,7 @@ const dated: Array<{ date: Date; row: PostRow }> = [
         key: `note:${note.id}`,
         kind: "note" as const,
         noteId: note.id,
+        draftId: null,
         title,
         excerpt: rest.slice(0, 160),
         status: scheduled ? ("scheduled" as const) : note.status,
@@ -76,6 +83,27 @@ const dated: Array<{ date: Date; row: PostRow }> = [
       },
     };
   }),
+  ...articleDrafts.map(({ id, article, content, updatedAt }) => ({
+    date: updatedAt,
+    row: {
+      key: `draft:${id}`,
+      kind: "article" as const,
+      noteId: null,
+      draftId: id,
+      title: content.title.trim() || "Untitled article",
+      excerpt: article ? `Unpublished changes to ${article}` : content.description,
+      status: "draft" as const,
+      when: format.format(updatedAt),
+      tags: content.tags,
+      views: null,
+      finishRate: null,
+      likes: 0,
+      comments: null,
+      viewHref: null,
+      editHref: `/studio/article?draft=${id}`,
+      mailHref: null,
+    },
+  })),
 ];
 
 const rows = dated.toSorted((a, b) => b.date.getTime() - a.date.getTime()).map(({ row }) => row);
@@ -90,7 +118,10 @@ const drafts = rows.filter((row) => row.status !== "published").length;
         {`${articles.length} ${articles.length === 1 ? "article" : "articles"} · ${notes.length} ${notes.length === 1 ? "note" : "notes"} · ${drafts} unpublished`}
       </p>
     </div>
-    <a class="StudioButton" data-variant="primary" href="/studio/compose">New note</a>
+    <div class="StudioHead-actions">
+      <a class="StudioButton" href="/studio/compose">New note</a>
+      <a class="StudioButton" data-variant="primary" href="/studio/article">New article</a>
+    </div>
   </div>
 
   <PostList client:load rows={rows} />

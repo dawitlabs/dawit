@@ -19,7 +19,7 @@ export const POST: APIRoute = async ({ request }) => {
   if (denied) return denied;
 
   const parsed = z
-    .object({ body: z.string().max(10_000) })
+    .object({ body: z.string().max(200_000) })
     .safeParse(await request.json().catch(() => null));
 
   if (!parsed.success) {

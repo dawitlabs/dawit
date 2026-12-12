@@ -1,4 +1,5 @@
 ---
+import ComposeKind from "../../components/admin/ComposeKind.astro";
 import Composer from "../../components/admin/Composer.svelte";
 import { personas } from "../../data/personas";
 import { allNotes } from "../../lib/server/notes";
@@ -14,15 +15,12 @@ const notes = await allNotes();
 
 /** Topics already in use, so a new note reaches for an existing one first. */
 const knownTags = [...new Set(notes.flatMap((note) => note.tags))].toSorted();
-
-const published = notes.filter((note) => note.status === "published").length;
-const drafts = notes.length - published;
 ---
 
 <StudioShell title="Compose" current="compose">
   <div class="StudioHead">
     <h1>Compose</h1>
-    <p>{published} published · {drafts} {drafts === 1 ? "draft" : "drafts"}</p>
+    <ComposeKind current="note" />
   </div>
 
   <Composer client:load personas={[...personas]} knownTags={knownTags} />

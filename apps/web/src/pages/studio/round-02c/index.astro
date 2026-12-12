@@ -27,21 +27,22 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
   timeZone: "UTC",
 });
 
-const entries = ordered.map((article) => {
+/* The prototype quotes the articles it was drawn with. A later one has no excerpt and is left out. */
+const entries = ordered.flatMap((article) => {
   const excerpt = excerpts[article.id];
-  if (excerpt === undefined) {
-    throw new Error(`round 02C has no quoted excerpt for the article "${article.id}"`);
-  }
-  return {
-    id: article.id,
-    href: articleHref(article),
-    title: article.data.title,
-    description: article.data.description,
-    category: article.data.category,
-    date: dateFormat.format(article.data.publishedAt),
-    minutes: readingMinutes(article),
-    excerpt,
-  };
+  if (excerpt === undefined) return [];
+  return [
+    {
+      id: article.id,
+      href: articleHref(article),
+      title: article.data.title,
+      description: article.data.description,
+      category: article.data.category,
+      date: dateFormat.format(article.data.publishedAt),
+      minutes: readingMinutes(article),
+      excerpt,
+    },
+  ];
 });
 
 const [lead, ...rest] = entries;

@@ -1,0 +1,107 @@
+---
+import { randomUUID } from "node:crypto";
+
+import ArticleEditor from "../../components/admin/ArticleEditor.svelte";
+import ComposeKind from "../../components/admin/ComposeKind.astro";
+import StudioShell from "../../layouts/StudioShell.astro";
+import { ARTICLE_SLUG } from "../../lib/article-schema";
+import { publishedArticles } from "../../lib/articles";
+import { draftById, draftOf, type Draft } from "../../lib/server/article-drafts";
+import { canPublish, openArticle } from "../../lib/server/article-repo";
+import type { DraftContent } from "../../lib/server/db/schema";
+import { requireAdmin } from "../../lib/server/studio";
+
+export const prerender = false;
+
+const denied = await requireAdmin(Astro.request, Astro.url.pathname + Astro.url.search);
+if (denied) return denied;
+
+/** `?draft=` opens a draft, `?slug=` a published article, and neither starts a new one. */
+const draftId = Astro.url.searchParams.get("draft");
+const slug = Astro.url.searchParams.get("slug");
+const isUuid = /^[0-9a-f-]{36}$/i.test(draftId ?? "");
+
+const BLANK: DraftContent = {
+  title: "",
+  description: "",
+  category: "",
+  tags: [],
+  slug: "",
+  body: "",
+  featured: false,
+  publishedAt: null,
+  updatedAt: null,
+  version: null,
+};
+
+const articles = await publishedArticles();
+
+async function openPublished(address: string): Promise<DraftContent | null> {
+  const built = articles.find((article) => article.id === address);
+  /* Without a key it can still be read and drafted from, as this site was built with it. */
+  const opened = canPublish
+    ? await openArticle(address)
+    : built && { article: { frontmatter: built.data, body: built.body ?? "" }, version: null };
+  if (!opened) return null;
+  const { frontmatter, body } = opened.article;
+  return {
+    title: frontmatter.title,
+    description: frontmatter.description,
+    category: frontmatter.category,
+    tags: frontmatter.tags,
+    featured: frontmatter.featured,
+    publishedAt: frontmatter.publishedAt.toISOString(),
+    updatedAt: frontmatter.updatedAt?.toISOString() ?? null,
+    slug: address,
+    body,
+    version: opened.version,
+  };
+}
+
+let draft: Draft | null = null;
+let initial: DraftContent | null = BLANK;
+let isUnreachable = false;
+
+if (draftId !== null) {
+  draft = isUuid ? await draftById(draftId) : null;
+  initial = draft?.content ?? null;
+} else if (slug !== null) {
+  draft = ARTICLE_SLUG.test(slug) ? await draftOf(slug) : null;
+  try {
+    initial = draft?.content ?? (ARTICLE_SLUG.test(slug) ? await openPublished(slug) : null);
+  } catch {
+    isUnreachable = true;
+  }
+}
+if (!initial) return new Response(null, { status: 404 });
+
+const revises = draft?.article ?? slug;
+const categories = [...new Set(articles.map((article) => article.data.category))].toSorted();
+const knownTags = [...new Set(articles.flatMap((article) => article.data.tags))].toSorted();
+---
+
+<StudioShell title={revises ? "Edit article" : "New article"} current="compose">
+  <div class="StudioHead">
+    <h1>{revises ? "Edit article" : "Compose"}</h1>
+    {revises ? <a class="StudioButton" href={`/writing/${revises}/`}>View it</a> : <ComposeKind current="article" />}
+  </div>
+
+  {
+    isUnreachable ? (
+      <p class="StudioError" role="alert">
+        GitHub did not answer, so the article could not be opened. Reload to try again.
+      </p>
+    ) : (
+      <ArticleEditor
+        client:load
+        id={draft?.id ?? randomUUID()}
+        article={revises}
+        initial={initial}
+        isDraft={draft !== null}
+        categories={categories}
+        knownTags={knownTags}
+        canPublish={canPublish}
+      />
+    )
+  }
+</StudioShell>

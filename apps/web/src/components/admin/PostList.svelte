@@ -3,6 +3,8 @@
     key: string;
     kind: "article" | "note";
     noteId: string | null;
+    /** An article draft kept in the studio, which can be deleted here. */
+    draftId: string | null;
     title: string;
     excerpt: string;
     status: "published" | "draft" | "scheduled";
@@ -31,8 +33,8 @@
    * Articles and notes as one list of cards, after beehiiv's posts page: a
    * status pill and a chain of lifetime numbers under each title.
    *
-   * Articles live in git, so their edit button opens the file on GitHub. Notes
-   * live in the database, so only a note can be deleted from here.
+   * Published articles live in git, notes and article drafts in the database,
+   * so only those two can be deleted from here.
    */
 
   type Tab = "all" | "article" | "note" | "draft";
@@ -70,19 +72,20 @@
   );
 
   async function remove(row: PostRow): Promise<void> {
-    if (row.noteId === null) return;
+    const id = row.noteId ?? row.draftId;
+    if (id === null) return;
     const sure = confirm(
-      `Delete this note?\n\n“${row.title}”\n\nIt is not in git, so this cannot be undone.`,
+      `Delete this ${row.noteId ? "note" : "draft"}?\n\n“${row.title}”\n\nIt is not in git, so this cannot be undone.`,
     );
     if (!sure) return;
 
     pending = row.key;
     error = "";
     try {
-      const response = await fetch("/api/admin/notes", {
+      const response = await fetch(row.noteId ? "/api/admin/notes" : "/api/admin/articles", {
         method: "DELETE",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ id: row.noteId }),
+        body: JSON.stringify({ id }),
       });
       if (!response.ok) {
         error = "That did not delete. Try again.";
@@ -167,20 +170,14 @@
         </div>
 
         <div class="StudioPost-actions">
-          <a
-            class="StudioButton"
-            href={row.editHref}
-            rel={row.kind === "article" ? "noopener" : undefined}
-          >
-            {row.kind === "article" ? "Edit on GitHub" : "Edit"}
-          </a>
+          <a class="StudioButton" href={row.editHref}>Edit</a>
           {#if row.viewHref}
             <a class="StudioButton" href={row.viewHref}>View</a>
           {/if}
           {#if row.mailHref}
             <a class="StudioButton" href={row.mailHref}>Email</a>
           {/if}
-          {#if row.noteId !== null}
+          {#if row.noteId !== null || row.draftId !== null}
             <button
               class="StudioButton"
               data-variant="danger"

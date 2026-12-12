@@ -102,6 +102,16 @@ export default defineConfig({
       MAIL_FROM_ADDRESS: envField.string({ context: "server", access: "public", optional: true }),
       RESEND_AUDIENCE_ID: envField.string({ context: "server", access: "secret", optional: true }),
       ADMIN_EMAILS: envField.string({ context: "server", access: "secret", optional: true }),
+      GITHUB_CONTENT_TOKEN: envField.string({
+        context: "server",
+        access: "secret",
+        optional: true,
+      }),
+      GITHUB_CONTENT_BRANCH: envField.string({
+        context: "server",
+        access: "public",
+        optional: true,
+      }),
       R2_ACCOUNT_ID: envField.string({ context: "server", access: "secret", optional: true }),
       R2_ACCESS_KEY_ID: envField.string({ context: "server", access: "secret", optional: true }),
       R2_SECRET_ACCESS_KEY: envField.string({

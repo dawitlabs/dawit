@@ -1446,3 +1446,60 @@
     }
   }
 }
+
+@layer components {
+  /* The article editor: the composer, with a page rather than a card beside it. */
+
+  .ArticleEditor {
+    @media (min-width: 1100px) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    & .Composer-field .ArticleEditor-short {
+      min-block-size: 0;
+    }
+  }
+
+  .ArticleEditor-check {
+    display: flex;
+    align-items: center;
+    gap: var(--size-2);
+    font-size: var(--font-size-1);
+  }
+
+  .ArticleEditor-card {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 1200 / 630;
+    border: var(--border-size-1) solid var(--surface-3);
+    border-radius: var(--radius-3);
+  }
+
+  /* The page scrolls inside itself, so the writing and what it makes stay side by side. */
+  .ArticleEditor-page.BlogDetail {
+    display: block;
+    max-inline-size: none;
+    max-block-size: 40rem;
+    margin: 0;
+    padding: var(--size-5);
+    border: var(--border-size-1) solid var(--surface-3);
+    border-radius: var(--radius-3);
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+
+    & h1 {
+      font-size: var(--font-size-6);
+      font-weight: var(--font-weight-9);
+      line-height: 1.1;
+      text-wrap: balance;
+    }
+  }
+
+  .ArticleDone {
+    display: grid;
+    justify-items: center;
+    gap: var(--size-4);
+    color: var(--text-1);
+  }
+}

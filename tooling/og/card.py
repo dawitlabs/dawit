@@ -153,6 +153,8 @@ def site_card(out: Path) -> Path:
 
 
 def article_card(out: Path, title: str, category: str) -> Path:
+    # The studio draws the same card when it publishes: apps/web/src/lib/share-card.ts.
+    # A change to one belongs in both.
     card = Image.new("RGB", (WIDTH, HEIGHT), CANVAS)
     draw = ImageDraw.Draw(card)
 
