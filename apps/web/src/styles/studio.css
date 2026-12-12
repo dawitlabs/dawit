@@ -1258,3 +1258,48 @@
     gap: var(--size-2);
   }
 }
+
+@layer components {
+  /* Emailing an article: what will go out on the left, the email itself on the right. */
+
+  .Mailout {
+    display: grid;
+    gap: var(--size-6);
+
+    @media (width >= 900px) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+      align-items: start;
+    }
+  }
+
+  .Mailout-side {
+    display: grid;
+    gap: var(--size-5);
+    min-inline-size: 0;
+  }
+
+  .Mailout-facts {
+    display: grid;
+    gap: var(--size-4);
+    margin: 0;
+
+    & dt {
+      color: var(--text-2);
+      font-size: var(--font-size-0);
+    }
+
+    & dd {
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .Mailout-preview {
+    inline-size: 100%;
+    block-size: 34rem;
+    border: var(--border-size-1) solid var(--surface-3);
+    border-radius: var(--radius-3);
+    /* Mail is drawn on its own light page in either theme. */
+    color-scheme: light;
+  }
+}

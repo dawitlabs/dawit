@@ -43,6 +43,7 @@ const dated: Array<{ date: Date; row: PostRow }> = [
         comments: counts.comments,
         viewHref: `/writing/${article.id}/`,
         editHref: `${REPO}/edit/main/apps/web/src/content/articles/${article.id}.md`,
+        mailHref: article.data.draft ? null : `/studio/mailout/${article.id}`,
       },
     };
   }),
@@ -70,6 +71,7 @@ const dated: Array<{ date: Date; row: PostRow }> = [
         comments: null,
         viewHref: note.status === "published" && !scheduled ? `/notes/${note.slug}/` : null,
         editHref: `/studio/notes/${note.id}`,
+        mailHref: null,
       },
     };
   }),

@@ -31,7 +31,7 @@ type AccountEmail = {
  * not that domain is a verified sending identity. The sending identity and the
  * address people read the site at are two separate facts.
  */
-const FROM = `${site.name} <${MAIL_FROM_ADDRESS}>`;
+export const MAIL_FROM = `${site.name} <${MAIL_FROM_ADDRESS}>`;
 
 /**
  * Plain HTML and a plain text part, built here rather than through a template
@@ -71,7 +71,7 @@ export async function sendAccountEmail(email: AccountEmail): Promise<void> {
 
   const { html, text } = render(email);
   const result = await new Resend(RESEND_API_KEY).emails.send({
-    from: FROM,
+    from: MAIL_FROM,
     to: email.to,
     subject: email.subject,
     html,

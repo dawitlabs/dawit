@@ -38,7 +38,7 @@ const log = (event: string, fields: Record<string, string> = {}): void => {
  * window that began with the first attempt has passed. One statement, so two
  * requests racing on the same key cannot both read the old count.
  */
-async function isOverLimit(
+export async function isOverLimit(
   key: string,
   limit: { max: number; windowMs: number },
 ): Promise<boolean> {

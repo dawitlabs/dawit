@@ -14,6 +14,8 @@
     comments: number | null;
     viewHref: string | null;
     editHref: string;
+    /** Where this post can be emailed to subscribers from. Published articles only. */
+    mailHref: string | null;
   };
 </script>
 
@@ -174,6 +176,9 @@
           </a>
           {#if row.viewHref}
             <a class="StudioButton" href={row.viewHref}>View</a>
+          {/if}
+          {#if row.mailHref}
+            <a class="StudioButton" href={row.mailHref}>Email</a>
           {/if}
           {#if row.noteId !== null}
             <button

@@ -1,0 +1,92 @@
+---
+import MailoutActions from "../../../components/admin/MailoutActions.svelte";
+import StudioShell from "../../../layouts/StudioShell.astro";
+import { MAIL_FROM } from "../../../lib/server/mail";
+import {
+  canMailReaders,
+  findArticle,
+  readMailout,
+  renderMailout,
+} from "../../../lib/server/mailout";
+import { requireAdmin } from "../../../lib/server/studio";
+
+export const prerender = false;
+
+const denied = await requireAdmin(Astro.request, Astro.url.pathname);
+if (denied) return denied;
+
+const article = await findArticle(Astro.params.slug ?? "");
+if (!article) return new Response(null, { status: 404 });
+
+const mailout = await readMailout(article.id).catch(() => null);
+const { html } = renderMailout(article);
+
+const format = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+const recipients = mailout?.recipients ?? 0;
+---
+
+<StudioShell title="Email this article" current="posts">
+  <div class="StudioHead">
+    <h1>Email this article</h1>
+    <a class="StudioButton" href="/studio/posts">Back to posts</a>
+  </div>
+
+  <div class="Mailout">
+    <div class="Mailout-side">
+      <dl class="Mailout-facts">
+        <div>
+          <dt>Subject</dt>
+          <dd>{article.data.title}</dd>
+        </div>
+        <div>
+          <dt>From</dt>
+          <dd>{MAIL_FROM}</dd>
+        </div>
+        <div>
+          <dt>To</dt>
+          <dd>
+            {mailout ? `${recipients} ${recipients === 1 ? "subscriber" : "subscribers"}` : "Unknown"}
+          </dd>
+        </div>
+        {
+          mailout?.sentAt && (
+            <div>
+              <dt>Sent</dt>
+              <dd>{format.format(new Date(mailout.sentAt))}</dd>
+            </div>
+          )
+        }
+      </dl>
+
+      {!mailout && <p class="StudioError">Resend did not answer, so sending is off. Reload to try again.</p>}
+      {
+        mailout && recipients === 0 && (
+          <p class="Composer-saved">
+            Nobody has confirmed a subscription yet. You can still send yourself a test.
+          </p>
+        )
+      }
+      {
+        !canMailReaders && (
+          <p class="Composer-saved">Emailing subscribers only works on the live site.</p>
+        )
+      }
+
+      <MailoutActions
+        client:load
+        slug={article.id}
+        title={article.data.title}
+        recipients={recipients}
+        isSent={Boolean(mailout?.sentAt)}
+        canSend={canMailReaders && mailout !== null}
+      />
+    </div>
+
+    <iframe class="Mailout-preview" title="Preview of the email" sandbox="" srcdoc={html}></iframe>
+  </div>
+</StudioShell>
