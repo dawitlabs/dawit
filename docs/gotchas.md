@@ -261,3 +261,18 @@ dev server hid it; the production build showed it on the comment section.
 The pin in `TimelineLayout.astro` carries `data-precedence="default"` for this
 reason alone. Keep it there, and keep it on the pin of any layout that mounts
 React.
+
+## Astro keeps an article's old HTML after a Markdown plugin changes
+
+Rendered articles are kept between builds in `node_modules/.astro/data-store.json`, which Vercel restores.
+Astro throws them away when an article or `astro.config.ts` changes, but a plugin is a function, and
+functions are not part of what it compares. A fix in `src/rehype/` can be deployed and reach no article
+that was already there.
+
+The `build` script runs `astro build --force`, which renders them all again. The dev server does not:
+after editing a plugin, start it with `pnpm --filter @blog/web exec astro dev --force`.
+
+## The formatter rewrites articles
+
+`oxfmt` formats Markdown, and turned the tabs of a pasted table into spaces. `.oxfmtrc.json` leaves
+`src/content/` out, because what an author wrote is not ours to tidy.

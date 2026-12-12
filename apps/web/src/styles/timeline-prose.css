@@ -1,0 +1,369 @@
+/*
+ * What Markdown can put in an article or a note beyond words: code, tables,
+ * callouts, formulas, file trees and Mermaid diagrams. The markup is made in
+ * src/markdown.ts. `:is(.BlogDetail article, .PostItem)` in front of a rule is
+ * what lets it win over the article's own element styles.
+ *
+ * Anything wide scrolls inside itself, so the page never does.
+ */
+
+@layer components {
+  .CodeBlock,
+  .FileTree,
+  .Mermaid,
+  .table-scroll,
+  .callout {
+    max-inline-size: 100%;
+    margin: 0;
+    border: var(--border-size-1) solid var(--surface-3);
+    border-radius: var(--radius-3);
+  }
+
+  :is(.CodeBlock > pre, .table-scroll, .Mermaid):focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
+  }
+
+  /* Code */
+
+  .CodeBlock {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    background: var(--surface-1);
+    overflow: clip;
+
+    & > figcaption {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--size-3);
+      padding: var(--size-1) var(--size-2) var(--size-1) var(--size-4);
+      border-block-end: var(--border-size-1) solid var(--surface-3);
+      color: var(--text-2);
+      font-size: var(--font-size-0);
+      letter-spacing: normal;
+
+      & .is-title {
+        color: var(--text-1);
+        font-family: var(--font-monospace-code, ui-monospace, monospace);
+        overflow-wrap: anywhere;
+      }
+
+      & button {
+        flex-shrink: 0;
+        min-block-size: 2.25rem;
+        margin-inline-start: auto;
+        padding: 0 var(--size-3);
+        border: none;
+        border-radius: var(--radius-2);
+        background: none;
+        color: var(--text-2);
+        font: inherit;
+        cursor: pointer;
+
+        &:is(:hover, :focus-visible) {
+          background: var(--surface-3);
+          color: var(--text-1);
+        }
+
+        &:focus-visible {
+          outline: 2px solid var(--link);
+          outline-offset: -2px;
+        }
+      }
+    }
+
+    & > pre {
+      margin: 0;
+      padding-block: var(--size-4);
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      font-family: var(--font-monospace-code, ui-monospace, monospace);
+      font-size: var(--font-size-1);
+      line-height: 1.6;
+      letter-spacing: normal;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: thin;
+      tab-size: 4;
+      white-space: pre;
+
+      & > code {
+        display: block;
+        inline-size: max-content;
+        min-inline-size: 100%;
+        padding-inline: var(--size-4);
+        font: inherit;
+      }
+    }
+  }
+
+  /* A bar and not a tint: the syntax colours pass AA on this background and on no other. */
+  .CodeBlock .is-marked {
+    display: inline-block;
+    inline-size: calc(100% + 2 * var(--size-4));
+    margin-inline: calc(-1 * var(--size-4));
+    padding-inline: var(--size-4);
+    background: light-dark(transparent, rgb(0 0 0 / 0.35));
+    box-shadow: inset 4px 0 var(--link);
+  }
+
+  .CodeCompare {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: var(--size-3);
+    align-items: start;
+  }
+
+  /* Tables */
+
+  .table-scroll {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+
+    & table {
+      inline-size: 100%;
+      border-collapse: collapse;
+      font-size: var(--font-size-1);
+      line-height: 1.45;
+    }
+
+    & :is(th, td) {
+      min-inline-size: 7rem;
+      padding: var(--size-3) var(--size-4);
+      text-align: start;
+      vertical-align: top;
+    }
+
+    & [align="right"] {
+      text-align: end;
+    }
+
+    & [align="center"] {
+      text-align: center;
+    }
+
+    & th {
+      background: var(--surface-1);
+      font-weight: var(--font-weight-7);
+    }
+
+    & tbody tr {
+      border-block-start: var(--border-size-1) solid var(--surface-3);
+    }
+  }
+
+  /* Callouts, and the sections that open */
+
+  .callout {
+    --_tone: var(--link);
+
+    padding: var(--size-4);
+    border-inline-start: 4px solid var(--_tone);
+    background: color-mix(in oklch, var(--_tone) 7%, var(--surface-1));
+
+    &[data-callout="tip"] {
+      --_tone: light-dark(oklch(50% 0.12 150deg), oklch(76% 0.13 150deg));
+    }
+
+    &[data-callout="note"] {
+      --_tone: var(--link-visited);
+    }
+
+    &:is([data-callout="warning"], [data-callout="caution"]) {
+      --_tone: var(--error);
+    }
+  }
+
+  .callout-title {
+    display: flex;
+    align-items: center;
+    gap: var(--size-2);
+    color: var(--_tone);
+    font-weight: var(--font-weight-7);
+    letter-spacing: normal;
+
+    &:is(summary) {
+      cursor: pointer;
+      list-style: none;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+    }
+
+    & > div {
+      display: inline-flex;
+    }
+  }
+
+  .callout-fold-icon {
+    margin-inline-start: auto;
+
+    details[open] > summary > & {
+      rotate: 180deg;
+    }
+  }
+
+  .callout-content {
+    display: grid;
+    gap: var(--size-3);
+    margin-block-start: var(--size-2);
+    color: var(--text-1);
+  }
+
+  /* File trees */
+
+  .FileTree {
+    padding: var(--size-3) var(--size-4);
+    background: var(--surface-1);
+    font-family: var(--font-monospace-code, ui-monospace, monospace);
+    font-size: var(--font-size-1);
+    line-height: 1.5;
+    letter-spacing: normal;
+    overflow-x: auto;
+  }
+
+  :is(.BlogDetail article, .PostItem, .FileTree) .FileTree ul,
+  .FileTree ul {
+    display: block;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  :is(.BlogDetail article, .PostItem) .FileTree ul ul {
+    margin-inline-start: 0.55rem;
+    padding-inline-start: var(--size-4);
+    border-inline-start: var(--border-size-1) solid var(--surface-3);
+  }
+
+  .FileTree li {
+    margin: 0;
+    padding: 0;
+    white-space: nowrap;
+
+    & > details > summary {
+      border-radius: var(--radius-2);
+      cursor: pointer;
+      list-style: none;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--link);
+      }
+
+      /* Open or closed, said by shape. */
+      &::before {
+        content: "▾";
+        display: inline-block;
+        inline-size: 1.25rem;
+        color: var(--link);
+      }
+    }
+
+    & > details:not([open]) > summary::before {
+      content: "▸";
+    }
+
+    &:not(:has(> details)) {
+      padding-inline-start: 1.25rem;
+      color: var(--text-2);
+    }
+
+    & > details > summary > .FileTree-name,
+    &.is-folder > .FileTree-name {
+      color: var(--text-1);
+      font-weight: var(--font-weight-6);
+    }
+  }
+
+  .FileTree-note {
+    margin-inline-start: var(--size-3);
+    color: var(--text-2);
+    font-family: var(--font-system-ui, system-ui, sans-serif);
+    font-size: var(--font-size-0);
+  }
+
+  /* Mermaid. The names are the library's own. */
+
+  .Mermaid {
+    --bg: var(--surface-1);
+    --fg: var(--text-1);
+    --_text: var(--text-1);
+    --_text-sec: var(--text-2);
+    --_text-muted: var(--text-2);
+    --_text-faint: var(--text-2);
+    --_line: var(--text-2);
+    --_arrow: var(--link);
+    --_node-fill: color-mix(in oklch, var(--link) 10%, var(--surface-1));
+    --_node-stroke: var(--link);
+    --_group-fill: var(--surface-1);
+    --_group-hdr: var(--surface-3);
+    --_inner-stroke: var(--surface-3);
+    --_key-badge: var(--surface-3);
+
+    padding: var(--size-5);
+    background: var(--surface-1);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+
+    & svg {
+      display: block;
+      max-inline-size: none;
+      margin-inline: auto;
+    }
+
+    & text {
+      font-family: var(--font-system-ui, system-ui, sans-serif);
+    }
+  }
+
+  /* Formulas */
+
+  .katex {
+    letter-spacing: normal;
+  }
+
+  math[display="block"] {
+    max-inline-size: 100%;
+    padding-block: var(--size-2);
+    overflow: auto hidden;
+  }
+
+  /* Captions and headings */
+
+  .Captioned {
+    display: grid;
+    gap: var(--size-2);
+    justify-items: center;
+    margin: 0;
+
+    & > figcaption {
+      color: var(--text-2);
+      font-size: var(--font-size-1);
+      text-align: center;
+      text-wrap: balance;
+    }
+  }
+
+  .HeadingLink {
+    margin-inline-start: 0.3ch;
+    color: var(--link);
+    font-weight: var(--font-weight-4);
+
+    &::after {
+      content: "#";
+    }
+  }
+
+  :is(.BlogDetail article, .PostItem) :is(ul, ol):has(> .task-list-item) {
+    padding-inline-start: 0;
+    list-style: none;
+  }
+}

@@ -54,6 +54,22 @@
   }
 
   /* The nav floats over the feed, so only its buttons take the pointer. */
+  /* Still reached with the keyboard: focus brings it back. */
+  :root[data-nav-hidden] .Nav:not(:focus-within) {
+    opacity: 0;
+    translate: 0 -100%;
+    visibility: hidden;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .Nav {
+      transition:
+        opacity 0.2s var(--ease-3),
+        translate 0.2s var(--ease-3),
+        visibility 0.2s;
+    }
+  }
+
   .Nav {
     position: sticky;
     inset-block-start: 0;

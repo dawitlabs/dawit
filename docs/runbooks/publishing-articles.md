@@ -38,6 +38,30 @@ GITHUB_CONTENT_TOKEN=… GITHUB_CONTENT_BRANCH=scratch/publish pnpm dev
 
 Delete the branch afterwards.
 
+## What an article can hold
+
+The `/` menu in the editor writes all of these. The pipeline is
+`apps/web/src/markdown.ts`, shared by articles, notes and the preview, and its
+rule is that code comes out exactly as it went in
+(`apps/web/src/markdown.test.ts`).
+
+| To get                  | Write                                                      |
+| ----------------------- | ---------------------------------------------------------- |
+| Code with a title       | ` ```ts title="server.ts" `                                |
+| Marked lines            | ` ```ts {2,5-7} `                                          |
+| Two blocks side by side | ` ```ts compare ` on each, one after the other             |
+| A file tree that opens  | ` ```tree `, indented or as `tree` prints it               |
+| A Mermaid diagram       | ` ```mermaid `, with `accTitle:` to name it                |
+| A diagram that explains | ` ```diagram `, or the builder                             |
+| A callout               | `> [!NOTE]`, also `TIP`, `IMPORTANT`, `WARNING`, `CAUTION` |
+| A section that opens    | `> [!NOTE]- Title`                                         |
+| A formula               | `$$a^2$$`. One `$` is always money                         |
+| An image with a caption | `![What it shows](photo.png "The caption")`                |
+
+Text copied from a web page, ChatGPT or a document is turned into Markdown as
+it is pasted. Text with no formatting in it cannot be, so the editor points out
+lines that look like code or a table and offers to put them in a block.
+
 ## Taking an article down
 
 Delete its Markdown file on GitHub, or set `draft: true` in it. The studio does

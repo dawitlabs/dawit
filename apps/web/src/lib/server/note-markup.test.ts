@@ -54,7 +54,7 @@ describe("note markup", () => {
 
   it("does not let a note write the diagram's own markup by hand", async () => {
     const html = await renderNoteBody('<figure class="Diagram"><input type="radio" /></figure>');
-    expect(html).not.toContain("<input");
+    expect(html).not.toContain("radio");
     expect(html).not.toContain('class="Diagram"');
   });
 });

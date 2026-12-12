@@ -6,7 +6,7 @@ import ComposeKind from "../../components/admin/ComposeKind.astro";
 import StudioShell from "../../layouts/StudioShell.astro";
 import { ARTICLE_SLUG } from "../../lib/article-schema";
 import { publishedArticles } from "../../lib/articles";
-import { draftById, draftOf, type Draft } from "../../lib/server/article-drafts";
+import { draftById, draftOf, listDrafts, type Draft } from "../../lib/server/article-drafts";
 import { canPublish, openArticle } from "../../lib/server/article-repo";
 import type { DraftContent } from "../../lib/server/db/schema";
 import { requireAdmin } from "../../lib/server/studio";
@@ -76,7 +76,15 @@ if (draftId !== null) {
 if (!initial) return new Response(null, { status: 404 });
 
 const revises = draft?.article ?? slug;
-const categories = [...new Set(articles.map((article) => article.data.category))].toSorted();
+/* Drafts too, so a category made for one is there for the next. */
+const categories = [
+  ...new Set([
+    ...articles.map((article) => article.data.category),
+    ...(await listDrafts()).map((other) => other.content.category.trim()),
+  ]),
+]
+  .filter((name) => name !== "")
+  .toSorted();
 const knownTags = [...new Set(articles.flatMap((article) => article.data.tags))].toSorted();
 ---
 

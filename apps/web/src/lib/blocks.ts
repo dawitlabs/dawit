@@ -12,7 +12,7 @@ type BlockBase = {
   label: string;
   /** What to type instead, shown on the right the way Notion shows it. */
   hint: string;
-  group: "Basic blocks" | "Media";
+  group: "Basic blocks" | "Technical" | "Media";
   /** Extra words that should match this block when filtering. */
   keywords?: string[];
 };
@@ -111,6 +111,30 @@ export const BLOCKS: Block[] = [
     insert: afterFirst("```ts\n\n```\n", "```"),
   },
   {
+    id: "table",
+    label: "Table",
+    hint: "| |",
+    group: "Basic blocks",
+    keywords: ["grid", "columns", "rows"],
+    insert: afterFirst("\n| Name | Value |\n| --- | --- |\n|  |  |\n\n", "| "),
+  },
+  {
+    id: "callout",
+    label: "Callout",
+    hint: "> [!NOTE]",
+    group: "Basic blocks",
+    keywords: ["note", "tip", "warning", "important", "caution", "alert"],
+    insert: afterFirst("\n> [!NOTE]\n> \n\n", "[!NOTE]\n> "),
+  },
+  {
+    id: "collapsible",
+    label: "Collapsible section",
+    hint: "opens on tap",
+    group: "Basic blocks",
+    keywords: ["details", "accordion", "toggle", "hide", "spoiler"],
+    insert: afterFirst("\n> [!NOTE]- Title\n> Hidden until it is opened.\n\n", "[!NOTE]- "),
+  },
+  {
     id: "link",
     label: "Link",
     hint: "[]()",
@@ -119,6 +143,55 @@ export const BLOCKS: Block[] = [
     insert: afterFirst("[](https://)", "["),
   },
 
+  {
+    id: "tree",
+    label: "File tree",
+    hint: "folders",
+    group: "Technical",
+    keywords: ["directory", "folder", "files", "structure"],
+    insert: afterFirst(
+      "\n```tree\nproject/\n  src/\n    index.ts\n  README.md\n```\n\n",
+      "```tree\n",
+    ),
+  },
+  {
+    id: "math",
+    label: "Formula",
+    hint: "$$",
+    group: "Technical",
+    keywords: ["math", "maths", "equation", "latex", "katex"],
+    insert: afterFirst("\n$$\n\n$$\n\n", "$$\n"),
+  },
+  {
+    id: "mermaid",
+    label: "Mermaid diagram",
+    hint: "flowchart",
+    group: "Technical",
+    keywords: ["sequence", "graph", "flow", "state"],
+    insert: afterFirst(
+      "\n```mermaid\nflowchart LR\n  accTitle: What it shows\n  A[Start] --> B[End]\n```\n\n",
+      "accTitle: ",
+    ),
+  },
+  {
+    id: "compare",
+    label: "Compare code",
+    hint: "side by side",
+    group: "Technical",
+    keywords: ["before", "after", "diff", "versus"],
+    insert: afterFirst(
+      '\n```ts compare title="Before"\n\n```\n\n```ts compare title="After"\n\n```\n\n',
+      'title="Before"\n',
+    ),
+  },
+  {
+    id: "marked",
+    label: "Code with marked lines",
+    hint: "{2}",
+    group: "Technical",
+    keywords: ["highlight", "line", "title", "filename"],
+    insert: afterFirst('\n```ts title="file.ts" {2}\n\n```\n\n', "{2}\n"),
+  },
   {
     id: "image",
     label: "Image",

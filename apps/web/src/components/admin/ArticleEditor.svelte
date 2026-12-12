@@ -48,6 +48,35 @@
   let publishing = $state<Publishing>("idle");
   let error = $state("");
 
+  /* Longer than a category may be, so no real one can be mistaken for it. */
+  const NEW_CATEGORY = "new-category".padEnd(61, "-");
+  let isNewCategory = $state(untrack(() => categories.length === 0));
+  /* One made here is in no article yet, so it is listed beside those that are. */
+  const options = $derived(
+    [...new Set([...categories, content.category])].filter((name) => name !== ""),
+  );
+
+  function pickCategory(event: Event & { currentTarget: HTMLSelectElement }): void {
+    isNewCategory = event.currentTarget.value === NEW_CATEGORY;
+    content.category = isNewCategory ? "" : event.currentTarget.value;
+  }
+
+  function chooseExisting(): void {
+    isNewCategory = false;
+    content.category = "";
+  }
+
+  /** "systems" is the "Systems" there already is, not a second one beside it. */
+  function settleCategory(): void {
+    const name = content.category.trim().replace(/\s+/g, " ");
+    content.category =
+      categories.find((existing) => existing.toLowerCase() === name.toLowerCase()) ?? name;
+  }
+
+  function focusNow(field: HTMLInputElement): void {
+    field.focus();
+  }
+
   const slug = $derived(hasOwnSlug ? content.slug : articleSlug(content.title));
   const missing = $derived(
     [
@@ -105,7 +134,7 @@
         const response = await fetch("/api/admin/preview", {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ body }),
+          body: JSON.stringify({ body, kind: "article" }),
         }).catch(() => null);
         /* A failed preview leaves the last good one rather than blanking. */
         if (!response?.ok) return;
@@ -258,10 +287,36 @@
       />
 
       <div class="DiagramForm-pair">
-        <label class="Composer-field">
-          <span>Category</span>
-          <input type="text" bind:value={content.category} maxlength="60" list="categories" />
-        </label>
+        {#if isNewCategory}
+          <div class="Composer-field">
+            <label for="new-category">New category</label>
+            <input
+              id="new-category"
+              type="text"
+              bind:value={content.category}
+              maxlength="60"
+              placeholder="Name it"
+              onblur={settleCategory}
+              use:focusNow
+            />
+            {#if categories.length > 0}
+              <button type="button" class="ArticleEditor-back" onclick={chooseExisting}>
+                Choose an existing one
+              </button>
+            {/if}
+          </div>
+        {:else}
+          <label class="Composer-field">
+            <span>Category</span>
+            <select value={content.category} onchange={pickCategory}>
+              <option value="" disabled>Choose one</option>
+              {#each options as category (category)}
+                <option value={category}>{category}</option>
+              {/each}
+              <option value={NEW_CATEGORY}>+ New category</option>
+            </select>
+          </label>
+        {/if}
         <label class="Composer-field">
           <span>Address</span>
           <input
@@ -276,9 +331,6 @@
           />
         </label>
       </div>
-      <datalist id="categories">
-        {#each categories as category (category)}<option value={category}></option>{/each}
-      </datalist>
 
       <TopicsField bind:tags={content.tags} {knownTags} />
 

@@ -147,7 +147,7 @@ applyTheme();
 /* The router replaces <html>'s attributes and the theme-color tags with the next page's. */
 document.addEventListener("astro:after-swap", applyTheme);`;
 Astro.csp?.insertScriptHash(cspHash(THEME_SCRIPT));
-const NOSCRIPT_STYLE = `.SearchButton {
+const NOSCRIPT_STYLE = `.SearchButton, [data-copy-code] {
   display: none;
 }`;
 Astro.csp?.insertStyleHash(cspHash(NOSCRIPT_STYLE));
@@ -264,6 +264,8 @@ for (const css of [
       import { initAnalytics } from "../lib/analytics";
       import { playDiagrams } from "../lib/diagram-play";
       import { enhanceCarousels } from "../lib/carousel";
+      import { initCopyCode } from "../lib/copy-code";
+      import { initQuietNav } from "../lib/quiet-nav";
       import { initLightbox } from "../lib/lightbox";
       import { initMascot } from "../lib/mascot";
       import { initOverscrollEffects } from "../lib/overscroll-effect";
@@ -280,6 +282,8 @@ for (const css of [
       initTooltips();
       initShare();
       initLightbox();
+      initCopyCode();
+      initQuietNav();
       initMascot();
       initOverscrollEffects();
       initPageTransitions();

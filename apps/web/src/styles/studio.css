@@ -325,7 +325,7 @@
     display: grid;
     gap: var(--size-2);
 
-    & > span {
+    & > :is(span, label) {
       color: var(--text-2);
       font-size: var(--font-size-0);
       letter-spacing: var(--font-letterspacing-3);
@@ -1458,6 +1458,18 @@
     & .Composer-field .ArticleEditor-short {
       min-block-size: 0;
     }
+  }
+
+  .ArticleEditor-back {
+    justify-self: start;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--link);
+    font: inherit;
+    font-size: var(--font-size-0);
+    text-decoration: underline;
+    cursor: pointer;
   }
 
   .ArticleEditor-check {

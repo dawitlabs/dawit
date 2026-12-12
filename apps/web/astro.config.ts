@@ -7,10 +7,13 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, envField } from "astro/config";
 import icons from "unplugin-icons/vite";
 
-import { syntaxDark, syntaxLight } from "./src/shiki-theme.js";
-import { rehypeDiagrams } from "./src/rehype/diagrams.js";
-import { rehypeLinkIcons } from "./src/rehype/link-icons.js";
-import { rehypeScrollableRegions } from "./src/rehype/scrollable-regions.js";
+import {
+  rehypePlugins,
+  remarkPlugins,
+  shikiConfig,
+  smartypants,
+  syntaxHighlight,
+} from "./src/markdown.js";
 
 /** Lightning CSS encodes browser targets as (major << 16) | (minor << 8). */
 const version = (major: number, minor = 0): number => (major << 16) | (minor << 8);
@@ -137,16 +140,10 @@ export default defineConfig({
     // Astro 7 defaults to Satteri, its native Markdown pipeline. The
     // remark/rehype pipeline is opt-in via @astrojs/markdown-remark, and it
     // is what this project needs: the content engine is built on unified.
-    processor: unified({
-      rehypePlugins: [rehypeDiagrams, rehypeScrollableRegions, rehypeLinkIcons],
-    }),
-    /* Excluded languages reach the plugins as plain code blocks; a diagram is drawn, not coloured. */
-    syntaxHighlight: { type: "shiki", excludeLangs: ["math", "diagram"] },
-    shikiConfig: {
-      themes: { light: syntaxLight, dark: syntaxDark },
-      defaultColor: false,
-      wrap: false,
-    },
+    // Shared with notes and the studio's preview: see src/markdown.ts.
+    processor: unified({ remarkPlugins, rehypePlugins, smartypants }),
+    syntaxHighlight,
+    shikiConfig,
   },
 
   vite: {

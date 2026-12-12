@@ -22,7 +22,9 @@ type Props = {
 const { headings, commentsHref } = Astro.props;
 
 /** Only the two levels that structure an article; h4 and below are detail. */
-const entries = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+const entries = headings.filter(
+  (heading) => (heading.depth === 2 || heading.depth === 3) && heading.slug !== "footnote-label",
+);
 
 /**
  * `view-timeline-name` goes on the heading and the matching bar reads it.

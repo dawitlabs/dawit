@@ -47,17 +47,4 @@
       background-color: var(--shiki-dark-bg);
     }
   }
-
-  /*
-   * A code block in a feed card runs to the card's edge, the way the
-   * reference's do, so the card reads as a window onto the code rather than
-   * a frame around it.
-   */
-  .PostItem .astro-code {
-    margin-inline: calc(var(--size-inline-1) * -1);
-    padding: var(--size-4) var(--size-inline-1);
-    border-radius: 0;
-    overflow-x: auto;
-    scrollbar-width: thin;
-  }
 }

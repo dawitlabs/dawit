@@ -143,7 +143,7 @@
       display: grid;
       grid-row: 1;
       grid-template-columns: minmax(0, 1fr);
-      gap: var(--size-7);
+      gap: var(--size-5);
       max-inline-size: 100%;
 
       & > * {
@@ -200,7 +200,7 @@
        * between its own section and the one before.
        */
       & :is(h2, h3, h4, h5, h6) {
-        margin-block-end: calc(var(--size-5) * -1);
+        margin-block-end: calc(var(--size-3) * -1);
         text-wrap: balance;
 
         &:not(:first-child) {
@@ -220,24 +220,6 @@
 
       & :is(h2, h3, h4, h5, h6):not(:hover, :focus-within) > a[href^="#"] {
         opacity: 0.15;
-      }
-
-      & > pre {
-        max-inline-size: 100%;
-        padding: var(--size-4);
-        border-radius: var(--radius-3);
-        box-shadow: var(--shadow-2);
-        line-height: var(--font-lineheight-4);
-        overflow-x: auto;
-        scrollbar-width: thin;
-
-        @media (prefers-reduced-motion: no-preference) {
-          scroll-behavior: smooth;
-        }
-      }
-
-      [data-theme="light"] & > pre {
-        box-shadow: var(--shadow-5);
       }
 
       & :not(pre) > code {

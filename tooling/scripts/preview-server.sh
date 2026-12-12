@@ -57,7 +57,7 @@ stop_daemon
 # that the build was the reason. PREVIEW_ADAPTER switches astro.config to the
 # Node adapter, which preview can serve. Same Vite and Lightning CSS output,
 # different server entrypoint.
-PREVIEW_ADAPTER=node pnpm exec astro build >/dev/null 2>&1 || {
+PREVIEW_ADAPTER=node pnpm exec astro build --force >/dev/null 2>&1 || {
   echo "preview build failed; rerun with: PREVIEW_ADAPTER=node pnpm --filter @blog/web exec astro build" >&2
   exit 1
 }

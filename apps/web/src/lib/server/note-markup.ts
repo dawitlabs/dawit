@@ -1,11 +1,15 @@
 import { createMarkdownProcessor } from "@astrojs/markdown-remark";
 
-import { syntaxDark, syntaxLight } from "../../shiki-theme.js";
 import rehypeRaw from "rehype-raw";
 import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 
-import { rehypeDiagrams } from "../../rehype/diagrams";
-import { rehypeLinkIcons } from "../../rehype/link-icons";
+import {
+  rehypePlugins,
+  remarkPlugins,
+  shikiConfig,
+  smartypants,
+  syntaxHighlight,
+} from "../../markdown";
 
 /**
  * What a note may contain.
@@ -50,10 +54,22 @@ const NOTE_SCHEMA = {
     "hr",
     "video",
     "source",
+    "table",
+    "thead",
+    "tbody",
+    "tr",
+    "th",
+    "td",
+    "details",
+    "summary",
+    "kbd",
+    "sub",
+    "sup",
+    "input",
   ],
   attributes: {
     a: ["href", "title"],
-    img: ["src", "alt", "width", "height", "loading", "decoding"],
+    img: ["src", "alt", "title", "width", "height", "loading", "decoding"],
     video: ["src", "controls", "poster", "width", "height", "muted", "loop", "playsinline"],
     source: ["src", "type"],
     /*
@@ -63,61 +79,73 @@ const NOTE_SCHEMA = {
      * else: a note cannot smuggle a position, a background image or a
      * transform through the one attribute that would otherwise accept them.
      */
-    span: [["style", /^(?:--shiki-[a-z-]+:\s*[#\w(),.%\s-]+;?\s*)+$/i]],
-    pre: [
-      ["className", /^(?:astro-code|language-[a-z0-9+#-]+|\s)+$/],
+    span: [
+      ["className", /^(?:line|is-marked|\s)+$/],
       ["style", /^(?:--shiki-[a-z-]+:\s*[#\w(),.%\s-]+;?\s*)+$/i],
     ],
-    code: [["className", /^language-[a-z0-9+#-]+$/]],
+    pre: [
+      "dataLanguage",
+      "dataTitle",
+      "dataCompare",
+      "dataMarked",
+      ["className", /^(?:astro-code(?:-themes)?|syntax-(?:light|dark)|language-[a-z0-9+#-]+|\s)+$/],
+      ["style", /^(?:(?:--shiki-[a-z-]+:\s*[#\w(),.%\s-]+|overflow-x:\s*auto);?\s*)+$/i],
+    ],
+    code: [["className", /^(?:language-[a-z0-9+#-]+|math-inline|math-display)$/]],
     figure: [["className", /^MediaScroller$/]],
+    th: ["align"],
+    td: ["align"],
+    details: ["open"],
+    ul: [["className", "contains-task-list"]],
+    li: [["className", "task-list-item"]],
+    /* Only the tick boxes of a checklist, which nobody can press. */
+    input: [["type", "checkbox"], ["disabled", true], "checked"],
   },
+  required: { input: { type: "checkbox", disabled: true } },
   protocols: { href: ["http", "https", "mailto"], src: ["http", "https"] },
   /* No `id`: an id from a note can collide with the page's own anchors. */
   clobber: [],
   clobberPrefix: "note-",
 } satisfies typeof defaultSchema;
 
-let processor: Awaited<ReturnType<typeof createMarkdownProcessor>> | undefined;
+/**
+ * Raw first, then sanitize, then everything `markdown.ts` adds.
+ *
+ * `rehype-sanitize` drops raw nodes rather than inspecting them, so without
+ * `rehype-raw` the HTML the composer inserts for a carousel or a video
+ * disappears. Raw turns those nodes into real elements, and sanitize then
+ * holds them to the schema. The shared plugins come after it because what
+ * they emit is this site's markup around the author's escaped words.
+ */
+const processors = {
+  note: () =>
+    createMarkdownProcessor({
+      smartypants,
+      syntaxHighlight,
+      shikiConfig,
+      remarkPlugins,
+      rehypePlugins: [rehypeRaw, [rehypeSanitize, NOTE_SCHEMA], ...rehypePlugins],
+    }),
+  /* An article may hold any HTML: it is a file in the repository, written by its owner. */
+  article: () =>
+    createMarkdownProcessor({
+      smartypants,
+      syntaxHighlight,
+      shikiConfig,
+      remarkPlugins,
+      rehypePlugins,
+    }),
+};
 
-async function getProcessor() {
-  processor ??= await createMarkdownProcessor({
-    /*
-     * Notes are highlighted like articles, by the same themes.
-     *
-     * This was off, on the reasoning that the language class survives
-     * sanitization so a fence still says what it is. True, and it still
-     * renders every token one colour, which is not what a code block in a
-     * note is for. The processor is memoised below, so Shiki loads once per
-     * server instance rather than once per note, and `defaultColor: false`
-     * emits custom properties instead of inline colours, so the existing
-     * code rules keep styling it.
-     */
-    syntaxHighlight: { type: "shiki", excludeLangs: ["math", "diagram"] },
-    shikiConfig: {
-      themes: { light: syntaxLight, dark: syntaxDark },
-      defaultColor: false,
-      wrap: false,
-    },
-    /*
-     * Raw first, then sanitize, then the link marks.
-     *
-     * `rehype-sanitize` drops raw nodes rather than inspecting them, so
-     * without `rehype-raw` the HTML the composer inserts for a carousel or a
-     * video disappears and the schema's own `figure`, `video` and `source`
-     * entries are unreachable. Raw turns those nodes into real elements, and
-     * sanitize then holds them to the schema, which is the point: the
-     * allowlist decides, not the author.
-     *
-     * The diagrams and the marks still come last. They carry their icon as a raw node of
-     * their own, and running raw before them would not help, because they do
-     * not exist yet at that point in the pipeline. Adding them after
-     * sanitize is safe because nothing in a mark comes from the note: the
-     * URL's host only selects which icon from a fixed local set, and
-     * `data-site` is that set's own slug or the literal "generic".
-     */
-    rehypePlugins: [rehypeRaw, [rehypeSanitize, NOTE_SCHEMA], rehypeDiagrams, rehypeLinkIcons],
-  });
-  return processor;
+type MarkdownKind = keyof typeof processors;
+
+/* Kept, so Shiki loads once per server instance rather than once per note. */
+const ready: Partial<Record<MarkdownKind, ReturnType<typeof createMarkdownProcessor>>> = {};
+
+async function render(kind: MarkdownKind, body: string): Promise<string> {
+  ready[kind] ??= processors[kind]();
+  const { code } = await (await ready[kind]).render(body);
+  return code;
 }
 
 /**
@@ -127,7 +155,7 @@ async function getProcessor() {
  * serialized string afterwards, so there is no point at which unsanitized
  * HTML exists as text that something could decide to send.
  */
-export async function renderNoteBody(body: string): Promise<string> {
-  const { code } = await (await getProcessor()).render(body);
-  return code;
-}
+export const renderNoteBody = (body: string): Promise<string> => render("note", body);
+
+/** Renders an article the way the build will, for the studio's preview. */
+export const renderArticleBody = (body: string): Promise<string> => render("article", body);

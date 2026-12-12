@@ -10,6 +10,8 @@
   } from "../../lib/blocks";
   import { caretPoint } from "../../lib/caret";
   import { diagramBlock, findDiagrams, type Diagram } from "../../lib/diagram";
+  import { findLooseCode, fixLooseCode } from "../../lib/loose-code";
+  import { markdownFromClipboard } from "../../lib/paste";
   import DiagramBuilder from "./DiagramBuilder.svelte";
   import SlashMenu from "./SlashMenu.svelte";
 
@@ -31,6 +33,7 @@
   /* The diagram being built: the stretch of text it replaces, empty for a new one. */
   let building = $state<{ start: number; end: number; diagram: Diagram | null } | null>(null);
   const diagrams = $derived(findDiagrams(value));
+  const looseCode = $derived(findLooseCode(value));
 
   function startDiagram(): void {
     const at = field?.selectionStart ?? value.length;
@@ -188,10 +191,24 @@
 
   function onPaste(event: ClipboardEvent): void {
     const files = [...(event.clipboardData?.files ?? [])];
-    if (files.length === 0) return;
-    /* Only when the clipboard really holds a file; pasted text is untouched. */
+    const html = event.clipboardData?.getData("text/html") ?? "";
+    const text = event.clipboardData?.getData("text/plain") ?? "";
+    /* A file only when there is no text with it: a copied table brings a picture of itself. */
+    if (files.length > 0 && text === "") {
+      event.preventDefault();
+      void upload(files);
+      return;
+    }
+    if (html === "") return;
     event.preventDefault();
-    void upload(files);
+    void pasteFormatted(html, text);
+  }
+
+  async function pasteFormatted(html: string, text: string): Promise<void> {
+    const markdown = await markdownFromClipboard(html, text).catch(() => null);
+    field?.focus();
+    /* Deprecated and irreplaceable: it is the only insertion that Ctrl+Z can take back. */
+    if (!document.execCommand("insertText", false, markdown ?? text)) insertAtCaret(markdown ?? text);
   }
 
   function onBodyInput(): void {
@@ -271,7 +288,30 @@
     <kbd>Ctrl</kbd> + <kbd>Enter</kbd> publishes.
   </p>
 
-  <div class="Composer-media">
+  {#if looseCode.length > 0}
+  <div class="LooseCode" role="status">
+    <p>
+      {looseCode.length === 1 ? "This looks" : `These ${looseCode.length} look`} like code or a table,
+      but {looseCode.length === 1 ? "is" : "are"} not in a block, so readers will see it as ordinary
+      text:
+    </p>
+    <ul>
+      {#each looseCode.slice(0, 4) as block (block.start)}
+        <li><code>{block.preview}</code></li>
+      {/each}
+      {#if looseCode.length > 4}<li>and {looseCode.length - 4} more</li>{/if}
+    </ul>
+    <button
+      type="button"
+      class="StudioButton"
+      onclick={() => (value = fixLooseCode(value, looseCode))}
+    >
+      {looseCode.length === 1 ? "Put it in a block" : "Put them in blocks"}
+    </button>
+  </div>
+{/if}
+
+<div class="Composer-media">
     <button
       type="button"
       class="StudioButton"

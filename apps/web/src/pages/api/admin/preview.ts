@@ -1,7 +1,7 @@
 import type { APIRoute } from "astro";
 import { z } from "zod";
 
-import { renderNoteBody } from "../../../lib/server/note-markup";
+import { renderArticleBody, renderNoteBody } from "../../../lib/server/note-markup";
 import { requireAdminApi } from "../../../lib/server/studio";
 
 export const prerender = false;
@@ -19,7 +19,7 @@ export const POST: APIRoute = async ({ request }) => {
   if (denied) return denied;
 
   const parsed = z
-    .object({ body: z.string().max(200_000) })
+    .object({ body: z.string().max(200_000), kind: z.enum(["note", "article"]).default("note") })
     .safeParse(await request.json().catch(() => null));
 
   if (!parsed.success) {
@@ -29,7 +29,8 @@ export const POST: APIRoute = async ({ request }) => {
     });
   }
 
-  return new Response(JSON.stringify({ html: await renderNoteBody(parsed.data.body) }), {
+  const render = parsed.data.kind === "article" ? renderArticleBody : renderNoteBody;
+  return new Response(JSON.stringify({ html: await render(parsed.data.body) }), {
     headers: { "content-type": "application/json", "cache-control": "private, no-store" },
   });
 };
