@@ -1,0 +1,256 @@
+/*
+ * A flow diagram in a note or an article. The markup is lib/diagram.ts.
+ *
+ * Wide enough, the steps stand in a row and every explanation shares the one
+ * cell under them, so the figure is as tall as the longest and choosing a step
+ * moves nothing. In a narrow column they are a list, drawing on the left and
+ * words on the right, so six steps still fit on a phone's screen.
+ */
+
+@layer components {
+  .Diagram {
+    container-type: inline-size;
+    margin: 0;
+    padding: var(--size-5);
+    border: var(--border-size-1) solid var(--surface-3);
+    border-radius: var(--radius-4);
+    background-color: var(--surface-1);
+    background-image:
+      linear-gradient(var(--_rule) 1px, transparent 1px),
+      linear-gradient(90deg, var(--_rule) 1px, transparent 1px);
+    background-position: center;
+    background-size: 3.5rem 3.5rem;
+
+    --_rule: color-mix(in oklch, var(--surface-3) 45%, transparent);
+  }
+
+  .Diagram .Diagram-title {
+    margin-block-end: var(--size-5);
+    color: var(--text-2);
+    font-family: var(--font-monospace-code, ui-monospace, monospace);
+    font-size: var(--font-size-1);
+    letter-spacing: 0.04em;
+    text-align: start;
+    text-transform: uppercase;
+  }
+
+  .Diagram-steps {
+    display: grid;
+    --_drawing: 4.5rem;
+
+    gap: var(--size-1);
+
+    @container (width >= 30rem) {
+      justify-items: center;
+      grid-template-columns: repeat(var(--_gaps), minmax(0, 1fr) 2.25rem) minmax(0, 1fr);
+      align-items: center;
+      gap: var(--size-5) var(--size-2);
+    }
+  }
+
+  .Diagram[data-steps="2"] {
+    --_gaps: 1;
+  }
+
+  .Diagram[data-steps="3"] {
+    --_gaps: 2;
+  }
+
+  .Diagram[data-steps="4"] {
+    --_gaps: 3;
+  }
+
+  .Diagram[data-steps="5"] {
+    --_gaps: 4;
+  }
+
+  .Diagram[data-steps="6"] {
+    --_gaps: 5;
+  }
+
+  .Diagram-step {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--_drawing) minmax(0, 1fr);
+    align-items: center;
+    justify-items: start;
+    gap: var(--size-2);
+    inline-size: 100%;
+    border-radius: var(--radius-3);
+
+    @container (width >= 30rem) {
+      grid-row: 1;
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: center;
+      padding: var(--size-2);
+    }
+
+    & input {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      inline-size: 100%;
+      block-size: 100%;
+      margin: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    &:has(input:focus-visible) {
+      outline: 2px solid var(--link);
+      outline-offset: 2px;
+    }
+  }
+
+  .Diagram-drawing {
+    inline-size: 100%;
+    max-inline-size: 9rem;
+    overflow: visible;
+
+    & * {
+      vector-effect: non-scaling-stroke;
+    }
+
+    & .frame {
+      fill: color-mix(in oklch, var(--link) 12%, var(--surface-1));
+      stroke: var(--link);
+      stroke-width: 2;
+    }
+
+    & .solid {
+      fill: var(--link);
+    }
+
+    & .soft {
+      fill: color-mix(in oklch, var(--link) 60%, var(--surface-1));
+    }
+
+    & .tint {
+      fill: color-mix(in oklch, var(--link) 24%, var(--surface-1));
+    }
+
+    & .line {
+      fill: none;
+      stroke: var(--link);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  }
+
+  .Diagram-label {
+    padding: 0.15em 0.7em;
+    border-radius: var(--radius-round);
+    color: var(--text-2);
+    font-family: var(--font-monospace-code, ui-monospace, monospace);
+    font-size: var(--font-size-0);
+    letter-spacing: 0.04em;
+    line-height: 1.5;
+    text-align: center;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+
+  /* The chosen step: its name is filled in, and the others step back. */
+  .Diagram-step:has(input:checked) .Diagram-label {
+    background: var(--link);
+    color: var(--surface-1);
+    font-weight: var(--font-weight-7);
+  }
+
+  .Diagram-step:has(input:not(:checked)) .Diagram-drawing {
+    opacity: 0.6;
+  }
+
+  .Diagram-step:has(input:not(:checked)):hover .Diagram-drawing {
+    opacity: 1;
+  }
+
+  .Diagram .Diagram-note {
+    display: none;
+    max-inline-size: 52ch;
+    margin: var(--size-1) 0 var(--size-1) calc(var(--_drawing) + var(--size-2) + 0.7em);
+    color: var(--text-1);
+    font-size: var(--font-size-1);
+    font-weight: var(--font-weight-4);
+    letter-spacing: normal;
+    line-height: 1.5;
+    text-wrap: pretty;
+
+    @container (width >= 30rem) {
+      display: block;
+      margin: 0;
+      text-align: center;
+      grid-area: 2 / 1 / auto / -1;
+      align-self: start;
+      visibility: hidden;
+    }
+  }
+
+  .Diagram .Diagram-step:has(input:checked) + .Diagram-note {
+    display: block;
+    visibility: visible;
+  }
+
+  .Diagram .Diagram-note:empty {
+    display: none;
+  }
+
+  .Diagram-arrow {
+    inline-size: 1.5rem;
+    rotate: 90deg;
+    margin-block: var(--size-1);
+    margin-inline-start: calc((var(--_drawing) - 1.5rem) / 2);
+    fill: none;
+    stroke: var(--link);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+
+    @container (width >= 30rem) {
+      grid-row: 1;
+      inline-size: 2.25rem;
+      rotate: none;
+      margin: 0 0 1.75rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .Diagram-drawing {
+      transition: opacity 0.2s var(--ease-3);
+    }
+
+    .Diagram[data-play="waiting"] :is(.Diagram-step, .Diagram-arrow) {
+      opacity: 0;
+    }
+
+    .Diagram[data-play="running"] {
+      & .Diagram-step {
+        animation: diagram-arrive 0.5s var(--ease-out-4) calc(var(--i) * 0.6s) both;
+      }
+
+      & .Diagram-arrow {
+        stroke-dasharray: 1;
+        animation: diagram-draw 0.45s var(--ease-3) calc(var(--i) * 0.6s + 0.3s) both;
+      }
+
+      & .Diagram-head {
+        stroke-dasharray: none;
+      }
+    }
+  }
+}
+
+@keyframes diagram-arrive {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+}
+
+@keyframes diagram-draw {
+  from {
+    opacity: 0;
+    stroke-dashoffset: 1;
+  }
+}

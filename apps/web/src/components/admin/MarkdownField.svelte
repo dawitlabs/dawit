@@ -1,0 +1,333 @@
+<script lang="ts">
+  import {
+    type Block,
+    filterBlocks,
+    IMAGE_TYPES,
+    type MediaPick,
+    mediaMarkup,
+    type Upload,
+    VIDEO_TYPES,
+  } from "../../lib/blocks";
+  import { caretPoint } from "../../lib/caret";
+  import { diagramBlock, findDiagrams, type Diagram } from "../../lib/diagram";
+  import DiagramBuilder from "./DiagramBuilder.svelte";
+  import SlashMenu from "./SlashMenu.svelte";
+
+  /**
+   * The Markdown box notes and articles are both written in: the block menu on
+   * a slash, uploads by drop, paste or button, and diagrams.
+   */
+  type Props = {
+    value: string;
+    label: string;
+    placeholder: string;
+    rows?: number;
+    /** Cmd or Ctrl with Enter. */
+    onpublish: () => void;
+  };
+
+  let { value = $bindable(), label, placeholder, rows = 10, onpublish }: Props = $props();
+
+  /* The diagram being built: the stretch of text it replaces, empty for a new one. */
+  let building = $state<{ start: number; end: number; diagram: Diagram | null } | null>(null);
+  const diagrams = $derived(findDiagrams(value));
+
+  function startDiagram(): void {
+    const at = field?.selectionStart ?? value.length;
+    building = { start: at, end: at, diagram: null };
+  }
+
+  function placeDiagram(diagram: Diagram): void {
+    if (!building) return;
+    const before = value.slice(0, building.start);
+    const after = value.slice(building.end);
+    /* A fence only counts at the start of a line, with a blank line around it. */
+    const lead = before === "" || before.endsWith("\n\n") ? "" : before.endsWith("\n") ? "\n" : "\n\n";
+    const trail = after.startsWith("\n\n") ? "" : after.startsWith("\n") ? "\n" : "\n\n";
+    const text = building.diagram ? diagramBlock(diagram) : lead + diagramBlock(diagram) + trail;
+    value = before + text + after;
+    const at = building.start + text.length;
+    building = null;
+    requestAnimationFrame(() => {
+      field?.focus();
+      field?.setSelectionRange(at, at);
+    });
+  }
+
+  /*
+   * The slash menu's state. `slashAt` is where the slash itself sits, so the
+   * query is whatever has been typed after it and picking a block can replace
+   * both in one edit.
+   */
+  let field = $state<HTMLTextAreaElement | undefined>();
+  let slashAt = $state(-1);
+  let slashPoint = $state({ x: 0, y: 0 });
+  let slashIndex = $state(0);
+
+  const slashQuery = $derived(
+    slashAt === -1 ? "" : value.slice(slashAt + 1, field?.selectionStart ?? slashAt + 1),
+  );
+  const slashItems = $derived(slashAt === -1 ? [] : filterBlocks(slashQuery));
+  const slashOpen = $derived(slashAt !== -1);
+
+  function closeSlash(): void {
+    slashAt = -1;
+    slashIndex = 0;
+  }
+
+  /**
+   * Replaces the slash and everything typed after it with the block. A media
+   * block removes the slash and opens the file picker instead: what lands in
+   * the note is the uploaded file, never a URL typed by hand.
+   */
+  function pick(block: Block): void {
+    if (field === undefined || slashAt === -1) return;
+    const end = field.selectionStart;
+    if ("pick" in block) {
+      value = value.slice(0, slashAt) + value.slice(end);
+      const at = slashAt;
+      closeSlash();
+      requestAnimationFrame(() => field?.setSelectionRange(at, at));
+      openPicker(block.pick);
+      return;
+    }
+    if ("builds" in block) {
+      value = value.slice(0, slashAt) + value.slice(end);
+      const at = slashAt;
+      closeSlash();
+      building = { start: at, end: at, diagram: null };
+      return;
+    }
+    const { text, caret } = block.insert();
+    value = value.slice(0, slashAt) + text + value.slice(end);
+    const at = slashAt + caret;
+    closeSlash();
+    /* After Svelte has written the new value back into the field. */
+    requestAnimationFrame(() => {
+      field?.focus();
+      field?.setSelectionRange(at, at);
+    });
+  }
+
+  /** Splices text in at the caret and leaves the caret after it. */
+  function insertAtCaret(text: string): void {
+    if (field === undefined) return;
+    const start = field.selectionStart;
+    const end = field.selectionEnd;
+    value = value.slice(0, start) + text + value.slice(end);
+    const at = start + text.length;
+    requestAnimationFrame(() => {
+      field?.focus();
+      field?.setSelectionRange(at, at);
+    });
+  }
+
+  let uploading = $state(0);
+  let uploadError = $state("");
+
+  /**
+   * Drag a file in, or paste one, and it is stored and written into the text.
+   *
+   * Each upload is its own request rather than one batch: a batch fails whole
+   * when one file is the wrong type, and the three that were fine would have
+   * to be dropped again.
+   */
+  async function upload(files: File[], options = { carousel: false }): Promise<void> {
+    const wanted = files.filter((file) => file.type.startsWith("image/") || file.type.startsWith("video/"));
+    if (wanted.length === 0) return;
+
+    uploadError = "";
+    uploading += wanted.length;
+    const stored: Upload[] = [];
+    /* One at a time, so the files land in the note in the order they were given. */
+    for (const file of wanted) {
+      try {
+        const sending = new FormData();
+        sending.append("file", file);
+        const response = await fetch("/api/admin/media", { method: "POST", body: sending });
+        const payload = (await response.json()) as { url?: string; type?: string; error?: string };
+        if (!response.ok || !payload.url) {
+          uploadError = payload.error ?? "That upload failed.";
+          continue;
+        }
+        stored.push({ url: payload.url, type: payload.type ?? file.type });
+      } catch {
+        uploadError = "That upload could not reach the server.";
+      } finally {
+        uploading -= 1;
+      }
+    }
+    if (stored.length > 0) insertAtCaret(mediaMarkup(stored, options));
+  }
+
+  let picker = $state<HTMLInputElement | undefined>();
+  let pickCarousel = false;
+
+  /** The upload button and the media blocks both open the same hidden input. */
+  function openPicker(choice: MediaPick): void {
+    if (picker === undefined) return;
+    picker.accept = choice.accept;
+    picker.multiple = choice.multiple;
+    pickCarousel = choice.carousel;
+    picker.click();
+  }
+
+  function onPicked(): void {
+    const files = [...(picker?.files ?? [])];
+    /* Cleared so choosing the same file twice still fires a change. */
+    if (picker) picker.value = "";
+    void upload(files, { carousel: pickCarousel });
+  }
+
+  function onDrop(event: DragEvent): void {
+    const files = [...(event.dataTransfer?.files ?? [])];
+    if (files.length === 0) return;
+    event.preventDefault();
+    void upload(files);
+  }
+
+  function onPaste(event: ClipboardEvent): void {
+    const files = [...(event.clipboardData?.files ?? [])];
+    if (files.length === 0) return;
+    /* Only when the clipboard really holds a file; pasted text is untouched. */
+    event.preventDefault();
+    void upload(files);
+  }
+
+  function onBodyInput(): void {
+    if (field === undefined) return;
+    const at = field.selectionStart;
+
+    if (slashAt !== -1) {
+      /* A space ends it, the way it does in Notion, and so does deleting
+         back past the slash that opened it. */
+      if (at <= slashAt || value.slice(slashAt, at).includes(" ")) closeSlash();
+      else slashIndex = 0;
+      return;
+    }
+
+    /* Only at the start of a line or after a space, so a URL cannot open it. */
+    const typed = value[at - 1];
+    const before = at >= 2 ? value[at - 2] : "\n";
+    if (typed === "/" && (before === undefined || before === "\n" || before === " ")) {
+      slashAt = at - 1;
+      slashIndex = 0;
+      slashPoint = caretPoint(field);
+    }
+  }
+
+  /** Cmd or Ctrl with Enter publishes, which is the shortcut this earns. */
+  function onBodyKey(event: KeyboardEvent): void {
+    /* The menu takes the keys it needs first; everything else reaches the
+       note, because the query is typed into the note itself. */
+    if (slashOpen) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeSlash();
+        return;
+      }
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        const step = event.key === "ArrowDown" ? 1 : -1;
+        const total = slashItems.length;
+        if (total > 0) slashIndex = (slashIndex + step + total) % total;
+        return;
+      }
+      if (event.key === "Enter" && !event.metaKey && !event.ctrlKey) {
+        const chosen = slashItems[slashIndex];
+        if (chosen !== undefined) {
+          event.preventDefault();
+          pick(chosen);
+          return;
+        }
+      }
+    }
+
+    if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
+      event.preventDefault();
+      onpublish();
+    }
+  }
+</script>
+
+  <label class="Composer-field">
+    <span>{label}</span>
+    <textarea
+      bind:this={field}
+      bind:value
+      onkeydown={onBodyKey}
+      oninput={onBodyInput}
+      onblur={closeSlash}
+      ondragover={(event) => event.preventDefault()}
+      ondrop={onDrop}
+      onpaste={onPaste}
+      {rows}
+      {placeholder}
+      aria-describedby="composer-hint"
+    ></textarea>
+  </label>
+  <p class="Composer-hint" id="composer-hint">
+    Markdown. <kbd>/</kbd> inserts a block. Drop, paste or upload images and video.
+    <kbd>Ctrl</kbd> + <kbd>Enter</kbd> publishes.
+  </p>
+
+  <div class="Composer-media">
+    <button
+      type="button"
+      class="StudioButton"
+      onclick={() => openPicker({ accept: `${IMAGE_TYPES},${VIDEO_TYPES}`, multiple: true, carousel: false })}
+    >
+      Upload image or video
+    </button>
+    <button
+      type="button"
+      class="StudioButton"
+      onclick={() => openPicker({ accept: IMAGE_TYPES, multiple: true, carousel: true })}
+    >
+      Upload a carousel
+    </button>
+    <button type="button" class="StudioButton" onclick={startDiagram}>Add a diagram</button>
+    {#each diagrams as range, index (index)}
+      <button type="button" class="StudioButton" onclick={() => (building = range)}>
+        Edit diagram: {range.diagram.title || `number ${index + 1}`}
+      </button>
+    {/each}
+    <input
+      bind:this={picker}
+      class="visually-hidden"
+      type="file"
+      tabindex="-1"
+      aria-hidden="true"
+      onchange={onPicked}
+    />
+  </div>
+
+  {#if uploading > 0}
+    <p class="Composer-upload" role="status">
+      Uploading {uploading}
+      {uploading === 1 ? "file" : "files"}…
+    </p>
+  {/if}
+  {#if uploadError}
+    <p class="Composer-upload Composer-upload--failed" role="alert">{uploadError}</p>
+  {/if}
+
+  {#if slashOpen}
+    <SlashMenu
+      items={slashItems}
+      index={slashIndex}
+      x={slashPoint.x}
+      y={slashPoint.y}
+      query={slashQuery}
+      onpick={pick}
+    />
+  {/if}
+
+{#if building}
+  <DiagramBuilder
+    initial={building.diagram}
+    action={building.diagram ? "Save diagram" : "Insert diagram"}
+    ondone={placeDiagram}
+    oncancel={() => (building = null)}
+  />
+{/if}

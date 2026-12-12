@@ -21,11 +21,11 @@ type BlockBase = {
 export type MediaPick = { accept: string; multiple: boolean; carousel: boolean };
 
 /**
- * A block either writes markdown at the caret or asks for files: an image, a
+ * A block either writes markdown at the caret, opens the diagram builder or asks for files: an image, a
  * video or a carousel is uploaded, never typed in as a URL.
  */
 export type Block = BlockBase &
-  ({ insert: () => { text: string; caret: number } } | { pick: MediaPick });
+  ({ insert: () => { text: string; caret: number } } | { pick: MediaPick } | { builds: "diagram" });
 
 export const IMAGE_TYPES = "image/png,image/jpeg,image/webp,image/avif,image/gif";
 export const VIDEO_TYPES = "video/mp4,video/webm";
@@ -142,6 +142,14 @@ export const BLOCKS: Block[] = [
     group: "Media",
     keywords: ["gallery", "slider", "swipe", "images", "upload"],
     pick: { accept: IMAGE_TYPES, multiple: true, carousel: true },
+  },
+  {
+    id: "diagram",
+    label: "Diagram",
+    hint: "interactive",
+    group: "Media",
+    keywords: ["flow", "steps", "arrows", "chart", "interactive"],
+    builds: "diagram",
   },
   {
     id: "bookmark",

@@ -1,5 +1,6 @@
 import { and, desc, eq, sql } from "drizzle-orm";
 
+import { withoutDiagrams } from "../diagram";
 import { getDatabase } from "./db";
 import { note } from "./db/schema";
 import { renderNoteBody } from "./note-markup";
@@ -75,7 +76,7 @@ function toRecord(row: typeof note.$inferSelect): NoteRecord {
 /** A note has no title, so the studio shows its first non-empty line. */
 export function noteTitle(body: string): string {
   return (
-    body
+    withoutDiagrams(body)
       .split("\n")
       .find((line) => line.trim() !== "")
       ?.trim()
@@ -150,7 +151,7 @@ export async function createNote(input: NoteInput): Promise<NoteRecord> {
   const db = getDatabase();
   if (db === null) throw new Error("No database: a note cannot be saved.");
 
-  const slug = await freeSlug(slugify(input.body));
+  const slug = await freeSlug(slugify(withoutDiagrams(input.body)));
   const publishedAt = input.publish ? (input.publishedAt ?? new Date()) : null;
 
   const rows = await db

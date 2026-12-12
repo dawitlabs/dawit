@@ -4,6 +4,7 @@ import IconArticles from "~icons/lucide/file-text?raw";
 import IconChart from "~icons/lucide/chart-no-axes-column?raw";
 import IconComments from "~icons/lucide/message-circle?raw";
 import IconCompose from "~icons/lucide/pen-line?raw";
+import IconDiagram from "~icons/lucide/workflow?raw";
 import IconGlass from "~icons/lucide/layers?raw";
 import IconMotion from "~icons/lucide/sparkles?raw";
 import IconOverview from "~icons/lucide/layout-dashboard?raw";
@@ -28,7 +29,7 @@ import "../styles/studio.css";
 type Props = {
   title: string;
   /** Which nav entry is the page you are on. */
-  current: "overview" | "compose" | "posts" | "comments" | "readers" | "analytics";
+  current: "overview" | "compose" | "posts" | "comments" | "readers" | "analytics" | "diagrams";
 };
 
 const { title, current } = Astro.props;
@@ -37,6 +38,7 @@ const nav = [
   { id: "overview", label: "Overview", href: "/studio", icon: IconOverview },
   { id: "compose", label: "Compose", href: "/studio/compose", icon: IconCompose },
   { id: "posts", label: "Posts", href: "/studio/posts", icon: IconArticles },
+  { id: "diagrams", label: "Diagrams", href: "/studio/diagrams", icon: IconDiagram },
   { id: "comments", label: "Comments", href: "/studio/comments", icon: IconComments },
   { id: "readers", label: "Readers", href: "/studio/readers", icon: IconReaders },
   { id: "analytics", label: "Analytics", href: "/studio/analytics", icon: IconChart },

@@ -37,4 +37,24 @@ describe("note markup", () => {
     const html = await renderNoteBody('<img src="javascript:alert(1)" alt="" />');
     expect(html).not.toContain("javascript:");
   });
+
+  it("draws a diagram block, and leaves one that is not a diagram as text", async () => {
+    const drawn = await renderNoteBody(
+      "```diagram\ntitle: A\nvideo | One | <b>first</b>\nphone | Two\n```",
+    );
+    expect(drawn).toContain('class="Diagram"');
+    expect(drawn).toContain('type="radio"');
+    expect(drawn).toContain("&lt;b&gt;first");
+    expect(drawn).not.toContain("<pre");
+
+    const text = await renderNoteBody("```diagram\nnot one\n```");
+    expect(text).toContain("not one");
+    expect(text).not.toContain('class="Diagram"');
+  });
+
+  it("does not let a note write the diagram's own markup by hand", async () => {
+    const html = await renderNoteBody('<figure class="Diagram"><input type="radio" /></figure>');
+    expect(html).not.toContain("<input");
+    expect(html).not.toContain('class="Diagram"');
+  });
 });

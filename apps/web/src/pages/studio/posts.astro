@@ -1,6 +1,7 @@
 ---
 import PostList, { type PostRow } from "../../components/admin/PostList.svelte";
 import { publishedArticles } from "../../lib/articles";
+import { withoutDiagrams } from "../../lib/diagram";
 import { readPostStats } from "../../lib/server/admin";
 import { allNotes, noteTitle } from "../../lib/server/notes";
 import { requireAdmin } from "../../lib/server/studio";
@@ -51,7 +52,7 @@ const dated: Array<{ date: Date; row: PostRow }> = [
     const date = note.publishedAt ?? note.updatedAt;
     const scheduled = note.status === "published" && date.getTime() > now;
     const title = noteTitle(note.body);
-    const lines = note.body.trim().split("\n");
+    const lines = withoutDiagrams(note.body).trim().split("\n");
     const rest = lines.slice(1).join(" ").replace(/\s+/g, " ").trim();
     return {
       date,

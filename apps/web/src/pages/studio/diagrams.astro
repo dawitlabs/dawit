@@ -1,0 +1,19 @@
+---
+import DiagramWorkshop from "../../components/admin/DiagramWorkshop.svelte";
+import StudioShell from "../../layouts/StudioShell.astro";
+import { requireAdmin } from "../../lib/server/studio";
+
+export const prerender = false;
+
+const denied = await requireAdmin(Astro.request, Astro.url.pathname);
+if (denied) return denied;
+---
+
+<StudioShell title="Diagrams" current="diagrams">
+  <div class="StudioHead">
+    <h1>Diagrams</h1>
+    <p>Build one here and copy it, or press / in a note or an article.</p>
+  </div>
+
+  <DiagramWorkshop client:load />
+</StudioShell>

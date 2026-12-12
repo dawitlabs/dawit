@@ -4,6 +4,7 @@ import { syntaxDark, syntaxLight } from "../../shiki-theme.js";
 import rehypeRaw from "rehype-raw";
 import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 
+import { rehypeDiagrams } from "../../rehype/diagrams";
 import { rehypeLinkIcons } from "../../rehype/link-icons";
 
 /**
@@ -91,6 +92,7 @@ async function getProcessor() {
      * emits custom properties instead of inline colours, so the existing
      * code rules keep styling it.
      */
+    syntaxHighlight: { type: "shiki", excludeLangs: ["math", "diagram"] },
     shikiConfig: {
       themes: { light: syntaxLight, dark: syntaxDark },
       defaultColor: false,
@@ -106,14 +108,14 @@ async function getProcessor() {
      * sanitize then holds them to the schema, which is the point: the
      * allowlist decides, not the author.
      *
-     * The marks still come last. They carry their icon as a raw node of
+     * The diagrams and the marks still come last. They carry their icon as a raw node of
      * their own, and running raw before them would not help, because they do
      * not exist yet at that point in the pipeline. Adding them after
      * sanitize is safe because nothing in a mark comes from the note: the
      * URL's host only selects which icon from a fixed local set, and
      * `data-site` is that set's own slug or the literal "generic".
      */
-    rehypePlugins: [rehypeRaw, [rehypeSanitize, NOTE_SCHEMA], rehypeLinkIcons],
+    rehypePlugins: [rehypeRaw, [rehypeSanitize, NOTE_SCHEMA], rehypeDiagrams, rehypeLinkIcons],
   });
   return processor;
 }

@@ -8,6 +8,7 @@ import { defineConfig, envField } from "astro/config";
 import icons from "unplugin-icons/vite";
 
 import { syntaxDark, syntaxLight } from "./src/shiki-theme.js";
+import { rehypeDiagrams } from "./src/rehype/diagrams.js";
 import { rehypeLinkIcons } from "./src/rehype/link-icons.js";
 import { rehypeScrollableRegions } from "./src/rehype/scrollable-regions.js";
 
@@ -127,9 +128,10 @@ export default defineConfig({
     // remark/rehype pipeline is opt-in via @astrojs/markdown-remark, and it
     // is what this project needs: the content engine is built on unified.
     processor: unified({
-      rehypePlugins: [rehypeScrollableRegions, rehypeLinkIcons],
+      rehypePlugins: [rehypeDiagrams, rehypeScrollableRegions, rehypeLinkIcons],
     }),
-    syntaxHighlight: "shiki",
+    /* Excluded languages reach the plugins as plain code blocks; a diagram is drawn, not coloured. */
+    syntaxHighlight: { type: "shiki", excludeLangs: ["math", "diagram"] },
     shikiConfig: {
       themes: { light: syntaxLight, dark: syntaxDark },
       defaultColor: false,

@@ -332,8 +332,7 @@
       text-transform: uppercase;
     }
 
-    & textarea,
-    & input[type="url"] {
+    & :is(textarea, select, input[type="url"], input[type="text"]) {
       inline-size: 100%;
       padding: var(--size-3) var(--size-4);
       border: var(--border-size-1) solid var(--surface-3);
@@ -1301,5 +1300,149 @@
     border-radius: var(--radius-3);
     /* Mail is drawn on its own light page in either theme. */
     color-scheme: light;
+  }
+}
+
+@layer components {
+  /* The diagram builder: the form on the left, the diagram it makes on the right. */
+
+  .DiagramForm {
+    display: grid;
+    gap: var(--size-6);
+
+    @media (width >= 900px) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+      align-items: start;
+    }
+
+    & .Composer-field textarea {
+      min-block-size: 0;
+    }
+  }
+
+  .DiagramForm-fields {
+    display: grid;
+    gap: var(--size-4);
+    justify-items: start;
+    min-inline-size: 0;
+
+    & > :is(label, ol) {
+      inline-size: 100%;
+    }
+  }
+
+  .DiagramForm-steps {
+    display: grid;
+    gap: var(--size-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    & fieldset {
+      display: grid;
+      gap: var(--size-3);
+      min-inline-size: 0;
+      margin: 0;
+      padding: var(--size-3) var(--size-4) var(--size-4);
+      border: var(--border-size-1) solid var(--surface-3);
+      border-radius: var(--radius-3);
+    }
+
+    & legend {
+      padding-inline: var(--size-2);
+      font-size: var(--font-size-1);
+      font-weight: var(--font-weight-6);
+    }
+  }
+
+  .DiagramForm-pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    gap: var(--size-3);
+  }
+
+  .DiagramForm-move {
+    display: flex;
+    gap: var(--size-1);
+
+    & button {
+      display: grid;
+      place-items: center;
+      inline-size: 2.25rem;
+      block-size: 2.25rem;
+      border: none;
+      border-radius: var(--radius-2);
+      background: none;
+      color: var(--text-2);
+      cursor: pointer;
+
+      &:is(:hover, :focus-visible) {
+        background: var(--surface-3);
+        color: var(--text-1);
+      }
+
+      &:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+      }
+
+      & svg {
+        inline-size: 1.1rem;
+        block-size: 1.1rem;
+      }
+    }
+  }
+
+  .DiagramForm-result {
+    display: grid;
+    gap: var(--size-4);
+    min-inline-size: 0;
+
+    @media (width >= 900px) {
+      position: sticky;
+      inset-block-start: var(--size-5);
+    }
+  }
+
+  .DiagramForm-block,
+  .DiagramForm-load {
+    display: grid;
+    gap: var(--size-3);
+    margin-block-start: var(--size-6);
+
+    & pre {
+      padding: var(--size-4);
+      border-radius: var(--radius-3);
+      background: var(--surface-1);
+      font-size: var(--font-size-0);
+      white-space: pre-wrap;
+    }
+
+    & summary {
+      cursor: pointer;
+    }
+  }
+
+  .DiagramDialog {
+    inline-size: min(72rem, 100vw - 2rem);
+    max-block-size: calc(100dvh - 2rem);
+    margin: auto;
+    padding: var(--size-6);
+    border: var(--border-size-1) solid var(--surface-3);
+    border-radius: var(--radius-4);
+    background: var(--surface-document);
+    color: var(--text-1);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    &::backdrop {
+      background: rgb(0 0 0 / 0.6);
+    }
+
+    & h2 {
+      margin-block-end: var(--size-5);
+      font-size: var(--font-size-5);
+      font-weight: var(--font-weight-8);
+    }
   }
 }
