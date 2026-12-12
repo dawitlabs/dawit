@@ -16,9 +16,15 @@ is why this is a script in the repository rather than an image someone drew
 once. `src/pages/writing/[...slug].astro` fails the build when a card is
 missing, so a new article cannot ship without one.
 
+It also writes `src/data/share-cards.json`, a fingerprint of each card that the
+site puts in the image's address. Chat apps keep an image by its address, so a
+redrawn card at the old address goes on showing the old picture.
+
 1200x630 is the size Slack, iMessage, LinkedIn and X all crop from.
 """
 
+import hashlib
+import json
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -29,6 +35,7 @@ MONO = ROOT / "apps/web/public/fonts/GeistMono-Regular.subset.woff2"
 MASCOT = ROOT / "apps/web/public/marks/mascot-288.webp"
 ARTICLES = ROOT / "apps/web/src/content/articles"
 PUBLIC = ROOT / "apps/web/public"
+VERSIONS = ROOT / "apps/web/src/data/share-cards.json"
 
 WIDTH, HEIGHT = 1200, 630
 PAD = 88
@@ -43,6 +50,7 @@ ACCENT = "#C2410C"  # --paper-ember
 WORDMARK = "Dawit Worku"
 DESCRIPTION = "Engineering notes on systems, performance, architecture and the tools in between."
 DOMAIN = "dawit.dev"
+GITHUB = "github.com/dawitlabs"
 
 
 def face(size: int, weight: float) -> ImageFont.FreeTypeFont:
@@ -121,7 +129,7 @@ def footer(draw: ImageDraw.ImageDraw, left: str) -> None:
     draw.text((WIDTH - PAD - label.getlength(right), HEIGHT - 102), right, font=label, fill=ACCENT)
 
 
-def site_card(out: Path) -> None:
+def site_card(out: Path) -> Path:
     card = Image.new("RGB", (WIDTH, HEIGHT), CANVAS)
     draw = ImageDraw.Draw(card)
 
@@ -140,11 +148,11 @@ def site_card(out: Path) -> None:
         draw.text((PAD, y), line, font=body, fill=FG_SECONDARY)
         y += 48
 
-    footer(draw, DOMAIN)
-    save(card, out)
+    footer(draw, GITHUB)
+    return save(card, out)
 
 
-def article_card(out: Path, title: str, category: str) -> None:
+def article_card(out: Path, title: str, category: str) -> Path:
     card = Image.new("RGB", (WIDTH, HEIGHT), CANVAS)
     draw = ImageDraw.Draw(card)
 
@@ -171,22 +179,30 @@ def article_card(out: Path, title: str, category: str) -> None:
         y += 80
 
     footer(draw, WORDMARK)
-    save(card, out)
+    return save(card, out)
 
 
-def save(card: Image.Image, out: Path) -> None:
+def save(card: Image.Image, out: Path) -> Path:
     out.parent.mkdir(parents=True, exist_ok=True)
     card.save(out, format="PNG", optimize=True)
     print(f"{out.relative_to(ROOT)}  {out.stat().st_size} bytes  {WIDTH}x{HEIGHT}")
+    return out
 
 
 def main() -> None:
-    site_card(PUBLIC / "og.png")
+    cards = [site_card(PUBLIC / "og.png")]
     for source in sorted(ARTICLES.glob("*.md")):
         fields = frontmatter(source)
         if fields.get("draft") == "true":
             continue
-        article_card(PUBLIC / "og" / f"{source.stem}.png", fields["title"], fields["category"])
+        out = PUBLIC / "og" / f"{source.stem}.png"
+        cards.append(article_card(out, fields["title"], fields["category"]))
+
+    versions = {
+        f"/{card.relative_to(PUBLIC)}": hashlib.sha256(card.read_bytes()).hexdigest()[:8]
+        for card in cards
+    }
+    VERSIONS.write_text(json.dumps(versions, indent=2) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

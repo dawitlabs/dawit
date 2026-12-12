@@ -8,6 +8,7 @@ import { CSS as POPUP_CSS } from "../components/liquid-glass/glass-popup";
 import { ARRIVE_CSS } from "../components/liquid-glass/glass-search";
 import { SWEEP_CSS } from "../components/liquid-glass/glass-sweep";
 import { cspHash } from "../lib/csp";
+import shareCards from "../data/share-cards.json";
 import SiteFooter from "../components/timeline/SiteFooter.astro";
 import SiteSearch from "../components/timeline/SiteSearch.astro";
 import TimelineNav from "../components/timeline/TimelineNav.astro";
@@ -67,7 +68,10 @@ const {
  * no current document to resolve a relative path against: a relative path
  * works in a browser and ships a blank grey card on Slack and iMessage.
  */
-const socialImage = new URL(image, site.url).href;
+/* The fingerprint changes the address when the picture changes, which is what makes a chat app fetch it again. */
+const cardVersions: Record<string, string> = shareCards;
+const cardVersion = cardVersions[image];
+const socialImage = new URL(cardVersion ? `${image}?v=${cardVersion}` : image, site.url).href;
 const socialImageAlt = imageAlt ?? `${site.wordmark}. ${site.description}`;
 
 const canonical = new URL(Astro.url.pathname, site.url).href;

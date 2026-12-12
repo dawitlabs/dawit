@@ -1,4 +1,5 @@
 ---
+import cardVersions from "../../data/share-cards.json";
 import { render } from "astro:content";
 
 import Newsletter from "../../components/Newsletter.astro";
@@ -58,7 +59,7 @@ const { data } = article;
  */
 const shareCards = import.meta.glob("../../../public/og/*.png");
 const socialImage = `/og/${article.id}.png`;
-if (!(`../../../public${socialImage}` in shareCards)) {
+if (!(`../../../public${socialImage}` in shareCards) || !(socialImage in cardVersions)) {
   throw new Error(
     `${article.id}: no share card at public${socialImage}. Run: python3 -I tooling/og/card.py`,
   );
