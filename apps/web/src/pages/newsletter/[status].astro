@@ -1,0 +1,31 @@
+---
+import TimelineLayout from "../../layouts/TimelineLayout.astro";
+import {
+  NEWSLETTER_MESSAGES,
+  NEWSLETTER_STATUSES,
+  type NewsletterStatus,
+} from "../../lib/newsletter";
+
+/**
+ * Where the newsletter flow lands when there is no script to answer in place:
+ * a form posted with JavaScript off, and the link in the confirmation email.
+ * One static page per outcome, so landing here costs no function call.
+ */
+export function getStaticPaths() {
+  return NEWSLETTER_STATUSES.map((status) => ({ params: { status }, props: { status } }));
+}
+
+type Props = { status: NewsletterStatus };
+
+const { title, body } = NEWSLETTER_MESSAGES[Astro.props.status];
+---
+
+<TimelineLayout title={title} description={body} pageType="detail" noindex>
+  <main id="main">
+    <section class="BlogMeta block-stack">
+      <h1>{title}</h1>
+      <p>{body}</p>
+      <p><a href="/writing/">Back to the writing</a></p>
+    </section>
+  </main>
+</TimelineLayout>

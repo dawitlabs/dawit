@@ -14,9 +14,6 @@ import { rehypeScrollableRegions } from "./src/rehype/scrollable-regions.js";
 /** Lightning CSS encodes browser targets as (major << 16) | (minor << 8). */
 const version = (major: number, minor = 0): number => (major << 16) | (minor << 8);
 
-const GLASS_LAB_MODULES =
-  /\/node_modules\/(?:react|react-dom|scheduler|@ui-sdk\/[^/]+|@astrojs\/react)\/|\/src\/components\/(?:liquid-glass|glass-lab)\//;
-
 export default defineConfig({
   site: process.env["PUBLIC_SITE_URL"] ?? "http://localhost:4321",
 
@@ -45,13 +42,19 @@ export default defineConfig({
   adapter: process.env["PREVIEW_ADAPTER"] === "node" ? node({ mode: "standalone" }) : vercel(),
 
   /*
-   * React exists for one page: /glass/, the lab for the vendored Liquid Glass
-   * components. `include` keeps its JSX transform to those folders, so nothing
-   * else is compiled as React.
+   * React exists for the vendored Liquid Glass components: the /glass/ lab and
+   * the newsletter box at the end of an article. `include` keeps its JSX
+   * transform to those folders, so nothing else is compiled as React.
    */
   integrations: [
     svelte(),
-    react({ include: ["**/components/liquid-glass/**", "**/components/glass-lab/**"] }),
+    react({
+      include: [
+        "**/components/liquid-glass/**",
+        "**/components/glass-lab/**",
+        "**/components/newsletter/**",
+      ],
+    }),
   ],
 
   /*
@@ -95,6 +98,7 @@ export default defineConfig({
       }),
       RESEND_API_KEY: envField.string({ context: "server", access: "secret", optional: true }),
       MAIL_FROM_ADDRESS: envField.string({ context: "server", access: "public", optional: true }),
+      RESEND_AUDIENCE_ID: envField.string({ context: "server", access: "secret", optional: true }),
       ADMIN_EMAILS: envField.string({ context: "server", access: "secret", optional: true }),
       R2_ACCOUNT_ID: envField.string({ context: "server", access: "secret", optional: true }),
       R2_ACCESS_KEY_ID: envField.string({ context: "server", access: "secret", optional: true }),
@@ -148,25 +152,15 @@ export default defineConfig({
         },
       },
     },
-    build: { cssMinify: "lightningcss" },
-
-    /*
-     * Everything only /glass/ runs, React included, goes in chunks named
-     * `glass-lab`, so the size budget for public pages can leave them out by
-     * name.
-     */
-    environments: {
-      client: {
-        build: {
-          rolldownOptions: {
-            output: {
-              codeSplitting: {
-                groups: [{ name: "glass-lab", test: GLASS_LAB_MODULES }],
-              },
-            },
-          },
-        },
-      },
+    build: {
+      cssMinify: "lightningcss",
+      /*
+       * Scripts always ship as files. After a client-side navigation the
+       * router waits for a page's inline module scripts by appending a
+       * `data:` script, which this site's CSP blocks; with no inline module
+       * scripts it never needs to. Other assets keep Vite's 4 kB default.
+       */
+      assetsInlineLimit: (file: string) => (file.endsWith(".js") ? false : undefined),
     },
 
     // Opt-in hook for the dev-server benchmark. Vite 8 documents bundledDev

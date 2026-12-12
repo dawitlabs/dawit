@@ -500,5 +500,8 @@ const ICONS = [
 <script>
   import { initMotionLab } from "../lib/motion-lab";
 
-  initMotionLab();
+  /* Bound once and run on every page the router shows, so it checks the page is this one. */
+  document.addEventListener("astro:page-load", () => {
+    if (document.querySelector("[data-gsap-stagger]")) initMotionLab();
+  });
 </script>

@@ -84,14 +84,16 @@ const { topics = [], mark = "moth" } = Astro.props;
    * filter state rather than two that can disagree. Changing it fires the
    * radio's own `change`, which is what the rail's indicator listens for.
    */
-  const select = document.querySelector<HTMLSelectElement>("#topic-filter-mobile");
+  document.addEventListener("astro:page-load", () => {
+    const select = document.querySelector<HTMLSelectElement>("#topic-filter-mobile");
 
-  select?.addEventListener("change", () => {
-    const radio = document.querySelector<HTMLInputElement>(
-      `.TopicsAside input[value="${CSS.escape(select.value)}"]`,
-    );
-    if (!radio) return;
-    radio.checked = true;
-    radio.dispatchEvent(new Event("change", { bubbles: true }));
+    select?.addEventListener("change", () => {
+      const radio = document.querySelector<HTMLInputElement>(
+        `.TopicsAside input[value="${CSS.escape(select.value)}"]`,
+      );
+      if (!radio) return;
+      radio.checked = true;
+      radio.dispatchEvent(new Event("change", { bubbles: true }));
+    });
   });
 </script>

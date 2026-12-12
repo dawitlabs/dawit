@@ -1,29 +1,15 @@
 ---
 import GlassLab from "../components/glass-lab/GlassLab";
-import { CSS as COUNTER_CSS } from "../components/liquid-glass/glass-counter";
-import { LETTERS_CSS } from "../components/liquid-glass/glass-action-button";
-import { GLASS_CSS } from "../components/liquid-glass/glass-layer";
-import { CSS as POPUP_CSS } from "../components/liquid-glass/glass-popup";
-import { ARRIVE_CSS } from "../components/liquid-glass/glass-search";
-import { SWEEP_CSS } from "../components/liquid-glass/glass-sweep";
 import TimelineLayout from "../layouts/TimelineLayout.astro";
 import { articleHref, publishedArticles } from "../lib/articles";
-import { cspHash } from "../lib/csp";
 import "../styles/glass-lab.css";
 
 /**
  * Every Liquid Glass component, running, on one page, so they can be tried on
- * a phone before any of them replaces a control on the site.
- *
- * The components add `<style>` elements at runtime, which this site's CSP
- * allows only by hash. These are the hashes of the exact strings they add,
- * taken from the modules themselves so they cannot drift; the empty one is the
- * sweep's own sheet, created empty and filled through the CSSOM.
+ * a phone before any of them replaces a control on the site. The CSP hashes
+ * and the UI SDK nonce tag the components need are on every page, in
+ * TimelineLayout.
  */
-for (const css of [GLASS_CSS, COUNTER_CSS, LETTERS_CSS, POPUP_CSS, ARRIVE_CSS, SWEEP_CSS, ""]) {
-  Astro.csp?.insertStyleHash(cspHash(css));
-}
-
 const posts = (await publishedArticles()).map((article) => ({
   title: article.data.title,
   href: articleHref(article),
@@ -37,10 +23,6 @@ const posts = (await publishedArticles()).map((article) => ({
   pageType="detail"
   noindex
 >
-  {/* UI SDK reads this to put its own styles in constructed stylesheets,
-      which a hash-only CSP does not govern, instead of in `<style>` elements. */}
-  <meta slot="head" property="csp-nonce" />
-
   <section class="BlogMeta block-stack">
     <h1>Glass lab</h1>
     <p>

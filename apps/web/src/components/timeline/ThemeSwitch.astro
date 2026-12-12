@@ -120,8 +120,13 @@
       .finished.finally(() => root.removeAttribute("data-theme-vt"));
   }
 
-  reflect(current());
-  document.querySelector("#theme-toggle")?.addEventListener("click", handleClick as EventListener);
+  /* The toggle is a new element on every page the router shows. */
+  document.addEventListener("astro:page-load", () => {
+    reflect(current());
+    document
+      .querySelector("#theme-toggle")
+      ?.addEventListener("click", handleClick as EventListener);
+  });
 
   /*
    * A reader who has never pressed the button follows their OS. One who has

@@ -1,0 +1,93 @@
+/*
+ * The newsletter box at the end of an article.
+ *
+ * Its field and button are the vendored Liquid Glass components, written in
+ * Tailwind v4 classes, so this sheet runs Tailwind over just those files the
+ * way glass-lab.css does for the lab: no preflight, the theme variables in
+ * the site's `tokens` layer, the utilities in its `utilities` layer.
+ */
+@import "tailwindcss/theme.css" layer(tokens);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+
+@source "../components/liquid-glass/glass-input.tsx";
+@source "../components/liquid-glass/glass-action-button.tsx";
+@source "../components/liquid-glass/glass-layer.tsx";
+@source "../components/newsletter";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@layer components {
+  .Newsletter {
+    display: grid;
+    gap: var(--size-3);
+    margin-block-start: var(--size-9);
+
+    /* The glass draws on a canvas larger than its element, for the light
+       around it; at the edge of a phone that canvas would widen the page.
+       The margin leaves room for the focus rings, inside the article's own. */
+    overflow-x: clip;
+    overflow-clip-margin: var(--size-2);
+  }
+
+  /* Two classes, to outrank the article's own heading rule, which pulls a heading into the text under it. */
+  .Newsletter > .Newsletter-heading {
+    margin-block: 0;
+    font-size: var(--font-size-6);
+    font-weight: var(--font-weight-9);
+    line-height: 1;
+    text-wrap: balance;
+  }
+
+  .Newsletter-note,
+  .Newsletter-status {
+    color: var(--text-2);
+    font-size: var(--font-size-1);
+  }
+
+  .Newsletter-form {
+    display: grid;
+    gap: var(--size-2);
+    margin-block-start: var(--size-2);
+  }
+
+  .Newsletter-label {
+    font-weight: var(--font-weight-6);
+  }
+
+  .Newsletter-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--size-3);
+
+    & > :first-child {
+      flex: 1 1 14rem;
+      min-inline-size: 0;
+    }
+
+    /* The kit assumes Tailwind's preflight, which this site does not load. */
+    & input {
+      padding: 0;
+      border: 0;
+    }
+
+    /* The kit draws no focus ring on the field, so the glass around it shows one. */
+    & > :first-child:has(input:focus-visible) {
+      outline: 2px solid var(--link);
+      outline-offset: 2px;
+    }
+  }
+
+  .Newsletter-status:empty {
+    display: none;
+  }
+
+  /* For bots only: off screen, out of the tab order and the accessibility tree. */
+  .Newsletter-trap {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

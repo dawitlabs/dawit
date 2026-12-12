@@ -10,7 +10,8 @@
 let group: HTMLElement | null = null;
 
 function toastGroup(): HTMLElement {
-  if (group !== null) return group;
+  /* The client router replaces <body>, taking a group made on an earlier page with it. */
+  if (group?.isConnected) return group;
   const created = document.createElement("section");
   created.className = "gui-toast-group";
   /*

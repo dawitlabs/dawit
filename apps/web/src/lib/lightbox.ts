@@ -31,7 +31,8 @@ function handOver(from: HTMLElement | null, to: HTMLElement | null): void {
 }
 
 function lightbox(): HTMLDialogElement {
-  if (dialog !== null) return dialog;
+  /* The client router replaces <body>, taking a dialog made on an earlier page with it. */
+  if (dialog?.isConnected) return dialog;
 
   const created = document.createElement("dialog");
   created.id = "lightbox";

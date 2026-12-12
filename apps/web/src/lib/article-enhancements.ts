@@ -118,7 +118,11 @@ function enhanceHeadings(prose: Element): void {
  * nothing at all while a long section fills the viewport, which leaves the
  * rail blank in exactly the places a reader spends longest.
  */
-function trackReadingPosition(prose: Element, links: readonly HTMLAnchorElement[]): void {
+function trackReadingPosition(
+  prose: Element,
+  links: readonly HTMLAnchorElement[],
+  signal: AbortSignal,
+): void {
   const targets = links
     .map((link) => {
       const id = decodeURIComponent(link.hash.slice(1));
@@ -156,8 +160,8 @@ function trackReadingPosition(prose: Element, links: readonly HTMLAnchorElement[
   };
 
   update();
-  window.addEventListener("scroll", onScroll, { passive: true });
-  window.addEventListener("resize", onScroll, { passive: true });
+  window.addEventListener("scroll", onScroll, { passive: true, signal });
+  window.addEventListener("resize", onScroll, { passive: true, signal });
 }
 
 /**
@@ -166,7 +170,7 @@ function trackReadingPosition(prose: Element, links: readonly HTMLAnchorElement[
  * Driven by CSS where the browser can do it on the compositor, and by this
  * only where it cannot, so the common case costs no scroll handler at all.
  */
-function showReadingProgress(article: Element): void {
+function showReadingProgress(article: Element, signal: AbortSignal): void {
   if (CSS.supports("animation-timeline: view()")) return;
 
   const bar = article.ownerDocument.querySelector<HTMLElement>(".reading-progress");
@@ -190,7 +194,7 @@ function showReadingProgress(article: Element): void {
         update();
       });
     },
-    { passive: true },
+    { passive: true, signal },
   );
 }
 
@@ -202,7 +206,15 @@ export function enhanceArticle(): void {
   enhanceCodeBlocks(prose, status);
   enhanceHeadings(prose);
 
+  /* The window outlives the page under the client router, so its listeners go with the page. */
+  const leaving = new AbortController();
+  document.addEventListener("astro:before-swap", () => leaving.abort(), { once: true });
+
   // After the headings, which is what gives them the ids the contents link to.
-  trackReadingPosition(prose, [...document.querySelectorAll<HTMLAnchorElement>(".toc__link")]);
-  showReadingProgress(prose);
+  trackReadingPosition(
+    prose,
+    [...document.querySelectorAll<HTMLAnchorElement>(".toc__link")],
+    leaving.signal,
+  );
+  showReadingProgress(prose, leaving.signal);
 }

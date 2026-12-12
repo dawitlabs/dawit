@@ -75,6 +75,14 @@ function wireAnimXyz(root: HTMLElement): void {
 function wireGsap(): void {
   if (prefersReducedMotion()) return;
   gsap.registerPlugin(ScrollTrigger);
+  /* Triggers listen to the window's scroll, which outlives this page under the router. */
+  document.addEventListener(
+    "astro:before-swap",
+    () => {
+      for (const trigger of ScrollTrigger.getAll()) trigger.kill();
+    },
+    { once: true },
+  );
 
   gsap.from("[data-gsap-stagger] > *", {
     y: 28,
@@ -232,6 +240,8 @@ function wireLenis(): void {
 
   toggle.addEventListener("click", () => (lenis ? stop() : start()));
   if (!prefersReducedMotion()) start();
+  /* Lenis drives the window's scroll, which the next page would inherit. */
+  document.addEventListener("astro:before-swap", stop, { once: true });
 }
 
 function wireTransitions(): void {

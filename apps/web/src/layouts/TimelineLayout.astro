@@ -1,4 +1,12 @@
 ---
+import { ClientRouter } from "astro:transitions";
+
+import { CSS as COUNTER_CSS } from "../components/liquid-glass/glass-counter";
+import { LETTERS_CSS } from "../components/liquid-glass/glass-action-button";
+import { GLASS_CSS } from "../components/liquid-glass/glass-layer";
+import { CSS as POPUP_CSS } from "../components/liquid-glass/glass-popup";
+import { ARRIVE_CSS } from "../components/liquid-glass/glass-search";
+import { SWEEP_CSS } from "../components/liquid-glass/glass-sweep";
 import { cspHash } from "../lib/csp";
 import SiteFooter from "../components/timeline/SiteFooter.astro";
 import SiteSearch from "../components/timeline/SiteSearch.astro";
@@ -116,27 +124,54 @@ const structuredData = {
 
 const LAYER_ORDER = `@layer tokens, reset, base, layout, components, utilities;`;
 Astro.csp?.insertStyleHash(cspHash(LAYER_ORDER));
-const THEME_SCRIPT = `try {
-  const stored = localStorage.getItem("theme");
-  const theme =
-    stored === "light" || stored === "dark"
-      ? stored
-      : matchMedia("(prefers-color-scheme: dark)").matches
-        ? "dark"
-        : "light";
-  document.documentElement.dataset.theme = theme;
-  const chrome = theme === "dark" ? "#030507" : "#e9ecef";
-  for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
-    meta.setAttribute("content", chrome);
+const THEME_SCRIPT = `function applyTheme() {
+  try {
+    const stored = localStorage.getItem("theme");
+    const theme =
+      stored === "light" || stored === "dark"
+        ? stored
+        : matchMedia("(prefers-color-scheme: dark)").matches
+          ? "dark"
+          : "light";
+    document.documentElement.dataset.theme = theme;
+    const chrome = theme === "dark" ? "#030507" : "#e9ecef";
+    for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
+      meta.setAttribute("content", chrome);
+    }
+  } catch {
+    /* Storage throws when cookies are blocked; the media query covers it. */
   }
-} catch {
-  /* Storage throws when cookies are blocked; the media query covers it. */
-}`;
+}
+applyTheme();
+/* The router replaces <html>'s attributes and the theme-color tags with the next page's. */
+document.addEventListener("astro:after-swap", applyTheme);`;
 Astro.csp?.insertScriptHash(cspHash(THEME_SCRIPT));
 const NOSCRIPT_STYLE = `.SearchButton {
   display: none;
 }`;
 Astro.csp?.insertStyleHash(cspHash(NOSCRIPT_STYLE));
+
+/*
+ * The Liquid Glass components and the page sweep add `<style>` elements at
+ * runtime, which a hash-only CSP allows only by hash. Every page lists them,
+ * not only the pages that use them: under the client router the first page's
+ * policy is the one in force for the whole visit. The empty one is the
+ * sweep's own sheet, created empty and filled through the CSSOM. The last is
+ * the newsletter form rendered on the server, where React writes the field's
+ * and the button's sheets as one `<style>`, in render order.
+ */
+for (const css of [
+  GLASS_CSS,
+  COUNTER_CSS,
+  LETTERS_CSS,
+  POPUP_CSS,
+  ARRIVE_CSS,
+  SWEEP_CSS,
+  "",
+  GLASS_CSS + LETTERS_CSS,
+]) {
+  Astro.csp?.insertStyleHash(cspHash(css));
+}
 ---
 
 <!doctype html>
@@ -196,6 +231,14 @@ Astro.csp?.insertStyleHash(cspHash(NOSCRIPT_STYLE));
 
     <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
 
+    {/* UI SDK reads this to put its own styles in constructed stylesheets,
+        which a hash-only CSP does not govern, instead of in `<style>` elements. */}
+    <meta property="csp-nonce" />
+
+    {/* Client-side navigation, so the Liquid Glass sweep can turn the page.
+        See lib/page-transitions.ts for what it changes about scripts and CSP. */}
+    <ClientRouter />
+
     <slot name="head" />
   </head>
 
@@ -218,16 +261,26 @@ Astro.csp?.insertStyleHash(cspHash(NOSCRIPT_STYLE));
       import { initAnalytics } from "../lib/analytics";
       import { initLightbox } from "../lib/lightbox";
       import { initOverscrollEffects } from "../lib/overscroll-effect";
+      import { initPageTransitions } from "../lib/page-transitions";
       import { initSearch } from "../lib/site-search";
       import { initShare } from "../lib/share";
       import { initTooltips } from "../lib/tooltip";
 
+      /*
+       * Once per visit: these listen on the document, or on the search
+       * dialog, which persists across client-side navigations.
+       */
       initSearch();
       initTooltips();
       initShare();
       initLightbox();
       initOverscrollEffects();
-      initAnalytics(document.body.dataset.articleSlug ?? null);
+      initPageTransitions();
+
+      /* Once per page, client-side navigations included. */
+      document.addEventListener("astro:page-load", () =>
+        initAnalytics(document.body.dataset.articleSlug ?? null),
+      );
     </script>
   </body>
 </html>

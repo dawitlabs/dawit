@@ -111,59 +111,64 @@ function glyphFor(topicId: string): typeof IconTag {
    * DOM and it cannot be thrown off by a reflow or by a row that has
    * collapsed to zero height.
    */
-  const rail = document.querySelector<HTMLFieldSetElement>(".TopicsAside");
-  const indicator = rail?.querySelector<HTMLElement>("[data-topic-indicator]");
-
-  /**
-   * Where the pill sits, measured rather than counted.
-   *
-   * Row index is not position: choosing a topic collapses every row that no
-   * longer matches, so the nth row stops being n row-heights down and the
-   * pill drifts onto a neighbour. Measuring the row's own offset is correct
-   * whatever has collapsed.
+  /*
+   * Bound once and run for every page the router shows: the rail is a new
+   * element each time. The first run waits for the window's load event, so
+   * fonts and `lh` units have settled before the pill is measured.
    */
-  function moveTo(row: HTMLElement | null | undefined): void {
-    if (!rail || !indicator || !row) return;
-    const offset = row.getBoundingClientRect().top - rail.getBoundingClientRect().top;
-    indicator.style.setProperty("--y", `${Math.round(offset + rail.scrollTop)}px`);
-  }
-
-  function checkedRow(): HTMLElement | null {
-    const checked = rail?.querySelector<HTMLInputElement>("input:checked");
-    return checked?.closest<HTMLElement>("[data-index]") ?? null;
-  }
-
   function rowFrom(event: Event): HTMLElement | null {
     const target = event.target;
     if (!(target instanceof Element)) return null;
     return target.closest<HTMLElement>("[data-index]");
   }
 
-  /*
-   * The rows animate as they collapse, so the settled position is only known
-   * once that transition has finished.
-   */
-  rail?.addEventListener("change", () => {
+  document.addEventListener("astro:page-load", () => {
+    const rail = document.querySelector<HTMLFieldSetElement>(".TopicsAside");
+    const indicator = rail?.querySelector<HTMLElement>("[data-topic-indicator]");
+
+    /**
+     * Where the pill sits, measured rather than counted.
+     *
+     * Row index is not position: choosing a topic collapses every row that no
+     * longer matches, so the nth row stops being n row-heights down and the
+     * pill drifts onto a neighbour. Measuring the row's own offset is correct
+     * whatever has collapsed.
+     */
+    function moveTo(row: HTMLElement | null | undefined): void {
+      if (!rail || !indicator || !row) return;
+      const offset = row.getBoundingClientRect().top - rail.getBoundingClientRect().top;
+      indicator.style.setProperty("--y", `${Math.round(offset + rail.scrollTop)}px`);
+    }
+
+    function checkedRow(): HTMLElement | null {
+      const checked = rail?.querySelector<HTMLInputElement>("input:checked");
+      return checked?.closest<HTMLElement>("[data-index]") ?? null;
+    }
+
+    /*
+     * The rows animate as they collapse, so the settled position is only known
+     * once that transition has finished.
+     */
+    rail?.addEventListener("change", () => {
+      moveTo(checkedRow());
+      setTimeout(() => moveTo(checkedRow()), 350);
+    });
+
+    /*
+     * `pointermove`, not `pointerover`: selecting a topic collapses the rows
+     * that no longer match, which slides a different row under a stationary
+     * pointer and fires `pointerover` with no movement at all. The pill would
+     * then leave the row just selected and sit on whatever moved beneath the
+     * cursor. `pointermove` only fires when the reader actually moves.
+     */
+    rail?.addEventListener("pointermove", (event) => moveTo(rowFrom(event)));
+
+    /* Keyboard focus moves it too, so the two ways in agree. */
+    rail?.addEventListener("focusin", (event) => moveTo(rowFrom(event)));
+
+    rail?.addEventListener("pointerleave", () => moveTo(checkedRow()));
+    rail?.addEventListener("focusout", () => moveTo(checkedRow()));
+
     moveTo(checkedRow());
-    setTimeout(() => moveTo(checkedRow()), 350);
   });
-
-  /*
-   * `pointermove`, not `pointerover`: selecting a topic collapses the rows
-   * that no longer match, which slides a different row under a stationary
-   * pointer and fires `pointerover` with no movement at all. The pill would
-   * then leave the row just selected and sit on whatever moved beneath the
-   * cursor. `pointermove` only fires when the reader actually moves.
-   */
-  rail?.addEventListener("pointermove", (event) => moveTo(rowFrom(event)));
-
-  /* Keyboard focus moves it too, so the two ways in agree. */
-  rail?.addEventListener("focusin", (event) => moveTo(rowFrom(event)));
-
-  rail?.addEventListener("pointerleave", () => moveTo(checkedRow()));
-  rail?.addEventListener("focusout", () => moveTo(checkedRow()));
-
-  /* Fonts and `lh` units settle after first paint, so measure again then. */
-  addEventListener("load", () => moveTo(checkedRow()));
-  moveTo(checkedRow());
 </script>

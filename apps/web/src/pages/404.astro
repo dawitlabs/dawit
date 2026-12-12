@@ -60,6 +60,8 @@ const [latest] = await publishedArticles();
    * The page is prerendered and served for every unmatched path, so the path
    * that actually failed is only knowable here.
    */
-  const slot = document.querySelector("[data-404-path]");
-  if (slot) slot.textContent = location.pathname;
+  document.addEventListener("astro:page-load", () => {
+    const slot = document.querySelector("[data-404-path]");
+    if (slot) slot.textContent = location.pathname;
+  });
 </script>

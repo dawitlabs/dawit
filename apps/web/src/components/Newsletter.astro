@@ -1,0 +1,26 @@
+---
+/**
+ * The newsletter box at the end of an article.
+ *
+ * `client:visible`: it sits below the article, so React and the glass cost
+ * nothing until a reader scrolls to it. When signups cannot complete it says
+ * so in plain text and ships no form, since a form that cannot succeed is a
+ * promise the page cannot keep.
+ */
+import { NEWSLETTER_MESSAGES } from "../lib/newsletter";
+import { isNewsletterOpen } from "../lib/server/newsletter";
+import NewsletterForm from "./newsletter/NewsletterForm";
+import "../styles/newsletter.css";
+---
+
+<section class="Newsletter" id="newsletter" aria-labelledby="newsletter-heading">
+  <h2 class="Newsletter-heading" id="newsletter-heading">Get the next article by email</h2>
+  <p class="Newsletter-note">One short email when something new is published. Nothing else.</p>
+  {
+    isNewsletterOpen ? (
+      <NewsletterForm client:visible />
+    ) : (
+      <p class="Newsletter-status">{NEWSLETTER_MESSAGES.closed.body}</p>
+    )
+  }
+</section>

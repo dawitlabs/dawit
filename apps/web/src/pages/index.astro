@@ -134,14 +134,10 @@ const postWord = (count: number): string => (count === 1 ? "post" : "posts");
    * a rail row for a topic the current persona never used would offer a
    * filter that empties the feed.
    */
-  const feed = document.querySelector<HTMLElement>("#feed");
-  const home = document.querySelector<HTMLElement>(".Home");
-
   type Group = { divider: HTMLElement; total: HTMLElement | null; cards: HTMLElement[] };
 
   /** Walks the list once and pairs each divider with the cards beneath it. */
-  function readGroups(): Group[] {
-    if (!feed) return [];
+  function readGroups(feed: HTMLElement): Group[] {
     const groups: Group[] = [];
     for (const child of feed.children) {
       if (!(child instanceof HTMLElement)) continue;
@@ -158,66 +154,73 @@ const postWord = (count: number): string => (count === 1 ? "post" : "posts");
     return groups;
   }
 
-  const groups = readGroups();
-
   function isVisible(card: HTMLElement): boolean {
     return card.offsetParent !== null || card.getClientRects().length > 0;
   }
 
-  function sync(): void {
-    for (const group of groups) {
-      const shown = group.cards.filter(isVisible).length;
-      group.divider.hidden = shown === 0;
-      if (group.total) {
-        group.total.textContent = `${shown} ${shown === 1 ? "post" : "posts"}`;
+  /* Bound once and run for every page the router shows, so it checks the page is the feed. */
+  document.addEventListener("astro:page-load", () => {
+    const feed = document.querySelector<HTMLElement>("#feed");
+    if (!feed) return;
+    const home = document.querySelector<HTMLElement>(".Home");
+
+    const groups = readGroups(feed);
+
+    function sync(): void {
+      for (const group of groups) {
+        const shown = group.cards.filter(isVisible).length;
+        group.divider.hidden = shown === 0;
+        if (group.total) {
+          group.total.textContent = `${shown} ${shown === 1 ? "post" : "posts"}`;
+        }
+      }
+
+      const empty = document.querySelector<HTMLElement>("[data-empty-state]");
+      if (empty) {
+        const anyShown = groups.some((group) => group.cards.some(isVisible));
+        empty.hidden = anyShown;
+      }
+
+      /*
+       * A topic row that cannot match anything under the current persona filter
+       * collapses rather than disappearing, so the rail keeps its shape and the
+       * reader can see the option exists but is spent.
+       */
+      const visibleCards = groups.flatMap((group) => group.cards).filter(isVisible);
+      const live = new Set(
+        visibleCards.flatMap((card) => {
+          const article = card.firstElementChild;
+          if (!(article instanceof HTMLElement)) return [];
+          return (article.dataset["topics"] ?? "").split(/\s+/).filter(Boolean);
+        }),
+      );
+
+      for (const row of document.querySelectorAll<HTMLElement>("[data-topic-row]")) {
+        const id = row.dataset["topicRow"];
+        if (id === undefined || id === "all") continue;
+        row.classList.toggle("is-empty", !live.has(id));
       }
     }
 
-    const empty = document.querySelector<HTMLElement>("[data-empty-state]");
-    if (empty) {
-      const anyShown = groups.some((group) => group.cards.some(isVisible));
-      empty.hidden = anyShown;
-    }
-
     /*
-     * A topic row that cannot match anything under the current persona filter
-     * collapses rather than disappearing, so the rail keeps its shape and the
-     * reader can see the option exists but is spent.
+     * `change` fires on the radio, which bubbles to the page. The CSS has
+     * already repainted by the time this runs, so reading visibility here is
+     * reading the finished state rather than predicting it.
      */
-    const visibleCards = groups.flatMap((group) => group.cards).filter(isVisible);
-    const live = new Set(
-      visibleCards.flatMap((card) => {
-        const article = card.firstElementChild;
-        if (!(article instanceof HTMLElement)) return [];
-        return (article.dataset["topics"] ?? "").split(/\s+/).filter(Boolean);
-      }),
-    );
+    home?.addEventListener("change", () => requestAnimationFrame(sync));
 
-    for (const row of document.querySelectorAll<HTMLElement>("[data-topic-row]")) {
-      const id = row.dataset["topicRow"];
-      if (id === undefined || id === "all") continue;
-      row.classList.toggle("is-empty", !live.has(id));
-    }
-  }
+    /* Clearing puts every rail back to its "everything" row. */
+    document.querySelector("[data-clear-filters]")?.addEventListener("click", () => {
+      for (const input of document.querySelectorAll<HTMLInputElement>(
+        '.Home input[type="radio"][value="all"]',
+      )) {
+        input.checked = true;
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    });
 
-  /*
-   * `change` fires on the radio, which bubbles to the page. The CSS has
-   * already repainted by the time this runs, so reading visibility here is
-   * reading the finished state rather than predicting it.
-   */
-  home?.addEventListener("change", () => requestAnimationFrame(sync));
-
-  /* Clearing puts every rail back to its "everything" row. */
-  document.querySelector("[data-clear-filters]")?.addEventListener("click", () => {
-    for (const input of document.querySelectorAll<HTMLInputElement>(
-      '.Home input[type="radio"][value="all"]',
-    )) {
-      input.checked = true;
-      input.dispatchEvent(new Event("change", { bubbles: true }));
-    }
+    sync();
   });
-
-  sync();
 </script>
 
 <script>
@@ -227,35 +230,39 @@ const postWord = (count: number): string => (count === 1 ? "post" : "posts");
    * "2 days ago" where that is the more useful reading. The absolute date
    * stays in `datetime` and moves to `title`, so it is never lost.
    */
-  const MINUTE = 60_000;
-  const HOUR = 60 * MINUTE;
-  const DAY = 24 * HOUR;
+  /* Bound once and run for every page the router shows, so it checks the page is the feed. */
+  document.addEventListener("astro:page-load", () => {
+    if (!document.querySelector("#feed")) return;
+    const MINUTE = 60_000;
+    const HOUR = 60 * MINUTE;
+    const DAY = 24 * HOUR;
 
-  const relative = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+    const relative = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
 
-  function describe(from: Date, now: Date): string | null {
-    const delta = from.getTime() - now.getTime();
-    const age = Math.abs(delta);
-    if (age < MINUTE) return "just now";
-    if (age < HOUR) return relative.format(Math.round(delta / MINUTE), "minute");
-    if (age < DAY) return relative.format(Math.round(delta / HOUR), "hour");
-    if (age < 30 * DAY) return relative.format(Math.round(delta / DAY), "day");
-    /* Past a month the calendar date is the more useful thing to read. */
-    return null;
-  }
+    function describe(from: Date, now: Date): string | null {
+      const delta = from.getTime() - now.getTime();
+      const age = Math.abs(delta);
+      if (age < MINUTE) return "just now";
+      if (age < HOUR) return relative.format(Math.round(delta / MINUTE), "minute");
+      if (age < DAY) return relative.format(Math.round(delta / HOUR), "hour");
+      if (age < 30 * DAY) return relative.format(Math.round(delta / DAY), "day");
+      /* Past a month the calendar date is the more useful thing to read. */
+      return null;
+    }
 
-  const now = new Date();
+    const now = new Date();
 
-  for (const element of document.querySelectorAll<HTMLTimeElement>("[data-relative-time]")) {
-    const iso = element.dateTime;
-    if (!iso) continue;
-    const published = new Date(iso);
-    if (Number.isNaN(published.getTime())) continue;
+    for (const element of document.querySelectorAll<HTMLTimeElement>("[data-relative-time]")) {
+      const iso = element.dateTime;
+      if (!iso) continue;
+      const published = new Date(iso);
+      if (Number.isNaN(published.getTime())) continue;
 
-    const phrase = describe(published, now);
-    if (phrase === null) continue;
+      const phrase = describe(published, now);
+      if (phrase === null) continue;
 
-    element.title = element.textContent?.trim() ?? "";
-    element.textContent = phrase;
-  }
+      element.title = element.textContent?.trim() ?? "";
+      element.textContent = phrase;
+    }
+  });
 </script>

@@ -59,12 +59,27 @@ function send(payload: Payload): void {
   void fetch("/api/collect", { method: "POST", body, keepalive: true }).catch(() => {});
 }
 
+/** The page being read, for the outbound listener, which is bound once for the whole visit. */
+let page: Payload | null = null;
+/*
+ * After a client-side navigation `document.referrer` still names wherever the
+ * visit began, so each later view is referred by the page before it, which is
+ * what a full page load would have reported.
+ */
+let previous: string | null = null;
+
+/** Records one view of the page now on screen. Runs on every page load, client-side ones too. */
 export function initAnalytics(articleSlug: string | null): void {
   const url = new URL(location.href);
-  const attribution = readAttribution(url.searchParams);
-  const base = (): Payload => ({ ...attribution, path: url.pathname, articleSlug });
+  const current: Payload = {
+    ...readAttribution(url.searchParams),
+    path: url.pathname,
+    articleSlug,
+  };
+  page = current;
 
-  send({ ...base(), kind: "view", ref: document.referrer || null });
+  send({ ...current, kind: "view", ref: previous ?? (document.referrer || null) });
+  previous = url.href;
 
   if (articleSlug) {
     const article = document.querySelector("article");
@@ -79,21 +94,23 @@ export function initAnalytics(articleSlug: string | null): void {
       const seen = new IntersectionObserver((entries) => {
         if (!entries.some((entry) => entry.isIntersecting)) return;
         seen.disconnect();
-        send({ ...base(), kind: "read" });
+        send({ ...current, kind: "read" });
       });
       seen.observe(end);
+      document.addEventListener("astro:before-swap", () => seen.disconnect(), { once: true });
     }
   }
-
-  addEventListener(
-    "click",
-    (event) => {
-      const link = (event.target as Element | null)?.closest?.("a");
-      if (!(link instanceof HTMLAnchorElement) || !link.href) return;
-      const target = new URL(link.href, location.href);
-      if (target.origin === location.origin) return;
-      send({ ...base(), kind: "outbound", outbound: target.href });
-    },
-    { capture: true },
-  );
 }
+
+addEventListener(
+  "click",
+  (event) => {
+    if (page === null) return;
+    const link = (event.target as Element | null)?.closest?.("a");
+    if (!(link instanceof HTMLAnchorElement) || !link.href) return;
+    const target = new URL(link.href, location.href);
+    if (target.origin === location.origin) return;
+    send({ ...page, kind: "outbound", outbound: target.href });
+  },
+  { capture: true },
+);

@@ -1,6 +1,7 @@
 ---
 import { render } from "astro:content";
 
+import Newsletter from "../../components/Newsletter.astro";
 import Participation from "../../components/Participation.astro";
 import IconGithub from "~icons/simple-icons/github?raw";
 
@@ -153,6 +154,8 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
 
   <div class="BlogDetail">
     <article>
+      <Newsletter />
+
       {/*
         `client:idle`, not `client:visible`: this renders nothing until its
         figures arrive, so the island has zero height and the intersection
@@ -210,5 +213,5 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
 <script>
   import { enhanceArticle } from "../../lib/article-enhancements";
 
-  enhanceArticle();
+  document.addEventListener("astro:page-load", enhanceArticle);
 </script>

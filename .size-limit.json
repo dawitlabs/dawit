@@ -4,7 +4,6 @@
     "path": [
       "apps/web/.vercel/output/static/_astro/*.js",
       "!apps/web/.vercel/output/static/_astro/motion.*.js",
-      "!apps/web/.vercel/output/static/_astro/glass-lab.*.js",
       "!apps/web/.vercel/output/static/_astro/GlassLab.*.js"
     ],
     "limit": "100 kB",

@@ -20,7 +20,8 @@ let tip: HTMLElement | null = null;
 let anchorCounter = 0;
 
 function tooltipElement(): HTMLElement {
-  if (tip !== null) return tip;
+  /* The client router replaces <body>, taking a tooltip made on an earlier page with it. */
+  if (tip?.isConnected) return tip;
 
   const created = document.createElement("nerdy-tooltip");
   created.setAttribute("popover", "manual");

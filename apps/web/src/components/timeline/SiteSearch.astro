@@ -9,10 +9,13 @@
  * The results list is a `listbox` and the input is its `combobox`, so the
  * arrow keys, the selected option and the announcement all come from the
  * platform rather than from script pretending to be it.
+ *
+ * Persisted across client-side navigations: the script wires this one
+ * element once, and a fresh copy from the next page would be unwired.
  */
 ---
 
-<dialog class="SiteSearch" id="site-search" aria-label="Search the site">
+<dialog class="SiteSearch" id="site-search" aria-label="Search the site" transition:persist="site-search">
   <div class="SiteSearch-panel">
     <search class="SiteSearch-bar">
       <label class="sr-only" id="site-search-label" for="site-search-input">

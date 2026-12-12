@@ -1,4 +1,6 @@
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
+
+import { useIslandMounted } from "../../lib/island";
 
 import { GlassToaster } from "../liquid-glass/glass-toast";
 import * as Demo from "./demos";
@@ -157,9 +159,13 @@ function Backdrop({ posts, turned }: { posts: readonly Demo.Post[]; turned: bool
 
 export default function GlassLab({ posts }: Props) {
   const [turned, setTurned] = useState(false);
+  const host = useRef<HTMLSpanElement>(null);
+  const isMounted = useIslandMounted(host);
   const turn = () => setTurned((was) => !was);
+  if (!isMounted) return null;
   return (
     <>
+      <span ref={host} hidden />
       {ENTRIES.map((entry) => (
         <section key={entry.name} className="glass-lab__section" aria-labelledby={slug(entry.name)}>
           <h2 className="glass-lab__heading" id={slug(entry.name)}>
