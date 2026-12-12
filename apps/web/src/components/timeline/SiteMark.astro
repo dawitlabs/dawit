@@ -1,10 +1,12 @@
 ---
+import { MASCOT_INK as ink, MASCOT_PATHS as art, MASCOT_VIEWBOX } from "./mascot-art";
+
 /**
- * The site's mark: the owner's ghost mascot.
- *
- * A raster drawing with its own outline and fills, so it reads the same on
- * both themes and needs nothing from the page's cascade. The 96px file covers
- * the 28px nav mark at 3x; the larger placements take the 288px one.
+ * The site's mark: the owner's ghost mascot, drawn inline so it can blink,
+ * follow the pointer with its eyes, lift its cap on hover and fall asleep
+ * when the reader goes idle. `lib/mascot.ts` drives the eyes and the sleep;
+ * everything else is CSS, and all of it stops for reduced motion except
+ * sleeping, which is a change of state rather than movement.
  */
 type Props = {
   size?: number;
@@ -13,15 +15,145 @@ type Props = {
 };
 
 const { size = 28, alt = "" } = Astro.props;
+
+/* Two marks on one page each need their own clip path ids. */
+const uid = `mascot-${Math.random().toString(36).slice(2, 8)}`;
+/* So two marks on one page do not blink in step. */
+const blinkDelay = `${-(Math.random() * 6).toFixed(2)}s`;
 ---
 
-<img
+<svg
   class="SiteMark"
-  src="/marks/mascot-96.webp"
-  srcset="/marks/mascot-96.webp 96w, /marks/mascot-288.webp 288w"
-  sizes={`${size}px`}
+  viewBox={MASCOT_VIEWBOX}
   width={size}
   height={size}
-  alt={alt}
-  decoding="async"
-/>
+  style={`--mascot-blink-delay: ${blinkDelay}`}
+  {...alt ? { role: "img", "aria-label": alt } : { "aria-hidden": "true" }}
+>
+  <defs>
+    <clipPath id={`${uid}-head`}><path d={art.headClip} /></clipPath>
+    <clipPath id={`${uid}-cap`}><path d={art.capClip} /></clipPath>
+  </defs>
+
+  <g clip-path={`url(#${uid}-head)`}>
+    <path d={art.silhouette} fill={ink.outline} />
+    <path d={art.body} fill={ink.body} />
+    <path d={art.shadow} fill={ink.shadow} />
+    <path d={art.smile} fill={ink.outline} />
+  </g>
+  <path d={`${art.dome}Z`} fill={ink.body} />
+  <path d={art.dome} fill="none" stroke={ink.outline} stroke-width="11" />
+
+  <g class="SiteMark-look">
+    <path class="SiteMark-eye" d={art.eyeLeft} fill={ink.outline} />
+    <path class="SiteMark-eye" d={art.eyeRight} fill={ink.outline} />
+  </g>
+
+  <g class="SiteMark-cap">
+    <g clip-path={`url(#${uid}-cap)`}>
+      <path d={art.silhouette} fill={ink.outline} />
+    </g>
+    <path d={art.cap} fill={ink.cap} />
+    <path d={art.brim} fill={ink.cap} />
+    <path d={art.letter} fill={ink.letter} />
+    {/* Also the centre of the "d", so it is drawn over the letter. */}
+    <path d={art.button} fill={ink.cap} />
+  </g>
+
+  <g class="SiteMark-sleep" font-family="system-ui, sans-serif" font-weight="900">
+    <text x="505" y="165" font-size="95">z</text>
+    <text x="560" y="85" font-size="70">z</text>
+  </g>
+</svg>
+
+<style>
+  .SiteMark {
+    overflow: visible;
+  }
+
+  .SiteMark-eye {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 160ms var(--ease-out-4);
+  }
+
+  .SiteMark-look {
+    transform: translate(var(--mascot-look-x, 0px), var(--mascot-look-y, 0px));
+  }
+
+  .SiteMark-cap {
+    transform-box: view-box;
+    transform-origin: 150px 320px;
+  }
+
+  .SiteMark-sleep {
+    opacity: 0;
+    fill: var(--text-2);
+  }
+
+  :global(:root[data-mascot-asleep]) .SiteMark-eye {
+    transform: scaleY(0.12);
+  }
+
+  :global(:root[data-mascot-asleep]) .SiteMark-sleep {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .SiteMark-look {
+      transition: transform 260ms var(--ease-out-4);
+    }
+
+    .SiteMark-cap {
+      transition: transform 420ms var(--ease-spring-4);
+    }
+
+    :global(:root:not([data-mascot-asleep])) .SiteMark-eye {
+      animation: mascot-blink 6s var(--mascot-blink-delay, 0s) infinite;
+    }
+
+    :global(:root[data-mascot-asleep]) .SiteMark-sleep text {
+      animation: mascot-drift 2.8s ease-in-out infinite;
+    }
+
+    :global(:root[data-mascot-asleep]) .SiteMark-sleep text + text {
+      animation-delay: -1.4s;
+    }
+
+    @media (hover: hover) {
+      :global(a:hover) > .SiteMark .SiteMark-cap,
+      .SiteMark:hover .SiteMark-cap {
+        transform: translateY(-28px) rotate(-10deg);
+      }
+    }
+
+    :global(a:focus-visible) > .SiteMark .SiteMark-cap {
+      transform: translateY(-28px) rotate(-10deg);
+    }
+  }
+
+  @keyframes mascot-blink {
+    0%,
+    95%,
+    100% {
+      transform: scaleY(1);
+    }
+
+    97% {
+      transform: scaleY(0.1);
+    }
+  }
+
+  @keyframes mascot-drift {
+    0%,
+    100% {
+      opacity: 0.2;
+      transform: translateY(15px);
+    }
+
+    50% {
+      opacity: 1;
+      transform: translateY(-15px);
+    }
+  }
+</style>
