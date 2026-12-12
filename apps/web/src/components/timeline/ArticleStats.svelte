@@ -66,7 +66,7 @@
       <p class="stats-head"><CountUp value={likeTotal} label="likes" /> likes</p>
 
       <ul class="Likes">
-        {#each likers as liker (liker.name)}
+        {#each likers as liker}
           <li>
             {#if liker.image}
               <img src={liker.image} alt="" width="24" height="24" loading="lazy" />
