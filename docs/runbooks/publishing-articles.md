@@ -42,3 +42,8 @@ Delete the branch afterwards.
 
 Delete its Markdown file on GitHub, or set `draft: true` in it. The studio does
 not do this.
+
+## Moving off GitHub
+
+If articles should live in the database instead, start with
+[migrating-articles-to-the-database.md](migrating-articles-to-the-database.md).
