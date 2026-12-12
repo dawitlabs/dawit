@@ -153,6 +153,8 @@ function createAuth() {
         "/sign-in/email": { window: 60, max: 10 },
         "/sign-up/email": { window: 60, max: 6 },
         "/forget-password": { window: 60, max: 5 },
+        /* Read on every article view; counting it cost a database round trip per page and could lock out readers sharing one IP. */
+        "/get-session": false,
       },
     },
 

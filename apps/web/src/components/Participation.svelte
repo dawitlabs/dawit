@@ -234,11 +234,13 @@
       </div>
     {/if}
 
-    <CommentThread
-      {articleSlug}
-      signedIn={user !== null}
-      {canParticipate}
-      onDenied={() => void explainSignIn()}
-    />
   {/if}
+
+  <!-- Outside the session check: the thread is public, so it loads alongside it, not after it. -->
+  <CommentThread
+    {articleSlug}
+    signedIn={user !== null}
+    {canParticipate}
+    onDenied={() => void explainSignIn()}
+  />
 </section>
