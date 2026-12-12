@@ -272,11 +272,11 @@
     }
 
     &[data-variant="danger"] {
-      color: var(--red-6);
+      color: var(--error);
 
       &:is(:hover, :focus-visible) {
-        border-color: var(--red-6);
-        color: var(--red-6);
+        border-color: var(--error);
+        color: var(--error);
       }
     }
   }
@@ -292,7 +292,7 @@
   .StudioError {
     padding: var(--size-3) var(--size-4);
     border-radius: var(--radius-2);
-    background: color-mix(in oklch, var(--red-6) 16%, var(--surface-1));
+    background: color-mix(in oklch, var(--error) 16%, var(--surface-1));
     color: var(--text-1);
     font-size: var(--font-size-1);
 
@@ -462,7 +462,7 @@
       cursor: pointer;
 
       &:is(:hover, :focus-visible) {
-        color: var(--red-6);
+        color: var(--error);
       }
     }
   }

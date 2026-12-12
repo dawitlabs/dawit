@@ -45,6 +45,13 @@
     --coffee-selection: #683319;
 
     /*
+     * Error text, which the palette has no colour for: a warm red that reads
+     * as an error beside ember, at 4.5:1 or more on the page and on a card.
+     */
+    --paper-error: #b3261e;
+    --coffee-error: #ff6352;
+
+    /*
      * The neutral ramp, warmed onto the palette above so a component that
      * reaches for a grey step directly (code blocks, list markers) lands in
      * the same family. Steps 3, 5, 7, 9 and 12 are palette values.
@@ -250,6 +257,7 @@
     --link-hover: var(--paper-ember-hover);
     --link-on-document: var(--paper-ember);
     --selection: var(--paper-selection);
+    --error: var(--paper-error);
     --scrollthumb-color: var(--paper-ink-2);
     --shadow-color: 24 20% 12%;
     --shadow-strength: 1%;
@@ -270,6 +278,7 @@
     --link-hover: var(--coffee-ember-hover);
     --link-on-document: var(--coffee-ember);
     --selection: var(--coffee-selection);
+    --error: var(--coffee-error);
     --scrollthumb-color: var(--gray-6);
     --shadow-color: 24 30% 3%;
     --shadow-strength: 10%;
@@ -296,6 +305,7 @@
       --link-hover: var(--coffee-ember-hover);
       --link-on-document: var(--coffee-ember);
       --selection: var(--coffee-selection);
+      --error: var(--coffee-error);
       --scrollthumb-color: var(--gray-6);
       --shadow-color: 24 30% 3%;
       --shadow-strength: 10%;

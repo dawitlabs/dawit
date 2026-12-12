@@ -36,7 +36,7 @@
 
   /* `&--warn` would be Sass; CSS nesting cannot concatenate onto `&`. */
   .participation__note--warn {
-    color: var(--red-6);
+    color: var(--error);
   }
 
   .participation__controls,
@@ -578,7 +578,7 @@
   }
 
   .comment-form__error {
-    color: var(--red-6);
+    color: var(--error);
     font-size: var(--font-size-0);
   }
 

@@ -110,6 +110,7 @@ function pairsFor(roles: Map<string, string>): Pair[] {
   const onDocument = role("--link-on-document", roles);
   const hover = role("--link-hover", roles);
   const selection = role("--selection", roles);
+  const error = role("--error", roles);
 
   return [
     { label: "text-1 on a card", fg: text1, bg: card, min: WCAG_AA_NORMAL_TEXT },
@@ -122,6 +123,8 @@ function pairsFor(roles: Map<string, string>): Pair[] {
     { label: "hovered link in a card", fg: hover, bg: card, min: WCAG_AA_NORMAL_TEXT },
     { label: "hovered link on the page", fg: hover, bg: page, min: WCAG_AA_NORMAL_TEXT },
     { label: "selected text", fg: text1, bg: selection, min: WCAG_AA_NORMAL_TEXT },
+    { label: "error text on a card", fg: error, bg: card, min: WCAG_AA_NORMAL_TEXT },
+    { label: "error text on the page", fg: error, bg: page, min: WCAG_AA_NORMAL_TEXT },
   ];
 }
 
@@ -159,6 +162,7 @@ describe("the dark roles are declared once in effect", () => {
     "--link-on-document",
     "--link-hover",
     "--selection",
+    "--error",
   ])("%s matches between the toggle and the system preference", (name) => {
     expect(media.get(name)).toBe(darkRoles.get(name));
   });
