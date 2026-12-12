@@ -77,11 +77,20 @@
     &:visited {
       color: var(--link-visited);
     }
+
+    &:hover {
+      color: var(--link-hover);
+    }
+  }
+
+  ::selection {
+    background: var(--selection);
+    color: var(--text-1);
   }
 
   /*
-   * A link that sits on the page rather than inside a card needs the darker
-   * step: indigo-7 measures 4.20:1 there. See timeline-tokens.css.
+   * A link that sits on the page rather than inside a card takes its own
+   * role, gated against the page rather than the card. See timeline-tokens.css.
    *
    * These are navigation rather than prose, so they drop the underline: they
    * are a rail of chips and years, and each one is already distinguished by

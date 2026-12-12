@@ -20,7 +20,7 @@ import { describe, expect, it } from "vitest";
  *
  * `--surface-4` is excluded because its only use is the oversized "❞" behind
  * a pull quote, which is set with `content: "❞" / ""` and so is announced as
- * nothing. It measures 1.49:1 on a light card, which is the watermark the
+ * nothing. It measures 1.69:1 on a light card, which is the watermark the
  * reference intends rather than a glyph anybody is asked to read. Give that
  * role a second, meaningful use and it belongs back in this list.
  */
@@ -108,6 +108,8 @@ function pairsFor(roles: Map<string, string>): Pair[] {
   const link = role("--link", roles);
   const visited = role("--link-visited", roles);
   const onDocument = role("--link-on-document", roles);
+  const hover = role("--link-hover", roles);
+  const selection = role("--selection", roles);
 
   return [
     { label: "text-1 on a card", fg: text1, bg: card, min: WCAG_AA_NORMAL_TEXT },
@@ -117,6 +119,9 @@ function pairsFor(roles: Map<string, string>): Pair[] {
     { label: "link in a card", fg: link, bg: card, min: WCAG_AA_NORMAL_TEXT },
     { label: "visited link in a card", fg: visited, bg: card, min: WCAG_AA_NORMAL_TEXT },
     { label: "link on the page", fg: onDocument, bg: page, min: WCAG_AA_NORMAL_TEXT },
+    { label: "hovered link in a card", fg: hover, bg: card, min: WCAG_AA_NORMAL_TEXT },
+    { label: "hovered link on the page", fg: hover, bg: page, min: WCAG_AA_NORMAL_TEXT },
+    { label: "selected text", fg: text1, bg: selection, min: WCAG_AA_NORMAL_TEXT },
   ];
 }
 
@@ -152,6 +157,8 @@ describe("the dark roles are declared once in effect", () => {
     "--link",
     "--link-visited",
     "--link-on-document",
+    "--link-hover",
+    "--selection",
   ])("%s matches between the toggle and the system preference", (name) => {
     expect(media.get(name)).toBe(darkRoles.get(name));
   });

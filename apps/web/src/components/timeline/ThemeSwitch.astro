@@ -73,7 +73,7 @@
     const toggle = document.querySelector("#theme-toggle");
     toggle?.setAttribute("aria-label", `Switch to ${theme === "dark" ? "light" : "dark"}`);
 
-    const chrome = theme === "dark" ? "#030507" : "#e9ecef";
+    const chrome = theme === "dark" ? "#12100e" : "#f8f5f0";
     for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
       meta.content = chrome;
     }

@@ -134,7 +134,7 @@ const THEME_SCRIPT = `function applyTheme() {
           ? "dark"
           : "light";
     document.documentElement.dataset.theme = theme;
-    const chrome = theme === "dark" ? "#030507" : "#e9ecef";
+    const chrome = theme === "dark" ? "#12100e" : "#f8f5f0";
     for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
       meta.setAttribute("content", chrome);
     }
@@ -193,8 +193,8 @@ for (const css of [
       content={!isIndexable ? "noindex, nofollow" : noindex ? "noindex, follow" : "index, follow"}
     />
 
-    <meta name="theme-color" content="#e9ecef" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#030507" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f8f5f0" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#12100e" media="(prefers-color-scheme: dark)" />
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

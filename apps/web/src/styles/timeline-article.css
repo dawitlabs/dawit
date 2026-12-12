@@ -530,7 +530,7 @@
     border-radius: var(--radius-2);
     /* A chip, so a brand mark keeps its own colours against a surface
        rather than floating on whatever the paragraph's background is. */
-    background: light-dark(#fff, var(--surface-2));
+    background: light-dark(var(--surface-1), var(--surface-2));
     color: var(--text-2);
     vertical-align: -0.15em;
 
