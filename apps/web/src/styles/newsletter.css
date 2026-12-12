@@ -71,6 +71,13 @@
       border: 0;
     }
 
+    /* Chrome paints autofill as a square box over the pill; delaying the paint keeps the glass. */
+    & input:autofill,
+    & input:-webkit-autofill {
+      -webkit-text-fill-color: var(--text-1);
+      transition: background-color 600000s 0s;
+    }
+
     /* The kit draws no focus ring on the field, so the glass around it shows one. */
     & > :first-child:has(input:focus-visible) {
       outline: 2px solid var(--link);
