@@ -17,7 +17,7 @@ The internet is unpredictable. Connections slow down, devices disconnect, and av
 
 I wanted to explore how these two things work together, starting with what a video actually is and working our way towards the infrastructure that delivers it.
 
-What exactly is a video?
+## What exactly is a video?
 
 At its simplest, a video is a sequence of images displayed quickly enough to create the appearance of motion. A video running at 30 frames per second contains 30 pictures for every second of footage.
 
@@ -25,15 +25,17 @@ Something becomes apparent when you start calculating how much information those
 
 Consider a one-minute video with a resolution of 1920 × 1080, running at 30 frames per second. If we represent each pixel using three bytes of RGB colour information, we get:
 
+```text
 1920 × 1080 × 3 × 30 × 60
 = 11,197,440,000 bytes
 ≈ 11.2 GB
+```
 
 That’s roughly 11.2 GB for a single minute of uncompressed video, without even considering audio. An hour would require around 672 GB.
 
 Of course, the videos recorded by our phones are nowhere near this size. Most cameras compress footage before saving it. But the calculation gives us an idea of how much information we’re dealing with and why compression is such an important part of video infrastructure.
 
-Taking advantage of repetition
+## Taking advantage of repetition
 
 If you’ve ever recorded yourself speaking in front of a wall, you’ve probably noticed that most of the scene remains unchanged throughout the recording. Your face moves, perhaps your hands move, but the background is largely the same.
 
@@ -57,9 +59,11 @@ This is a simplified explanation of what modern codecs do. Much of the actual pr
 
 Now let’s return to our one-minute video. If we encode it at an average video bitrate of 5 Mbps, the calculation becomes:
 
+```text
 5,000,000 × 60 ÷ 8
 = 37,500,000 bytes
 = 37.5 MB
+```
 
 We’ve gone from approximately 11.2 GB to 37.5 MB, a reduction of around 99.67%.
 
@@ -67,7 +71,7 @@ That doesn’t mean we can achieve this compression ratio with every video, nor 
 
 Still, it illustrates why compressed video is practical to distribute over the internet.
 
-A small distinction about MP4
+## A small distinction about MP4
 
 Something worth clarifying before going further is the difference between a codec and a container.
 
@@ -85,7 +89,7 @@ Transcoding, on the other hand, generally involves decoding and encoding the med
 
 Understanding when we actually need to transcode something can save a surprising amount of processing time.
 
-Why not simply host the video file?
+## Why not simply host the video file?
 
 For a long time, I thought of internet video delivery primarily as serving an MP4 file from a server. And to be fair, that approach works for plenty of applications.
 
@@ -101,7 +105,7 @@ We could encode everything at a lower bitrate, but that would unnecessarily redu
 
 A more useful approach is to provide several versions of the same video and allow the player to choose between them.
 
-One video becomes several
+## One video becomes several
 
 When a video is uploaded to a streaming platform, it can be passed to a processing worker that generates multiple versions of the original footage.
 
@@ -109,12 +113,13 @@ These versions are commonly called renditions.
 
 A fairly straightforward bitrate ladder might look something like this:
 
-Resolution	Average video bitrate
-360p	600 Kbps
-480p	1 Mbps
-720p	2.5 Mbps
-1080p	5 Mbps
-2160p	15 Mbps
+| Resolution | Average video bitrate |
+| --- | --- |
+| 360p | 600 Kbps |
+| 480p | 1 Mbps |
+| 720p | 2.5 Mbps |
+| 1080p | 5 Mbps |
+| 2160p | 15 Mbps |
 
 These numbers are illustrative. In practice, choosing a bitrate is more complicated than choosing a resolution.
 
@@ -130,7 +135,7 @@ There’s also a cost associated with producing every rendition. Each additional
 
 A useful bitrate ladder is one that provides meaningful playback alternatives for the source and its intended audience.
 
-Breaking the video into pieces
+## Breaking the video into pieces
 
 Having multiple versions of a video is useful, but there’s still a problem. How does the player switch between them without starting the entire download again?
 
@@ -138,9 +143,11 @@ This is where segmentation comes in.
 
 Rather than delivering each rendition as one large file, we can divide it into smaller media segments. Imagine a twelve-second video divided into three four-second segments:
 
+```text
 segment_000.ts    00:00 to 00:04
 segment_001.ts    00:04 to 00:08
 segment_002.ts    00:08 to 00:12
+```
 
 A ten-minute video packaged this way would contain approximately 150 segments per rendition.
 
@@ -156,7 +163,7 @@ Segment duration introduces its own trade-offs. Shorter segments allow more freq
 
 Four seconds is simply the duration we’ll use for the examples in this article.
 
-A video described by a text file
+## A video described by a text file
 
 One of my favourite things about HTTP-based streaming is how much of it can be built on top of ordinary web infrastructure.
 
@@ -164,6 +171,7 @@ HLS, which stands for HTTP Live Streaming, uses playlists to describe the availa
 
 When a player opens an HLS stream, one of the first things it might receive is a small text file containing something like this:
 
+```text
 #EXTM3U
 #EXT-X-STREAM-INF:BANDWIDTH=800000,RESOLUTION=640x360
 360p/index.m3u8
@@ -171,13 +179,15 @@ When a player opens an HLS stream, one of the first things it might receive is a
 720p/index.m3u8
 #EXT-X-STREAM-INF:BANDWIDTH=5500000,RESOLUTION=1920x1080
 1080p/index.m3u8
+```
 
 This is a multivariant playlist, sometimes called a master playlist. It describes the available variants and provides information that helps the player choose between them.
 
-The bandwidth values in this example are hypothetical. In a real HLS playlist, the BANDWIDTH attribute needs to describe the peak segment bitrate of the playable variant, including applicable audio. Production playlists also include appropriate metadata about codecs and other playback requirements.
+The bandwidth values in this example are hypothetical. In a real HLS playlist, the `BANDWIDTH` attribute needs to describe the peak segment bitrate of the playable variant, including applicable audio. Production playlists also include appropriate metadata about codecs and other playback requirements.
 
 Once the player chooses a variant, it retrieves another playlist.
 
+```text
 #EXTM3U
 #EXT-X-VERSION:3
 #EXT-X-TARGETDURATION:4
@@ -190,13 +200,15 @@ segment_001.ts
 #EXTINF:4.0,
 segment_002.ts
 #EXT-X-ENDLIST
+```
 
 This is the media playlist. Unlike the multivariant playlist, it describes the actual media segments.
 
-Each EXTINF entry specifies a segment’s duration, followed by the URI from which it can be retrieved. The final EXT-X-ENDLIST indicates that no more segments will be added.
+Each `EXTINF` entry specifies a segment’s duration, followed by the URI from which it can be retrieved. The final `EXT-X-ENDLIST` indicates that no more segments will be added.
 
 If we looked at how a small HLS video might be organized in storage, we could see something like this:
 
+```tree
 video/
 ├── master.m3u8
 ├── 360p/
@@ -214,6 +226,7 @@ video/
     ├── segment_000.ts
     ├── segment_001.ts
     └── segment_002.ts
+```
 
 Each directory contains a different version of the same footage.
 
@@ -221,7 +234,7 @@ HLS also supports fragmented MP4 instead of MPEG transport stream files. Another
 
 The interesting part is that playlists and segments can be delivered using regular HTTP requests. We can use much of the infrastructure that already exists for serving files, including object storage and content delivery networks.
 
-How the player chooses a quality
+## How the player chooses a quality
 
 So far, we’ve prepared several versions of a video and made them available through playlists. But we haven’t decided which version a viewer should receive.
 
@@ -241,11 +254,15 @@ It’s worth looking at the arithmetic behind this decision.
 
 A four-second segment encoded at an average bitrate of 5 Mbps contains approximately 20 megabits of video data.
 
+```text
 4 seconds × 5 Mbps = 20 megabits
+```
 
 On a connection delivering 2 Mbps, downloading that segment would take around ten seconds.
 
+```text
 20 megabits ÷ 2 Mbps = 10 seconds
+```
 
 We’re spending ten seconds downloading something that will be consumed in four seconds.
 
@@ -253,8 +270,10 @@ Even if the player has some media buffered, it cannot sustain this behaviour ind
 
 Now consider a rendition encoded at 1 Mbps.
 
+```text
 4 seconds × 1 Mbps = 4 megabits
 4 megabits ÷ 2 Mbps = 2 seconds
+```
 
 We can now download approximately four seconds of video in two seconds, ignoring audio, protocol overhead and network variability. This gives the player an opportunity to replenish its buffer.
 
@@ -262,7 +281,7 @@ Actual ABR algorithms are considerably more sophisticated than comparing two num
 
 Sometimes the player deliberately chooses a lower quality even when a higher one appears achievable. Leaving some margin is useful when network conditions are uncertain.
 
-The buffer
+## The buffer
 
 The reason a video doesn’t immediately stop when your internet connection briefly disappears is that your device has usually downloaded some media ahead of your current playback position.
 
@@ -282,7 +301,7 @@ Prefetching can make the next video start almost immediately, but aggressive pre
 
 Buffer management is therefore a balance between reliable playback, startup performance and resource consumption. The appropriate strategy depends on how people actually use the application.
 
-Getting the video closer to the viewer
+## Getting the video closer to the viewer
 
 Up to this point, we’ve mostly considered what happens to the video and what the player does with it. There’s another part of the system worth exploring: how the media travels between them.
 
@@ -312,7 +331,7 @@ Private media introduces another consideration. We need to make sure that a cach
 
 Authorization, signed URLs and cache policies need to be designed together. A storage bucket containing private videos shouldn’t simply be made publicly accessible for the sake of easier delivery.
 
-Putting the infrastructure together
+## Putting the infrastructure together
 
 If I were building a small video-on-demand service, I would start by separating the application’s responsibilities from the actual movement of video data.
 
@@ -322,6 +341,7 @@ It doesn’t necessarily need to receive and transmit every byte of that video.
 
 A possible upload lifecycle would look like this:
 
+```text
 Client requests an upload session
          ↓
 API generates a temporary upload URL
@@ -335,6 +355,7 @@ Background worker processes the video
 Renditions and playlists are stored
          ↓
 Video becomes available for playback
+```
 
 The processing happens asynchronously. A user shouldn’t have to keep an HTTP request open while the server spends several minutes encoding a video.
 
@@ -344,16 +365,17 @@ A video might be uploading, processing, ready or failed. Failed processing jobs 
 
 For an initial implementation, the components could be quite ordinary:
 
-Responsibility	Example technology
-Application API	Go or TypeScript
-Metadata	PostgreSQL
-Background processing	RabbitMQ or a database-backed queue
-Video encoding	FFmpeg
-Object storage	Amazon S3 or Cloudflare R2
-Delivery	A suitable CDN
-iOS playback	AVPlayer
-Android playback	Media3 ExoPlayer
-Web playback	hls.js or native HLS
+| Responsibility | Example technology |
+| --- | --- |
+| Application API | Go or TypeScript |
+| Metadata | PostgreSQL |
+| Background processing | RabbitMQ or a database-backed queue |
+| Video encoding | FFmpeg |
+| Object storage | Amazon S3 or Cloudflare R2 |
+| Delivery | A suitable CDN |
+| iOS playback | AVPlayer |
+| Android playback | Media3 ExoPlayer |
+| Web playback | hls.js or native HLS |
 
 These are examples rather than requirements. There are several ways to implement each responsibility.
 
@@ -363,18 +385,21 @@ On the playback side, the application authorizes the viewer and provides access 
 
 This separation is useful because the application API and media infrastructure have very different workloads. They don’t necessarily need to scale together.
 
-Trying it with FFmpeg
+## Trying it with FFmpeg
 
 Reading about video segmentation is one thing. Generating a stream yourself makes the process much easier to understand.
 
 We’ll use FFmpeg to convert a local video into a basic HLS stream.
 
-With FFmpeg installed and an input.mp4 file in the current directory, create an output directory:
+With FFmpeg installed and an `input.mp4` file in the current directory, create an output directory:
 
+```bash
 mkdir -p output
+```
 
 Then run:
 
+```bash
 ffmpeg -i input.mp4 \
   -c:v libx264 -pix_fmt yuv420p \
   -c:a aac \
@@ -385,6 +410,7 @@ ffmpeg -i input.mp4 \
   -hls_flags independent_segments \
   -hls_segment_filename 'output/segment_%03d.ts' \
   output/index.m3u8
+```
 
 There are a few options worth understanding.
 
@@ -396,29 +422,39 @@ The HLS muxer generates the playlist and individual media segments.
 
 When this command was tested using a generated nine-second video with audio, the output looked like this:
 
+```tree
 output/
 ├── index.m3u8
 ├── segment_000.ts
 ├── segment_001.ts
 └── segment_002.ts
+```
 
 The first two segments were four seconds long, and the final segment was one second long. FFprobe confirmed a total duration of nine seconds.
 
 You can read the generated playlist directly:
 
+```bash
 cat output/index.m3u8
+```
 
 Or inspect the stream using FFprobe:
 
+```bash
 ffprobe output/index.m3u8
+```
 
 To serve the generated files locally, Python’s built-in HTTP server is sufficient for this experiment:
 
+```bash
 python3 -m http.server 8000 --bind 127.0.0.1
+```
 
 In another terminal, try opening the stream with FFplay:
 
+```bash
 ffplay http://127.0.0.1:8000/output/index.m3u8
+```
 
 You now have a basic video-on-demand stream delivered over HTTP.
 
@@ -428,7 +464,7 @@ We’ve only generated one rendition here. To experiment with adaptive bitrate s
 
 A production implementation would also need to handle malformed uploads, processing failures, resource limits, permissions and monitoring. But this small experiment demonstrates the underlying delivery mechanism without requiring an elaborate infrastructure setup.
 
-The cost of moving video
+## The cost of moving video
 
 Something I think deserves more attention when discussing video infrastructure is the relationship between engineering decisions and operating costs.
 
@@ -436,24 +472,29 @@ Suppose 1,000 people are simultaneously watching videos at an average total medi
 
 The aggregate delivery rate is:
 
+```text
 1,000 × 2.5 Mbps
 = 2.5 Gbps
+```
 
 If those viewers continue watching for an hour, the delivered media amounts to:
 
+```text
 2.5 Gbps × 3,600 ÷ 8
 = 1.125 TB
+```
 
 That’s more than a terabyte in a single hour, excluding network overhead.
 
 Here’s how the numbers change at different average bitrates:
 
-Bitrate	One viewing hour	1,000 viewing hours
-600 Kbps	270 MB	270 GB
-1 Mbps	450 MB	450 GB
-2.5 Mbps	1.125 GB	1.125 TB
-5 Mbps	2.25 GB	2.25 TB
-15 Mbps	6.75 GB	6.75 TB
+| Bitrate | One viewing hour | 1,000 viewing hours |
+| --- | --- | --- |
+| 600 Kbps | 270 MB | 270 GB |
+| 1 Mbps | 450 MB | 450 GB |
+| 2.5 Mbps | 1.125 GB | 1.125 TB |
+| 5 Mbps | 2.25 GB | 2.25 TB |
+| 15 Mbps | 6.75 GB | 6.75 TB |
 
 These calculations use decimal storage units.
 
@@ -467,11 +508,12 @@ Knowing that an application has 100,000 accounts tells us very little about its 
 
 For a hypothetical application with 100,000 registered users, suppose each daily viewer watches fifteen minutes of video at an average total bitrate of 2.5 Mbps.
 
-Daily viewers	Daily media delivery
-1,000	281.25 GB
-10,000	2.8125 TB
-25,000	7.03125 TB
-100,000	28.125 TB
+| Daily viewers | Daily media delivery |
+| --- | --- |
+| 1,000 | 281.25 GB |
+| 10,000 | 2.8125 TB |
+| 25,000 | 7.03125 TB |
+| 100,000 | 28.125 TB |
 
 These aren’t actual engagement statistics. They’re simply examples showing how the same number of registered accounts can result in very different infrastructure workloads.
 
@@ -481,7 +523,7 @@ Sometimes spending more computation on encoding is worthwhile because the result
 
 I think this is where building video infrastructure becomes particularly interesting. The appropriate optimization depends as much on user behaviour as it does on the technology.
 
-What about live streaming?
+## What about live streaming?
 
 Everything we’ve discussed so far assumes that the original video already exists. This gives us the opportunity to process it before anyone watches it.
 
@@ -503,7 +545,7 @@ Technologies such as WebRTC are designed for highly interactive communication, w
 
 They’re solving related problems, but the requirements are different enough to influence the architecture considerably.
 
-How do we know if the system works well?
+## How do we know if the system works well?
 
 A streaming service can have excellent server uptime and still provide a terrible viewing experience.
 
@@ -513,15 +555,16 @@ But if the player takes too long to start or repeatedly runs out of buffered med
 
 Some useful measurements include:
 
-Metric	What it tells us
-Time to first frame	How long viewers wait for playback
-Startup failure rate	How often videos fail to begin playing
-Rebuffering ratio	How much session time is spent stalled
-Delivered bitrate	The bitrate of media selected for playback
-Quality switches	How frequently playback changes quality
-Processing time	How long uploads take to become playable
-Cache hit ratio	How effectively cached content is reused
-Cost per viewing hour	The cost of supporting actual consumption
+| Metric | What it tells us |
+| --- | --- |
+| Time to first frame | How long viewers wait for playback |
+| Startup failure rate | How often videos fail to begin playing |
+| Rebuffering ratio | How much session time is spent stalled |
+| Delivered bitrate | The bitrate of media selected for playback |
+| Quality switches | How frequently playback changes quality |
+| Processing time | How long uploads take to become playable |
+| Cache hit ratio | How effectively cached content is reused |
+| Cost per viewing hour | The cost of supporting actual consumption |
 
 These measurements need consistent definitions. For instance, a rebuffering ratio isn’t particularly useful if different clients disagree about what counts as a stall or which duration should be used as the denominator.
 
@@ -531,7 +574,7 @@ An average startup time might look excellent while hiding problems affecting a s
 
 Looking at the experience across different conditions, while respecting user privacy, helps identify problems that infrastructure dashboards alone might miss.
 
-Closing thoughts
+## Closing thoughts
 
 Working through how video streaming operates has given me a greater appreciation for something I use almost every day.
 
@@ -547,7 +590,7 @@ For now, the next time a video continues playing while your internet connection 
 
 I think that’s a pretty remarkable piece of engineering.
 
-Further reading
+## Further reading
 
 * RFC 8216: HTTP Live Streaming
 * Apple: HTTP Live Streaming
