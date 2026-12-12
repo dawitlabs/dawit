@@ -138,6 +138,23 @@ function signal(): { promise: Promise<void>; settle: () => void } {
   return { promise, settle: () => box.settle?.() };
 }
 
+/*
+ * The kit's defaults are paced for a showcase: every turn leaned for at least
+ * `gather` (1.5 s) even when the next page had already loaded, then took 2.3 s
+ * to cross. A reader changing pages wants the new one as soon as it is in.
+ * `wave` paces the WebGL2 look; `run`, `release` and `rippleRun` pace the band
+ * it falls back to.
+ */
+const PAGE_TURN = {
+  gather: 200,
+  snap: 220,
+  letGo: 160,
+  wave: { travel: 1.2, rimFade: 1.6, hairlineLinger: 0.25, hairlineFade: 1.6, particleLife: 1.2 },
+  run: 850,
+  release: 600,
+  rippleRun: 450,
+};
+
 function sweepNavigations(event: TransitionBeforePreparationEvent): void {
   const loaded = signal();
   const turning = signal();
@@ -151,6 +168,7 @@ function sweepNavigations(event: TransitionBeforePreparationEvent): void {
     sweep?.sweepPage({
       ...(source ? sweep.sweepFrom(source) : { at: { x: innerWidth / 2, y: 0 } }),
       colors: sweepColors(),
+      tune: PAGE_TURN,
       work: loaded.promise,
       change: () => {
         if (!isAbandoned) restore = runNextTransitionInPlace();

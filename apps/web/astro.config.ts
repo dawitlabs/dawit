@@ -119,7 +119,7 @@ export default defineConfig({
     format: "directory",
   },
 
-  prefetch: { prefetchAll: false, defaultStrategy: "hover" },
+  prefetch: { prefetchAll: true, defaultStrategy: "hover" },
 
   markdown: {
     // Astro 7 defaults to Satteri, its native Markdown pipeline. The
