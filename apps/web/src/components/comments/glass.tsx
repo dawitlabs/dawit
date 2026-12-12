@@ -5,6 +5,7 @@ import lightbulbSvg from "~icons/lucide/lightbulb?raw";
 import thumbsDownSvg from "~icons/lucide/thumbs-down?raw";
 
 import type { SortOrder } from "../../lib/comment-tree";
+import type { ReactionKind } from "../../lib/reactions";
 import { GlassActionButton } from "../liquid-glass/glass-action-button";
 import { GlassButton } from "../liquid-glass/glass-button";
 import { GlassButtonGroup, GlassButtonGroupItem } from "../liquid-glass/glass-button-group";
@@ -16,8 +17,6 @@ import { GlassTabs } from "../liquid-glass/glass-tabs";
 const Icon = ({ svg }: { svg: string }) => (
   <span className="GlassIcon" aria-hidden="true" dangerouslySetInnerHTML={{ __html: svg }} />
 );
-
-export type ReactionKind = "like" | "useful" | "disagree";
 
 const REACTIONS: { kind: ReactionKind; label: string; icon: string }[] = [
   { kind: "like", label: "Useful to me", icon: heartSvg },

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { loadReactions } from "../../lib/reactions";
   import CountUp from "./CountUp.svelte";
 
   /**
@@ -32,13 +33,7 @@
     const slug = articleSlug;
     void (async () => {
       try {
-        const response = await fetch(`/api/reactions?article=${encodeURIComponent(slug)}`);
-        if (!response.ok) return;
-        const state = (await response.json()) as {
-          likers?: Liker[];
-          likeTotal?: number;
-          views?: number;
-        };
+        const state = await loadReactions(slug);
         likers = state.likers ?? [];
         likeTotal = state.likeTotal ?? 0;
         views = state.views ?? 0;
@@ -55,8 +50,9 @@
   const others = $derived(likeTotal - 1);
 </script>
 
-{#if loaded && (likeTotal > 0 || views > 0)}
-  <div class="ArticleStats">
+<!-- Always there, so the line below it does not move when the figures arrive. -->
+<div class="ArticleStats">
+  {#if loaded}
     {#if likers[0]}
       <ul class="Likes" aria-hidden="true">
         {#each likers.slice(0, FACES) as liker}
@@ -82,5 +78,5 @@
         <span aria-hidden="true">{views === 1 ? "read" : "reads"}</span>
       </p>
     {/if}
-  </div>
-{/if}
+  {/if}
+</div>

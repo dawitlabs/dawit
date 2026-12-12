@@ -1,6 +1,7 @@
 <script lang="ts">
   import GlassMount from "./comments/GlassMount.svelte";
-  import { ReactionBar, type ReactionKind as Kind } from "./comments/glass";
+  import { forgetReactions, loadReactions, type ReactionKind as Kind } from "../lib/reactions";
+  import { ReactionBar } from "./comments/glass";
 
   /**
    * One row of reactions for an article.
@@ -26,20 +27,10 @@
   let pending = $state<Set<Kind>>(new Set());
 
   $effect(() => {
-    const controller = new AbortController();
-    void (async () => {
-      try {
-        const response = await fetch(
-          `/api/reactions?article=${encodeURIComponent(articleSlug)}`,
-          { signal: controller.signal },
-        );
-        if (!response.ok) throw new Error(String(response.status));
-        tally = (await response.json()) as Tally;
-      } catch (error) {
-        if (!controller.signal.aborted) failed = true;
-      }
-    })();
-    return () => controller.abort();
+    loadReactions(articleSlug).then(
+      (state) => (tally = state),
+      () => (failed = true),
+    );
   });
 
   async function toggle(kind: Kind): Promise<void> {
@@ -66,6 +57,7 @@
       });
       if (!response.ok) throw new Error(String(response.status));
       tally = (await response.json()) as Tally;
+      forgetReactions();
     } catch {
       /*
        * Rolled back by asking the server what is true rather than by undoing
@@ -74,8 +66,8 @@
        * in the other direction.
        */
       try {
-        const retry = await fetch(`/api/reactions?article=${encodeURIComponent(articleSlug)}`);
-        if (retry.ok) tally = (await retry.json()) as Tally;
+        forgetReactions();
+        tally = await loadReactions(articleSlug);
       } catch {
         failed = true;
       }
@@ -90,7 +82,7 @@
 {#if failed}
   <p class="participation__note">Reactions could not be loaded.</p>
 {:else if tally === null}
-  <div class="reactions reactions--loading" aria-busy="true">
+  <div class="reactions Skeleton Skeleton--bar" aria-busy="true">
     <span class="visually-hidden">Loading reactions</span>
   </div>
 {:else}

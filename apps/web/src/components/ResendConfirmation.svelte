@@ -42,7 +42,7 @@
   </button>
   {#if outcome}
     <p
-      class={outcome.ok ? "account__sent" : "comment-form__error"}
+      class={outcome.ok ? "account__sent" : "account__error"}
       role={outcome.ok ? "status" : "alert"}
     >
       {outcome.message}

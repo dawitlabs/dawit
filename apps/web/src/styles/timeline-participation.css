@@ -50,8 +50,7 @@
     min-block-size: 2.5rem;
   }
 
-  .participation__retry,
-  .signin__button {
+  .participation__retry {
     display: inline-flex;
     align-items: center;
     gap: var(--size-2);
@@ -74,22 +73,86 @@
     }
   }
 
-  .signin__button--quiet {
-    border-color: transparent;
-    background: none;
+  .participation .signin {
+    display: grid;
+    gap: var(--size-4);
+
+    &:focus {
+      outline: none;
+    }
   }
 
-  .signin__heading {
-    font-size: var(--font-size-3);
-    font-weight: var(--font-weight-7);
+  .participation .signin__heading {
+    font-size: var(--font-size-2);
+    font-weight: var(--font-weight-6);
+    letter-spacing: normal;
   }
 
-  .signin__mark {
-    inline-size: 20px;
-    block-size: 20px;
+  .participation .signin__methods {
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
   }
 
-  /* Reactions */
+  /*
+   * Placeholders in the shape of what is coming, at its size, so the section
+   * is laid out from the first paint and nothing moves when it fills in.
+   */
+  .Skeleton {
+    display: block;
+    border-radius: var(--radius-round);
+    background: var(--surface-3);
+    opacity: 0.5;
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: skeleton-breathe 1.6s ease-in-out infinite alternate;
+    }
+  }
+
+  .Skeleton--bar {
+    inline-size: min(100%, 12rem);
+    block-size: 2.5rem;
+
+    @media (width >= 48rem) {
+      inline-size: 30rem;
+    }
+  }
+
+  .Skeleton--button {
+    inline-size: 6rem;
+    block-size: 2.5rem;
+  }
+
+  .Skeleton--box {
+    block-size: 3.5rem;
+    border-radius: 22px;
+  }
+
+  .Skeleton--face {
+    grid-row: span 2;
+    inline-size: var(--comment-avatar);
+    block-size: var(--comment-avatar);
+  }
+
+  .Skeleton--name {
+    inline-size: 9rem;
+    block-size: 0.8rem;
+  }
+
+  .Skeleton--text {
+    inline-size: 85%;
+    block-size: 0.8rem;
+  }
+
+  .comments__loading {
+    display: grid;
+    gap: var(--size-6);
+  }
+
+  .comments__placeholder {
+    display: grid;
+    grid-template-columns: var(--comment-avatar) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--size-2) var(--size-3);
+  }
 
   /* The kit draws the glass; these are only what it has no opinion on. */
   .GlassIcon {
@@ -132,10 +195,6 @@
     }
   }
 
-  .comments__loading {
-    color: var(--text-2);
-  }
-
   /* Comments */
 
   .comments {
@@ -174,9 +233,10 @@
   /* Shaped like the composer it stands in for, so the page does not jump on sign-in. */
   .comments__signin {
     inline-size: 100%;
+    min-block-size: 3.5rem;
     padding: var(--size-3) var(--size-4);
     border: var(--border-size-1) solid var(--surface-3);
-    border-radius: var(--radius-3);
+    border-radius: 22px;
     background: var(--surface-1);
     color: var(--text-2);
     font: inherit;
@@ -705,6 +765,7 @@
    */
   .ArticleStats {
     display: flex;
+    min-block-size: 28px;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--size-2) var(--size-3);
@@ -755,5 +816,11 @@
       font-weight: var(--font-weight-7);
       line-height: 1;
     }
+  }
+}
+
+@keyframes skeleton-breathe {
+  to {
+    opacity: 0.25;
   }
 }

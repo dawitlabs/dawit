@@ -17,6 +17,7 @@ import { isParticipationEnabled } from "../../lib/server/db";
 import { listRead, listSaved } from "../../lib/server/library";
 import { getNotifyOnReply } from "../../lib/server/notifications";
 import { getViewer } from "../../lib/server/participation";
+import "../../styles/article-glass.css";
 
 export const prerender = false;
 
@@ -96,7 +97,7 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
           <h2 class="account__section-title" id="saved-heading">Saved</h2>
           {saved.length === 0 ? (
             <p class="participation__note">
-              Nothing saved yet. Use <strong>Save for later</strong> at the foot
+              Nothing saved yet. Use <strong>Save</strong> at the foot
               of an article.
             </p>
           ) : (
@@ -163,7 +164,7 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
         </section>
 
         <form method="post" action="/api/auth/sign-out">
-          <button type="submit" class="comment-form__submit account__submit">
+          <button type="submit" class="account__list-action">
             Sign out
           </button>
         </form>

@@ -8,9 +8,10 @@
  * same rule that keeps the projects section out of navigation until it has
  * real projects in it.
  *
- * `client:visible` rather than `client:load`: this sits below a 900-word
- * article, so for most readers it can wait until they have scrolled far enough
- * to care, and it costs nothing on a first paint.
+ * `client:visible` rather than `client:load`: a reader who never gets near the
+ * end of the article never runs it. The margin starts it more than a screen
+ * early, so it is ready by the time it is reached, and the script below has the
+ * code downloaded by then, at idle, unless the reader is saving data.
  */
 import { hasAnySignInMethod, signInMethods } from "../lib/server/auth";
 import { isParticipationEnabled } from "../lib/server/db";
@@ -26,7 +27,7 @@ const enabled = isParticipationEnabled && hasAnySignInMethod;
 {
   enabled && (
     <Participation
-      client:visible={{ rootMargin: "800px" }}
+      client:visible={{ rootMargin: "1400px" }}
       articleSlug={articleSlug}
       methods={{
         github: signInMethods.github,
@@ -36,3 +37,9 @@ const enabled = isParticipationEnabled && hasAnySignInMethod;
     />
   )
 }
+
+<script>
+  import { warmWhenIdle } from "../lib/warm";
+
+  warmWhenIdle(".participation", () => import("./Participation.svelte"));
+</script>

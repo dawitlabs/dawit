@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { forgetReactions, loadReactions } from "../../lib/reactions";
+
   /**
    * The feed's like button.
    *
@@ -38,14 +40,7 @@
 
   async function loadState(): Promise<void> {
     try {
-      const response = await fetch(
-        `/api/reactions?article=${encodeURIComponent(articleSlug)}`,
-      );
-      if (!response.ok) return;
-      const state = (await response.json()) as {
-        counts: Record<string, number>;
-        mine: string[];
-      };
+      const state = await loadReactions(articleSlug);
       count = state.counts["like"] ?? 0;
       liked = state.mine.includes("like");
     } catch {
@@ -101,6 +96,7 @@
         body: JSON.stringify({ articleSlug, kind: "like", active: next }),
       });
       if (!response.ok) throw new Error(String(response.status));
+      forgetReactions();
       const state = (await response.json()) as {
         counts: Record<string, number>;
         mine: string[];

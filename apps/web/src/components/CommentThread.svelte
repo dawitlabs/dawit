@@ -48,12 +48,15 @@
   type Props = {
     articleSlug: string;
     user: SessionUser | null;
+    /** False until it is known whether anyone is signed in, so neither box flashes. */
+    isSessionKnown: boolean;
     canParticipate: boolean;
     onDenied: () => void;
     onSignOut: () => void;
   };
 
-  const { articleSlug, user, canParticipate, onDenied, onSignOut }: Props = $props();
+  const { articleSlug, user, isSessionKnown, canParticipate, onDenied, onSignOut }: Props =
+    $props();
 
   const MAX_DEPTH = 3;
   const REPLIES_BEFORE_FOLD = 2;
@@ -464,6 +467,28 @@
 
   <p class="visually-hidden" role="status">{announcement}</p>
 
+  {#if canParticipate && user}
+    <div class="comments__compose">
+      {@render avatar(user.name, user.image)}
+      <GlassMount
+        component={Composer}
+        props={{
+          label: "Add a comment",
+          placeholder: "Add to the conversation",
+          submitLabel: "Post",
+          pendingLabel: "Posting",
+          isCollapsible: true,
+          account: { name: user.name, onSignOut },
+          onSubmit: (body: string) => post(body, null),
+        }}
+      />
+    </div>
+  {:else if !isSessionKnown}
+    <span class="Skeleton Skeleton--box"></span>
+  {:else if !user}
+    <button type="button" class="comments__signin" onclick={onDenied}>Sign in to comment</button>
+  {/if}
+
   {#if loadError}
     <p class="participation__note">
       Comments could not be loaded.
@@ -474,31 +499,15 @@
   {:else if comments === null}
     <div class="comments__loading" aria-busy="true">
       <span class="visually-hidden">Loading comments</span>
-      {#each [0, 1] as row (row)}
-        <span class="comments__skeleton" aria-hidden="true"></span>
+      {#each [0, 1, 2] as row (row)}
+        <div class="comments__placeholder" aria-hidden="true">
+          <span class="Skeleton Skeleton--face"></span>
+          <span class="Skeleton Skeleton--name"></span>
+          <span class="Skeleton Skeleton--text"></span>
+        </div>
       {/each}
     </div>
   {:else}
-    {#if canParticipate && user}
-      <div class="comments__compose">
-        {@render avatar(user.name, user.image)}
-        <GlassMount
-          component={Composer}
-          props={{
-            label: "Add a comment",
-            placeholder: "Add to the conversation",
-            submitLabel: "Post",
-            pendingLabel: "Posting",
-            isCollapsible: true,
-            account: { name: user.name, onSignOut },
-            onSubmit: (body: string) => post(body, null),
-          }}
-        />
-      </div>
-    {:else if !user}
-      <button type="button" class="comments__signin" onclick={onDenied}>Sign in to comment</button>
-    {/if}
-
     {#if thread.length === 0}
       <p class="participation__note">No comments yet. Start the conversation.</p>
     {:else}

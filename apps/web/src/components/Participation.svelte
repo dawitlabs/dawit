@@ -12,11 +12,10 @@
   import { tick } from "svelte";
 
   import { authClient, loadSession, type SessionUser } from "../lib/auth-client";
-  import IconGithub from "~icons/simple-icons/github";
-  import IconGoogle from "~icons/simple-icons/google";
   import CommentThread from "./CommentThread.svelte";
   import GlassMount from "./comments/GlassMount.svelte";
   import { SaveButton } from "./comments/glass";
+  import { SignInButtons, type Provider } from "./comments/SignInButtons";
   import Reactions from "./Reactions.svelte";
 
   type Props = {
@@ -30,9 +29,10 @@
 
   let phase = $state<Phase>("loading");
   let user = $state<SessionUser | null>(null);
-  let signingIn = $state<string | null>(null);
+  let signingIn = $state<Provider | null>(null);
   let prompted = $state(false);
   let promptRegion = $state<HTMLElement | null>(null);
+  let section = $state<HTMLElement | null>(null);
 
   const canParticipate = $derived(user !== null && user.emailVerified);
 
@@ -49,17 +49,23 @@
         phase = "failed";
       }
 
-      if (!user) return;
-
-      /*
-       * This component is `client:visible` and sits below the whole article,
-       * so it hydrating is itself the evidence that the reader reached the
-       * end. That makes the read marker free: no scroll listener, no
-       * threshold to tune, and nothing running for a reader who bounced off
-       * the first paragraph.
-       */
-      await Promise.all([loadSaved(), markRead()]);
+      if (user) await loadSaved();
     })();
+  });
+
+  /*
+   * The section loads well before it is on screen, so being here is not yet
+   * having read the article. Its first line coming into view is.
+   */
+  $effect(() => {
+    if (!user || !section) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry?.isIntersecting) return;
+      observer.disconnect();
+      void markRead();
+    });
+    observer.observe(section);
+    return () => observer.disconnect();
   });
 
   async function loadSaved(): Promise<void> {
@@ -127,7 +133,7 @@
     promptRegion?.focus();
   }
 
-  async function signInWith(provider: "github" | "google"): Promise<void> {
+  async function signInWith(provider: Provider): Promise<void> {
     signingIn = provider;
     try {
       await authClient.signIn.social({
@@ -147,10 +153,17 @@
   }
 </script>
 
-<section class="participation" id="participation" aria-label="Reactions and comments">
+<section
+  class="participation"
+  id="participation"
+  aria-label="Reactions and comments"
+  bind:this={section}
+>
   {#if phase === "loading"}
     <div class="participation__controls" aria-busy="true">
       <span class="visually-hidden">Checking whether you are signed in</span>
+      <span class="Skeleton Skeleton--bar"></span>
+      <span class="Skeleton Skeleton--button"></span>
     </div>
   {:else if phase === "failed"}
     <p class="participation__note">
@@ -193,35 +206,16 @@
       >
         <p class="signin__heading" id="signin-heading">Sign in to like, save or comment.</p>
 
-        <div class="signin__methods">
-          {#if methods.github}
-            <button
-              type="button"
-              class="signin__button"
-              onclick={() => void signInWith("github")}
-              disabled={signingIn !== null}
-            >
-              <IconGithub class="signin__mark" aria-hidden="true" />
-              {signingIn === "github" ? "Opening GitHub…" : "Continue with GitHub"}
-            </button>
-          {/if}
-          {#if methods.google}
-            <button
-              type="button"
-              class="signin__button"
-              onclick={() => void signInWith("google")}
-              disabled={signingIn !== null}
-            >
-              <IconGoogle class="signin__mark" aria-hidden="true" />
-              {signingIn === "google" ? "Opening Google…" : "Continue with Google"}
-            </button>
-          {/if}
-          {#if methods.email}
-            <a class="signin__button signin__button--quiet" href="/account/">
-              Use an email address
-            </a>
-          {/if}
-        </div>
+        <GlassMount
+          class="signin__methods"
+          component={SignInButtons}
+          props={{
+            methods,
+            opening: signingIn,
+            onProvider: (provider: Provider) => void signInWith(provider),
+            ...(methods.email ? { emailHref: "/account/" } : {}),
+          }}
+        />
       </div>
     {/if}
 
@@ -231,6 +225,7 @@
   <CommentThread
     {articleSlug}
     {user}
+    isSessionKnown={phase !== "loading"}
     {canParticipate}
     onSignOut={() => void signOut()}
     onDenied={() => void explainSignIn()}

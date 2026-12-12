@@ -2,8 +2,8 @@
 /**
  * The newsletter box at the end of an article.
  *
- * `client:visible`: it sits below the article, so React and the glass cost
- * nothing until a reader scrolls to it. When signups cannot complete it says
+ * `client:visible`, more than a screen early: it sits below the article, so
+ * React and the glass run only once a reader is on the way to it. When signups cannot complete it says
  * so in plain text and ships no form, since a form that cannot succeed is a
  * promise the page cannot keep.
  */
@@ -19,9 +19,15 @@ import "../styles/newsletter.css";
   <p class="Newsletter-note">One short email when something new is published. Nothing else.</p>
   {
     isNewsletterOpen ? (
-      <NewsletterForm client:visible />
+      <NewsletterForm client:visible={{ rootMargin: "1400px" }} />
     ) : (
       <p class="Newsletter-status">{NEWSLETTER_MESSAGES.closed.body}</p>
     )
   }
 </section>
+
+<script>
+  import { warmWhenIdle } from "../lib/warm";
+
+  warmWhenIdle(".Newsletter-form", () => import("./newsletter/NewsletterForm"));
+</script>

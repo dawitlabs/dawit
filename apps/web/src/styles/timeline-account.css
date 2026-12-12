@@ -123,8 +123,7 @@
     font-size: var(--font-size-0);
   }
 
-  .account__list-action,
-  .account__submit {
+  .account__list-action {
     display: inline-flex;
     align-items: center;
     gap: var(--size-2);
@@ -182,6 +181,16 @@
     gap: var(--size-2);
   }
 
+  .account__label {
+    font-size: var(--font-size-1);
+    font-weight: var(--font-weight-6);
+  }
+
+  .account__error {
+    color: var(--error);
+    font-size: var(--font-size-1);
+  }
+
   .account__input {
     inline-size: 100%;
     padding: var(--size-3) var(--size-4);
@@ -226,43 +235,15 @@
     }
   }
 
-  .account__social,
+  /* Held open for its buttons, which arrive with the script. */
   .signin__methods {
     display: grid;
     gap: var(--size-3);
+    min-block-size: 3rem;
   }
 
-  .signin__button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--size-3);
-    inline-size: 100%;
-    padding: var(--size-3) var(--size-5);
-    border: var(--border-size-1) solid var(--surface-3);
-    border-radius: var(--radius-round);
-    background: var(--surface-1);
-    color: var(--text-1);
-    font: inherit;
-    font-weight: var(--font-weight-5);
-    cursor: pointer;
-    transition:
-      border-color 0.2s var(--ease-3),
-      scale 0.12s var(--ease-3);
-
-    &:is(:hover, :focus-visible) {
-      border-color: var(--link);
-    }
-
-    &:active {
-      scale: 0.98;
-    }
-  }
-
-  .signin__mark {
-    inline-size: 20px;
-    block-size: 20px;
-    flex-shrink: 0;
+  .account__submit {
+    min-block-size: 3rem;
   }
 
   /* The "or" between the providers and the form, with a rule either side. */
@@ -290,6 +271,12 @@
     font-size: var(--font-size-0);
   }
 
+  .account__switch {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--size-2) var(--size-5);
+  }
+
   .account__switch button,
   .account__resend button {
     padding: 0;
@@ -311,14 +298,17 @@
    * a black silhouette.
    *
    * Rather than edit a component that is correct, its tokens are declared on
-   * the element in the new register's terms. It keeps its own two flat
-   * colours deliberately: it is one drawing, not a surface, so inverting it
-   * per theme would make it a different character in the dark.
+   * the element in the new register's terms. The fur is the one colour that
+   * changes with the theme: white reads on the dark page and vanishes into the
+   * light one, where the bear is caramel instead.
    */
   .watcher {
     --beacon-ink: var(--neon-pink);
     --beacon-on-ink: var(--gray-0);
-    --beacon-surface: var(--gray-0);
+    --beacon-surface: light-dark(
+      color-mix(in oklch, var(--link-visited) 42%, var(--surface-1)),
+      var(--gray-0)
+    );
     --duration-hover: 0.2s;
     --duration-release: 0.4s;
     --easing-standard: var(--ease-3);

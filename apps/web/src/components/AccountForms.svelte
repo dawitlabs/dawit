@@ -8,10 +8,10 @@
    */
   import IconEye from "~icons/lucide/eye";
   import IconEyeOff from "~icons/lucide/eye-off";
-  import IconGithub from "~icons/simple-icons/github";
-  import IconGoogle from "~icons/simple-icons/google";
   import { authClient } from "../lib/auth-client";
   import AccountWatcher from "./AccountWatcher.svelte";
+  import GlassMount from "./comments/GlassMount.svelte";
+  import { SignInButtons, SubmitButton, type Provider } from "./comments/SignInButtons";
 
   type Props = { methods: { github: boolean; google: boolean; email: boolean } };
   const { methods }: Props = $props();
@@ -26,6 +26,7 @@
   let revealPassword = $state(false);
   let revealConfirm = $state(false);
   let busy = $state(false);
+  let opening = $state<Provider | null>(null);
   let gaze = $state(0);
   let covered = $state(false);
   let error = $state<string | null>(null);
@@ -124,12 +125,12 @@
     }
   }
 
-  async function signInWith(provider: "github" | "google"): Promise<void> {
-    busy = true;
+  async function signInWith(provider: Provider): Promise<void> {
+    opening = provider;
     try {
       await authClient.signIn.social({ provider, callbackURL: "/account/" });
     } finally {
-      busy = false;
+      opening = null;
     }
   }
 </script>
@@ -139,20 +140,15 @@
   <h1 class="account__title">{titles[mode]}</h1>
 
   {#if methods.github || methods.google}
-    <div class="signin__methods account__social">
-      {#if methods.github}
-        <button type="button" class="signin__button" onclick={() => void signInWith("github")} disabled={busy}>
-          <IconGithub class="signin__mark" aria-hidden="true" />
-          Continue with GitHub
-        </button>
-      {/if}
-      {#if methods.google}
-        <button type="button" class="signin__button" onclick={() => void signInWith("google")} disabled={busy}>
-          <IconGoogle class="signin__mark" aria-hidden="true" />
-          Continue with Google
-        </button>
-      {/if}
-    </div>
+    <GlassMount
+      class="signin__methods account__social"
+      component={SignInButtons}
+      props={{
+        methods,
+        opening,
+        onProvider: (provider: Provider) => void signInWith(provider),
+      }}
+    />
 
     {#if methods.email}
       <p class="account__or">or</p>
@@ -163,7 +159,7 @@
     <form class="account__form" onsubmit={submit}>
       {#if mode === "sign-up"}
         <div class="account__field">
-          <label class="comment-form__label" for="account-name">Name</label>
+          <label class="account__label" for="account-name">Name</label>
           <input
             id="account-name"
             class="account__input"
@@ -182,7 +178,7 @@
       {/if}
 
       <div class="account__field">
-        <label class="comment-form__label" for="account-email">Email</label>
+        <label class="account__label" for="account-email">Email</label>
         <input
           id="account-email"
           class="account__input"
@@ -199,7 +195,7 @@
 
       {#if mode !== "forgot"}
         <div class="account__field">
-          <label class="comment-form__label" for="account-password">Password</label>
+          <label class="account__label" for="account-password">Password</label>
           <div class="account__secret">
             <input
               id="account-password"
@@ -237,7 +233,7 @@
 
         {#if mode === "sign-up"}
           <div class="account__field">
-            <label class="comment-form__label" for="account-confirm">Confirm password</label>
+            <label class="account__label" for="account-confirm">Confirm password</label>
             <div class="account__secret">
               <input
                 id="account-confirm"
@@ -267,7 +263,7 @@
               </button>
             </div>
             {#if mismatch}
-              <p class="comment-form__error" id="confirm-error">
+              <p class="account__error" id="confirm-error">
                 Those passwords do not match.
               </p>
             {/if}
@@ -275,12 +271,14 @@
         {/if}
       {/if}
 
-      <button type="submit" class="comment-form__submit account__submit" disabled={busy}>
-        {busy ? "Working…" : titles[mode]}
-      </button>
+      <GlassMount
+        class="account__submit"
+        component={SubmitButton}
+        props={{ label: titles[mode], isBusy: busy }}
+      />
 
       {#if error}
-        <p class="comment-form__error" role="alert">{error}</p>
+        <p class="account__error" role="alert">{error}</p>
       {/if}
       {#if sent}
         <p class="account__sent" role="status">{sent}</p>
