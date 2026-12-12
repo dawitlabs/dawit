@@ -422,6 +422,11 @@
 
     & > .NotFound-mark {
       grid-row: 1 / span 3;
+
+      & > img {
+        inline-size: 100%;
+        block-size: 100%;
+      }
       inline-size: 140px;
       block-size: 140px;
       opacity: 0.9;

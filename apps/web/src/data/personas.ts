@@ -28,7 +28,7 @@ export const personas = [
     id: "dawit",
     name: "dawit",
     handle: site.name,
-    avatar: "/personas/dawit.svg",
+    avatar: "/personas/dawit.webp",
     label: `${site.author.name}, writing as ${site.name}`,
   },
 ] as const satisfies readonly Persona[];

@@ -68,7 +68,8 @@ Astro.csp?.insertScriptHash(cspHash(THEME_SCRIPT));
     <title>{title} · studio</title>
     <meta name="robots" content="noindex, nofollow" />
     <meta name="color-scheme" content="dark light" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png" />
 
     <script is:inline set:html={THEME_SCRIPT}></script>
   </head>
@@ -79,7 +80,7 @@ Astro.csp?.insertScriptHash(cspHash(THEME_SCRIPT));
     <div class="Studio">
       <nav class="StudioNav" aria-label="Studio">
         <a class="StudioNav-mark" href="/studio" aria-label="Studio home">
-          <SiteMark name="moth" size={28} />
+          <SiteMark size={28} />
         </a>
 
         <ul>

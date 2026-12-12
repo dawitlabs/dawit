@@ -130,7 +130,7 @@
       block-size: 24px;
     }
 
-    &.site-mark > svg {
+    &.site-mark > img {
       inline-size: 28px;
       block-size: 28px;
     }
@@ -730,7 +730,7 @@
       display: none;
     }
 
-    & svg {
+    & .SiteMark {
       opacity: 0.55;
     }
 

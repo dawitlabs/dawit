@@ -10,7 +10,6 @@ import { SWEEP_CSS } from "../components/liquid-glass/glass-sweep";
 import { cspHash } from "../lib/csp";
 import SiteFooter from "../components/timeline/SiteFooter.astro";
 import SiteSearch from "../components/timeline/SiteSearch.astro";
-import type { MarkName } from "../components/timeline/SiteMark.astro";
 import TimelineNav from "../components/timeline/TimelineNav.astro";
 import type { Topic } from "../lib/feed";
 import { isIndexable, site } from "../site";
@@ -30,7 +29,6 @@ type Props = {
   description: string;
   /** Drives the phone's filter control in the nav. */
   topics?: readonly Topic[];
-  mark?: MarkName;
   /** Set on an article page, so the document reports an article, not a page. */
   type?: "website" | "article";
   publishedAt?: Date | undefined;
@@ -54,7 +52,6 @@ const {
   title,
   description,
   topics = [],
-  mark = "moth",
   type = "website",
   publishedAt,
   updatedAt,
@@ -196,7 +193,8 @@ for (const css of [
     <meta name="theme-color" content="#f8f5f0" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#12100e" media="(prefers-color-scheme: dark)" />
 
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link
       rel="alternate"
@@ -247,7 +245,7 @@ for (const css of [
 
     {/* The page's own inline size, for layouts that ask about it. */}
     <cq-document-vi>
-      <TimelineNav topics={topics} mark={mark} />
+      <TimelineNav topics={topics} />
 
       <slot />
 
