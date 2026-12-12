@@ -15,6 +15,8 @@
   import IconGithub from "~icons/simple-icons/github";
   import IconGoogle from "~icons/simple-icons/google";
   import CommentThread from "./CommentThread.svelte";
+  import GlassMount from "./comments/GlassMount.svelte";
+  import { SaveButton } from "./comments/glass";
   import Reactions from "./Reactions.svelte";
 
   type Props = {
@@ -145,49 +147,38 @@
   }
 </script>
 
-<section class="participation" id="participation" aria-labelledby="participation-heading">
-  <h2 class="participation__heading" id="participation-heading">Join in</h2>
-
+<section class="participation" id="participation" aria-label="Reactions and comments">
   {#if phase === "loading"}
-    <p class="participation__note" aria-busy="true">Checking whether you are signed in…</p>
+    <div class="participation__controls" aria-busy="true">
+      <span class="visually-hidden">Checking whether you are signed in</span>
+    </div>
   {:else if phase === "failed"}
     <p class="participation__note">
       Could not tell whether you are signed in, so this is read only for now.
     </p>
   {:else}
-    {#if user}
-      <p class="participation__who">
-        Signed in as <strong>{user.name}</strong>.
-        <button type="button" class="participation__retry" onclick={() => void signOut()}>
-          Sign out
-        </button>
-      </p>
-
-      {#if !user.emailVerified}
-        <p class="participation__note participation__note--warn" role="status">
-          Confirm your email address to comment. The link is in your inbox.
-        </p>
-      {/if}
-    {/if}
-
     <div class="participation__controls">
       <Reactions {articleSlug} {canParticipate} onDenied={() => void explainSignIn()} />
-
-      <button
-        type="button"
-        class="save-button"
-        class:save-button--on={saved}
-        onclick={() => void toggleSaved()}
-        disabled={savePending}
-        aria-pressed={user ? saved : undefined}
-      >
-        {savePending ? "Saving…" : saved ? "Saved" : "Save for later"}
-      </button>
+      <GlassMount
+        component={SaveButton}
+        props={{
+          isSaved: saved,
+          isPending: savePending,
+          isSignedIn: user !== null,
+          onToggle: () => void toggleSaved(),
+        }}
+      />
     </div>
 
     {#if saveError}
       <p class="participation__note participation__note--warn" role="alert">
         That did not save. Try again in a moment.
+      </p>
+    {/if}
+
+    {#if user && !user.emailVerified}
+      <p class="participation__note participation__note--warn" role="status">
+        Confirm your email address to comment. The link is in your inbox.
       </p>
     {/if}
 
@@ -239,8 +230,9 @@
   <!-- Outside the session check: the thread is public, so it loads alongside it, not after it. -->
   <CommentThread
     {articleSlug}
-    signedIn={user !== null}
+    {user}
     {canParticipate}
+    onSignOut={() => void signOut()}
     onDenied={() => void explainSignIn()}
   />
 </section>

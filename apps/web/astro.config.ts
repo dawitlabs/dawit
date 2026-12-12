@@ -53,6 +53,7 @@ export default defineConfig({
         "**/components/liquid-glass/**",
         "**/components/glass-lab/**",
         "**/components/newsletter/**",
+        "**/components/comments/*.tsx",
       ],
     }),
   ],

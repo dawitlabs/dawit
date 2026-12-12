@@ -8,25 +8,26 @@
  */
 
 @layer components {
+  /*
+   * The section sits inside the article, whose own text styles reach every
+   * list, heading and code block in it. The `.participation` in front of the
+   * rules below is what lets them win.
+   */
   .participation {
+    --comment-avatar: 2.25rem;
+
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--size-5);
-    margin-block-start: var(--size-9);
+    padding-block-start: var(--size-5);
+    border-block-start: var(--border-size-1) solid var(--surface-3);
   }
 
-  .participation__heading,
-  .comments__heading {
-    font-size: var(--font-size-6);
-    font-weight: var(--font-weight-9);
+  .participation .comments__heading {
+    margin-block: 0;
+    font-size: var(--font-size-5);
+    font-weight: var(--font-weight-8);
     line-height: 1;
-    text-wrap: balance;
-
-    /* The reference's section marks: a quiet hash after the count. */
-    &::after {
-      content: " #";
-      color: var(--link);
-      font-weight: 100;
-    }
   }
 
   .participation__note {
@@ -39,18 +40,17 @@
     color: var(--error);
   }
 
-  .participation__controls,
-  .participation__who {
+  /* Held open at the height of the buttons, so nothing below moves when they arrive. */
+  .participation__controls {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    justify-content: space-between;
     gap: var(--size-3);
-    color: var(--text-2);
-    font-size: var(--font-size-1);
+    min-block-size: 2.5rem;
   }
 
   .participation__retry,
-  .comment-form__cancel,
   .signin__button {
     display: inline-flex;
     align-items: center;
@@ -91,43 +91,33 @@
 
   /* Reactions */
 
-  .reactions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--size-2);
+  /* The kit draws the glass; these are only what it has no opinion on. */
+  .GlassIcon {
+    display: inline-flex;
+
+    & svg {
+      inline-size: 1em;
+      block-size: 1em;
+    }
   }
 
-  .reactions__button {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--size-2);
-    padding: var(--size-1) var(--size-3);
-    border: var(--border-size-1) solid var(--surface-3);
-    border-radius: var(--radius-round);
-    background: var(--surface-1);
+  .participation :is(.reactions__button, .SaveButton) {
+    border: none;
+    background: none;
     color: var(--text-2);
-    font-size: var(--font-size-0);
-    letter-spacing: var(--font-letterspacing-3);
-    text-transform: uppercase;
-    cursor: pointer;
-    transition:
-      border-color 0.2s var(--ease-3),
-      color 0.2s var(--ease-3),
-      scale 0.12s var(--ease-3);
+    font-weight: var(--font-weight-5);
 
     &:is(:hover, :focus-visible) {
-      border-color: var(--link);
       color: var(--text-1);
     }
 
-    &:active {
-      scale: 0.96;
-    }
-
+    /* Filled as well as recoloured, so the state does not rest on colour alone. */
     &[aria-pressed="true"] {
-      border-color: var(--link);
-      background: color-mix(in oklch, var(--link) 16%, var(--surface-1));
-      color: var(--text-1);
+      color: var(--link);
+
+      & svg * {
+        fill: currentColor;
+      }
     }
   }
 
@@ -135,18 +125,24 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .reactions__skeleton,
-  .comments__skeleton,
+  /* On a phone the icon and its count carry it; the name stays for a screen reader. */
+  .reactions__label {
+    @media (width < 48rem) {
+      display: none;
+    }
+  }
+
   .comments__loading {
     color: var(--text-2);
-    font-size: var(--font-size-1);
   }
 
   /* Comments */
 
   .comments {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--size-5);
+    margin-block-start: var(--size-5);
   }
 
   .comments__header {
@@ -155,44 +151,23 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--size-3);
+    min-block-size: 2.5rem;
   }
 
   .comments__count {
     color: var(--text-2);
+    font-weight: var(--font-weight-4);
   }
 
-  .comments__sort {
-    display: inline-flex;
-    gap: 2px;
-    padding: 2px;
-    border: var(--border-size-1) solid var(--surface-3);
-    border-radius: var(--radius-round);
-  }
+  .comments__compose {
+    display: grid;
+    grid-template-columns: var(--comment-avatar) minmax(0, 1fr);
+    gap: var(--size-3);
+    align-items: start;
 
-  .comments__sort-option {
-    padding: var(--size-1) var(--size-3);
-    border: none;
-    border-radius: var(--radius-round);
-    background: none;
-    color: var(--text-2);
-    font-size: var(--font-size-0);
-    font-weight: var(--font-weight-5);
-    cursor: pointer;
-
-    &:is(:hover, :focus-visible) {
-      color: var(--text-1);
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--link);
-      outline-offset: 1px;
-    }
-
-    /* Filled and heavier, so the chosen order does not rest on colour alone. */
-    &[aria-pressed="true"] {
-      background: var(--surface-2);
-      color: var(--text-1);
-      font-weight: var(--font-weight-7);
+    /* Centred on the box's first line. */
+    & > .comment__avatar {
+      margin-block-start: calc((3rem - var(--comment-avatar)) / 2);
     }
   }
 
@@ -222,10 +197,9 @@
     }
   }
 
-  .comments__list,
-  .comments__replies {
+  .participation :is(.comments__list, .comments__replies) {
     display: grid;
-    gap: var(--size-5);
+    gap: var(--size-6);
     /* A grid item's floor is its content's min-content, so a long code line would widen the thread. */
     min-inline-size: 0;
     margin: 0;
@@ -233,9 +207,10 @@
     list-style: none;
   }
 
-  .comments__item {
+  .participation .comments__item {
     display: grid;
-    gap: var(--size-4);
+    gap: var(--size-5);
+    padding: 0;
     min-inline-size: 0;
     margin: 0;
   }
@@ -244,9 +219,10 @@
    * The thread line: a hairline dropped from the centre of the parent's
    * avatar, with the replies hanging off it.
    */
-  .comments__replies {
-    margin-inline-start: calc(var(--size-7) / 2);
-    padding-inline-start: calc(var(--size-7) / 2 + var(--size-1));
+  .participation .comments__replies {
+    gap: var(--size-5);
+    margin-inline-start: calc(var(--comment-avatar) / 2);
+    padding-inline-start: calc(var(--comment-avatar) / 2 + var(--size-3));
     border-inline-start: var(--border-size-1) solid var(--surface-3);
 
     /* Three levels of full indent would leave a phone a narrow column of text. */
@@ -258,8 +234,9 @@
     }
   }
 
-  .comments__fold {
-    margin: 0;
+  .participation .comments__fold {
+    margin: calc(var(--size-3) * -1) 0 0;
+    padding: 0;
   }
 
   .comments__fold-icon {
@@ -322,7 +299,7 @@
 
   .comment {
     display: grid;
-    grid-template-columns: var(--size-7) minmax(0, 1fr);
+    grid-template-columns: var(--comment-avatar) minmax(0, 1fr);
     column-gap: var(--size-3);
     align-items: start;
     border-radius: var(--radius-3);
@@ -350,14 +327,14 @@
     box-shadow: 0 0 0 var(--size-2) color-mix(in oklch, var(--link) 10%, transparent);
   }
 
-  .comment__avatar {
+  .participation .comment__avatar {
     display: grid;
     place-items: center;
-    inline-size: var(--size-7);
-    block-size: var(--size-7);
+    inline-size: var(--comment-avatar);
+    block-size: var(--comment-avatar);
     overflow: clip;
     border-radius: var(--radius-round);
-    background: var(--surface-2);
+    background: var(--surface-3);
     object-fit: cover;
   }
 
@@ -411,17 +388,24 @@
     font-size: var(--font-size-0);
   }
 
-  .comment__body {
-    font-weight: var(--font-weight-3);
+  .participation .comment__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--size-3);
     overflow-wrap: anywhere;
+
+    & p {
+      font-weight: var(--font-weight-4);
+      letter-spacing: normal;
+    }
 
     & pre {
       max-inline-size: 100%;
-      overflow-x: auto;
-    }
-
-    & p + p {
-      margin-block-start: var(--size-3);
+      padding: var(--size-3) var(--size-4);
+      border-radius: var(--radius-3);
+      background: var(--surface-1);
+      font-size: var(--font-size-0);
+      white-space: pre-wrap;
     }
   }
 
@@ -438,7 +422,10 @@
     inline-size: 14px;
     block-size: 14px;
     color: var(--red-6);
-    fill: currentColor;
+
+    & * {
+      fill: currentColor;
+    }
   }
 
   .comment__actions {
@@ -479,7 +466,10 @@
 
     & .comment__icon {
       color: var(--red-6);
-      fill: currentColor;
+
+      & * {
+        fill: currentColor;
+      }
     }
   }
 
@@ -487,6 +477,18 @@
     flex-shrink: 0;
     inline-size: 16px;
     block-size: 16px;
+  }
+
+  /* On a phone the three lesser actions are icons, so the row stays a row. */
+  .comment__action-label {
+    @media (width < 30rem) {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
   }
 
   .comment__like-count {
@@ -505,50 +507,44 @@
 
   /* The form */
 
-  .comment-form {
+  .participation .comment-form {
+    position: relative;
+    isolation: isolate;
     display: grid;
-    gap: var(--size-3);
-    min-inline-size: 0;
-    padding: var(--size-4);
-    border-radius: var(--radius-3);
-    background: var(--surface-1);
-    box-shadow: var(--shadow-5);
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--size-3) var(--size-4);
+    color: var(--text-1);
 
-    @supports (corner-shape: squircle) {
-      border-radius: var(--radius-4);
-      corner-shape: squircle;
+    &:has(.comment-form__input:focus-visible) {
+      outline: 2px solid var(--link);
+      outline-offset: 2px;
     }
   }
 
-  /* Inside a thread the box is answering one comment, so it sits quieter. */
-  .comment-form--inline {
-    padding: var(--size-3);
-    border: var(--border-size-1) solid var(--surface-3);
-    box-shadow: none;
-  }
-
-  .comment-form__label {
-    color: var(--text-2);
-    font-size: var(--font-size-0);
-    letter-spacing: var(--font-letterspacing-3);
-    text-transform: uppercase;
-  }
-
   .comment-form__input {
-    min-block-size: 4lh;
-    padding: var(--size-3);
-    border: var(--border-size-1) solid var(--surface-3);
-    border-radius: var(--radius-3);
-    background: var(--surface-document);
-    color: var(--text-1);
+    inline-size: 100%;
+    min-block-size: 1lh;
+    max-block-size: 24rem;
+    padding: 0;
+    border: none;
+    background: none;
+    color: inherit;
     font: inherit;
-    font-weight: var(--font-weight-3);
-    resize: vertical;
+    line-height: 1.5;
+    resize: none;
+    field-sizing: content;
 
     &:focus-visible {
-      border-color: var(--link);
-      outline: 2px solid var(--link);
-      outline-offset: 1px;
+      outline: none;
+    }
+
+    &::placeholder {
+      color: var(--text-2);
+      opacity: 1;
+    }
+
+    .comment-form--open & {
+      min-block-size: 3lh;
     }
   }
 
@@ -557,64 +553,68 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: var(--size-3);
+    gap: var(--size-2) var(--size-3);
+    margin-block-start: var(--size-3);
   }
 
-  .comment-form__help {
+  .participation .comment-form__help {
     color: var(--text-2);
     font-size: var(--font-size-0);
+    font-weight: var(--font-weight-4);
+    letter-spacing: normal;
+
+    & strong {
+      color: var(--text-1);
+      font-weight: var(--font-weight-6);
+    }
   }
 
   .comment-form__counter {
-    margin-inline-end: var(--size-2);
     font-variant-numeric: tabular-nums;
   }
 
   .comment-form__buttons {
     display: flex;
-    flex-wrap: wrap;
+    align-items: center;
     gap: var(--size-2);
     margin-inline-start: auto;
   }
 
-  .comment-form__error {
-    color: var(--error);
-    font-size: var(--font-size-0);
-  }
-
-  .comment-form__submit {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--size-2);
-    padding: var(--size-2) var(--size-5);
+  .comment-form__cancel,
+  .comment-form__signout {
     border: none;
-    border-radius: var(--radius-round);
-    background: var(--link);
-    color: #fff;
-    font-weight: var(--font-weight-5);
+    background: none;
+    color: var(--text-2);
+    font: inherit;
     cursor: pointer;
-    transition:
-      filter 0.2s var(--ease-3),
-      scale 0.12s var(--ease-3);
 
-    &:is(:hover, :focus-visible):not(:disabled) {
-      filter: brightness(1.1);
+    &:is(:hover, :focus-visible) {
+      color: var(--text-1);
     }
 
     &:focus-visible {
+      border-radius: var(--radius-2);
       outline: 2px solid var(--link);
       outline-offset: 2px;
     }
+  }
 
-    &:active:not(:disabled) {
-      scale: 0.97;
-    }
+  .comment-form__cancel {
+    padding: var(--size-2) var(--size-3);
+    font-size: var(--font-size-0);
+    font-weight: var(--font-weight-5);
+  }
 
-    &:disabled {
-      background: var(--surface-3);
-      color: var(--text-2);
-      cursor: not-allowed;
-    }
+  .comment-form__signout {
+    padding: 0;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .participation .comment-form__error {
+    margin-block-start: var(--size-2);
+    color: var(--error);
+    font-size: var(--font-size-0);
   }
 
   /*
@@ -701,82 +701,59 @@
   /*
    * Who liked an article, and how many have read it.
    *
-   * The faces overlap by their own width and lift on hover, which is what
-   * turns a list of avatars into a crowd: at rest it reads as one object, and
-   * only the one under the pointer separates from it.
+   * One line: the faces overlap so a list of avatars reads as a crowd.
    */
   .ArticleStats {
-    display: grid;
-    gap: var(--size-2);
-    justify-items: start;
-    margin-block-start: var(--size-7);
-  }
-
-  .ArticleStats .page-views,
-  .ArticleStats .stats-head {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: var(--size-2);
+    gap: var(--size-2) var(--size-3);
     color: var(--text-2);
     font-size: var(--font-size-1);
 
-    & > .count {
-      padding-inline: 0.6ch;
-      border-radius: var(--radius-round);
-      background: var(--surface-1);
+    & strong {
       color: var(--text-1);
-      font-variant-numeric: tabular-nums;
-      font-weight: var(--font-weight-5);
+      font-weight: var(--font-weight-6);
+    }
+
+    & .page-views {
+      display: flex;
+      gap: 0.5ch;
+
+      @media (width >= 30rem) {
+        margin-inline-start: auto;
+      }
     }
   }
 
-  .Likes {
-    --avatar-lift: 5px;
-
+  .ArticleStats .Likes {
     display: flex;
-    align-items: end;
-    block-size: calc(24px + var(--avatar-lift));
+    gap: 0;
     margin: 0;
-    padding-inline: 0 var(--size-5);
+    padding: 0;
     list-style-type: none;
 
     & > li {
-      display: flex;
-      margin-inline-end: -12px;
       padding: 0;
 
-      @media (prefers-reduced-motion: no-preference) {
-        transition: translate 0.3s var(--ease-spring-2);
-      }
-
-      &:is(:hover, :has(:focus-visible)) {
-        translate: 0 calc(var(--avatar-lift) * -1);
-        z-index: 10000;
+      &:not(:first-child) {
+        margin-inline-start: -8px;
       }
     }
 
     & img,
     & .Likes-initial {
-      aspect-ratio: var(--ratio-square);
-      inline-size: 24px;
-      block-size: 24px;
-      overflow: clip;
-      border: 1px solid var(--surface-1);
-      border-radius: var(--radius-round);
-      background: var(--surface-2);
-    }
-
-    & .Likes-initial {
       display: grid;
       place-items: center;
-      color: var(--text-2);
+      inline-size: 28px;
+      block-size: 28px;
+      border: 2px solid var(--surface-document);
+      border-radius: var(--radius-round);
+      background: var(--surface-3);
+      color: var(--text-1);
       font-size: var(--font-size-0);
       font-weight: var(--font-weight-7);
+      line-height: 1;
     }
-  }
-
-  .ArticleStats .stats-names {
-    color: var(--text-2);
-    font-size: var(--font-size-0);
   }
 }

@@ -1,4 +1,7 @@
 <script lang="ts">
+  import GlassMount from "./comments/GlassMount.svelte";
+  import { ReactionBar, type ReactionKind as Kind } from "./comments/glass";
+
   /**
    * One row of reactions for an article.
    *
@@ -8,7 +11,6 @@
    * The server's reply replaces the prediction rather than being merged into
    * it, so a divergence resolves in the server's favour on the next tick.
    */
-  type Kind = "like" | "useful" | "disagree";
   type Tally = { counts: Record<Kind, number>; mine: Kind[] };
 
   type Props = {
@@ -18,14 +20,6 @@
   };
 
   const { articleSlug, canParticipate, onDenied }: Props = $props();
-
-  const LABELS: Record<Kind, string> = {
-    like: "Useful to me",
-    useful: "Taught me something",
-    disagree: "I disagree",
-  };
-
-  const KINDS: Kind[] = ["like", "useful", "disagree"];
 
   let tally = $state<Tally | null>(null);
   let failed = $state(false);
@@ -96,28 +90,17 @@
 {#if failed}
   <p class="participation__note">Reactions could not be loaded.</p>
 {:else if tally === null}
-  <div class="reactions" aria-busy="true">
-    {#each KINDS as kind (kind)}
-      <span class="reactions__skeleton" aria-hidden="true"></span>
-    {/each}
+  <div class="reactions reactions--loading" aria-busy="true">
     <span class="visually-hidden">Loading reactions</span>
   </div>
 {:else}
-  <div class="reactions">
-    {#each KINDS as kind (kind)}
-      {@const isMine = tally.mine.includes(kind)}
-      <button
-        type="button"
-        class="reactions__button"
-        class:reactions__button--mine={isMine}
-        aria-pressed={isMine}
-        onclick={() => toggle(kind)}
-      >
-        <span class="reactions__label">{LABELS[kind]}</span>
-        <span class="reactions__count" aria-hidden={tally.counts[kind] === 0}>
-          {tally.counts[kind]}
-        </span>
-      </button>
-    {/each}
-  </div>
+  <GlassMount
+    class="reactions"
+    component={ReactionBar}
+    props={{
+      counts: tally.counts,
+      mine: tally.mine,
+      onToggle: (kind: Kind) => void toggle(kind),
+    }}
+  />
 {/if}

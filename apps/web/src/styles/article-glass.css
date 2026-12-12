@@ -1,0 +1,40 @@
+/*
+ * Liquid Glass on an article: the newsletter box and the comment section.
+ *
+ * The vendored components are written in Tailwind v4 classes, so this sheet
+ * runs Tailwind over just the files those two use, the way glass-lab.css does
+ * for the lab: no preflight, the theme variables in the site's `tokens`
+ * layer, the utilities in its `utilities` layer.
+ */
+@import "tailwindcss/theme.css" layer(tokens);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+
+@source "../components/liquid-glass/glass-input.tsx";
+@source "../components/liquid-glass/glass-action-button.tsx";
+@source "../components/liquid-glass/glass-button.tsx";
+@source "../components/liquid-glass/glass-button-group.tsx";
+@source "../components/liquid-glass/glass-card.tsx";
+@source "../components/liquid-glass/glass-tabs.tsx";
+@source "../components/liquid-glass/glass-lens.tsx";
+@source "../components/liquid-glass/glass-layer.tsx";
+@source "../components/newsletter";
+@source "../components/comments";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/*
+ * The kit's own sheet takes the box-shadow off every glass host once its
+ * glass draws, and its focus ring is a box-shadow, so the ring is drawn as
+ * an outline instead. In this layer, after the utilities, to outrank their
+ * `outline-none`.
+ */
+@layer utilities {
+  [data-glass-host]:focus-visible {
+    outline: 2px solid var(--glass-accent);
+    outline-offset: 2px;
+  }
+  /* The kit's grey for the tab not chosen is too faint on this site's light surface. */
+  .SortTabs [aria-checked="false"] > span {
+    color: var(--text-2);
+  }
+}

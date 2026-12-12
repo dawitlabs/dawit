@@ -244,3 +244,20 @@ hardening, reports success, and leaves the journal looking complete.
 Regenerate R01's migration as `0004` after rebasing onto `main`, and confirm
 with `drizzle-kit check` plus a look at the journal before deploying it. Do not
 renumber by hand: the snapshot in `meta/` has to match.
+
+## React puts its first stylesheet above the layer pin
+
+The glass kit ships its CSS as `<style href precedence="default">`, which React
+hoists into `<head>`. React inserts it after the last element carrying the same
+`data-precedence`, and when there is none, as the **first child of `<head>`**:
+above the pinned layer order. The kit's sheet opens with `@layer components`,
+so `components` becomes the lowest layer and the reset beats every component
+rule on the page.
+
+It only happens when a React root mounts before a server-rendered island has
+put such a style in the page, so it depends on which island hydrates first. The
+dev server hid it; the production build showed it on the comment section.
+
+The pin in `TimelineLayout.astro` carries `data-precedence="default"` for this
+reason alone. Keep it there, and keep it on the pin of any layout that mounts
+React.

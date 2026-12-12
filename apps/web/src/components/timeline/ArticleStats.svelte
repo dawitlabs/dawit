@@ -20,6 +20,9 @@
 
   const { articleSlug }: Props = $props();
 
+  /** As many faces as read as a crowd without wrapping on a phone. */
+  const FACES = 5;
+
   let likers = $state<Liker[]>([]);
   let likeTotal = $state(0);
   let views = $state(0);
@@ -49,36 +52,34 @@
   /** The first letter stands in where a reader has no picture. */
   const initial = (name: string): string => name.trim().charAt(0).toUpperCase() || "?";
 
-  const named = $derived(likers.slice(0, 3).map((liker) => liker.name));
-  const rest = $derived(Math.max(0, likeTotal - named.length));
+  const others = $derived(likeTotal - 1);
 </script>
 
 {#if loaded && (likeTotal > 0 || views > 0)}
   <div class="ArticleStats">
-    {#if views > 0}
-      <p class="page-views">
-        <CountUp value={views} label={views === 1 ? "read" : "reads"} />
-        {views === 1 ? "read" : "reads"}
-      </p>
-    {/if}
-
-    {#if likeTotal > 0}
-      <p class="stats-head"><CountUp value={likeTotal} label="likes" /> likes</p>
-
-      <ul class="Likes">
-        {#each likers as liker}
+    {#if likers[0]}
+      <ul class="Likes" aria-hidden="true">
+        {#each likers.slice(0, FACES) as liker}
           <li>
             {#if liker.image}
-              <img src={liker.image} alt="" width="24" height="24" loading="lazy" />
+              <img src={liker.image} alt="" width="28" height="28" loading="lazy" />
             {:else}
-              <span class="Likes-initial" aria-hidden="true">{initial(liker.name)}</span>
+              <span class="Likes-initial">{initial(liker.name)}</span>
             {/if}
           </li>
         {/each}
       </ul>
 
-      <p class="stats-names">
-        {named.join(", ")}{#if rest > 0}&nbsp;and {rest} more{/if}
+      <p>
+        Liked by <strong>{likers[0].name}</strong>
+        {#if others > 0}and {others} {others === 1 ? "other" : "others"}{/if}
+      </p>
+    {/if}
+
+    {#if views > 0}
+      <p class="page-views">
+        <CountUp value={views} label={views === 1 ? "read" : "reads"} />
+        <span aria-hidden="true">{views === 1 ? "read" : "reads"}</span>
       </p>
     {/if}
   </div>

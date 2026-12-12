@@ -177,8 +177,9 @@ for (const css of [
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 
-    <!-- Layer order, pinned ahead of the first stylesheet. See docs/gotchas.md. -->
-    <style is:inline set:html={LAYER_ORDER}></style>
+    <!-- Layer order, pinned ahead of the first stylesheet, and marked so React
+         adds its own sheets after it. See docs/gotchas.md. -->
+    <style is:inline data-precedence="default" set:html={LAYER_ORDER}></style>
 
     <title>{fullTitle}</title>
     <meta name="description" content={description} />

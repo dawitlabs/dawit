@@ -16,6 +16,7 @@
   import IconReply from "~icons/lucide/message-circle";
   import IconTrash from "~icons/lucide/trash-2";
 
+  import type { SessionUser } from "../lib/auth-client";
   import {
     buildThread,
     countReplies,
@@ -24,6 +25,8 @@
     type SortOrder,
     type ThreadNode,
   } from "../lib/comment-tree";
+  import GlassMount from "./comments/GlassMount.svelte";
+  import { Composer, SortTabs } from "./comments/glass";
 
   type Comment = {
     id: string;
@@ -41,18 +44,17 @@
   };
 
   type LikeState = Pick<Comment, "likes" | "likedByMe" | "likedByOwner">;
-  type Field = "new" | "reply" | "edit";
 
   type Props = {
     articleSlug: string;
-    signedIn: boolean;
+    user: SessionUser | null;
     canParticipate: boolean;
     onDenied: () => void;
+    onSignOut: () => void;
   };
 
-  const { articleSlug, signedIn, canParticipate, onDenied }: Props = $props();
+  const { articleSlug, user, canParticipate, onDenied, onSignOut }: Props = $props();
 
-  const MAX_LENGTH = 4000;
   const MAX_DEPTH = 3;
   const REPLIES_BEFORE_FOLD = 2;
 
@@ -60,9 +62,6 @@
   let loadError = $state(false);
   let order = $state<SortOrder>("top");
 
-  const drafts = $state<Record<Field, string>>({ new: "", reply: "", edit: "" });
-  const errors = $state<Record<Field, string | null>>({ new: null, reply: null, edit: null });
-  let busy = $state<Field | null>(null);
   let replyingTo = $state<string | null>(null);
   let editingId = $state<string | null>(null);
 
@@ -148,86 +147,56 @@
   }
 
   function deny(): void {
-    if (signedIn) void announce("Confirm your email address first. The link is in your inbox.");
+    if (user) void announce("Confirm your email address first. The link is in your inbox.");
     else onDenied();
   }
 
-  async function post(field: "new" | "reply", parentId: string | null): Promise<void> {
-    if (!canParticipate) return deny();
-    if (!drafts[field].trim() || busy) return;
+  /** Sends a comment. Throws with a message for the reader when it is not accepted. */
+  async function send(method: "POST" | "PATCH", body: object, failure: string): Promise<Comment> {
+    const response = await fetch("/api/comments", {
+      method,
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    }).catch(() => null);
+    if (!response) throw new Error(`${failure} Check your connection.`);
 
-    busy = field;
-    errors[field] = null;
-
-    try {
-      const response = await fetch("/api/comments", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          articleSlug,
-          body: drafts[field],
-          parentId,
-          /*
-           * A key per submission, so a retry after a dropped response is
-           * recognised by the unique index rather than producing a second
-           * comment. Generated here because the client is the only party that
-           * knows two requests were the same attempt.
-           */
-          idempotencyKey: crypto.randomUUID(),
-        }),
-      });
-      const payload = (await response.json().catch(() => null)) as {
-        comment?: Comment;
-        error?: string;
-      } | null;
-
-      if (!response.ok || !payload?.comment) {
-        errors[field] = payload?.error ?? "That could not be posted. Try again.";
-        return;
-      }
-
-      const created = payload.comment;
-      comments = [...(comments ?? []), created];
-      drafts[field] = "";
-      if (field === "reply") replyingTo = null;
-      await reveal(created.id);
-    } catch {
-      errors[field] = "That could not be posted. Check your connection.";
-    } finally {
-      busy = null;
+    const payload = (await response.json().catch(() => null)) as {
+      comment?: Comment;
+      error?: string;
+    } | null;
+    if (!response.ok || !payload?.comment) {
+      throw new Error(payload?.error ?? `${failure} Try again.`);
     }
+    return payload.comment;
   }
 
-  async function saveEdit(comment: Comment): Promise<void> {
-    if (!drafts.edit.trim() || busy) return;
-    busy = "edit";
-    errors.edit = null;
+  async function post(body: string, parentId: string | null): Promise<void> {
+    const created = await send(
+      "POST",
+      {
+        articleSlug,
+        body,
+        parentId,
+        /*
+         * A key per submission, so a retry after a dropped response is
+         * recognised by the unique index rather than producing a second
+         * comment. Generated here because the client is the only party that
+         * knows two requests were the same attempt.
+         */
+        idempotencyKey: crypto.randomUUID(),
+      },
+      "That could not be posted.",
+    );
+    comments = [...(comments ?? []), created];
+    replyingTo = null;
+    await reveal(created.id);
+  }
 
-    try {
-      const response = await fetch("/api/comments", {
-        method: "PATCH",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ id: comment.id, body: drafts.edit }),
-      });
-      const payload = (await response.json().catch(() => null)) as {
-        comment?: Comment;
-        error?: string;
-      } | null;
-
-      if (!response.ok || !payload?.comment) {
-        errors.edit = payload?.error ?? "That could not be saved. Try again.";
-        return;
-      }
-
-      const updated = payload.comment;
-      comments = (comments ?? []).map((row) => (row.id === updated.id ? updated : row));
-      editingId = null;
-      void announce("Comment updated");
-    } catch {
-      errors.edit = "That could not be saved. Check your connection.";
-    } finally {
-      busy = null;
-    }
+  async function saveEdit(comment: Comment, body: string): Promise<void> {
+    const updated = await send("PATCH", { id: comment.id, body }, "That could not be saved.");
+    comments = (comments ?? []).map((row) => (row.id === updated.id ? updated : row));
+    editingId = null;
+    void announce("Comment updated");
   }
 
   async function remove(comment: Comment): Promise<void> {
@@ -299,20 +268,12 @@
   function openReply(comment: Comment): void {
     if (!canParticipate) return deny();
     editingId = null;
-    drafts.reply = "";
-    errors.reply = null;
     replyingTo = replyingTo === comment.id ? null : comment.id;
   }
 
   function openEdit(comment: Comment): void {
     replyingTo = null;
-    drafts.edit = comment.body ?? "";
-    errors.edit = null;
     editingId = comment.id;
-  }
-
-  function focusOnMount(node: HTMLTextAreaElement, enabled: boolean): void {
-    if (enabled) node.focus();
   }
 
   function selectOnMount(node: HTMLInputElement): void {
@@ -321,59 +282,14 @@
   }
 </script>
 
-{#snippet editor(
-  field: Field,
-  label: string,
-  submitLabel: string,
-  onSubmit: () => void,
-  onCancel: (() => void) | null,
-)}
-  <form
-    class="comment-form"
-    class:comment-form--inline={field !== "new"}
-    onsubmit={(event) => {
-      event.preventDefault();
-      onSubmit();
-    }}
-  >
-    <label class="comment-form__label" for="comment-field-{field}">{label}</label>
-    <textarea
-      id="comment-field-{field}"
-      class="comment-form__input"
-      bind:value={drafts[field]}
-      rows={field === "new" ? 3 : 4}
-      maxlength={MAX_LENGTH}
-      placeholder="Markdown works. Code goes in backticks."
-      aria-describedby="comment-help-{field}"
-      onkeydown={(event) => {
-        if (event.key === "Escape" && onCancel) onCancel();
-      }}
-      use:focusOnMount={field !== "new"}
-    ></textarea>
-
-    <div class="comment-form__foot">
-      <p class="comment-form__help" id="comment-help-{field}">
-        <span class="comment-form__counter">{drafts[field].length} / {MAX_LENGTH}</span>
-        Markdown, including fenced code.
-      </p>
-      <div class="comment-form__buttons">
-        {#if onCancel}
-          <button type="button" class="comment-form__cancel" onclick={onCancel}>Cancel</button>
-        {/if}
-        <button
-          type="submit"
-          class="comment-form__submit"
-          disabled={busy !== null || drafts[field].trim().length === 0}
-        >
-          {busy === field ? (field === "edit" ? "Saving…" : "Posting…") : submitLabel}
-        </button>
-      </div>
-    </div>
-
-    {#if errors[field]}
-      <p class="comment-form__error" role="alert">{errors[field]}</p>
-    {/if}
-  </form>
+{#snippet avatar(name: string, image: string | null)}
+  {#if image}
+    <img class="comment__avatar" src={image} alt="" width="36" height="36" loading="lazy" />
+  {:else}
+    <span class="comment__avatar comment__avatar--letter" aria-hidden="true">
+      {name.slice(0, 1).toUpperCase()}
+    </span>
+  {/if}
 {/snippet}
 
 {#snippet item(node: ThreadNode<Comment>, fold: { hidden: number; total: number } | null)}
@@ -387,20 +303,7 @@
       tabindex="-1"
       aria-label="Comment by {comment.author.name}"
     >
-      {#if comment.author.image}
-        <img
-          class="comment__avatar"
-          src={comment.author.image}
-          alt=""
-          width="32"
-          height="32"
-          loading="lazy"
-        />
-      {:else}
-        <span class="comment__avatar comment__avatar--letter" aria-hidden="true">
-          {comment.author.name.slice(0, 1).toUpperCase()}
-        </span>
-      {/if}
+      {@render avatar(comment.author.name, comment.author.image)}
 
       <div class="comment__main">
         <header class="comment__head">
@@ -424,13 +327,18 @@
         </header>
 
         {#if editingId === comment.id}
-          {@render editor(
-            "edit",
-            "Edit your comment",
-            "Save",
-            () => void saveEdit(comment),
-            () => (editingId = null),
-          )}
+          <GlassMount
+            component={Composer}
+            props={{
+              label: "Edit your comment",
+              placeholder: "Your comment",
+              submitLabel: "Save",
+              pendingLabel: "Saving",
+              initial: comment.body ?? "",
+              onSubmit: (body: string) => saveEdit(comment, body),
+              onCancel: () => (editingId = null),
+            }}
+          />
         {:else}
           <div class="comment__body prose prose--comment">
             <!-- Sanitized on write. See the note at the top of this file. -->
@@ -469,16 +377,16 @@
           {/if}
           <button type="button" class="comment__action" onclick={() => void share(comment)}>
             <IconLink class="comment__icon" aria-hidden="true" />
-            {copiedId === comment.id ? "Copied" : "Share"}
+            <span class="comment__action-label">{copiedId === comment.id ? "Copied" : "Share"}</span>
           </button>
           {#if comment.isMine && editingId !== comment.id}
             <button type="button" class="comment__action" onclick={() => openEdit(comment)}>
               <IconPencil class="comment__icon" aria-hidden="true" />
-              Edit
+              <span class="comment__action-label">Edit</span>
             </button>
             <button type="button" class="comment__action" onclick={() => void remove(comment)}>
               <IconTrash class="comment__icon" aria-hidden="true" />
-              Delete
+              <span class="comment__action-label">Delete</span>
             </button>
           {/if}
         </footer>
@@ -495,13 +403,17 @@
         {/if}
 
         {#if replyingTo === comment.id}
-          {@render editor(
-            "reply",
-            `Reply to ${comment.author.name}`,
-            "Post reply",
-            () => void post("reply", comment.id),
-            () => (replyingTo = null),
-          )}
+          <GlassMount
+            component={Composer}
+            props={{
+              label: `Reply to ${comment.author.name}`,
+              placeholder: `Reply to ${comment.author.name}`,
+              submitLabel: "Reply",
+              pendingLabel: "Posting",
+              onSubmit: (body: string) => post(body, comment.id),
+              onCancel: () => (replyingTo = null),
+            }}
+          />
         {/if}
       </div>
     </article>
@@ -537,26 +449,16 @@
   </li>
 {/snippet}
 
-<div class="comments">
+<div class="comments" id="comments">
   <div class="comments__header">
-    <h3 class="comments__heading">
-      Comments{#if comments}<span class="comments__count">&nbsp;({comments.length})</span>{/if}
-    </h3>
+    <h2 class="comments__heading">
+      Comments{#if comments}<span class="comments__count">&nbsp;{comments.length}</span>{/if}
+    </h2>
     {#if thread.length >= 2}
-      <div class="comments__sort" role="group" aria-label="Sort comments">
-        <button
-          type="button"
-          class="comments__sort-option"
-          aria-pressed={order === "top"}
-          onclick={() => (order = "top")}>Top</button
-        >
-        <button
-          type="button"
-          class="comments__sort-option"
-          aria-pressed={order === "newest"}
-          onclick={() => (order = "newest")}>Newest</button
-        >
-      </div>
+      <GlassMount
+        component={SortTabs}
+        props={{ order, onOrder: (next: SortOrder) => (order = next) }}
+      />
     {/if}
   </div>
 
@@ -577,9 +479,23 @@
       {/each}
     </div>
   {:else}
-    {#if canParticipate}
-      {@render editor("new", "Add a comment", "Post comment", () => void post("new", null), null)}
-    {:else if !signedIn}
+    {#if canParticipate && user}
+      <div class="comments__compose">
+        {@render avatar(user.name, user.image)}
+        <GlassMount
+          component={Composer}
+          props={{
+            label: "Add a comment",
+            placeholder: "Add to the conversation",
+            submitLabel: "Post",
+            pendingLabel: "Posting",
+            isCollapsible: true,
+            account: { name: user.name, onSignOut },
+            onSubmit: (body: string) => post(body, null),
+          }}
+        />
+      </div>
+    {:else if !user}
       <button type="button" class="comments__signin" onclick={onDenied}>Sign in to comment</button>
     {/if}
 

@@ -74,7 +74,7 @@ test.describe("who may do what", () => {
     await page.goto(PATH);
     await page.locator(".participation").scrollIntoViewIfNeeded();
 
-    await expect(page.locator(".participation__heading")).toBeVisible();
+    await expect(page.locator(".comments__heading")).toBeVisible();
     await expect(page.locator(".reactions__button").first()).toBeVisible();
     await expect(page.locator(".signin"), "sign-in options wait until asked").toHaveCount(0);
     await expect(page.locator(".comments__signin")).toBeVisible();
