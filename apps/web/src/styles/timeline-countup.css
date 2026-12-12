@@ -2,7 +2,7 @@
  * The rolling counter.
  *
  * Each digit is a column of 0-9 inside a one-line-tall window, shifted up by
- * `(1 - n)` lines so the right digit lands in it. The roll itself is a
+ * `n` lines so the right digit lands in it. The roll itself is a
  * transition out of `@starting-style`: the reel renders already shifted, the
  * starting style puts it at zero, and the browser animates between them on
  * first paint. No script, and nothing to re-run.
@@ -31,7 +31,7 @@
 
   .count-up-reel {
     display: grid;
-    translate: 0 calc((1 - var(--n)) * 1lh);
+    translate: 0 calc(var(--n) * -1lh);
 
     & > * {
       block-size: 1lh;
