@@ -35,18 +35,42 @@
       }
     }
 
-    & > :is(img, video, picture, figure) {
-      flex-shrink: 0;
+    /* The row of controls says the same thing better. */
+    &[data-carousel] {
+      padding-block-end: 0;
+      scrollbar-width: none;
+    }
+
+    &[data-carousel]:focus-visible {
+      border-radius: var(--radius-3);
+      outline: 2px solid var(--link);
+      outline-offset: 3px;
+    }
+
+    /*
+     * One slide at a time with the edge of the next showing, whatever shape
+     * each one is, so the count under it always names the slide in view.
+     */
+    & > :is(img, video, picture, figure, svg) {
+      flex: 0 0 100%;
+      inline-size: 100%;
+      min-inline-size: 0;
       block-size: 100%;
-      inline-size: auto;
       margin: 0;
       border-radius: var(--radius-3);
-      object-fit: cover;
+      background: var(--surface-2);
+      object-fit: contain;
       scroll-snap-align: center;
+      scroll-snap-stop: always;
+      cursor: zoom-in;
 
       @supports (corner-shape: squircle) {
         border-radius: var(--radius-5);
         corner-shape: squircle;
+      }
+
+      &:not(:only-child) {
+        flex-basis: calc(100% - var(--size-8));
       }
     }
 
@@ -56,18 +80,48 @@
     }
   }
 
-  /* Inside a card it runs to the card's edge, past the avatar column. */
-  .PostItem .MediaScroller {
-    --_inline-offset: var(--size-inline-1);
+  .CarouselControls {
+    display: flex;
+    align-items: center;
+    justify-content: end;
+    gap: var(--size-1);
+    margin-block-start: var(--size-2);
 
-    grid-column: span 2;
-    margin-block-start: var(--size-3);
-    margin-inline: calc(var(--size-inline-1) * -1);
-    padding-inline-start: var(--_inline-offset);
-    scroll-padding-inline: var(--_inline-offset);
+    & > p {
+      margin: 0;
+      margin-inline-end: auto;
+      color: var(--text-2);
+      font-size: var(--font-size-0);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: normal;
+    }
+  }
 
-    @media (min-width: 480px) {
-      --_inline-offset: calc(var(--size-inline-1) * 2 + var(--_avatar-column-size));
+  /* 44px, which is the smallest a thumb hits without trying twice. */
+  :is(.CarouselControls, #lightbox > header) > button {
+    display: grid;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    padding: 0;
+    border: none;
+    border-radius: var(--radius-round);
+    background: none;
+    color: inherit;
+    cursor: pointer;
+
+    &:is(:hover, :focus-visible) {
+      background: color-mix(in oklch, currentColor 14%, transparent);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--link);
+      outline-offset: 2px;
+    }
+
+    & svg {
+      inline-size: 1.35rem;
+      block-size: 1.35rem;
     }
   }
 

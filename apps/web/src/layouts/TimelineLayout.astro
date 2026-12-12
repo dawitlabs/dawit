@@ -263,6 +263,7 @@ for (const css of [
       /* The palette ships inert; this is what gives the nav's button its job. */
       import { initAnalytics } from "../lib/analytics";
       import { playDiagrams } from "../lib/diagram-play";
+      import { enhanceCarousels } from "../lib/carousel";
       import { initLightbox } from "../lib/lightbox";
       import { initMascot } from "../lib/mascot";
       import { initOverscrollEffects } from "../lib/overscroll-effect";
@@ -285,6 +286,7 @@ for (const css of [
 
       /* Once per page, client-side navigations included. */
       document.addEventListener("astro:page-load", playDiagrams);
+      document.addEventListener("astro:page-load", enhanceCarousels);
       document.addEventListener("astro:page-load", () =>
         initAnalytics(document.body.dataset.articleSlug ?? null),
       );

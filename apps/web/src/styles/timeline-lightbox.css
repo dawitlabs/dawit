@@ -14,16 +14,9 @@
     cursor: zoom-in;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .BlogDetail article :is(img, video),
-    .PostItem section :is(img, video) {
-      cursor: auto;
-    }
-  }
-
   #lightbox {
     display: none;
-    place-content: center;
+    grid-template-rows: auto minmax(0, 1fr);
     position: fixed;
     inset: 0;
     inline-size: 100vw;
@@ -31,11 +24,12 @@
     max-inline-size: 100%;
     max-block-size: 100dvh;
     margin: 0;
-    padding: 3vw;
+    padding: 0;
     border: none;
     border-radius: 0;
-    background: none;
+    background: #000e;
     box-shadow: none;
+    color: #fff;
     overflow: clip;
     contain: layout;
 
@@ -44,57 +38,60 @@
     }
 
     &::backdrop {
-      background-color: #000b;
+      background: none;
       backdrop-filter: none;
     }
 
     & > header {
       display: flex;
-      place-content: end;
-      padding: var(--size-2);
+      align-items: center;
+      justify-content: end;
+      gap: var(--size-1);
+      padding: max(var(--size-2), env(safe-area-inset-top)) var(--size-3) var(--size-2);
 
-      & > button {
-        padding-block: var(--size-2);
-        padding-inline: var(--size-5);
-        border: none;
-        border-radius: var(--radius-2);
-        background: none;
-        color: #fff;
-        cursor: pointer;
-        transition: background-color 0.2s var(--ease-3);
-
-        &:is(:hover, :focus-visible) {
-          background-color: hsl(from var(--surface-1) h s l / 25%);
-        }
-
-        &:focus-visible {
-          border-radius: var(--radius-round);
-        }
-
-        @media (prefers-reduced-motion: no-preference) {
-          transition-property: background-color, outline-offset, scale;
-
-          &:active {
-            scale: 95%;
-          }
-        }
+      & > p {
+        margin: 0;
+        margin-inline-end: auto;
+        padding-inline-start: var(--size-2);
+        font-variant-numeric: tabular-nums;
       }
     }
+  }
 
-    & figure {
-      display: flex;
-      place-content: center;
-      margin: 0;
+  .Lightbox-track {
+    display: flex;
+    overflow: auto hidden;
+    overscroll-behavior: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+
+    @media (prefers-reduced-motion: no-preference) {
+      scroll-behavior: smooth;
     }
+  }
 
-    & :is(img, video) {
+  .Lightbox-slide {
+    display: grid;
+    flex: 0 0 100%;
+    place-content: center;
+    place-items: center;
+    padding: 0 var(--size-3) max(var(--size-5), env(safe-area-inset-bottom));
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+
+    & > * {
       inline-size: auto;
       block-size: auto;
-      max-inline-size: 94vw;
-      max-block-size: 80dvh;
+      max-inline-size: calc(100vw - 2 * var(--size-3));
+      max-block-size: calc(100dvh - 7rem);
       object-fit: contain;
       user-select: none;
       -webkit-user-drag: none;
+    }
+
+    /* A drawing has no size of its own, only a shape. */
+    & > svg {
+      inline-size: calc(100vw - 2 * var(--size-3));
     }
   }
 }
