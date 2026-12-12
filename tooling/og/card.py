@@ -25,18 +25,19 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[2]
 FONT = ROOT / "apps/web/public/fonts/Geist-Variable.subset.woff2"
+MONO = ROOT / "apps/web/public/fonts/GeistMono-Regular.subset.woff2"
+MASCOT = ROOT / "apps/web/public/marks/mascot-288.webp"
 ARTICLES = ROOT / "apps/web/src/content/articles"
 PUBLIC = ROOT / "apps/web/public"
 
 WIDTH, HEIGHT = 1200, 630
 PAD = 88
 
-CANVAS = "#F7FAFE"  # --color-canvas, light
-FG_PRIMARY = "#13171D"  # --color-fg-primary, light
-FG_SECONDARY = "#4C535A"  # --color-fg-secondary, light
-FG_MUTED = "#6D747C"  # --color-fg-muted, light
-BORDER = "#E1E6EB"  # --color-border, light
-ACCENT = "#3175BC"  # --color-accent-blue, light
+CANVAS = "#F8F5F0"  # --paper
+FG_PRIMARY = "#211A16"  # --paper-ink
+FG_SECONDARY = "#706259"  # --paper-ink-2
+BORDER = "#E5DDD4"  # --paper-line
+ACCENT = "#C2410C"  # --paper-ember
 
 # site.wordmark, site.description and site.name, verbatim from apps/web/src/site.ts.
 WORDMARK = "Dawit Worku"
@@ -48,6 +49,17 @@ def face(size: int, weight: float) -> ImageFont.FreeTypeFont:
     font = ImageFont.truetype(str(FONT), size)
     font.set_variation_by_axes([weight])
     return font
+
+
+def mono(size: int) -> ImageFont.FreeTypeFont:
+    return ImageFont.truetype(str(MONO), size)
+
+
+def mascot(card: Image.Image, size: int, xy: tuple[int, int]) -> None:
+    ghost = Image.open(MASCOT).convert("RGBA")
+    if size != ghost.width:
+        ghost = ghost.resize((size, size), Image.Resampling.LANCZOS)
+    card.paste(ghost, xy, ghost)
 
 
 def tracked(
@@ -103,10 +115,10 @@ def frontmatter(path: Path) -> dict[str, str]:
 
 def footer(draw: ImageDraw.ImageDraw, left: str) -> None:
     draw.line([(PAD, HEIGHT - 132), (WIDTH - PAD, HEIGHT - 132)], fill=BORDER, width=1)
-    label = face(26, 500)
-    draw.text((PAD, HEIGHT - 104), left, font=label, fill=FG_MUTED)
+    label = mono(24)
+    draw.text((PAD, HEIGHT - 102), left, font=label, fill=FG_SECONDARY)
     right = DOMAIN
-    draw.text((WIDTH - PAD - label.getlength(right), HEIGHT - 104), right, font=label, fill=FG_MUTED)
+    draw.text((WIDTH - PAD - label.getlength(right), HEIGHT - 102), right, font=label, fill=ACCENT)
 
 
 def site_card(out: Path) -> None:
@@ -117,11 +129,14 @@ def site_card(out: Path) -> None:
     # at the 1200px width this card is rendered at.
     wordmark = face(104, 700)
     # --letter-spacing-wordmark is -0.04em.
-    tracked(draw, (PAD, 196), WORDMARK, wordmark, FG_PRIMARY, -0.04 * 104)
+    tracked(draw, (PAD, 150), WORDMARK, wordmark, FG_PRIMARY, -0.04 * 104)
+
+    # The mascot at its native 288px, centred in the space above the footer rule.
+    mascot(card, 288, (WIDTH - PAD - 288, (HEIGHT - 132 - 288) // 2))
 
     body = face(34, 400)
-    y = 356
-    for line in wrap(DESCRIPTION, body, WIDTH - 2 * PAD - 40):
+    y = 300
+    for line in wrap(DESCRIPTION, body, WIDTH - 2 * PAD - 288 - 48):
         draw.text((PAD, y), line, font=body, fill=FG_SECONDARY)
         y += 48
 
@@ -135,8 +150,11 @@ def article_card(out: Path, title: str, category: str) -> None:
 
     # The category sets in the same uppercase mono label the cards use on the
     # site, at --font-size-caption scaled to this canvas.
-    label = face(24, 500)
-    tracked(draw, (PAD, PAD + 4), category.upper(), label, ACCENT, 0.13 * 24)
+    label = mono(24)
+    tracked(draw, (PAD, PAD + 4), category.upper(), label, ACCENT, 0.08 * 24)
+
+    # Small enough to end above the first line of the title, which keeps its full width.
+    mascot(card, 128, (WIDTH - PAD - 128, 56))
 
     # Three lines of title is the most that stays legible once a feed crops the
     # card; past that the title is trimmed rather than the type shrunk, because
