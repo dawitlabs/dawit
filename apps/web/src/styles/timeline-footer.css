@@ -20,13 +20,21 @@
     padding-block: var(--size-9) var(--size-12);
     padding-inline: var(--size-5);
     container-type: inline-size;
-    grid-template-areas: "callback socials card1";
+    grid-template-areas: "callback socials card1 card2 card3";
+
+    @media (500px <= width < 1100px) {
+      grid-template-areas:
+        "callback socials card1 card2"
+        "callback socials card3 card3";
+    }
 
     @media (width < 500px) {
       gap: var(--size-5);
       padding-block: var(--size-5) var(--size-10);
       grid-template-areas:
         "card1"
+        "card2"
+        "card3"
         "socials"
         "callback";
     }
@@ -60,7 +68,8 @@
 
     & > .Card {
       display: grid;
-      place-content: center start;
+      align-self: stretch;
+      place-content: start;
       gap: var(--size-3);
       min-inline-size: 30ch;
       padding-block: var(--size-7);

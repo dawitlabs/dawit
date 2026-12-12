@@ -1,0 +1,54 @@
+---
+import Newsletter from "../components/Newsletter.astro";
+import TimelineLayout from "../layouts/TimelineLayout.astro";
+import { site } from "../site";
+
+/**
+ * Only the channels `site.ts` already claims, so nothing here is invented.
+ * The prose is left out until Dawit writes his own.
+ */
+const channels = [
+  {
+    term: "Email",
+    label: site.author.contact,
+    href: `mailto:${site.author.contact}`,
+  },
+  {
+    term: "GitHub",
+    label: site.author.github.replace("https://", ""),
+    href: site.author.github,
+  },
+  { term: "RSS", label: `${new URL(site.url).host}/rss.xml`, href: "/rss.xml" },
+] as const;
+---
+
+<TimelineLayout
+  title="Contact"
+  description={`How to reach ${site.author.name}, and how to follow new writing.`}
+  pageType="detail"
+>
+  <section class="BlogMeta block-stack">
+    <h1>Contact</h1>
+  </section>
+
+  <div class="BlogDetail">
+    <article id="main">
+      <dl class="Colophon">
+        {
+          channels.map((channel) => (
+            <div>
+              <dt>{channel.term}</dt>
+              <dd>
+                <a href={channel.href} rel={channel.term === "GitHub" ? "me noopener" : undefined}>
+                  {channel.label}
+                </a>
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+
+      <Newsletter />
+    </article>
+  </div>
+</TimelineLayout>

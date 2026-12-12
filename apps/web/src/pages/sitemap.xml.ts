@@ -44,6 +44,7 @@ export const GET: APIRoute = async () => {
     { path: "/", lastmod: newest },
     { path: "/writing/", lastmod: entries.find((entry) => entry.kind === "article")?.publishedAt },
     { path: "/about/", lastmod: undefined },
+    { path: "/contact/", lastmod: undefined },
     ...entries.map((entry) => ({
       /* A note that links elsewhere still has its own permalink here. */
       path: entry.kind === "note" ? `/notes/${entry.note.slug}/` : entry.href,
