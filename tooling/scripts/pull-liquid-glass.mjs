@@ -39,7 +39,62 @@ const PATCHES = [
     from: "\nconst LETTERS_CSS = `",
     to: "\nexport const LETTERS_CSS = `",
   },
+  /*
+   * The canvas controls (Switch, Checkbox, RangeSlider) paint from this table
+   * and cannot read CSS, so it takes the Espresso & Ember values from
+   * timeline-tokens.css here. The accent is `--paper-ember` in both themes,
+   * the colour `--glass-accent` gives the class names below.
+   */
+  {
+    file: "controls/glass/tokens.ts",
+    from: `  light: {
+    surface: '#dedfe2',
+    track: '#c6c5c9',
+    accent: '#3291FF',
+    accentDeep: '#02458f',
+    frostCenter: '#f9fafc',
+    frostEdge: '#e2e4e9',
+    text: '#1d1d1f',
+    textMuted: '#6e6e75',`,
+    to: `  light: {
+    surface: '#e5ddd4',
+    track: '#cfc4b8',
+    accent: '#c2410c',
+    accentDeep: '#9a3412',
+    frostCenter: '#fffdf9',
+    frostEdge: '#ede6de',
+    text: '#211a16',
+    textMuted: '#706259',`,
+  },
+  {
+    file: "controls/glass/tokens.ts",
+    from: `  dark: {
+    surface: '#17181c',
+    track: '#34353b',
+    accent: '#3291FF',
+    accentDeep: '#02458f',
+    frostCenter: '#2a2c31',
+    frostEdge: '#1c1d21',
+    text: '#f5f5f7',
+    textMuted: '#8d8d95',`,
+    to: `  dark: {
+    surface: '#1c1917',
+    track: '#352d27',
+    accent: '#c2410c',
+    accentDeep: '#9a3412',
+    frostCenter: '#28211d',
+    frostEdge: '#1c1917',
+    text: '#faf7f2',
+    textMuted: '#b5a89d',`,
+  },
 ];
+
+/*
+ * Every focus ring and accent fill in the kit's class names is the literal
+ * `#3291FF`. Each one is pointed at `--glass-accent`, which
+ * timeline-tokens.css sets from the palette; the blue stays as the fallback.
+ */
+const ACCENT = { from: "[#3291FF]", to: "[color:var(--glass-accent,#3291FF)]" };
 
 const source = process.argv[2];
 const registry = source
@@ -74,6 +129,12 @@ for (const patch of PATCHES) {
     throw new Error(`${patch.file}: expected one ${patch.from.trim()}, found ${count}`);
   file.content = file.content.replace(patch.from, patch.to);
 }
+let accents = 0;
+for (const file of files) {
+  accents += file.content.split(ACCENT.from).length - 1;
+  file.content = file.content.replaceAll(ACCENT.from, ACCENT.to);
+}
+if (accents === 0) throw new Error(`No ${ACCENT.from} left to repoint: check the kit's accent.`);
 for (const file of files) file.content = `// @ts-nocheck\n${file.content}`;
 
 await rm(destination, { recursive: true, force: true });
@@ -83,5 +144,5 @@ for (const file of files) {
 }
 
 console.log(
-  `Wrote ${files.length} files to ${relative(root, destination)}, ${PATCHES.length} patched.`,
+  `Wrote ${files.length} files to ${relative(root, destination)}, ${PATCHES.length} patched, ${accents} accents repointed.`,
 );

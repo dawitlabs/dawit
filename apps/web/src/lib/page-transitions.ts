@@ -4,6 +4,8 @@ import type {
   TransitionBeforeSwapEvent,
 } from "astro:transitions/client";
 
+import { sweepColors } from "./sweep-colors";
+
 type Sweep = typeof GlassSweep;
 
 /** Null until the engine has loaded; a navigation before then is a plain one. */
@@ -148,6 +150,7 @@ function sweepNavigations(event: TransitionBeforePreparationEvent): void {
   const isSweeping =
     sweep?.sweepPage({
       ...(source ? sweep.sweepFrom(source) : { at: { x: innerWidth / 2, y: 0 } }),
+      colors: sweepColors(),
       work: loaded.promise,
       change: () => {
         if (!isAbandoned) restore = runNextTransitionInPlace();

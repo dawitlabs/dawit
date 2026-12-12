@@ -78,6 +78,8 @@ export default function NewsletterForm() {
         />
         <GlassActionButton
           type="submit"
+          material="tinted"
+          className="bg-[color:var(--glass-accent)] text-white"
           onAction={subscribe}
           pendingLabel="Sending"
           successLabel="Sent"

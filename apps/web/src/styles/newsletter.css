@@ -91,3 +91,16 @@
     clip-path: inset(50%);
   }
 }
+
+/*
+ * The kit's own sheet takes the box-shadow off every glass host once its
+ * glass draws, and its focus ring is a box-shadow, so the ring is drawn as
+ * an outline instead. In this layer, after the utilities, to outrank their
+ * `outline-none`.
+ */
+@layer utilities {
+  [data-glass-host]:focus-visible {
+    outline: 2px solid var(--glass-accent);
+    outline-offset: 2px;
+  }
+}

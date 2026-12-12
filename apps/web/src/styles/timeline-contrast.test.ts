@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { contrastRatio, WCAG_AA_NORMAL_TEXT } from "@blog/design-tokens";
+import { contrastRatio, WCAG_AA_NON_TEXT, WCAG_AA_NORMAL_TEXT } from "@blog/design-tokens";
 import { describe, expect, it } from "vitest";
 
 /**
@@ -111,6 +111,7 @@ function pairsFor(roles: Map<string, string>): Pair[] {
   const hover = role("--link-hover", roles);
   const selection = role("--selection", roles);
   const error = role("--error", roles);
+  const glassAccent = resolve("var(--glass-accent)", roles);
 
   return [
     { label: "text-1 on a card", fg: text1, bg: card, min: WCAG_AA_NORMAL_TEXT },
@@ -125,6 +126,14 @@ function pairsFor(roles: Map<string, string>): Pair[] {
     { label: "selected text", fg: text1, bg: selection, min: WCAG_AA_NORMAL_TEXT },
     { label: "error text on a card", fg: error, bg: card, min: WCAG_AA_NORMAL_TEXT },
     { label: "error text on the page", fg: error, bg: page, min: WCAG_AA_NORMAL_TEXT },
+    { label: "glass focus ring on a card", fg: glassAccent, bg: card, min: WCAG_AA_NON_TEXT },
+    { label: "glass focus ring on the page", fg: glassAccent, bg: page, min: WCAG_AA_NON_TEXT },
+    {
+      label: "white text on the glass accent",
+      fg: "#ffffff",
+      bg: glassAccent,
+      min: WCAG_AA_NORMAL_TEXT,
+    },
   ];
 }
 

@@ -66,6 +66,7 @@ import { GlassSearch, type GlassSearchItem } from "../liquid-glass/glass-search"
 import { GlassSelect } from "../liquid-glass/glass-select";
 import { sweepFrom, sweepPage } from "../liquid-glass/glass-sweep";
 import { toast } from "../liquid-glass/glass-toast";
+import { sweepColors } from "../../lib/sweep-colors";
 
 export type Post = { readonly title: string; readonly href: string; readonly image: string };
 
@@ -80,7 +81,7 @@ export function ButtonDemo() {
   return (
     <>
       <GlassButton onClick={() => toast("Clear glass")}>Clear</GlassButton>
-      <GlassButton material="tinted" className="bg-sky-600 text-white">
+      <GlassButton material="tinted" className="bg-[color:var(--glass-accent)] text-white">
         Tinted
       </GlassButton>
       <GlassButton size="sm">Small</GlassButton>
@@ -95,7 +96,7 @@ export function ActionButtonDemo() {
   return (
     <GlassActionButton
       material="tinted"
-      className="bg-neutral-900 text-white"
+      className="bg-[color:var(--paper-ink)] text-[color:var(--paper-card)]"
       pendingLabel="Publishing"
       successLabel="Published"
       resetAfter={2000}
@@ -433,7 +434,8 @@ export function SweepDemo({ onTurn }: { onTurn: () => void }) {
       flushSync(onTurn);
     };
     // false: nothing plays (reduced motion, no WebGL, no view transitions), so turn it plainly.
-    if (!sweepPage({ ...sweepFrom(button), work, change })) void work.then(change);
+    if (!sweepPage({ ...sweepFrom(button), colors: sweepColors(), work, change }))
+      void work.then(change);
   };
   return <GlassButton onClick={(event) => play(event.currentTarget)}>Turn the page</GlassButton>;
 }

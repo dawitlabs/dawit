@@ -52,6 +52,14 @@
     --coffee-error: #ff6352;
 
     /*
+     * The Liquid Glass kit's focus rings and accent fills (see
+     * tooling/scripts/pull-liquid-glass.mjs). Ember from the light palette in
+     * both themes: it keeps 3:1 against a card in dark, and white text on it
+     * keeps 4.5:1 where a lighter ember would not.
+     */
+    --glass-accent: var(--paper-ember);
+
+    /*
      * The neutral ramp, warmed onto the palette above so a component that
      * reaches for a grey step directly (code blocks, list markers) lands in
      * the same family. Steps 3, 5, 7, 9 and 12 are palette values.
@@ -70,16 +78,10 @@
     --gray-11: #161311;
     --gray-12: #12100e;
 
-    /* Status hues, plus the stops the Liquid Glass lab paints its demo backdrop with. */
-    --indigo-7: #4263eb;
-    --indigo-8: #3b5bdb;
-    --purple-6: #be4bdb;
-    --purple-7: #ae3ec9;
+    /* Status hues. */
     --red-6: #fa5252;
-    --green-9: #2b8a3e;
     --lime-6: #82c91e;
     --orange-6: #fd7e14;
-    --yellow-3: #ffe066;
 
     /*
      * The reference's per-element hues, folded onto the two accents: the
