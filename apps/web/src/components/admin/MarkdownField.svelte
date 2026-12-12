@@ -10,6 +10,7 @@
   } from "../../lib/blocks";
   import { caretPoint } from "../../lib/caret";
   import { diagramBlock, findDiagrams, type Diagram } from "../../lib/diagram";
+  import { type ChatTrace, findChatTraces } from "../../lib/chat-traces";
   import { findLooseCode, fixLooseCode } from "../../lib/loose-code";
   import { markdownFromClipboard } from "../../lib/paste";
   import DiagramBuilder from "./DiagramBuilder.svelte";
@@ -34,6 +35,16 @@
   let building = $state<{ start: number; end: number; diagram: Diagram | null } | null>(null);
   const diagrams = $derived(findDiagrams(value));
   const looseCode = $derived(findLooseCode(value));
+  const chatTraces = $derived(findChatTraces(value));
+  const leftovers = $derived(chatTraces.filter(({ kind }) => kind === "leftover"));
+  const habits = $derived(chatTraces.filter(({ kind }) => kind === "habit"));
+
+  /** Selects it in the text. Focus has to arrive after the selection for the box to scroll there. */
+  function showTrace({ start, end }: ChatTrace): void {
+    field?.blur();
+    field?.setSelectionRange(start, end);
+    field?.focus();
+  }
 
   function startDiagram(): void {
     const at = field?.selectionStart ?? value.length;
@@ -288,8 +299,34 @@
     <kbd>Ctrl</kbd> + <kbd>Enter</kbd> publishes.
   </p>
 
-  {#if looseCode.length > 0}
-  <div class="LooseCode" role="status">
+  {#snippet traces(list: ChatTrace[])}
+  <ul>
+    {#each list.slice(0, 6) as trace (`${trace.start}:${trace.what}`)}
+      <li>
+        <span>{trace.what}: <q>{trace.text}</q></span>
+        <button type="button" onclick={() => showTrace(trace)}>Show me</button>
+      </li>
+    {/each}
+    {#if list.length > 6}<li>and {list.length - 6} more</li>{/if}
+  </ul>
+{/snippet}
+
+{#if leftovers.length > 0}
+  <div class="EditorNotice" data-tone="warning" role="status">
+    <p><strong>Left over from a chat.</strong> Take these out before you publish:</p>
+    {@render traces(leftovers)}
+  </div>
+{/if}
+
+{#if habits.length > 0}
+  <div class="EditorNotice" role="status">
+    <p><strong>May read as AI.</strong> Only a hint. Keep what you meant:</p>
+    {@render traces(habits)}
+  </div>
+{/if}
+
+{#if looseCode.length > 0}
+  <div class="EditorNotice" role="status">
     <p>
       {looseCode.length === 1 ? "This looks" : `These ${looseCode.length} look`} like code or a table,
       but {looseCode.length === 1 ? "is" : "are"} not in a block, so readers will see it as ordinary

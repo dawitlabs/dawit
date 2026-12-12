@@ -1515,3 +1515,55 @@
     color: var(--text-1);
   }
 }
+
+@layer components {
+  /* What the editor has noticed in the text. It points; the author decides. */
+  .EditorNotice {
+    display: grid;
+    gap: var(--size-3);
+    justify-items: start;
+    padding: var(--size-4);
+    border: var(--border-size-1) solid var(--surface-3);
+    border-inline-start: 4px solid var(--link);
+    border-radius: var(--radius-3);
+    background: var(--surface-1);
+    font-size: var(--font-size-1);
+
+    &[data-tone="warning"] {
+      border-inline-start-color: var(--error);
+    }
+
+    & ul {
+      display: grid;
+      gap: var(--size-2);
+      inline-size: 100%;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    & li {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--size-3);
+      color: var(--text-2);
+      overflow-wrap: anywhere;
+    }
+
+    & q {
+      color: var(--text-1);
+    }
+
+    & li > button {
+      flex-shrink: 0;
+      padding: 0;
+      border: none;
+      background: none;
+      color: var(--link);
+      font: inherit;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+  }
+}

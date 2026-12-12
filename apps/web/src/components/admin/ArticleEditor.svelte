@@ -3,6 +3,7 @@
 
   import { ARTICLE_SLUG, articleSlug } from "../../lib/article-schema";
   import type { DraftContent } from "../../lib/server/db/schema";
+  import { findChatTraces } from "../../lib/chat-traces";
   import { drawShareCard } from "../../lib/share-card";
   import MarkdownField from "./MarkdownField.svelte";
   import TopicsField from "./TopicsField.svelte";
@@ -170,7 +171,17 @@
     const question = article
       ? "Publish these changes to the live article?"
       : `Publish “${content.title.trim()}”?\n\nIt will be at /writing/${slug}/, and the address cannot be changed here afterwards.`;
-    if (!confirm(question)) return;
+    const left = findChatTraces(
+      [content.title, content.description, content.body].join("\n\n"),
+    ).filter(({ kind }) => kind === "leftover");
+    const warning =
+      left.length === 0
+        ? ""
+        : `Wait: this still has text left over from a chat.\n\n${left
+            .slice(0, 5)
+            .map(({ text }) => `• ${text}`)
+            .join("\n")}\n\nCancel to fix it, or OK to publish it as it is.\n\n`;
+    if (!confirm(warning + question)) return;
 
     publishing = "sending";
     error = "";

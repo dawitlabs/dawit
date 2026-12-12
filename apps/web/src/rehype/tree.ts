@@ -7,8 +7,7 @@ export type Node = {
   children?: Node[];
 };
 
-const textOf = (node: Node): string =>
-  node.value ?? (node.children ?? []).map(textOf).join("");
+const textOf = (node: Node): string => node.value ?? (node.children ?? []).map(textOf).join("");
 
 export const element = (
   tagName: string,
