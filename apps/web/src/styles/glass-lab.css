@@ -1,5 +1,5 @@
 /*
- * The /glass/ lab, and the only stylesheet on the site that runs Tailwind.
+ * The glass lab in the studio. It runs Tailwind, as article-glass.css does.
  *
  * The vendored Liquid Glass components are written in Tailwind v4 classes, so
  * they get its theme variables and utilities here, and nothing else: no

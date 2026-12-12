@@ -5,8 +5,9 @@ import {
   CODROPS_BUTTONS,
   CODROPS_TRANSITIONS,
   MAGIC_CSS,
-} from "../data/motion-catalog";
-import TimelineLayout from "../layouts/TimelineLayout.astro";
+} from "../../data/motion-catalog";
+import TimelineLayout from "../../layouts/TimelineLayout.astro";
+import { requireAdmin } from "../../lib/server/studio";
 
 /* The demos are built out of the homepage's own cards and pills, so the sheet
    that defines them is a dependency of this page too. */
@@ -15,10 +16,15 @@ import "animate.css";
 import "magic.css/dist/magic.min.css";
 import "@animxyz/core/dist/animxyz.css";
 import "lenis/dist/lenis.css";
-import "../styles/vendor/codrops-buttons.css";
-import "../styles/vendor/codrops-icons.css";
-import "../styles/vendor/codrops-transitions.css";
-import "../styles/motion-lab.css";
+import "../../styles/vendor/codrops-buttons.css";
+import "../../styles/vendor/codrops-icons.css";
+import "../../styles/vendor/codrops-transitions.css";
+import "../../styles/motion-lab.css";
+export const prerender = false;
+
+const denied = await requireAdmin(Astro.request, Astro.url.pathname);
+if (denied) return denied;
+
 
 /**
  * Every motion library, running, on one page.
@@ -498,7 +504,7 @@ const ICONS = [
 </TimelineLayout>
 
 <script>
-  import { initMotionLab } from "../lib/motion-lab";
+  import { initMotionLab } from "../../lib/motion-lab";
 
   /* Bound once and run on every page the router shows, so it checks the page is this one. */
   document.addEventListener("astro:page-load", () => {

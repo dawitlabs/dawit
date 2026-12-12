@@ -1,8 +1,14 @@
 ---
-import GlassLab from "../components/glass-lab/GlassLab";
-import TimelineLayout from "../layouts/TimelineLayout.astro";
-import { articleHref, publishedArticles } from "../lib/articles";
-import "../styles/glass-lab.css";
+import GlassLab from "../../components/glass-lab/GlassLab";
+import TimelineLayout from "../../layouts/TimelineLayout.astro";
+import { requireAdmin } from "../../lib/server/studio";
+import { articleHref, publishedArticles } from "../../lib/articles";
+import "../../styles/glass-lab.css";
+export const prerender = false;
+
+const denied = await requireAdmin(Astro.request, Astro.url.pathname);
+if (denied) return denied;
+
 
 /**
  * Every Liquid Glass component, running, on one page, so they can be tried on
@@ -27,8 +33,8 @@ const posts = (await publishedArticles()).map((article) => ({
     <h1>Glass lab</h1>
     <p>
       Liquid Glass UI, vendored from its registry and drawn in WebGL2. Every component is below, over
-      this site's own share cards so the glass has something to bend. None of it is on the published
-      site.
+      this site's own share cards so the glass has something to bend.
+      <a href="/studio">Back to the studio</a>
     </p>
   </section>
 

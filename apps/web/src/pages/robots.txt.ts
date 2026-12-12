@@ -13,14 +13,8 @@ import { isIndexable, site } from "../site";
  * kept as a record of what was tried, they render whole articles under their
  * own styling, and an indexed copy of an article under a prototype URL is a
  * duplicate of the real one competing with it.
- *
- * `/motion/` is the motion library lab: nine third-party animation libraries
- * running side by side so they can be judged before any of them ships. It is
- * a workbench, not a publication.
- *
- * `/glass/` is the same for the Liquid Glass components.
  */
-const PRIVATE_PATHS = ["/studio/", "/motion/", "/glass/"];
+const PRIVATE_PATHS = ["/studio/"];
 
 export const GET: APIRoute = () => {
   const allow = [

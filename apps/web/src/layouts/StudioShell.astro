@@ -4,6 +4,8 @@ import IconArticles from "~icons/lucide/file-text?raw";
 import IconChart from "~icons/lucide/chart-no-axes-column?raw";
 import IconComments from "~icons/lucide/message-circle?raw";
 import IconCompose from "~icons/lucide/pen-line?raw";
+import IconGlass from "~icons/lucide/layers?raw";
+import IconMotion from "~icons/lucide/sparkles?raw";
 import IconOverview from "~icons/lucide/layout-dashboard?raw";
 import IconOut from "~icons/lucide/external-link?raw";
 import IconReaders from "~icons/lucide/users?raw";
@@ -38,6 +40,9 @@ const nav = [
   { id: "comments", label: "Comments", href: "/studio/comments", icon: IconComments },
   { id: "readers", label: "Readers", href: "/studio/readers", icon: IconReaders },
   { id: "analytics", label: "Analytics", href: "/studio/analytics", icon: IconChart },
+  /* Workbenches for judging components. They open in the site's own layout, where those would ship. */
+  { id: "glass", label: "Glass lab", href: "/studio/glass", icon: IconGlass },
+  { id: "motion", label: "Motion lab", href: "/studio/motion", icon: IconMotion },
 ] as const;
 
 const LAYER_ORDER = `@layer tokens, reset, base, layout, components, utilities;`;
